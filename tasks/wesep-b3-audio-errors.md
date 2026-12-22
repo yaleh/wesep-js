@@ -28,8 +28,8 @@ goal_ac: AC-003
 
 ## Touches
 
-- `src/audio.ts`
-- `src/errors.ts`
-- `test/audio.test.ts`
-- `test/errors.test.ts`
-- `tasks/wesep-b3-audio-errors.md`
+- src/audio.ts (new)
+- src/errors.ts (new)
+- test/audio.test.ts (new)
+- test/errors.test.ts (new)
+- tasks/wesep-b3-audio-errors.md
