@@ -1,7 +1,7 @@
 ---
 id: AC-003
 title: 六类结构化错误 fail-closed 且套件全绿
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-002
 criterion: "node -e 'const
@@ -32,6 +32,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T03:36:04.019Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
