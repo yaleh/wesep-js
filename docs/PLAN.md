@@ -134,7 +134,8 @@ wesep-bsrnn-ecapa/
   "channels": 1,
   "referenceRequired": true,
   "referenceMinSeconds": 3,
-  "maxInputSeconds": 8,
+  "referenceMaxSeconds": 10,
+  "maxInputSeconds": 60,
   "outputNormalization": "raw",
   "inputNames": { "mixture": "...", "reference": "..." },
   "outputName": "..."
@@ -162,10 +163,43 @@ const { audio, sampleRate } = await extractor.extract({
 设计要点：
 
 - `load()` 显式校验模型包完整性，失败抛出 `ModelIntegrityError`；
-- `extract()` 校验采样率、声道、长度与非有限值，失败抛出 `InvalidAudioError`；
+- `extract()` 校验采样率、声道、长度与非有限值，失败抛出结构化错误（见下方错误分类）；
 - 不提供「自动选取参考」的入口，从 API 层杜绝误用；
-- `info()` 返回实际运行时身份：模型哈希、opset、线程数、runtime 版本；
-- 不吞错、不自动回退到原始音频；是否 fail-open 由调用方决定。
+- `info()` 返回实际运行时身份：模型哈希、模型 revision、opset、实际线程数、runtime 版本；
+- 不吞错、不自动回退到原始音频；是否 fail-open 由调用方决定；
+- `maxInputSeconds` 可配置（默认取 metadata 的 60），超限抛 `InputTooLongError`，**不静默截断**；
+- 参考音频超出 `[referenceMinSeconds, referenceMaxSeconds]` 时抛 `ReferenceLengthError`，
+  由调用方负责把注册音频裁剪/规范到合法区间后再传入。
+
+错误分类（互斥、可按 `code` 判别）：
+
+```text
+ModelIntegrityError   包缺失 / 哈希不符 / metadata 不合法
+UnsupportedModelError family 不在 WeSep 支持范围
+InvalidAudioError     采样率/声道/空音频/非有限值
+ReferenceLengthError  参考短于 3 s 或长于上限
+InputTooLongError     mixture 超过 maxInputSeconds
+InferenceError        推理失败（含输出长度/非有限输出）
+```
+
+### 5.1 与消费方（claudecodeui）的集成契约
+
+以下条款经消费方确认，属于本库与调用方的边界：
+
+1. **注册数据是原始波形，不是 embedding。** 消费方保存 16 kHz mono 的 reference WAV
+   （3–10 s），按认证用户隔离；embedding 不能替代。
+2. **混音输入长度**：消费方 Voice Input 的默认分段上限是 60 s（relay 路径 20 s），
+   因此本库不得把 8 s 当作隐含上限。长段由消费方决定是否切片；切片与拼接是调用方职责，
+   本库只要求显式超限报错。
+3. **归一化**：本库输出 raw 波形，默认不做 peak-normalize；消费方 ASR 侧不依赖 0.9 峰值
+   （其 WAV 编码只是把 float clamp 到 `[-1,1]`）。若输出峰值 > 1，由调用方做一次性增益
+   后再写 WAV；评分与回归必须使用 raw Float32。
+4. **安装与路径**：模型包由消费方的服务端安装器写入实例目录并校验哈希，
+   默认位于 `~/.local/share/cloudpit/models/wesep-bsrnn-ecapa/<modelRevision>/`；
+   本库只接受绝对路径、不联网、不写用户目录。
+5. **隔离**：模型是实例级共享；reference/profile 是用户级，由调用方鉴权，本库不收 user id、
+   不做权限判断。
+6. **失败语义**：消费方在过滤开启时 fail-closed——本库任何错误都不得被当作「已过滤」。
 
 ## 6. Parity 验收
 
@@ -205,17 +239,21 @@ ASR 文本一致性只作为辅助指标，不能替代波形级比较。
 2. 导出完整 wrapper，记录 metadata；
 3. 在冻结样本上与 Python 输出对拍；
 4. 若某些 op 无法可靠导出，按「完整图 → 多图拆分 → 明确实现的前后处理」逐级降级，并逐条记录；
-5. 产出 parity 报告与最终门槛判定。
+5. 产出 parity 报告与最终门槛判定；
+6. **消费方 dry run**：用本包的 ONNX 输出与 Python 输出在同一批冻结样本（含消费方 8 条
+   跨录音参考样本）上分别计算 SI-SDRi / retention / leakage，确认差值不改变模型排序，
+   之后才讨论替换消费方的 Python sidecar。
 
 **通过条件**：波形级差异在预注册容差内，且 SI-SDR / retention / leakage 差值不改变比较结论。
 
 ### Phase B：库实现
 
 1. `WeSepExtractor.load/extract/info`；
-2. 模型包校验与结构化错误；
+2. 模型包校验与结构化错误（`ModelIntegrityError` / `UnsupportedModelError` / `InvalidAudioError` /
+   `ReferenceLengthError` / `InputTooLongError` / `InferenceError`）；
 3. Node 绑定 + 测试替身；
-4. 单元测试覆盖：篡改模型、采样率错误、参考过短、非有限值、长度不匹配；
-5. 发布 `0.1.0` 到 npm，绑定仓库与文档。
+4. 单元测试覆盖：篡改模型、采样率/声道错误、参考过短/过长、输入超长、非有限值、长度不匹配；
+5. 发布 `0.1.0` 到 npm，绑定仓库与文档（不含权重）。
 
 ### Phase C（可选）：浏览器
 
@@ -228,7 +266,9 @@ ASR 文本一致性只作为辅助指标，不能替代波形级比较。
 |---|---|---|
 | ONNX 导出失败 | `torch.stft`、复数张量、LSTM/频带循环可能不可导出 | 多图拆分；仍失败则记录结论并考虑保留 Python sidecar |
 | 动态长度 | 不同输入长度可能改变图行为 | 明确支持的长度范围；超范围显式报错 |
-| 输出归一化差异 | 上游默认可能 peak-normalize 到 0.9 | metadata 固定 `outputNormalization`，parity 报告记录实际值 |
+| 输入长度契约 | 消费方分段可达 60 s，若按 8 s 设计会拒绝大多数长句 | `maxInputSeconds` 可配置、默认 60；切片由调用方负责 |
+| 参考长度契约 | 注册音频可能短于 3 s 或远长于 10 s | `referenceMinSeconds`/`referenceMaxSeconds` 显式校验；消费方负责规范化 |
+| 输出归一化差异 | 上游默认可能 peak-normalize 到 0.9 | metadata 固定 `outputNormalization: "raw"`；调用方负责限幅/增益，parity 报告记录实际值 |
 | 数值差异被 ASR 掩盖 | 文本相似但波形不同 | 以波形级指标为主验收 |
 | 模型体积 | 数百 MB，不宜入 npm 包 | 模型与库分离，调用方安装 |
 | 上游演进 | WeSep 分支与 checkpoint 会更新 | 固定 revision + 哈希；升级须重跑 parity |
@@ -246,3 +286,14 @@ segment finalized
 
 用户 profile 的存储、权限隔离、fail-closed 策略、Settings 界面均在应用侧实现，
 不属于本库职责；本库只保证「给定合法的模型包与两段音频，输出确定的目标音频」。
+
+已确认的消费方约束（详见 §5.1）：
+
+- profile 保存的是 16 kHz mono reference WAV（3–10 s），不是 speaker embedding；
+- Voice Input 分段上限 60 s（relay 20 s），因此本库 `maxInputSeconds` 默认 60 且可配置；
+- ASR 侧不做峰值归一化，写 WAV 时仅 clamp 到 `[-1,1]`，故本库输出 raw 并交由调用方限幅；
+- 模型包由消费方服务端安装到 `~/.local/share/cloudpit/models/wesep-bsrnn-ecapa/<revision>/`；
+- 过滤开启时消费方 fail-closed：本库抛出的任何错误都不得被当作「已过滤」。
+
+本库的接入不在本库 goal 内裁定；消费方拟登记独立的接入任务（待其用户确认），
+并以 §6 的 parity 与消费方 dry run 作为替换 Python sidecar 的前置条件。
