@@ -118,11 +118,11 @@ console.log("browser audio ok: frames="+primary.frames+" dur="+(primary.frames/1
 
 ## AC
 
-- [ ] body 逐字引用未覆盖的退出条件部件：`grep -qF '静态 demo 在 headless 浏览器中完成一次真实推理并产出可播放音频，证据可复跑。' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
-- [ ] body 点名 AC-012 只读 `outputFrames>0` 等自报字段、**未读取任何音频文件**，并说明 AC-011 同样不读音频、没有可复跑断言：`grep -qF 'outputFrames>0' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF '未读取任何音频文件' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF '没有可复跑断言' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
-- [ ] body 给出拟新增 AC-013 的 id / title / expect，且 expect 覆盖可播放 WAV 与两次运行可复跑：`grep -qF 'id: `AC-013`' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF '静态浏览器 demo 产出可播放 WAV 且两次运行可复跑' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF 'browser-output-rerun.wav' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
-- [ ] body 逐字给出 criterion 代码块，且提取后可执行、在空目录上以命名 CAUSE fail-closed：`node -e 'const fs=require("node:fs"),cp=require("node:child_process"),os=require("node:os"),path=require("node:path");const t=fs.readFileSync("tasks/gap-goal006-playable-audio-repro-ac.md","utf8");const m=t.match(/```js ac-013-criterion\n([\s\S]*?)\n```/);if(!m)throw new Error("CAUSE=proposed-criterion-missing");const f=path.join(os.tmpdir(),"ac013-criterion-"+process.pid+".js");fs.writeFileSync(f,m[1]);const dir=fs.mkdtempSync(path.join(os.tmpdir(),"ac013-empty-"));const r=cp.spawnSync(process.execPath,[f],{cwd:dir,encoding:"utf8"});fs.rmSync(dir,{recursive:true,force:true});if(r.status!==1)throw new Error("CAUSE=proposed-criterion-not-red — status="+r.status);if(!/CAUSE=browser-audio-evidence-unreadable/.test(String(r.stderr)))throw new Error("CAUSE=proposed-criterion-wrong-red — "+(String(r.stderr).split("\n").find(l=>l.includes("CAUSE="))||""));console.log("proposed criterion executable + named red ok")'` 退出 0。
-- [ ] 边界声明在 body 中逐字存在且未越权：`grep -qF '本任务只提案：不写 goal store、不编辑 `goals/*.md`' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
+- [x] body 逐字引用未覆盖的退出条件部件：`grep -qF '静态 demo 在 headless 浏览器中完成一次真实推理并产出可播放音频，证据可复跑。' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
+- [x] body 点名 AC-012 只读 `outputFrames>0` 等自报字段、**未读取任何音频文件**，并说明 AC-011 同样不读音频、没有可复跑断言：`grep -qF 'outputFrames>0' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF '未读取任何音频文件' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF '没有可复跑断言' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
+- [x] body 给出拟新增 AC-013 的 id / title / expect，且 expect 覆盖可播放 WAV 与两次运行可复跑：`grep -qF 'id: `AC-013`' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF '静态浏览器 demo 产出可播放 WAV 且两次运行可复跑' tasks/gap-goal006-playable-audio-repro-ac.md && grep -qF 'browser-output-rerun.wav' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
+- [x] body 逐字给出 criterion 代码块，且提取后可执行、在空目录上以命名 CAUSE fail-closed：`node -e 'const fs=require("node:fs"),cp=require("node:child_process"),os=require("node:os"),path=require("node:path");const t=fs.readFileSync("tasks/gap-goal006-playable-audio-repro-ac.md","utf8");const m=t.match(/```js ac-013-criterion\n([\s\S]*?)\n```/);if(!m)throw new Error("CAUSE=proposed-criterion-missing");const f=path.join(os.tmpdir(),"ac013-criterion-"+process.pid+".js");fs.writeFileSync(f,m[1]);const dir=fs.mkdtempSync(path.join(os.tmpdir(),"ac013-empty-"));const r=cp.spawnSync(process.execPath,[f],{cwd:dir,encoding:"utf8"});fs.rmSync(dir,{recursive:true,force:true});if(r.status!==1)throw new Error("CAUSE=proposed-criterion-not-red — status="+r.status);if(!/CAUSE=browser-audio-evidence-unreadable/.test(String(r.stderr)))throw new Error("CAUSE=proposed-criterion-wrong-red — "+(String(r.stderr).split("\n").find(l=>l.includes("CAUSE="))||""));console.log("proposed criterion executable + named red ok")'` 退出 0。
+- [x] 边界声明在 body 中逐字存在且未越权：`grep -qF '本任务只提案：不写 goal store、不编辑 `goals/*.md`' tasks/gap-goal006-playable-audio-repro-ac.md` 退出 0。
 
 ## DoD
 
@@ -144,3 +144,14 @@ console.log("browser audio ok: frames="+primary.frames+" dur="+(primary.frames/1
 - 决定事项：是否把拟议的 AC-013 写入 GOAL-006，并授权执行载体 `wesep-demo-web-browser` 扩展 Touches 与证据字段、跑两次浏览器推理。
 - 编号：GOAL-005 的在飞兄弟提案也拟编 AC-013；由人类裁定谁取 AC-013，另一条顺延（本提案顺延为 AC-014）。
 - 未决定前不派发 worker；本任务不改 goal store、不翻转任何 GOAL/AC 状态。
+
+## 裁定记录
+
+2026-12-22，人（本项目用户）在会话中裁定：接受本提案，新增 AC-015（GOAL-006）。
+
+已应用：
+- AC-015 创建并激活（criterion 实跑为红：browser-output-artifact-missing）；
+- GOAL-006 的退出条件已加入 AC-015；
+- 执行载体 wesep-browser-playback-evidence（todo，依赖 wesep-demo-web-browser），产出 evidence/demo/browser-output.wav、browser-output-rerun.wav 与更新后的 browser-run.json。
+
+AC 集合现为 {AC-011, AC-012, AC-015}；未改 AC-011/AC-012 的判据。
