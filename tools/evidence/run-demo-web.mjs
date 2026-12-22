@@ -7,7 +7,9 @@
  *   node tools/evidence/run-demo-web.mjs --model "$WESEP_MODEL_DIR" \
  *     --mixture test/fixtures/audio/mixture-1s.wav \
  *     --reference test/fixtures/audio/reference-3s.wav \
- *     --out evidence/demo/web-run.json
+ *     --out evidence/demo/web-run.json \
+ *     --target-out evidence/demo/web-target.wav \
+ *     --info-out evidence/demo/web-info.json
  *
  * Runs against the REAL model package and the REAL `onnxruntime-node` backend by
  * starting `demo/web/server.mjs` in-process on `127.0.0.1:0` and driving it with
@@ -18,6 +20,14 @@
  *   POST /api/extract (cap + 1 s)        413 `INPUT_TOO_LONG`
  *   POST /api/extract (reference missing) 4xx + code, JSON — never `audio/wav`
  *   GET  /api/{auth,profile,login,session} 404, no Set-Cookie
+ *
+ * Playback evidence (task `wesep-demo-web-playback-evidence`, GOAL-005 AC-014):
+ * the 200 response body is written byte-for-byte to `--target-out` (default
+ * `<out-dir>/web-target.wav`) so an independent checker can re-decode it, and
+ * the `/api/info` payload from the same `serverPid` is written to `--info-out`
+ * (default `<out-dir>/web-info.json`). `web-run.json` records `requestParts`,
+ * `inputSha256` (both uploaded fixtures), `responsePath`/`responseSha256` and
+ * the same `serverPid`, binding the saved bytes to the recorded identity.
  *
  * Every reading in the report is measured in this run. The report is merged into
  * an existing `web-run.json` (a sibling boundary probe may own other fields);
@@ -43,6 +53,8 @@ const { values } = parseArgs({
     mixture: { type: 'string' },
     reference: { type: 'string' },
     out: { type: 'string' },
+    'target-out': { type: 'string' },
+    'info-out': { type: 'string' },
     threads: { type: 'string', default: '1' },
   },
 });
@@ -73,6 +85,10 @@ const modelDir = resolve(values.model);
 const mixturePath = resolve(values.mixture);
 const referencePath = resolve(values.reference);
 const outPath = resolve(values.out);
+// Playback / identity artifacts default next to the report so an existing
+// invocation keeps working; the AC-014 command passes them explicitly.
+const targetOutPath = resolve(values['target-out'] ?? join(dirname(outPath), 'web-target.wav'));
+const infoOutPath = resolve(values['info-out'] ?? join(dirname(outPath), 'web-info.json'));
 const threads = Number(values.threads);
 check(Number.isInteger(threads) && threads > 0, 'bad-threads', `--threads must be a positive integer, got ${values.threads}`);
 
@@ -228,6 +244,14 @@ try {
     },
     mixture: { path: repoPath(mixturePath), sha256: sha256(mixtureBytes), frames: mixture.samples.length },
     reference: { path: repoPath(referencePath), sha256: sha256(referenceBytes), frames: reference.samples.length },
+    // AC-014 binding: which parts were uploaded, their exact bytes, and the
+    // exact bytes returned — so the saved response can be re-decoded and its
+    // SHA re-derived by an independent checker.
+    requestParts: ['mixture', 'reference'],
+    inputSha256: { mixture: sha256(mixtureBytes), reference: sha256(referenceBytes) },
+    responsePath: repoPath(targetOutPath),
+    responseSha256: sha256(outputBytes),
+    infoPath: repoPath(infoOutPath),
     status: okResponse.status,
     contentType: okContentType,
     contentDisposition: okResponse.headers.get('content-disposition'),
@@ -258,9 +282,32 @@ try {
       'WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa',
       'node tools/evidence/run-demo-web.mjs --model "$WESEP_MODEL_DIR" \\',
       '  --mixture test/fixtures/audio/mixture-1s.wav \\',
-      '  --reference test/fixtures/audio/reference-3s.wav --out evidence/demo/web-run.json',
+      '  --reference test/fixtures/audio/reference-3s.wav --out evidence/demo/web-run.json \\',
+      '  --target-out evidence/demo/web-target.wav --info-out evidence/demo/web-info.json',
     ],
   };
+
+  // Persist the exact response bytes so an independent checker can re-decode
+  // them (never a re-encoded copy), and the same-process `/api/info` payload so
+  // the identity can be tied to `serverPid`.
+  await mkdir(dirname(targetOutPath), { recursive: true });
+  await writeFile(targetOutPath, Buffer.from(outputBytes));
+  const infoEvidence = {
+    schemaVersion: 1,
+    task: TASK,
+    measuredAt: new Date().toISOString(),
+    startedAt,
+    url: base,
+    ...infoBody,
+    status: infoResponse.status,
+    contentType: infoResponse.headers.get('content-type'),
+    serverPid,
+    // `/api/info` names it `modelRevision`; the AC-014 criterion reads
+    // `sourceRevision`, matching `evidence/model/metadata.json`.
+    sourceRevision: infoBody.modelRevision,
+  };
+  await mkdir(dirname(infoOutPath), { recursive: true });
+  await writeFile(infoOutPath, `${JSON.stringify(infoEvidence, null, 2)}\n`);
 
   // Merge into any existing report so a sibling boundary probe keeps its arms.
   let existing = {};
