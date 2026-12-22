@@ -2,7 +2,7 @@
 id: gap-six-fail-closed-error-classes
 title: Implement six fail-closed structured error classes with negative tests so
   npm test is green
-status: todo
+status: ready
 labels:
   - gap
 parent: null
