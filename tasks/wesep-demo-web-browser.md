@@ -1,7 +1,7 @@
 ---
 id: wesep-demo-web-browser
 title: 纯前端浏览器 demo：本地选模型与音频，headless 证据
-status: ready
+status: done
 labels:
   - gap
 parent: null
