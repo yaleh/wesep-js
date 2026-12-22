@@ -1,7 +1,7 @@
 ---
 id: AC-010
 title: Web demo 边界：仅 loopback、超限 413 InputTooLong、错误不伪装成功、无 auth/profile
-status: draft
+status: active
 kind: criterion
 goal: GOAL-005
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -28,4 +28,15 @@ expect: evidence/demo/web-run.json 记录 boundHost=127.0.0.1、oversizeStatus=4
   非空、tempFilesLeft=[]、authRequired=false/profileStored=false。
 origin: docs/PLAN.md §11 与 §5.1：demo 仅本机单用户，不存用户数据、不提供 auth/profile；上传上限取
   metadata maxInputSeconds。
+activatedAt: 2026-12-22T03:36:32.919Z
+statusLog:
+  - at: 2026-12-22T03:36:32.919Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T03:36:32.919Z
 ---
