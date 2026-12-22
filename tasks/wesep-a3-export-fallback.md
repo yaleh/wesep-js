@@ -30,8 +30,8 @@ goal_ac: AC-001
 ## Touches
 
 - `tools/export/export_wesep_onnx.py`
-- `tools/export/fallback.py`
-- `tools/export/export_backbone_check.py`
-- `tools/export/tests/test_fallback.py`
-- `evidence/parity/export-fallback.json`
+- `tools/export/fallback.py` (new)
+- `tools/export/export_backbone_check.py` (new)
+- `tools/export/tests/test_fallback.py` (new)
+- `evidence/parity/export-fallback.json` (new)
 - `tasks/wesep-a3-export-fallback.md`
