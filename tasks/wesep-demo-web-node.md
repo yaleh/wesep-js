@@ -30,13 +30,13 @@ goal_ac: AC-009
 
 ## Touches
 
-- `demo/web/server.mjs`
-- `demo/web/public/index.html`
-- `demo/web/public/app.js`
-- `demo/web/public/style.css`
-- `demo/web/README.md`
-- `test/demo-web.test.ts`
-- `tools/evidence/run-demo-web.mjs`
-- `evidence/demo/web-run.json`
+- `demo/web/server.mjs` (new)
+- `demo/web/public/index.html` (new)
+- `demo/web/public/app.js` (new)
+- `demo/web/public/style.css` (new)
+- `demo/web/README.md` (new)
+- `test/demo-web.test.ts` (new)
+- `tools/evidence/run-demo-web.mjs` (new)
+- `evidence/demo/web-run.json` (new)
 - `package.json`
 - `tasks/wesep-demo-web-node.md`
