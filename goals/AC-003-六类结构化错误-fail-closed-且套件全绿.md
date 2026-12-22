@@ -1,7 +1,7 @@
 ---
 id: AC-003
 title: 六类结构化错误 fail-closed 且套件全绿
-status: draft
+status: active
 kind: criterion
 goal: GOAL-002
 criterion: "node -e 'const
@@ -25,4 +25,15 @@ expect: npm test 全绿且六类错误均有覆盖：任何非法输入/模型/�
 origin: docs/PLAN.md §5 错误分类（ea5e477 扩充为
   ModelIntegrity/UnsupportedModel/InvalidAudio/ReferenceLength/InputTooLong/Inference）与
   §5.1.6 消费方 fail-closed。
+activatedAt: 2026-12-22T02:02:45.749Z
+statusLog:
+  - at: 2026-12-22T02:02:45.749Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T02:02:45.749Z
 ---
