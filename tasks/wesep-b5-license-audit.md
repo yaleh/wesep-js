@@ -15,11 +15,11 @@ extra:
 
 ## AC
 
-- [ ] `python3 tools/export/license_check.py --report docs/LICENSE-AUDIT.md` 退出 0，输出每个组件的许可证与原文路径
-- [ ] `grep -cE 'WeSep|ECAPA|VoxCeleb1' THIRD_PARTY_NOTICES` 输出 `>= 3`，且每项带许可证名
-- [ ] `python3 tools/export/license_check.py --verify` 退出 0：原文 SHA-256 与 `docs/LICENSE-AUDIT.md` 记录一致
-- [ ] `python3 -m pytest tools/export/tests/test_license_check.py -q` 退出 0
-- [ ] `git ls-files | grep -q 'THIRD_PARTY_NOTICES'` 退出 0
+- [x] `python3 tools/export/license_check.py --report docs/LICENSE-AUDIT.md` 退出 0，输出每个组件的许可证与原文路径
+- [x] `grep -cE 'WeSep|ECAPA|VoxCeleb1' THIRD_PARTY_NOTICES` 输出 `>= 3`，且每项带许可证名
+- [x] `python3 tools/export/license_check.py --verify` 退出 0：原文 SHA-256 与 `docs/LICENSE-AUDIT.md` 记录一致
+- [x] `python3 -m pytest tools/export/tests/test_license_check.py -q` 退出 0
+- [x] `git ls-files | grep -q 'THIRD_PARTY_NOTICES'` 退出 0
 
 ## DoD
 
@@ -31,4 +31,20 @@ extra:
 - `docs/LICENSE-AUDIT.md` (new)
 - `tools/export/license_check.py` (new)
 - `tools/export/tests/test_license_check.py` (new)
+- `third_party/licenses/wesep-LICENSE.txt` (new)
+- `third_party/licenses/wespeaker-LICENSE.txt` (new)
+- `third_party/licenses/voxceleb1-checkpoint-modelscope-README.md` (new)
+- `third_party/licenses/voxceleb1-dataset-terms.txt` (new)
 - `tasks/wesep-b5-license-audit.md`
+
+## 验证记录
+
+- 复核日期 2026-12-22；实现提交 `47dc931e17a9e6de1f145f911a0801ede81cc6c8`（worktree `task/wesep-b5-license-audit`）。
+- AC1 `python3 tools/export/license_check.py --report docs/LICENSE-AUDIT.md` → exit 0；输出 3 个 component 的 license 与 original_text 路径（WeSep / ECAPA-TDNN / VoxCeleb1 checkpoint）。
+- AC2 `grep -cE 'WeSep|ECAPA|VoxCeleb1' THIRD_PARTY_NOTICES` → 9（>= 3）；3 个小节各带 `许可证:` 行。
+- AC3 `python3 tools/export/license_check.py --verify` → exit 0，`OK (3 components)`；原文 SHA-256 与 `docs/LICENSE-AUDIT.md` 一致。
+- AC4 `python3 -m pytest tools/export/tests/test_license_check.py -q` → 13 passed。
+- AC5 `git ls-files | grep -q 'THIRD_PARTY_NOTICES'` → exit 0。
+- 发布门 `python3 tools/export/license_check.py --gate` → exit 1 BLOCKED：`voxceleb1-checkpoint` 权重许可原文缺失（数据集卡仅声明 Apache-2.0；上游 VoxCeleb1 为研究/署名条款且 VGG 音频已下架）。B6 保持 todo/needs-human，不带疑发布。
+
+该轴仍暗,理由:本任务只新增独立许可审计脚本、原文快照与文档，未改动 src/ 模块结构或依赖方向，无架构轴可读。
