@@ -1,7 +1,7 @@
 ---
 id: wesep-a3-export-fallback
 title: A3 导出失败分级降级：完整图 → 多图拆分 → 显式前后处理
-status: todo
+status: ready
 labels:
   - gap
 parent: null
