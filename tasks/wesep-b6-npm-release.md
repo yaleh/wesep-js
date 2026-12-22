@@ -58,7 +58,8 @@ depends_on:
 - AC4：新建空目录执行 `npm install --no-audit --no-fund wesep-js@0.1.0` → **exit 0**（added 26 packages），解析入口为 `<install>/node_modules/wesep-js/dist/index.js`；随后对 `test/fixtures/model-pkg` 执行 `loadModelPackage()`（4 个文件哈希校验通过）+ `WeSepExtractor.load()` + `info()` → **exit 0**，`info()` 返回 `{"family":"wesep-bsrnn-ecapa","sourceRevision":"fixture-b1-0001","modelSha256":"e5852d4eda90155a18b46222042bc36f1752daaf881dd06c9cb483535057add5","opset":17,"outputNormalization":"raw","threads":1,"requestedThreads":1,"runtime":{"name":"onnxruntime-node","version":"1.20.1"},"limits":{"referenceMinSeconds":3,"referenceMaxSeconds":10,"maxInputSeconds":60}}`。模型包为仓库测试夹具（权重本不在 npm 包内，符合包契约），加载/校验/`info()` 路径均走真实安装产物。
 - AC5：`git tag -a v0.1.0 d9b05d7` 创建于发布提交；`git rev-parse v0.1.0^{commit}` = `d9b05d7ef10771285a883f3b85eb9c37ca6d5a35`，`git tag -l v0.1.0` 输出 `v0.1.0`。tag 仅存在于本地仓库（未推送到 origin；本轮未执行 push）。
 - 仓库地址绑定：`package.json` 新增 `repository`=`git+https://github.com/yaleh/wesep-js.git`、`homepage`、`bugs`；`git remote -v` 已有 origin `https://github.com/yaleh/wesep-js`。README「发布状态」与 CHANGELOG 更新为 0.1.0 发布形态并写明风险接受依据。
-- 预合并闸：`registry-bare-filename-scan --check --root <wt>` → exit 1，输出 `known-sample supervisor-bus-identity.sh not found by scan (carrier plugin/scripts/quay-deliver.ts ...)`：本仓无 `plugin/scripts/quay-deliver.ts`，属 known-sample carrier 缺失的自检红，非本任务 bare-pin（与上轮一致）。`anti-drift-touches-check --task wesep-b6-npm-release --worktree <wt> --merge-target develop` → `ANTI-DRIFT OK: 6 actual file(s), all within declared Touches`。
+- 预合并闸（第二轮读数）：`registry-bare-filename-scan --check --root <wt>` → exit 1，输出 `known-sample supervisor-bus-identity.sh not found by scan (carrier plugin/scripts/quay-deliver.ts ...)`：本仓无 `plugin/scripts/quay-deliver.ts`，属 known-sample carrier 缺失的自检红，非本任务 bare-pin；`anti-drift-touches-check --task wesep-b6-npm-release --worktree <wt> --merge-target develop` → `ANTI-DRIFT OK: 6 actual file(s), all within declared Touches`。
+- 预合并闸（第三轮复跑）：merge develop（`741b42d`）→ 干净合并，head `79cfbe3`；`registry-bare-filename-scan --check` 仍 exit 1（同上 known-sample carrier 缺失，非本仓 predicate 红）；`--check-delta develop` → exit 3 `NOT-EVALUATED: ... no plugin/scripts universe under <wt>`；`anti-drift-touches-check --merge-target develop` → exit 0 `ANTI-DRIFT OK: 6 actual file(s), all within declared Touches`；合并后 `npm test` → exit 0，98/98 pass。
 
 ## 发布阻塞（原 needs-human，现已解除）
 
@@ -73,4 +74,4 @@ depends_on:
 
 ## Blocker
 
-无。上轮「worker 未落地（AC 未全勾 3/5）」记录已解除：AC 5/5 均已按 registry/tag/干净安装的真实读数验证。
+无。上轮「worker 未落地（AC 未全勾 3/5）」记录已解除：AC 5/5 均已按 registry/tag/干净安装的真实读数验证；`task_check` 返回 `ok:true, acChecked:5/5`。
