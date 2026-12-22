@@ -23,6 +23,15 @@ depends_on:
 5. 若 manifest 提供 Python/sidecar 输出，按 `evidence/parity/parity-criteria.json` 的阈值计算 `maxAbsDiff`/`meanAbsDiff`/SI-SDR 差；未提供则如实记录 `referenceOutputs: "not-provided"`，不得声称与 Python parity；
 6. 原始音频不入仓库：`evidence/` 只提交 JSON 报告与哈希，不复制 wav/npy。
 
+## 已知候选样本（来自我方 A4 证据，待对端确认同一批）
+
+- 样本根：`/data/home/yale/.local/share/wesep-js-parity/consumer-dryrun-v1`
+- 8 条，mixture 8 s / 6.9 s，reference 3 s，16 kHz mono 16-bit；`referenceMode=voice_store_reference`，`cross_recording`。
+- 每条带 `python/<id>.npy`（消费方 sidecar 输出，`output_norm=false`）与 `pythonMetrics`。
+- provenance：`/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1`（runId `same-corpus-v1`，contract SHA `3453…`）。
+- 我方 A4 已在该集上完成 Python vs ONNX dry run：8/8 跨录音，平均 SI-SDRi 16.58 dB（13.17–22.26），sisdrDelta 均值 0，retention/leakage delta ≈0，`orderChanged=false`。
+- 本任务要补的是 CLI 与 Web demo 的端到端（含两者输出逐样本 SHA 相等），不是重复 parity。
+
 ## AC
 
 - [ ] manifest 可读且身份可核对：`node -e 'const fs=require("fs");const p=process.env.WESEP_PEER_SAMPLES;if(!p)throw new Error("CAUSE=peer-samples-not-provided — WESEP_PEER_SAMPLES 未设置");const m=JSON.parse(fs.readFileSync(p,"utf8"));if(!m.samples||!m.samples.length)throw new Error("CAUSE=peer-manifest-empty — manifest 无 samples");if(m.crossRecordingCount<8)throw new Error("CAUSE=peer-cross-recording-lt-8 — 实际 "+m.crossRecordingCount);console.log("peer manifest ok: samples="+m.samples.length+" sha="+m.manifestSha256)'` 退出 0（待外部：需对端 manifest）
