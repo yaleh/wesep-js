@@ -31,13 +31,13 @@ goal_ac: AC-007
 
 ## Touches
 
-- `src/cli.ts`
-- `test/cli.test.ts`
-- `test/fixtures/audio/mixture-1s.wav`
-- `test/fixtures/audio/reference-3s.wav`
-- `tools/evidence/run-cli.mjs`
-- `evidence/cli/extract-run.json`
-- `docs/CLI.md`
+- `src/cli.ts` (new)
+- `test/cli.test.ts` (new)
+- `test/fixtures/audio/mixture-1s.wav` (new)
+- `test/fixtures/audio/reference-3s.wav` (new)
+- `tools/evidence/run-cli.mjs` (new)
+- `evidence/cli/extract-run.json` (new)
+- `docs/CLI.md` (new)
 - `package.json`
 - `README.md`
 - `tasks/wesep-cli-tse.md`
