@@ -19,3 +19,7 @@ meta/*.lock
 
 # node dependencies (installed per worktree by `npm install`; the lockfile IS tracked)
 node_modules/
+
+# release / build staging outputs (NOT source; weights never enter the repo — docs/PLAN.md §3)
+dist/
+release/
