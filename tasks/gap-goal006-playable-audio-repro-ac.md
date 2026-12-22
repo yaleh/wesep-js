@@ -113,7 +113,7 @@ console.log("browser audio ok: frames="+primary.frames+" dur="+(primary.frames/1
 ### 5. 执行载体与边界
 
 - 执行载体：`wesep-demo-web-browser`（todo，`goal_ac: AC-012`）是天然承接方；人裁定 AC-013 后，其 Touches 需增补 `evidence/demo/browser-output.wav` 与 `evidence/demo/browser-output-rerun.wav`，runner `tools/evidence/run-browser-demo.mjs` 需记录 `outputWav/rerunWav/command/exitCode/headless/runs[]` 并跑两次。
-- <!-- dedup-ref --> 关联（非重复）：`wesep-web-runtime`（ready，AC-011）与 `wesep-demo-web-browser`（todo，AC-012）是执行载体，不是 AC/退出条件修订提案；store 中无其它在飞任务提案 GOAL-006 的 AC 变化。
+- <!-- dedup-ref --> 关联（非重复）：`wesep-web-runtime`（ready，AC-011）与 `wesep-demo-web-browser`（todo，AC-012）是执行载体，不是 AC/退出条件修订提案；store 中无其它在飞任务提案 GOAL-006 的 AC 变化。另注：GOAL-005 的在飞兄弟提案 `gap-goal005-demo-e2e-playable-wav-ac` 也拟编 AC-013（不同 goal）；两提案均未应用，最终编号由人类裁定；若它先取用 AC-013，本提案顺延为 AC-014。
 - ⛔ 本任务只提案：不写 goal store、不编辑 `goals/*.md`、不创建 `goals/AC-013-*.md`、不翻转任何 GOAL/AC 状态；由人类裁定后另行执行。
 
 ## AC
@@ -142,4 +142,5 @@ console.log("browser audio ok: frames="+primary.frames+" dur="+(primary.frames/1
 **2026-12-22 — 待人类裁定（提案，不申请执行）**
 
 - 决定事项：是否把拟议的 AC-013 写入 GOAL-006，并授权执行载体 `wesep-demo-web-browser` 扩展 Touches 与证据字段、跑两次浏览器推理。
+- 编号：GOAL-005 的在飞兄弟提案也拟编 AC-013；由人类裁定谁取 AC-013，另一条顺延（本提案顺延为 AC-014）。
 - 未决定前不派发 worker；本任务不改 goal store、不翻转任何 GOAL/AC 状态。
