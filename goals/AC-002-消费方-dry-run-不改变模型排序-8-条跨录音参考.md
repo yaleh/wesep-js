@@ -1,7 +1,7 @@
 ---
 id: AC-002
 title: 消费方 dry run 不改变模型排序（>=8 条跨录音参考）
-status: draft
+status: active
 kind: criterion
 goal: GOAL-001
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -25,4 +25,15 @@ criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
 expect: 消费方 8 条跨录音参考在同一批冻结样本上 dry run，排序不变、SI-SDR 差在阈值内 ⇒ 替换 sidecar 的语义前提成立。
 origin: 消费方 2026-12-22 契约要求 Phase A 增加消费方 dry run；docs/PLAN.md §6 第 6
   步：确认不改变模型排序后才谈替换 Python sidecar。
+activatedAt: 2026-12-22T02:02:45.348Z
+statusLog:
+  - at: 2026-12-22T02:02:45.348Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T02:02:45.348Z
 ---
