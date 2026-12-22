@@ -1,7 +1,7 @@
 ---
 id: AC-001
 title: 冻结样本 parity 达标（预注册阈值 + 参考长度与长输入分桶）
-status: draft
+status: active
 kind: criterion
 goal: GOAL-001
 criterion: "node -e 'const
@@ -37,4 +37,15 @@ expect: ONNX 导出在冻结样本上与 Python 输出波形级一致：ref3s/re
   四个分桶全部在预注册阈值内，且 ONNX 不改变模型排序。
 origin: docs/PLAN.md §6 与消费方 2026-12-22 集成契约（ea5e477）：阈值必须在 Phase A 开始前写入仓库；60 s
   是上限但质量需实测；参考 3–10 s。
+activatedAt: 2026-12-22T02:02:45.031Z
+statusLog:
+  - at: 2026-12-22T02:02:45.031Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T02:02:45.031Z
 ---
