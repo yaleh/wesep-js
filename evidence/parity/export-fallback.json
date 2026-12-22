@@ -1,0 +1,176 @@
+{
+  "attemptedAt": "2026-12-22T03:01:01Z",
+  "checkpointSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
+  "decision": "split",
+  "host": {
+    "onnx": "1.17.0",
+    "onnxruntime": "1.20.1",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "torchaudio": "2.5.1+cpu"
+  },
+  "levels": [
+    {
+      "detail": "probe-1 (raw fbank): UnsupportedOperatorError: Exporting the operator 'aten::fft_rfft' to ONNX opset version 17 is not supported. Please feel free to request support or submit a pull request on PyTorch GitHub: https://github.com/pytorch/pytorch/issues.\nprobe-2 (exportable fbank, upstream BSRNN): SymbolicValueError: STFT does not currently support complex types  [Caused by the value '921 defined in (%921 : Float(*, *, strides=[16512, 1], requires_grad=0, device=cpu) = onnx::Reshape[allowzero=0](%911, %920), scope: __main__.attempt_full_naive.<locals>.NaiveSeparator::/wesep.models.bsrnn.BSRNN::model # /data/home/yale/.local/share/claudecodeui/voice-tse-model-compare/pydeps/torch/functional.py:703:0\n)' (type 'Tensor') in the TorchScript graph. The containing node has kind 'onnx::Reshape'.] \n    (node defined in /data/home/yale/.local/share/claudecodeui/voice-tse-model-compare/pydeps/torch/functional.py(703): stft\n/data/home/yale/.local/share/claudecodeui/voice-tse-model-compare/src/wesep/wesep/models/bsrnn.py(309): forward\n/data/home/yale/.local/share/claudecodeui/voice-tse-model-compare/pydeps/torch/nn/modules/module.py(1726): _slow_forward\n/data/home/yale/.local/share/claudecodeui/voice-tse-model-compare/pydeps/torch/nn/modules/module.py(1747): _call_impl\n/data/home/yale/.local/share/claudecodeui/",
+      "level": "full",
+      "status": "failed",
+      "unsupportedOps": [
+        "aten::fft_rfft",
+        "aten::stft"
+      ]
+    },
+    {
+      "artifacts": {
+        "boundaries": [
+          {
+            "graph": "frontend.onnx",
+            "graphSha256": "c2e1c6dd20d8c452b5650c200c75860b032c0631607bd14e023613909d42597d",
+            "inputShapes": {
+              "mixture": [
+                1,
+                32000
+              ],
+              "reference": [
+                1,
+                64000
+              ]
+            },
+            "maxAbsDiff": 6.008148193359375e-05,
+            "meanAbsDiff": 2.332215217393241e-06,
+            "stage": "frontend",
+            "status": "ok",
+            "thresholds": {
+              "maxAbsDiff": 0.001,
+              "meanAbsDiff": 1e-05
+            }
+          },
+          {
+            "graph": "encoder.onnx",
+            "graphSha256": "1cb8397177b82096e87fe8f9d05f9d5bd30a402597aed795ee0a61e0bf623eb7",
+            "inputShapes": {
+              "mixture": [
+                1,
+                32000
+              ],
+              "reference": [
+                1,
+                64000
+              ]
+            },
+            "maxAbsDiff": 8.549541234970093e-06,
+            "meanAbsDiff": 2.0678587588918163e-06,
+            "stage": "encoder",
+            "status": "ok",
+            "thresholds": {
+              "maxAbsDiff": 0.0001,
+              "meanAbsDiff": 1e-05
+            }
+          },
+          {
+            "graph": "separator.onnx",
+            "graphSha256": "26b66106bb73055ff94cec8e44e984b1d01aedad56a02521ff15cc7b9feb4231",
+            "inputShapes": {
+              "mixture": [
+                1,
+                32000
+              ],
+              "reference": [
+                1,
+                64000
+              ]
+            },
+            "maxAbsDiff": 1.955777406692505e-08,
+            "meanAbsDiff": 2.802763132692121e-09,
+            "stage": "separator",
+            "status": "ok",
+            "thresholds": {
+              "maxAbsDiff": 0.0001,
+              "meanAbsDiff": 1e-06
+            }
+          }
+        ],
+        "criteria": "evidence/parity/graph-parity-criteria.json",
+        "fixture": {
+          "generator": "deterministic pseudo-speech: fixed sinusoid bank (120/240/360/800/1250/2400 Hz) + 3.1 Hz syllabic envelope + seeded 0.01 white noise, peaked to 0.12; mixture and reference use separate seeds",
+          "id": "wesep-split-parity-speechlike@1",
+          "kind": "deterministic-synthetic",
+          "mixtureSeconds": 2.0,
+          "referenceSeconds": 4.0,
+          "sampleRate": 16000,
+          "seed": 20261222
+        },
+        "graphs": [
+          {
+            "bytes": 1784454,
+            "file": "frontend.onnx",
+            "sha256": "c2e1c6dd20d8c452b5650c200c75860b032c0631607bd14e023613909d42597d",
+            "stage": "frontend"
+          },
+          {
+            "bytes": 24892272,
+            "file": "encoder.onnx",
+            "sha256": "1cb8397177b82096e87fe8f9d05f9d5bd30a402597aed795ee0a61e0bf623eb7",
+            "stage": "encoder"
+          },
+          {
+            "bytes": 88325835,
+            "file": "separator.onnx",
+            "sha256": "26b66106bb73055ff94cec8e44e984b1d01aedad56a02521ff15cc7b9feb4231",
+            "stage": "separator"
+          }
+        ],
+        "splitDir": "/tmp/wesep-export-split"
+      },
+      "level": "split",
+      "status": "ok",
+      "unsupportedOps": []
+    },
+    {
+      "detail": "split graph and every boundary passed parity; no further degradation needed",
+      "level": "explicit-prepost",
+      "status": "skipped",
+      "unsupportedOps": []
+    }
+  ],
+  "opset": 17,
+  "schemaVersion": 1,
+  "sidecarConclusion": "\u591a\u56fe\u62c6\u5206\u53ef\u5bfc\u51fa\u4e14\u5404\u56fe\u8fb9\u754c\u901a\u8fc7 parity\uff0c\u91c7\u7528 split \u5bfc\u51fa\uff1bin-graph STFT/ISTFT \u4ecd\u7528\u53ef\u5bfc\u51fa\u7684\u521d\u7b49\u5f20\u91cf\u7b97\u5b50\u5b9e\u73b0\u3002",
+  "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "splitMetadata": {
+    "criteria": "evidence/parity/graph-parity-criteria.json",
+    "fixture": {
+      "generator": "deterministic pseudo-speech: fixed sinusoid bank (120/240/360/800/1250/2400 Hz) + 3.1 Hz syllabic envelope + seeded 0.01 white noise, peaked to 0.12; mixture and reference use separate seeds",
+      "id": "wesep-split-parity-speechlike@1",
+      "kind": "deterministic-synthetic",
+      "mixtureSeconds": 2.0,
+      "referenceSeconds": 4.0,
+      "sampleRate": 16000,
+      "seed": 20261222
+    },
+    "graphs": [
+      {
+        "bytes": 1784454,
+        "file": "frontend.onnx",
+        "sha256": "c2e1c6dd20d8c452b5650c200c75860b032c0631607bd14e023613909d42597d",
+        "stage": "frontend"
+      },
+      {
+        "bytes": 24892272,
+        "file": "encoder.onnx",
+        "sha256": "1cb8397177b82096e87fe8f9d05f9d5bd30a402597aed795ee0a61e0bf623eb7",
+        "stage": "encoder"
+      },
+      {
+        "bytes": 88325835,
+        "file": "separator.onnx",
+        "sha256": "26b66106bb73055ff94cec8e44e984b1d01aedad56a02521ff15cc7b9feb4231",
+        "stage": "separator"
+      }
+    ]
+  },
+  "task": "wesep-a3-export-fallback",
+  "unsupportedOps": [
+    "aten::fft_rfft",
+    "aten::stft"
+  ]
+}

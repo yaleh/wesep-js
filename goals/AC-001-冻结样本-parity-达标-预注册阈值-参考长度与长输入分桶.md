@@ -1,7 +1,7 @@
 ---
 id: AC-001
 title: 冻结样本 parity 达标（预注册阈值 + 参考长度与长输入分桶）
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-001
 criterion: "node -e 'const
@@ -44,6 +44,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T03:02:13.193Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
