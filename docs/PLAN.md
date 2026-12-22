@@ -223,6 +223,38 @@ ASR 文本一致性只作为辅助指标，不能替代波形级比较。
 
 样本集本身涉及真实语音，不入仓库；仓库只保存合成/脱敏 fixture 与生成脚本，私有样本集路径由环境变量注入。
 
+### 6.1 消费方 dry run（A4）
+
+`tools/parity/consumer_dryrun.py` 把 Phase A 第 6 步落成可复跑的工具，报告 schema 为
+`tools/parity/consumer-dryrun.schema.json`：
+
+```bash
+export WESEP_SAMPLES=/path/to/consumer-dryrun-samples   # 私有样本根，不入仓库
+python3 tools/parity/consumer_dryrun.py \
+  --samples "$WESEP_SAMPLES" \
+  --onnx /tmp/wesep-export/model.onnx \
+  --criteria evidence/parity/parity-criteria.json \
+  --out evidence/parity/consumer-dry-run.json
+```
+
+样本根包含 `samples.json` 与它引用的文件（`audio/<id>.mixture.wav`、`reference.wav`、
+`target.npy`、`interferer.npy`，以及 `python/<id>.npy`）。Python 侧**不重新实现**消费方
+sidecar，而是读取其已落盘的输出；ONNX 侧在相同 mixture/reference 上现场执行。两侧都用
+`tools/parity/metrics.py` 的同一套闭式公式计算 SI-SDRi / retention / leakage，因此差值只
+来自模型执行本身。
+
+`referenceSamples` 是实际评估的参考样本数；`crossRecording` 仅当每个样本的
+`referenceMode` 都是跨录音注册（`cross_recording` / `voice_store_reference`）时为 true。
+样本根必须声明 `criteriaSampleSetId`，且与 `--criteria` 的 `sampleSetId` 相等——报告里的
+`sampleSetId` 记录这一预注册绑定，dry run 样本根本身的身份记录在 `dryRunSampleSetId`。
+报告还记录 `host` / `runAt` / `runtimeVersion` / `modelSha256` 与逐样本读数，便于在消费方
+主机按同一命令复跑。
+
+退出码：`0` 全部闸通过；`1` 已算出但为 red（排序改变、SI-SDR 差超阈值、跨录音参考少于 8 条）；
+`2` 输入或身份漂移（样本根未绑定 criteria、ONNX/checkpoint 哈希不符）。red 状态如实入库，
+不把「跑完」当成通过，也不在事后放宽阈值。2026-12-22 的消费方私有冻结样本结果见
+`evidence/parity/consumer-dry-run.json`。
+
 ## 7. 许可
 
 - WeSep 源码与 VoxCeleb1 checkpoint 的许可证需在导出时逐项核实并写入 `THIRD_PARTY_NOTICES`
