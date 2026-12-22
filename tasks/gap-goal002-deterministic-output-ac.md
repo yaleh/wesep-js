@@ -95,12 +95,12 @@ AC-003 与 AC-004 通过——套件全绿且六类错误均有覆盖，info() �
 
 ## AC
 
-- [ ] 任务体逐字引用目标标题第一句与内联退出条件句：`grep -qF '合法模型包确定输出' tasks/gap-goal002-deterministic-output-ac.md && grep -qF '退出条件：AC-003 与 AC-004 通过——套件全绿且六类错误均有覆盖，info() 字段与模型包 metadata 一致或为实测值。' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
-- [ ] `## Proposal` 后首个非空行逐字等于 `GOAL-002 充分性 insufficient：正文缺非空 ## 退出条件 节`：`node -e 'const fs=require("fs");const l=fs.readFileSync("tasks/gap-goal002-deterministic-output-ac.md","utf8").split(/\r?\n/);const i=l.findIndex(x=>/^## Proposal$/.test(x.trim()));const next=l.slice(i+1).find(x=>x.trim().length>0);if(!next||next.trim()!=="GOAL-002 充分性 insufficient：正文缺非空 ## 退出条件 节"){console.error("first-line mismatch:["+(next||"")+"]");process.exit(1)}'` 退出 0。
-- [ ] body 点名两条未被现有 AC 断言的腿，并引用被核对过的 AC 判据事实：`grep -qF '合法模型包确定输出' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'inference session 按 revision 懒加载' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'includes()' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'evidence/runtime/info.json' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
-- [ ] body 给出 AC-006 的完整可跑 criterion 与确定性/懒加载两个读数：`grep -qF 'evidence/runtime/determinism.json' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'CAUSE=determinism-violated' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'CAUSE=session-not-cached' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
-- [ ] body 说明机械必要条件（补 `## 退出条件` 节）并引用短路谓词：`grep -qF 'hasExitConditions' tasks/gap-goal002-deterministic-output-ac.md && grep -qF '## 退出条件' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
-- [ ] body 明示不越权：`grep -qF '不写 goal store' tasks/gap-goal002-deterministic-output-ac.md && grep -qF '不翻任何 GOAL/AC 状态' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
+- [x] 任务体逐字引用目标标题第一句与内联退出条件句：`grep -qF '合法模型包确定输出' tasks/gap-goal002-deterministic-output-ac.md && grep -qF '退出条件：AC-003 与 AC-004 通过——套件全绿且六类错误均有覆盖，info() 字段与模型包 metadata 一致或为实测值。' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
+- [x] `## Proposal` 后首个非空行逐字等于 `GOAL-002 充分性 insufficient：正文缺非空 ## 退出条件 节`：`node -e 'const fs=require("fs");const l=fs.readFileSync("tasks/gap-goal002-deterministic-output-ac.md","utf8").split(/\r?\n/);const i=l.findIndex(x=>/^## Proposal$/.test(x.trim()));const next=l.slice(i+1).find(x=>x.trim().length>0);if(!next||next.trim()!=="GOAL-002 充分性 insufficient：正文缺非空 ## 退出条件 节"){console.error("first-line mismatch:["+(next||"")+"]");process.exit(1)}'` 退出 0。
+- [x] body 点名两条未被现有 AC 断言的腿，并引用被核对过的 AC 判据事实：`grep -qF '合法模型包确定输出' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'inference session 按 revision 懒加载' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'includes()' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'evidence/runtime/info.json' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
+- [x] body 给出 AC-006 的完整可跑 criterion 与确定性/懒加载两个读数：`grep -qF 'evidence/runtime/determinism.json' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'CAUSE=determinism-violated' tasks/gap-goal002-deterministic-output-ac.md && grep -qF 'CAUSE=session-not-cached' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
+- [x] body 说明机械必要条件（补 `## 退出条件` 节）并引用短路谓词：`grep -qF 'hasExitConditions' tasks/gap-goal002-deterministic-output-ac.md && grep -qF '## 退出条件' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
+- [x] body 明示不越权：`grep -qF '不写 goal store' tasks/gap-goal002-deterministic-output-ac.md && grep -qF '不翻任何 GOAL/AC 状态' tasks/gap-goal002-deterministic-output-ac.md` 退出 0。
 
 ## DoD
 
@@ -117,3 +117,14 @@ AC-003 与 AC-004 通过——套件全绿且六类错误均有覆盖，info() �
 ## Needs-Human
 
 **为什么是 needs-human**：这是 AC 集合与 GOAL-002 正文修订的裁定点——须由人决定是否新增 AC-006、补 `## 退出条件` 节，并指定执行载体；执行者不得自裁，也不得自行改 goal 正文。本 agent 未写 goal store、未翻任何 GOAL/AC 状态。
+
+## 裁定记录
+
+2026-12-22，人（本项目用户）在会话中裁定：接受提案 (a) 新增 AC-006，并同时补 `## 退出条件` 节。
+
+已应用：
+- 新建并激活 AC-006（commit d578b14 / 64643c4）：判据实跑为红并带 `CAUSE=determinism-artifact-unreadable`，status=active；
+- GOAL-002 正文改为「背景 / 范围 / 非目标 / 退出条件」四节，范围加入「同一合法模型包与同一输入两次输出确定一致」，退出条件点名 AC-003 / AC-004 / AC-006（commit 768cd57）；
+- 执行载体 `wesep-b2-extractor` 增加 determinism 证据 AC 与 Touches（`tools/evidence/run-determinism.mjs`、`evidence/runtime/determinism.json`，commit 358f56c）。
+
+AC 集合现为 {AC-003, AC-004, AC-006}；未改 AC-003/AC-004 的 title/expect/criterion。
