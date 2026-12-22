@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>WeSep 本地目标说话人提取 demo</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="card">
+      <header>
+        <h1>WeSep 目标说话人提取</h1>
+        <p class="subtitle">
+          本机单用户 demo：上传 <strong>mixture</strong> 与 <strong>reference</strong>（均为 16 kHz mono
+          WAV），服务端用已验证模型提取目标语音并返回可播放的 WAV。不上传、不存储、不联网。
+        </p>
+      </header>
+
+      <section class="model" aria-live="polite">
+        <h2>模型</h2>
+        <dl id="model-info">
+          <dt>状态</dt>
+          <dd id="model-status">读取中…</dd>
+        </dl>
+      </section>
+
+      <form id="extract-form" class="form">
+        <label class="field">
+          <span>Mixture（含噪语音，16 kHz mono WAV）</span>
+          <input id="mixture" name="mixture" type="file" accept=".wav,audio/wav,audio/x-wav" required />
+        </label>
+        <label class="field">
+          <span>Reference（目标说话人参考，16 kHz mono WAV，长度见模型限制）</span>
+          <input id="reference" name="reference" type="file" accept=".wav,audio/wav,audio/x-wav" required />
+        </label>
+        <button id="extract-button" type="submit">Extract</button>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section id="result" class="result" hidden>
+        <h2>提取结果</h2>
+        <audio id="player" controls preload="metadata"></audio>
+        <p>
+          <a id="download" href="#" download="target.wav">下载 target.wav</a>
+        </p>
+        <p id="result-meta" class="meta"></p>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <footer>
+        <p>
+          失败时返回结构化错误（<code>code</code>），不会把原 mixture 当作结果返回，也不会返回
+          <code>audio/wav</code>。
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

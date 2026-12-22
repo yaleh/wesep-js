@@ -17,7 +17,8 @@
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
-    "cli": "node --import tsx src/cli.ts"
+    "cli": "node --import tsx src/cli.ts",
+    "demo:web": "node demo/web/server.mjs"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

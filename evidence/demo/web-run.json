@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "task": "wesep-demo-web-node",
+  "measuredAt": "2026-12-22T04:00:11.072Z",
+  "startedAt": "2026-12-22T04:00:09.798Z",
+  "exitCode": 0,
+  "serverPid": 3269240,
+  "boundHost": "127.0.0.1",
+  "port": 26707,
+  "url": "http://127.0.0.1:26707/",
+  "modelDir": "/tmp/wesep-model-pkg",
+  "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "family": "wesep-bsrnn-ecapa",
+  "opset": 17,
+  "outputNormalization": "raw",
+  "threads": 1,
+  "requestedThreads": 1,
+  "runtime": {
+    "name": "onnxruntime-node",
+    "version": "1.20.1"
+  },
+  "limits": {
+    "referenceMinSeconds": 3,
+    "referenceMaxSeconds": 10,
+    "maxInputSeconds": 60
+  },
+  "mixture": {
+    "path": "test/fixtures/audio/mixture-1s.wav",
+    "sha256": "0d68c44b31f9b1f6ff444b9dc583084ae2c06205e682590d5f38eaf537760d8d",
+    "frames": 16000
+  },
+  "reference": {
+    "path": "test/fixtures/audio/reference-3s.wav",
+    "sha256": "12183b1b4b16e7e9365f594a1f4aa47146ab4e2fcf8ecfa73d54a0747ecf57f9",
+    "frames": 48000
+  },
+  "status": 200,
+  "contentType": "audio/wav",
+  "contentDisposition": "inline; filename=\"target.wav\"",
+  "outputFrames": 16000,
+  "outputSampleRate": 16000,
+  "outputChannels": 1,
+  "outputBytes": 32044,
+  "outputSha256": "2327941ea63887762dc36e2ad5d359d755e68998d426e8a2aec980a2a39b31ae",
+  "oversizeSeconds": 61,
+  "oversizeStatus": 413,
+  "oversizeCode": "INPUT_TOO_LONG",
+  "oversizeContentType": "application/json; charset=utf-8",
+  "errorCase": {
+    "case": "missing-reference-field",
+    "status": 400,
+    "code": "INVALID_AUDIO",
+    "contentType": "application/json; charset=utf-8"
+  },
+  "authProbe": [
+    {
+      "path": "/api/auth",
+      "status": 404,
+      "setCookie": null
+    },
+    {
+      "path": "/api/profile",
+      "status": 404,
+      "setCookie": null
+    },
+    {
+      "path": "/api/login",
+      "status": 404,
+      "setCookie": null
+    },
+    {
+      "path": "/api/session",
+      "status": 404,
+      "setCookie": null
+    }
+  ],
+  "authRequired": false,
+  "profileStored": false,
+  "tempFilesLeft": [],
+  "tempRootRemoved": true,
+  "writeLog": [
+    "<tempRoot>/body-r7rklhmcyv-tiu20wae5hr",
+    "<tempRoot>/body-r7rl3cqks5-itt8q9fm6zb",
+    "<tempRoot>/body-r7rl3qrptj-chpod9psyp8"
+  ],
+  "nodeVersion": "v24.21.0",
+  "command": [
+    "/data/home/yale/.nvm/versions/node/v24.21.0/bin/node",
+    "tools/evidence/run-demo-web.mjs",
+    "--model",
+    "/tmp/wesep-model-pkg",
+    "--mixture",
+    "test/fixtures/audio/mixture-1s.wav",
+    "--reference",
+    "test/fixtures/audio/reference-3s.wav",
+    "--out",
+    "evidence/demo/web-run.json"
+  ],
+  "howToReproduce": [
+    "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
+    "node tools/evidence/run-demo-web.mjs --model \"$WESEP_MODEL_DIR\" \\",
+    "  --mixture test/fixtures/audio/mixture-1s.wav \\",
+    "  --reference test/fixtures/audio/reference-3s.wav --out evidence/demo/web-run.json"
+  ]
+}
