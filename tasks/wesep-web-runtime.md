@@ -1,7 +1,7 @@
 ---
 id: wesep-web-runtime
 title: onnxruntime-web 独立绑定与独立 parity
-status: ready
+status: done
 labels:
   - gap
 parent: null
