@@ -1,7 +1,7 @@
 ---
 id: wesep-a1-export-wrapper
 title: A1 固定 revision 并导出 WeSep 完整 wrapper 至 ONNX（含 60 s 实测）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
