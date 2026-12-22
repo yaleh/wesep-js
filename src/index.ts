@@ -1,0 +1,28 @@
+/**
+ * Public API (docs/PLAN.md §5).
+ *
+ * Error taxonomy — six classes, mutually exclusive, discriminated by `code`:
+ *   ModelIntegrityError, UnsupportedModelError, InvalidAudioError,
+ *   ReferenceLengthError, InputTooLongError, InferenceError
+ */
+
+export {
+  ModelIntegrityError,
+  UnsupportedModelError,
+  InvalidAudioError,
+  ReferenceLengthError,
+  InputTooLongError,
+  InferenceError,
+} from './errors.ts';
+export type { WeSepErrorCode, WeSepErrorOptions } from './errors.ts';
+
+export { WESEP_SAMPLE_RATE, WESEP_CHANNELS, validateAudio, durationSeconds } from './audio.ts';
+export type { ValidateAudioOptions } from './audio.ts';
+
+export { loadModelPackage, sha256Hex, SUPPORTED_MODEL_FAMILIES } from './model.ts';
+export type { ModelMetadata, ModelPackage, SupportedModelFamily } from './model.ts';
+
+export { WeSepExtractor } from './extractor.ts';
+export type { LoadOptions, ExtractOptions, ExtractResult, ExtractorInfo } from './extractor.ts';
+
+export type { Runtime, RuntimeInput, RuntimeOutput } from './runtime/types.ts';

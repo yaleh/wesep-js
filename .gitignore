@@ -16,3 +16,6 @@ goals/*.lock
 adr/*.lock
 docs-managed/*.lock
 meta/*.lock
+
+# node dependencies (installed per worktree by `npm install`; the lockfile IS tracked)
+node_modules/
