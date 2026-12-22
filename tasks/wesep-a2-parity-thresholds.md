@@ -20,7 +20,7 @@ goal_ac: AC-001
 
 - [ ] `python3 tools/parity/parity.py --samples "$WESEP_SAMPLES" --onnx /tmp/wesep-export/model.onnx --criteria evidence/parity/parity-criteria.json --out evidence/parity/parity-report.json` 退出 0
 - [ ] 报告中 `ref3s`/`ref5s`/`ref10s`/`inputLong` 四个分桶 `count > 0`，且 `inputLong` 记录长度直方图与最大输入秒数
-- [ ] `git merge-base --is-ancestor "$(node -e 'console.log(require(\"./evidence/parity/parity-criteria.json\").commit)')" "$(node -e 'console.log(require(\"./evidence/parity/parity-report.json\").commit)')"` 退出 0（先注册阈值后出结果）
+- [ ] `git merge-base --is-ancestor "$(node -e 'console.log(require("./evidence/parity/parity-criteria.json").commit)')" "$(node -e 'console.log(require("./evidence/parity/parity-report.json").commit)')"` 退出 0（先注册阈值后出结果）
 - [ ] 报告 `sampleSetId` 与 `checkpointSha256` 与 criteria 逐字相等
 - [ ] `python3 -m pytest tools/parity/tests -q` 退出 0
 
