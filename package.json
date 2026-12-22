@@ -1,22 +1,38 @@
 {
   "name": "wesep-js",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
   "description": "TypeScript runtime library for WeSep target speaker extraction (library-first)",
+  "keywords": [
+    "wesep",
+    "target-speaker-extraction",
+    "speech-separation",
+    "onnxruntime",
+    "typescript"
+  ],
   "type": "module",
-  "main": "./src/index.ts",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
   },
   "engines": {
     "node": ">=22"
   },
   "scripts": {
+    "build": "rm -rf dist && npm run build:js && npm run build:types",
+    "build:js": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/index.js --external:onnxruntime-node",
+    "build:types": "tsc src/index.ts --declaration --emitDeclarationOnly --outDir dist --rootDir src --module nodenext --moduleResolution nodenext --target es2022 --lib es2022 --strict --noUncheckedIndexedAccess --noImplicitOverride --exactOptionalPropertyTypes --verbatimModuleSyntax --skipLibCheck --types node --allowImportingTsExtensions --rewriteRelativeImportExtensions && find dist -name '*.d.ts' -exec sed -i -E \"s/\\\\.ts'/\\\\.js'/g\" {} +",
+    "prepack": "npm run build",
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
     "tsx": "4.23.16",
     "typescript": "5.9.3"
   },
