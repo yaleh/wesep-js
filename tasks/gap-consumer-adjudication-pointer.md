@@ -8,6 +8,7 @@ parent: null
 children: []
 extra:
   schema: execution
+goal_ac: AC-005
 ---
 ## Proposal
 
@@ -30,7 +31,7 @@ Touches 范围只有本库的指针文件与本任务自身文件；不需要另
 
 ## AC
 
-- [ ] `evidence/consumer/consumer-integration.json` 已写入本库并被 git 跟踪，可被 `JSON.parse` 读取，且 `taskId` 匹配 `/^[A-Za-z0-9][A-Za-z0-9._-]*$/`、`consumerRoot` 是非空字符串路径、`evidence` 是非空数组（机械：`node -e 'const p=JSON.parse(require("node:fs").readFileSync("evidence/consumer/consumer-integration.json","utf8"));…'` 逐字段断言并取 exit code）。
+- [ ] `evidence/consumer/consumer-integration.json` 已写入本库并被 git 跟踪，可被 `JSON.parse` 读取，且 `taskId` 匹配 `/^[A-Za-z0-9][A-Za-z0-9._-]*$/`、`consumerRoot` 是非空字符串、`evidence` 是非空数组（机械：`node -e 'const fs=require("node:fs");const p=JSON.parse(fs.readFileSync("evidence/consumer/consumer-integration.json","utf8"));const ok=/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(String(p.taskId||""))&&typeof p.consumerRoot==="string"&&p.consumerRoot.length>0&&Array.isArray(p.evidence)&&p.evidence.length>0;if(!ok)process.exit(1);console.log("pointer ok: "+p.taskId)'` 取 exit code）。
 - [ ] 指针的 `taskId` 是消费方自己登记并裁定的接入任务（非研究/评估类 gap 任务），其文件 `<consumerRoot>/<tasksDir>/<taskId>.md` 现读 `status: done`；本库从未创建或编辑该文件（机械：对端文件 `grep -m1 '^status:'` 得 done，且 `git -C /data/home/yale/work/claudecodeui status --porcelain` 不含该路径）。该对端裁定只能由消费方写入（待外部）
 - [ ] `evidence` 中每项在磁盘上存在、`test -s` 为真，且 body 记录了每项的来源（消费方哪个接入任务的哪次运行），不是本库自己写的计划或转述（机械：循环 `test -s` 全通过并逐项比对 body 记录）。该运行证据只能由消费方产生（待外部）
 - [ ] AC-005 判据在本库根目录实跑 exit 0，stdout 为 `consumer ok: task=<taskId> status=done evidence=<n>`，且 `<taskId>` 与指针文件一致（机械：执行 `goals/AC-005-*.md` 的 `criterion` 命令并捕获退出码与 stdout）。
@@ -42,3 +43,8 @@ Touches 范围只有本库的指针文件与本任务自身文件；不需要另
 - [ ] 对端隔离：`git -C /data/home/yale/work/claudecodeui status --porcelain` 中不出现被引用的接入任务文件，证明本库只读取、未代替对端登记或改写裁定。
 - [ ] 证据可溯源：body 对每条 `evidence` 写明其生产任务与运行时间来源，读的人能据此回到消费方记录复核，而不是只看到本库的断言。
 - [ ] 外部未就绪分支同样落地：任务终态为 `status: needs-human`，body 列明缺失的对外事项与原文依据，且未勾选任何落地项、未宣称 GOAL-003 或 AC-005 已达成。
+
+## Touches
+
+- evidence/consumer/consumer-integration.json
+- tasks/gap-consumer-adjudication-pointer.md
