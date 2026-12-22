@@ -1,7 +1,7 @@
 ---
 id: gap-cli-six-error-codes-fail-closed
 title: CLI 六类错误 code 逐类覆盖：非零退出、失败不写 --out，test/cli.test.ts 覆盖六类 code
-status: todo
+status: ready
 labels:
   - gap
 parent: null
