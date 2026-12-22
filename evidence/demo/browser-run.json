@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "task": "wesep-demo-web-browser",
-  "measuredAt": "2026-12-22T04:51:33.794Z",
-  "startedAt": "2026-12-22T04:51:28.717Z",
-  "durationMs": 5077,
+  "measuredAt": "2026-12-22T04:53:13.890Z",
+  "startedAt": "2026-12-22T04:53:09.062Z",
+  "durationMs": 4828,
   "exitCode": 0,
   "pageLoaded": true,
   "modelSource": "user-file",
@@ -40,12 +40,12 @@
   "outputSampleRate": 16000,
   "outputChannels": 1,
   "outputDurationSeconds": 1,
-  "elapsedMs": 4331,
+  "elapsedMs": 4084,
   "sessionsCreated": 1,
   "playback": {
     "played": true,
     "paused": false,
-    "currentTime": 0.309901,
+    "currentTime": 0.306683,
     "duration": 1,
     "readyState": 4,
     "error": null
@@ -69,7 +69,7 @@
   ],
   "externalRequests": [],
   "screenshot": "evidence/demo/browser-demo.png",
-  "screenshotBytes": 169260,
+  "screenshotBytes": 169579,
   "pageErrors": [],
   "command": "node tools/evidence/run-browser-demo.mjs --model \"$WESEP_MODEL_DIR\" --out evidence/demo/browser-run.json --screenshot evidence/demo/browser-demo.png",
   "howToReproduce": [
