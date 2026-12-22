@@ -1,11 +1,17 @@
 ---
 id: GOAL-005
 title: wesep-js 自带本地 Node Web demo：上传 mixture+reference，浏览器播放目标音频
-status: active
+status: achieved
 kind: goal
 origin: 2026-12-22 人裁定：本项目自己应提供 TSE web demo；选择先 Node
   本地服务（复用已验证运行时）。docs/PLAN.md §3 目标 7、§8 Phase E、§11。
 activatedAt: 2026-12-22T03:36:26.270Z
+statusLog:
+  - at: 2026-12-22T06:01:37.872Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: all ACs achieved + sufficiency covered"
 ---
 ## 背景
 
