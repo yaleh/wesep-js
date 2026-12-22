@@ -1,0 +1,50 @@
+# THIRD PARTY NOTICES
+
+本仓库（`wesep-js`）的 npm 包只包含加载与校验代码，**不包含模型权重**
+（`*.onnx`、`*.pt`、`*.bin`、`*.safetensors`）。模型权重由消费方按自己的
+安装流程单独取得。以下组件与模型资产用于导出/验证链，其许可逐项核实如下。
+完整审计记录（版本、原文 URL、原文 SHA-256、复核日期、发布门）见
+[`docs/LICENSE-AUDIT.md`](docs/LICENSE-AUDIT.md)，原文快照见
+`third_party/licenses/`。
+
+## 1. WeSep — Apache License 2.0
+
+- 组件: WeSep（target speaker extraction toolkit）
+- 版本: `wesep_2024` @ `4c899c49c300a83f9cfd0d06a4acde7894abae0c`
+- 许可证: Apache License 2.0
+- 原文: https://raw.githubusercontent.com/wenet-e2e/wesep/f628dfb5cc7b3839bb0e7502fde51d23d9d2dd25/LICENSE
+- 原文快照: `third_party/licenses/wesep-LICENSE.txt`
+- 原文 SHA-256: `b43ecd386de1bca9ecc2c6a565ade5271d6fb4498669687875696bc37c119d05`
+- 备注: 固定 revision 的树内无 LICENSE 文件；原文取自同一仓库默认分支 `master`。npm 包不包含 WeSep 源码或权重。
+
+## 2. ECAPA-TDNN speaker encoder (WeSpeaker) — Apache License 2.0
+
+- 组件: ECAPA-TDNN speaker encoder（WeSpeaker）
+- 版本: `wenet-e2e/wespeaker` @ `58071902625ae6b072befda2932a38e9b38d5f26`
+- 许可证: Apache License 2.0
+- 原文: https://raw.githubusercontent.com/wenet-e2e/wespeaker/58071902625ae6b072befda2932a38e9b38d5f26/LICENSE
+- 原文快照: `third_party/licenses/wespeaker-LICENSE.txt`
+- 原文 SHA-256: `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`
+- 备注: `wespeaker/models/ecapa_tdnn.py` 文件头亦声明 Apache-2.0；实现注明 adapted from `lawlict/ECAPA-TDNN`（后者无 LICENSE 文件）。预训练 `voxceleb_ECAPA512` 权重跟随 VoxCeleb 数据集许可，见第 3 项。
+
+## 3. VoxCeleb1 checkpoint (WeSep bsrnn_ecapa_vox1) — 许可证未确认（VoxCeleb dataset terms: CC BY 4.0 / metadata CC BY-SA 4.0）
+
+- 组件: VoxCeleb1 checkpoint（WeSep BSRNN + ECAPA）
+- 版本: `bsrnn_ecapa_vox1.tar.gz`（ModelScope dataset revision `b77ec86561b647a08717d4c27c9e0c971d694252`）；`avg_model.pt` SHA-256 `3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5`；`config.yaml` SHA-256 `3bd99d6029a837f9db4a6e57e2cd7bf2f9af226dc3be95ae9862d34af628530d`
+- 许可证: **未确认**。发布方仅在 ModelScope 数据集卡 frontmatter 声明 `Apache License 2.0`，数据集与 checkpoint 归档内均无 LICENSE 原文；上游 VoxCeleb1 条款为 KAIST 镜像的研究用途 CC BY 4.0，以及 VGG 官方页的 metadata CC BY-SA 4.0（音频已下架）。权重再分发许可未获原文授予。
+- 原文:
+  - https://www.modelscope.cn/datasets/wenet/wesep_pretrained_models/resolve/master/README.md
+  - https://www.robots.ox.ac.uk/~vgg/data/voxceleb/vox1.html
+  - https://mm.kaist.ac.kr/datasets/voxceleb/
+- 原文快照: `third_party/licenses/voxceleb1-checkpoint-modelscope-README.md`、`third_party/licenses/voxceleb1-dataset-terms.txt`
+- 原文 SHA-256: `adfb9524d65461f7a45006310fbb525034303859b020f8c9a6b7746239b8161f`、`fd0cb482fa26fb5216278cc508bb91c60db3f9e083c3ee1c64b7114c7013f553`
+- 阻塞: 权重再分发许可需人/法务裁定；在裁定前 B6 保持 `todo`/`needs-human`，不得带疑发布。npm 包本身不含权重。
+
+---
+
+复核命令：
+
+```sh
+python3 tools/export/license_check.py --verify
+python3 tools/export/license_check.py --gate
+```

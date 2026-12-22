@@ -1,0 +1,47 @@
+VoxCeleb1 dataset license / terms -- verbatim snapshot
+Fetched: 2026-12-22 (UTC)
+
+This file is a snapshot of the license/terms text published by the two upstream
+sources below. Lines beginning with "SOURCE" and "NOTE" are provenance markers
+added by this audit; the quoted license text itself is reproduced verbatim.
+
+SOURCE A: Visual Geometry Group (University of Oxford), VoxCeleb1 page
+URL:      https://www.robots.ox.ac.uk/~vgg/data/voxceleb/vox1.html
+Section:  Downloads / Terms and Conditions
+
+The VoxCeleb dataset consists of Youtube URLs with timestamps for
+utterances. For privacy issues with the dataset, please refer to
+our Dataset Privacy Notice.
+(Privacy notice URL: https://www.robots.ox.ac.uk/~vgg/terms/url-lists-privacy-notice.html)
+
+The provided VoxCeleb metadata is licensed under a Creative Commons
+Attribution-ShareAlike 4.0 International License.
+(License URL: http://creativecommons.org/licenses/by-sa/4.0/)
+
+The URLs and timestamps for the VoxCeleb dataset are no longer
+available from this website.
+
+The audio files for the VoxCeleb dataset are no longer available
+from this website.
+
+The identifying metadata files for the VoxCeleb dataset are no
+longer available from this website.
+
+SOURCE B: KAIST VoxCeleb page (the page cited by WeSpeaker docs/pretrained.md
+for its model-license policy)
+URL:      https://mm.kaist.ac.kr/datasets/voxceleb/
+Section:  License
+
+The VoxCeleb dataset is available to download for research purposes under
+a Creative Commons Attribution 4.0 International License. The copyright
+remains with the original owners of the video. A complete version of the
+license can be found here.
+(License URL: https://creativecommons.org/licenses/by/4.0/)
+
+NOTE: Neither source grants a license for model checkpoints or weights trained
+on VoxCeleb1. SOURCE A states that the audio files are no longer available and
+licenses only the metadata (CC BY-SA 4.0). SOURCE B licenses the dataset for
+research purposes under CC BY 4.0. The two statements are not identical; this
+discrepancy is recorded as an open issue in docs/LICENSE-AUDIT.md. The WeSep
+checkpoint archive bsrnn_ecapa_vox1.tar.gz contains only avg_model.pt and
+config.yaml and no LICENSE file.
