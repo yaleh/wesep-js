@@ -1,0 +1,23 @@
+# Build-time dependencies for the WeSep ONNX export toolchain.
+#
+# This is NOT a runtime dependency of the npm package: the library itself only
+# needs onnxruntime-node.  These pins fix the environment in which the model
+# wrapper was exported and measured.
+#
+# CPU torch wheels come from the PyTorch CPU index, e.g.:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchaudio==2.5.1
+#
+# The upstream WeSep source is imported, not installed from PyPI.  Put its repo
+# root on PYTHONPATH (or pass --source-dir) together with the sibling wespeaker
+# checkout, e.g.:
+#   export WESEP_SRC=/path/to/wesep
+#   export PYTHONPATH=$WESEP_SRC:$WESEP_SRC/../wespeaker:$PYTHONPATH
+
+torch==2.5.1
+torchaudio==2.5.1
+numpy==2.5.5
+PyYAML==6.0.2
+onnx==1.17.0
+onnxruntime==1.20.1
+jsonschema==4.23.0
+pytest==8.3.4

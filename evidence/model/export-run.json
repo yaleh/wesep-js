@@ -1,0 +1,53 @@
+{
+  "cases": [
+    {
+      "inferenceSeconds": 13.496,
+      "outputMaxAbs": 0.029411552473902702,
+      "outputRms": 0.005491275996689276,
+      "outputSamples": 320000,
+      "peakRssBytes": 1434435584,
+      "problems": [],
+      "seconds": 20.0,
+      "sessionInitSeconds": 0.456,
+      "status": "ok"
+    },
+    {
+      "inferenceSeconds": 41.475,
+      "outputMaxAbs": 0.04203706979751587,
+      "outputRms": 0.008393720248379866,
+      "outputSamples": 960000,
+      "peakRssBytes": 4230856704,
+      "problems": [],
+      "seconds": 60.0,
+      "sessionInitSeconds": 0.451,
+      "status": "ok"
+    }
+  ],
+  "checkpointSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
+  "degraded": false,
+  "host": {
+    "device": "cpu",
+    "numpy": "2.5.5",
+    "onnxruntime": "1.20.1",
+    "peakRssSource": "resource.getrusage(RUSAGE_SELF).ru_maxrss (process high-water)",
+    "python": "3.12.3",
+    "threads": 1
+  },
+  "howToReproduce": [
+    "python3 tools/export/export_wesep_onnx.py --checkpoint \"$WESEP_CHECKPOINT\" --out /tmp/wesep-export",
+    "python3 tools/export/check_max_input.py --onnx /tmp/wesep-export/model.onnx --seconds 60",
+    "python3 tools/export/check_max_input.py --onnx /tmp/wesep-export/model.onnx --seconds 20"
+  ],
+  "measurementStatus": "measured",
+  "note": "Latency/RSS are measured on synthetic 16 kHz input with a 5 s reference, CPUExecutionProvider; peak RSS is the whole process high-water mark for that single-case invocation.",
+  "onnx": {
+    "bytes": 115077333,
+    "path": "/tmp/wesep-export/model.onnx",
+    "sha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712"
+  },
+  "schemaVersion": 1,
+  "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "supportedSeconds": 60.0,
+  "targetMaxInputSeconds": 60,
+  "task": "wesep-a1-export-wrapper"
+}

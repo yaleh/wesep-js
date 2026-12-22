@@ -1,0 +1,78 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/wesep/wesep-js/tools/export/metadata.schema.json",
+  "title": "wesep-js ONNX model package metadata",
+  "description": "Identity and contract of an exported WeSep BSRNN+ECAPA ONNX wrapper. Hashes are the only accepted identity; maxInputSeconds is the measured supported mixture length, never a hard-written contract value.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "schemaVersion",
+    "family",
+    "sourceRevision",
+    "checkpointSha256",
+    "onnxSha256",
+    "opset",
+    "sampleRate",
+    "channels",
+    "referenceRequired",
+    "referenceMinSeconds",
+    "referenceMaxSeconds",
+    "targetMaxInputSeconds",
+    "maxInputSeconds",
+    "supportedSeconds",
+    "degraded",
+    "measurementStatus",
+    "outputNormalization",
+    "inputNames",
+    "outputName",
+    "dynamicAxes"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "family": { "const": "wesep-bsrnn-ecapa" },
+    "sourceRevision": { "type": "string", "minLength": 1 },
+    "checkpointSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "onnxSha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "checkpointBytes": { "type": "integer", "minimum": 0 },
+    "onnxBytes": { "type": "integer", "minimum": 0 },
+    "opset": { "type": "integer", "minimum": 1 },
+    "sampleRate": { "const": 16000 },
+    "channels": { "const": 1 },
+    "referenceRequired": { "type": "boolean" },
+    "referenceMinSeconds": { "type": "number", "minimum": 0 },
+    "referenceMaxSeconds": { "type": "number", "minimum": 0 },
+    "targetMaxInputSeconds": { "type": "integer", "minimum": 1 },
+    "maxInputSeconds": { "type": "integer", "minimum": 1 },
+    "supportedSeconds": { "type": ["integer", "null"], "minimum": 1 },
+    "degraded": { "type": "boolean" },
+    "measurementStatus": {
+      "enum": ["unmeasured", "measured", "measured-unsupported"]
+    },
+    "outputNormalization": { "enum": ["raw", "peak"] },
+    "inputNames": {
+      "type": "object",
+      "required": ["mixture", "reference"],
+      "additionalProperties": false,
+      "properties": {
+        "mixture": { "type": "string", "minLength": 1 },
+        "reference": { "type": "string", "minLength": 1 }
+      }
+    },
+    "outputName": { "type": "string", "minLength": 1 },
+    "inputShapes": { "type": "object" },
+    "outputShapes": { "type": "object" },
+    "dynamicAxes": {
+      "type": "object",
+      "description": "Per tensor name, the axes whose length is symbolic: {name: {axis: dim_param}}.",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "string" }
+      }
+    },
+    "outputLengthRule": { "type": "string" },
+    "exportMode": { "enum": ["full", "split"] },
+    "runtime": { "type": "object" },
+    "notes": { "type": "string" },
+    "lastMeasurement": { "type": "object" }
+  }
+}
