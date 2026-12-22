@@ -32,8 +32,8 @@ goal_ac: AC-003
 
 - `src/model.ts`
 - `src/errors.ts`
-- `test/model.test.ts`
-- `test/fixtures/model-pkg/metadata.json`
-- `test/fixtures/model-pkg/sha256sums`
-- `test/fixtures/model-pkg/README.md`
+- `test/model.test.ts` (new)
+- `test/fixtures/model-pkg/metadata.json` (new)
+- `test/fixtures/model-pkg/sha256sums` (new)
+- `test/fixtures/model-pkg/README.md` (new)
 - `tasks/wesep-b1-model-package.md`
