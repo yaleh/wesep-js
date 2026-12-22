@@ -1,7 +1,7 @@
 ---
 id: AC-011
 title: onnxruntime-web 绑定在冻结样本上与 Node 输出 parity（排序不变）
-status: draft
+status: active
 kind: criterion
 goal: GOAL-006
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -25,4 +25,15 @@ criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
 expect: evidence/demo/browser-parity.json 记录 runtime=onnxruntime-web、与同一
   criteria 的 sampleSetId 一致、maxAbsDiff/sisdrDelta 在阈值内、orderChanged=false。
 origin: docs/PLAN.md Phase C/F 与 §6：浏览器是独立绑定，必须独立 parity，不能沿用 Node 结论。
+activatedAt: 2026-12-22T03:36:33.248Z
+statusLog:
+  - at: 2026-12-22T03:36:33.248Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T03:36:33.247Z
 ---
