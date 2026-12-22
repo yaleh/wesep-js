@@ -1,7 +1,7 @@
 ---
 id: AC-013
 title: CLI 可脚本化：info/extract 的 --json stdout 机器可读，--threads 实测报告
-status: draft
+status: active
 kind: criterion
 goal: GOAL-004
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -43,4 +43,15 @@ expect: info/extract 的 --json stdout 均可 JSON.parse；info 含
   measuredThreads（1..N）及两次 exitCode=0。
 origin: 2026-12-22 人裁定接受 gap-goal004-cli-scriptability-ac 提案；CLI 已实现
   --json/--threads，缺的是判据与证据。
+activatedAt: 2026-12-22T05:20:00.338Z
+statusLog:
+  - at: 2026-12-22T05:20:00.338Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T05:20:00.338Z
 ---
