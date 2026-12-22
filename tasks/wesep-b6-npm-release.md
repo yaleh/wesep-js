@@ -1,7 +1,7 @@
 ---
 id: wesep-b6-npm-release
 title: B6 发布 wesep-js 0.1.0（不含权重，G1 达标后）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
