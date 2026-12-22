@@ -27,8 +27,8 @@ extra:
 
 ## Touches
 
-- `THIRD_PARTY_NOTICES`
-- `docs/LICENSE-AUDIT.md`
-- `tools/export/license_check.py`
-- `tools/export/tests/test_license_check.py`
+- `THIRD_PARTY_NOTICES` (new)
+- `docs/LICENSE-AUDIT.md` (new)
+- `tools/export/license_check.py` (new)
+- `tools/export/tests/test_license_check.py` (new)
 - `tasks/wesep-b5-license-audit.md`
