@@ -8,7 +8,19 @@ TypeScript/JavaScript 运行时库，用于 **WeSep** 目标说话人提取（ta
 - 上游：https://github.com/wenet-e2e/wesep（Python / PyTorch）
 - 运行环境：Node.js >= 22（包内提供预构建 ESM 与类型定义）
 
-设计方案见 [docs/PLAN.md](docs/PLAN.md)。
+设计方案见 [docs/PLAN.md](docs/PLAN.md)。模型权重与发布材料不在本仓库：见 [MODEL_ASSETS.md](MODEL_ASSETS.md)。
+
+## CLI
+
+仓库自带 `info` / `extract` 命令行（16 kHz mono WAV 输入输出，失败按稳定 `code` 非零退出且不写输出文件）：
+
+```bash
+npm run cli -- info    --model "$WESEP_MODEL_DIR" --json
+npm run cli -- extract --model "$WESEP_MODEL_DIR" \
+  --mixture mixture.wav --reference reference.wav --out out.wav --json
+```
+
+用法、六类错误码与可复跑证据见 [docs/CLI.md](docs/CLI.md)。
 
 ## 安装
 
@@ -35,10 +47,16 @@ const { audio, sampleRate } = await extractor.extract({ mixture, reference });
 
 ## 发布状态
 
-`0.1.0` 目前**尚未发布到 npm**。发布前仍有两项需要人处理：
+`0.1.0` 发布到 npm：`npm install wesep-js@0.1.0`。安装后从包入口 `loadModelPackage()` +
+`WeSepExtractor` 加载模型并调用 `info()`。
 
-- 许可裁定：`voxceleb1-checkpoint` 权重再分发许可未确认（见 `docs/LICENSE-AUDIT.md` 的发布门），按任务 DoD 阻止发布；
-- 发布授权与仓库地址：对外发布需人授权；本仓库尚未配置公开 `git remote`，`package.json` 的 `repository` 字段待仓库地址确定后补充。
+- 许可发布门：`voxceleb1-checkpoint` 组件的再分发许可原文仍未从发布方取得，
+  `docs/LICENSE-AUDIT.md` 保留该组件 `unconfirmed` 的审计事实；项目所有者以书面风险接受
+  （`evidence/license-signoff.json`，2026-12-22，签核人 Yale Huang）批准 npm 运行时包与
+  该模型权重的公开发布，`python3 tools/export/license_check.py --gate` 在该记录有效时通过。
+- 仓库地址：<https://github.com/yaleh/wesep-js>（`package.json` 的
+  `repository` / `homepage` / `bugs` 均已绑定）。
+- 模型权重不在 npm 包内：见 [MODEL_ASSETS.md](MODEL_ASSETS.md)。
 
 npm 包本身只含加载与校验代码、README/CHANGELOG 与 `THIRD_PARTY_NOTICES`，不含任何模型权重。
 

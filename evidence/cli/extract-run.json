@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "task": "wesep-cli-tse",
+  "measuredAt": "2026-12-22T03:51:25.749Z",
+  "exitCode": 0,
+  "modelDir": "/tmp/wesep-model-pkg",
+  "modelPath": "/tmp/wesep-model-pkg/model.onnx",
+  "family": "wesep-bsrnn-ecapa",
+  "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "opset": 17,
+  "threads": 1,
+  "requestedThreads": 1,
+  "runtimeName": "onnxruntime-node",
+  "runtimeVersion": "1.20.1",
+  "mixture": {
+    "path": "test/fixtures/audio/mixture-1s.wav",
+    "sha256": "0d68c44b31f9b1f6ff444b9dc583084ae2c06205e682590d5f38eaf537760d8d"
+  },
+  "reference": {
+    "path": "test/fixtures/audio/reference-3s.wav",
+    "sha256": "12183b1b4b16e7e9365f594a1f4aa47146ab4e2fcf8ecfa73d54a0747ecf57f9"
+  },
+  "outputPath": "/tmp/wesep-cli-out.wav",
+  "outputSha256": "2327941ea63887762dc36e2ad5d359d755e68998d426e8a2aec980a2a39b31ae",
+  "outputFrames": 16000,
+  "sampleRate": 16000,
+  "channels": 1,
+  "audioFormat": "pcm16",
+  "durationSeconds": 1,
+  "cliExitCode": 0,
+  "cliWallMs": 1393.668,
+  "timings": {
+    "modelLoadMs": 138.786,
+    "decodeMs": 1.748,
+    "inferenceMs": 1131.033,
+    "writeMs": 4.164,
+    "totalMs": 1275.73,
+    "cliWallMs": 1393.668
+  },
+  "nodeVersion": "v24.21.0",
+  "command": [
+    "node",
+    "--import",
+    "tsx",
+    "src/cli.ts",
+    "extract",
+    "--model",
+    "/tmp/wesep-model-pkg",
+    "--mixture",
+    "test/fixtures/audio/mixture-1s.wav",
+    "--reference",
+    "test/fixtures/audio/reference-3s.wav",
+    "--out",
+    "/tmp/wesep-cli-out.wav",
+    "--threads",
+    "1",
+    "--json"
+  ],
+  "howToReproduce": [
+    "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
+    "node tools/evidence/run-cli.mjs --model \"$WESEP_MODEL_DIR\" \\",
+    "  --mixture test/fixtures/audio/mixture-1s.wav \\",
+    "  --reference test/fixtures/audio/reference-3s.wav --out /tmp/wesep-cli-out.wav"
+  ]
+}

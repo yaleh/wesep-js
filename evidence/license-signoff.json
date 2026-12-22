@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "signer": "Yale Huang",
+  "signedAt": "2026-12-22T06:50:10Z",
+  "scope": "npm runtime package code and public Hugging Face model package weights for wesep-bsrnn-ecapa-onnx v1.0.0",
+  "decision": "approved",
+  "licenseText": "Weights: VoxCeleb1 CC BY 4.0 attribution; conversion and release materials: Apache-2.0. The exact redistribution license for this checkpoint remains unconfirmed; the project owner explicitly accepts that residual risk for public release. This is an owner risk-acceptance decision, not a legal opinion and not evidence that the VoxCeleb1 component is confirmed.",
+  "auditCommit": "aca2e024f165b3b06a0b76b2aebd50054533a7de",
+  "auditFile": "docs/LICENSE-AUDIT.md",
+  "auditSha256": "4b8ec3b44d2167df25095088e6a97626cefdbb01ad222978602db95b63e05587",
+  "residualRisksAccepted": true,
+  "residualRisks": [
+    "The exact redistribution license for the VoxCeleb1 checkpoint is unconfirmed; upstream terms have conflicting or research-only statements and the original audio is no longer available from the VGG page.",
+    "The public wesep-js repository history contains personal voice sample identifiers and private local paths; the project owner explicitly accepts that exposure."
+  ],
+  "voxCelebStatus": "unconfirmed",
+  "humanSignoffNote": "Recorded from the project owner's explicit decision on 2026-12-22; this is a risk-acceptance record, not a legal opinion.",
+  "hfRepoId": "yaleh/wesep-bsrnn-ecapa-onnx"
+}

@@ -43,10 +43,19 @@
    不实现「从前 N 秒猜目标人」。
 4. **数值对等**：ONNX 输出与上游 Python 推理在冻结样本上可复核地一致，差异有明确容差与报告。
 5. **可发布**：npm 可安装，模型资产与代码分离（模型体积大，不入包）。
+6. **自带 Node.js CLI**（2026-12-22 人裁定）：`wesep-js` 提供 `info` / `extract` 命令，
+   直接对两段 16 kHz mono WAV 产出目标 WAV；错误以 §5 的稳定 `code` + 非零退出码表达。
+7. **自带本地 Web demo**（2026-12-22 人裁定）：`demo/web/` 提供浏览器 UI + 本机
+   `onnxruntime-node` 推理，默认只绑定 `127.0.0.1`；仅用于试听/验收，不入 npm 包。
+8. **浏览器 demo（Phase C）**（2026-12-22 人裁定）：`onnxruntime-web` 独立子路径与纯前端 demo，
+   与 Node 侧做独立 parity；不改变主入口的 Node 语义。
 
 ### 非目标
 
 - 不做 Voice Input、Settings、用户 profile 存储或权限校验（由调用方应用负责）；
+- ⛔ 库本身仍是 library-first：第 6–8 项是仓库自带的独立入口/示例，不改变 `wesep-js` 主入口的
+  Node 语义，也不提供守护进程、对外服务或 SLA；Web demo 只承诺本机单用户试听；
+- 消费方（claudecodeui）集成暂缓（2026-12-22 人裁定）：先完成本项目自带的 CLI 与 demo。
 - 不做流式/低延迟实时推理承诺。WeSep 是整段模型；本库只做整段推理。
   流式方案属于另立的 causal 模型与实验。
 - 不训练、不微调、不量化（除非未来作为可选导出选项并单独验证）；
@@ -290,7 +299,23 @@ sidecar，而是读取其已落盘的输出；ONNX 侧在相同 mixture/referenc
 ### Phase C（可选）：浏览器
 
 `onnxruntime-web` 绑定作为独立子路径导出，不改变 `wesep-js` 主入口的 Node 语义。
-浏览器侧需要自行处理模型资产获取与线程/内存限制。
+浏览器侧需要自行处理模型资产获取与线程/内存限制。2026-12-22 人裁定：本阶段不再只是「可选」，
+由 GOAL-006 跟踪，先 Node demo 后浏览器 demo。
+
+### Phase D：Node.js CLI（GOAL-004）
+
+1. `src/cli.ts`：`info` 与 `extract`，参数 `--model` / `--mixture` / `--reference` / `--out` /
+   `--threads` / `--json`；
+2. 复用 `src/audio.ts` 的 WAV 编解码与 `src/extractor.ts`，不复制推理逻辑；
+3. 六类错误映射为稳定 `code` 与非零退出码；失败不写输出文件；
+4. 开发期 `npm run cli --` 可运行；发布期 `bin` 由 B6 的构建产物提供。
+
+### Phase E：本地 Web demo（GOAL-005）
+
+1. `demo/web/`：小 HTTP 服务（默认 `127.0.0.1`，端口 0 由内核分配）+ 静态页面；
+2. `GET /api/info` 返回模型身份；`POST /api/extract` 接收 mixture + reference，返回 WAV；
+3. 上传上限来自 metadata `maxInputSeconds`；错误按 §5 `code` 返回 4xx/5xx；
+4. 不存用户数据、不写用户目录、不联网；demo 不入 npm 包。
 
 ## 9. 风险与待决
 
@@ -329,3 +354,22 @@ segment finalized
 
 本库的接入不在本库 goal 内裁定；消费方拟登记独立的接入任务（待其用户确认），
 并以 §6 的 parity 与消费方 dry run 作为替换 Python sidecar 的前置条件。
+
+**2026-12-22 人裁定：消费方集成暂缓。** 先完成本项目自带的 CLI（GOAL-004）与
+Node Web demo（GOAL-005）、再接浏览器 demo（GOAL-006）。GOAL-003 置为 `needs-human`，
+`gap-consumer-adjudication-pointer` 保持 parked；待消费方登记并裁定接入任务后再恢复。
+
+## 11. 自带接口（CLI 与 Web demo）
+
+这三项是**仓库自带的消费入口/示例**，不是库的核心 API；它们不改变 `wesep-js` 主入口的
+Node 语义，也不随 npm 包分发 demo 代码（CLI 的 `bin` 例外，由发布任务负责）。
+
+- **CLI**（Phase D）：`wesep-js info` / `wesep-js extract`；输入输出均为 16 kHz mono WAV；
+  成功写文件并打印摘要（`--json` 时为机器可读）；失败按 §5 `code` 非零退出且不产生输出文件。
+- **Node Web demo**（Phase E）：`demo/web/` 本机服务 + 浏览器 UI；模型目录由 `--model`
+  或环境变量指定；默认 `127.0.0.1`；上传上限取 metadata `maxInputSeconds`；无 auth/profile。
+- **浏览器 demo**（Phase C/F）：`onnxruntime-web` 独立子路径；用户本地选择模型文件与两段 WAV；
+  不下载模型、不联网；在冻结样本上与 Node 侧独立 parity。
+
+验收证据分别落在 `evidence/cli/`、`evidence/demo/web-run.json`、`evidence/demo/browser-*.json`，
+记录模型哈希、runtime 版本、输入输出哈希与退出码，命令可复跑。

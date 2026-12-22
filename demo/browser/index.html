@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>WeSep 纯浏览器目标说话人提取 demo</title>
+    <!--
+      Pure static page: no bundler and no network. The two bare specifiers are
+      resolved by this import map to same-origin files:
+
+        wesep-js/web     the browser entry point (`exports["./web"]`), served as
+                         an ES module built from src/index.web.ts
+        onnxruntime-web  the WASM runtime shipped in node_modules/onnxruntime-web
+
+      `tools/evidence/run-browser-demo.mjs` serves both paths and runs the
+      headless evidence. See README.md for a standalone hosting recipe.
+    -->
+    <script type="importmap">
+      {
+        "imports": {
+          "wesep-js/web": "./vendor/wesep-web.js",
+          "onnxruntime-web": "./vendor/ort/ort.bundle.min.mjs"
+        }
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        --muted: #9fb0c0;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: start center;
+        background: #101418;
+        color: #e6edf3;
+      }
+
+      .card {
+        width: min(860px, 92vw);
+        margin: 3rem 0;
+        padding: 1.5rem 2rem 2rem;
+        border-radius: 14px;
+        background: #171d24;
+        box-shadow: 0 18px 60px rgb(0 0 0 / 45%);
+      }
+
+      h1 {
+        margin: 0 0 0.35rem;
+        font-size: 1.5rem;
+      }
+
+      .subtitle {
+        margin: 0 0 1.4rem;
+        color: var(--muted);
+        line-height: 1.55;
+      }
+
+      .model {
+        margin-bottom: 1.4rem;
+        padding: 0.9rem 1rem;
+        border: 1px solid #2a3441;
+        border-radius: 10px;
+      }
+
+      .model h2,
+      .result h2 {
+        margin: 0 0 0.6rem;
+        font-size: 1rem;
+      }
+
+      dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.35rem 1rem;
+        margin: 0;
+      }
+
+      dt {
+        color: #8ea2b4;
+      }
+
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .form {
+        display: grid;
+        gap: 0.85rem;
+      }
+
+      .field {
+        display: grid;
+        gap: 0.3rem;
+      }
+
+      .field span {
+        color: #b9c7d4;
+      }
+
+      input[type="file"] {
+        padding: 0.5rem;
+        border: 1px dashed #3a4a5c;
+        border-radius: 8px;
+        background: #121820;
+      }
+
+      button {
+        justify-self: start;
+        padding: 0.6rem 1.4rem;
+        border: 0;
+        border-radius: 8px;
+        background: #2f81f7;
+        color: #fff;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        background: #3a4a5c;
+        cursor: progress;
+      }
+
+      .status {
+        min-height: 1.4em;
+        color: var(--muted);
+      }
+
+      .result {
+        margin-top: 1.4rem;
+        padding-top: 1.2rem;
+        border-top: 1px solid #2a3441;
+      }
+
+      audio {
+        width: 100%;
+      }
+
+      a {
+        color: #58a6ff;
+      }
+
+      .meta {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .error {
+        margin-top: 1.2rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid #f85149;
+        border-radius: 8px;
+        color: #ffb4ad;
+        background: rgb(248 81 73 / 10%);
+        white-space: pre-wrap;
+      }
+
+      footer {
+        margin-top: 1.6rem;
+        color: #7d8fa1;
+        font-size: 0.85rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <header>
+        <h1>WeSep 目标说话人提取（浏览器内推理）</h1>
+        <p class="subtitle">
+          纯静态页面：模型与音频都从<strong>本地文件选择器</strong>读入，在浏览器
+          <code>onnxruntime-web</code>（WASM）中推理，结果用 <code>&lt;audio&gt;</code>
+          播放并可下载 <code>target.wav</code>。不下载模型、不联网、无服务端。
+        </p>
+      </header>
+
+      <section class="model" aria-live="polite">
+        <h2>模型</h2>
+        <dl id="model-info">
+          <dt>状态</dt>
+          <dd id="model-status">未选择</dd>
+          <dt>模型哈希</dt>
+          <dd id="model-sha256">—</dd>
+          <dt>family / revision</dt>
+          <dd id="model-identity">—</dd>
+          <dt>线程</dt>
+          <dd id="threads">—</dd>
+          <dt>内存限制</dt>
+          <dd id="memory">—</dd>
+        </dl>
+      </section>
+
+      <form id="extract-form" class="form">
+        <label class="field">
+          <span>模型文件（<code>model.onnx</code>）</span>
+          <input id="model" name="model" type="file" accept=".onnx,application/octet-stream" required />
+        </label>
+        <label class="field">
+          <span>模型元数据（<code>metadata.json</code>）</span>
+          <input id="metadata" name="metadata" type="file" accept=".json,application/json" required />
+        </label>
+        <label class="field">
+          <span>Mixture（含噪语音，16 kHz mono WAV）</span>
+          <input id="mixture" name="mixture" type="file" accept=".wav,audio/wav,audio/x-wav" required />
+        </label>
+        <label class="field">
+          <span>Reference（目标说话人参考，16 kHz mono WAV）</span>
+          <input id="reference" name="reference" type="file" accept=".wav,audio/wav,audio/x-wav" required />
+        </label>
+        <button id="extract-button" type="submit">Extract</button>
+      </form>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+
+      <section id="result" class="result" hidden>
+        <h2>提取结果</h2>
+        <audio id="player" controls preload="metadata"></audio>
+        <p>
+          <a id="download" href="#" download="target.wav">下载 target.wav</a>
+        </p>
+        <p id="result-meta" class="meta"></p>
+      </section>
+
+      <p id="error" class="error" role="alert" hidden></p>
+
+      <footer>
+        <p>
+          失败时显示结构化 <code>code</code>（docs/PLAN.md §5），不会把 mixture 当作结果返回，
+          也不会返回 <code>audio/wav</code>。
+        </p>
+      </footer>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

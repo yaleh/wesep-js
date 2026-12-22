@@ -19,3 +19,15 @@ meta/*.lock
 
 # node dependencies (installed per worktree by `npm install`; the lockfile IS tracked)
 node_modules/
+
+# build staging outputs (NOT source; weights never enter the repo — docs/PLAN.md §3)
+dist/
+
+# Python bytecode/cache
+__pycache__/
+*.py[cod]
+
+# evidence audio artifacts: produced locally for goal criteria, never committed (reports/hashes are)
+evidence/**/*.wav
+evidence/**/*.npy
+evidence/**/*.flac

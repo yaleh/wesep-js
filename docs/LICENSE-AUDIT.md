@@ -70,7 +70,7 @@
 - 复核日期: 2026-12-22
 - 状态: `unconfirmed`
 - 备注: checkpoint 由 WeSep 2024 CLI 从 ModelScope 数据集 wenet/wesep_pretrained_models 下载（见 wesep/cli/hub.py 的 Hub.ModelURLs）；归档 tar 仅含 ./avg_model.pt 与 ./config.yaml，无 LICENSE；config.yaml 显示训练数据为 train-vox1、spk_model_init=./wespeaker_models/voxceleb_ECAPA512/avg_model.pt。数据集卡 README 的 license 声明仅作为发布方声明记录，不当作原文；ModelScope 数据集文件列表只有 .gitattributes、README.md、bsrnn_ecapa_vox1.tar.gz。npm 包只含加载与校验代码、不含权重；但本任务 DoD 要求任一组件许可无法确认时阻止 B6 发布。
-- 阻塞: 出版方仅在 ModelScope 数据集卡 frontmatter 声明 license: Apache License 2.0，数据集与 checkpoint 归档内均无 LICENSE 原文；上游 VoxCeleb1 仅在研究/署名条件下提供（两处官方表述不一致），且 VGG 页面已下架音频。权重再分发许可需人/法务裁定；在裁定前按任务 DoD 阻止 B6 发布。
+- 审计阻塞: 出版方仅在 ModelScope 数据集卡 frontmatter 声明 license: Apache License 2.0，数据集与 checkpoint 归档内均无 LICENSE 原文；上游 VoxCeleb1 仅在研究/署名条件下提供（两处官方表述不一致），且 VGG 页面已下架音频。该组件仍为 `unconfirmed`；项目所有者后续以单独的风险接受记录授权发布，不把本行或组件状态改写为 `confirmed`。
 
 ## 发布门
 
@@ -78,9 +78,15 @@
 
 阻塞项：
 
-- `voxceleb1-checkpoint`: 出版方仅在 ModelScope 数据集卡 frontmatter 声明 license: Apache License 2.0，数据集与 checkpoint 归档内均无 LICENSE 原文；上游 VoxCeleb1 仅在研究/署名条件下提供（两处官方表述不一致），且 VGG 页面已下架音频。权重再分发许可需人/法务裁定；在裁定前按任务 DoD 阻止 B6 发布。
+- `voxceleb1-checkpoint`: 审计状态 `unconfirmed`。出版方仅在 ModelScope 数据集卡 frontmatter 声明 license: Apache License 2.0，数据集与 checkpoint 归档内均无 LICENSE 原文；上游 VoxCeleb1 仅在研究/署名条件下提供（两处官方表述不一致），且 VGG 页面已下架音频。
 
-按任务 DoD，B6 必须保持 `todo`/`needs-human`，不得带疑发布。npm 包只含加载与校验代码、不含权重；即使如此，B6 仍须在权重组件的许可裁定后由人授权发布。
+原始审计结论仍是 `release_blocked: true`，VoxCeleb1 checkpoint 组件继续保持 `unconfirmed`；本记录不把它改写为许可证已确认。
+
+### 人工风险接受（2026-12-22）
+
+项目所有者 **Yale Huang** 已明确批准以下发布范围：npm runtime package code 与公开 Hugging Face 模型包权重。对权重的发布依据按 VoxCeleb1 CC BY 4.0 署名措辞处理；项目所有者同时明确接受 checkpoint 再分发许可仍未从发布方取得原文这一残余风险。该决定是 owner risk acceptance，**不是法律意见，也不是把 `voxceleb1-checkpoint` 组件状态从 `unconfirmed` 改成 `confirmed`**。
+
+可复核记录：[`evidence/license-signoff.json`](../evidence/license-signoff.json)。`python3 tools/export/license_check.py --gate` 只有在该记录存在、签核人/范围/日期/批准决定/残余风险接受完整、且 `auditSha256` 与本文件一致时才通过；否则继续 blocked。任何本审计文件改动都必须重新签核并更新记录中的 audit SHA。
 
 ## 复核命令与可复现性
 

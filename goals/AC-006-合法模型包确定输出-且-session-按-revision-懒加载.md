@@ -1,7 +1,7 @@
 ---
 id: AC-006
 title: 合法模型包确定输出，且 session 按 revision 懒加载
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-002
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -43,6 +43,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T08:31:43.753Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
