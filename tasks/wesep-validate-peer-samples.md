@@ -1,7 +1,7 @@
 ---
 id: wesep-validate-peer-samples
 title: 用对端确认的音频样本验证 CLI 与 Web demo（输出一致性 + 可选 Python 对比）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
@@ -59,9 +59,9 @@ depends_on:
 
 ## Touches
 
-- `tools/evidence/peer_samples.mjs`
-- `tools/evidence/run-cli-peer-samples.mjs`
-- `tools/evidence/run-demo-peer-samples.mjs`
-- `evidence/cli/peer-samples-run.json`
-- `evidence/demo/peer-samples-run.json`
+- `tools/evidence/peer_samples.mjs` (new)
+- `tools/evidence/run-cli-peer-samples.mjs` (new)
+- `tools/evidence/run-demo-peer-samples.mjs` (new)
+- `evidence/cli/peer-samples-run.json` (new)
+- `evidence/demo/peer-samples-run.json` (new)
 - `tasks/wesep-validate-peer-samples.md`
