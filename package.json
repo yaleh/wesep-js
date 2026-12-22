@@ -8,12 +8,16 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "bin": {
+    "wesep-js": "./dist/cli.js"
+  },
   "engines": {
     "node": ">=22"
   },
   "scripts": {
     "test": "node --import tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cli": "node --import tsx src/cli.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

@@ -9,4 +9,16 @@ TypeScript/JavaScript 运行时库，用于 **WeSep** 目标说话人提取（ta
 
 设计方案见 [docs/PLAN.md](docs/PLAN.md)。
 
+## CLI
+
+仓库自带 `info` / `extract` 命令行（16 kHz mono WAV 输入输出，失败按稳定 `code` 非零退出且不写输出文件）：
+
+```bash
+npm run cli -- info    --model "$WESEP_MODEL_DIR" --json
+npm run cli -- extract --model "$WESEP_MODEL_DIR" \
+  --mixture mixture.wav --reference reference.wav --out out.wav --json
+```
+
+用法、六类错误码与可复跑证据见 [docs/CLI.md](docs/CLI.md)。
+
 > 本项目是独立的非官方 JavaScript 运行时，不隶属于上游 WeSep 项目。
