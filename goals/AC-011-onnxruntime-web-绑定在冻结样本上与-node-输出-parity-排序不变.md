@@ -1,7 +1,7 @@
 ---
 id: AC-011
 title: onnxruntime-web 绑定在冻结样本上与 Node 输出 parity（排序不变）
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-006
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -32,6 +32,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T04:43:38.335Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
