@@ -30,10 +30,10 @@ goal_ac: AC-001
 
 ## Touches
 
-- `tools/parity/parity.py`
-- `tools/parity/metrics.py`
-- `tools/parity/criteria.schema.json`
-- `tools/parity/tests/test_metrics.py`
-- `evidence/parity/parity-criteria.json`
-- `evidence/parity/parity-report.json`
+- `tools/parity/parity.py` (new)
+- `tools/parity/metrics.py` (new)
+- `tools/parity/criteria.schema.json` (new)
+- `tools/parity/tests/test_metrics.py` (new)
+- `evidence/parity/parity-criteria.json` (new)
+- `evidence/parity/parity-report.json` (new)
 - `tasks/wesep-a2-parity-thresholds.md`
