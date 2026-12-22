@@ -6,7 +6,7 @@
     "inputLong"
   ],
   "checkpointSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
-  "commit": "0000000000000000000000000000000000000000",
+  "commit": "90a2ab37c306e5c1a343de26145b3b8f12f56ff3",
   "goalAc": "AC-001",
   "lockedAt": "2026-12-22T02:50:18Z",
   "onnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
