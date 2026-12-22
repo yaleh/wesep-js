@@ -19,11 +19,11 @@ goal_ac: AC-003
 
 ## AC
 
-- [ ] `npm test -- --test-name-pattern 'failure'` 退出 0
-- [ ] `grep -cE 'ModelIntegrityError|UnsupportedModelError|InvalidAudioError|ReferenceLengthError|InputTooLongError|InferenceError' test/failures.test.ts` 输出 `>= 6`
-- [ ] 每个用例断言 `extract()` 未返回结果（抛错或 rejected），且错误对象含 `code`
-- [ ] `node --test test/failures.test.ts`（或项目最终 runner 的等价命令）退出 0
-- [ ] `test/fixtures/corrupt-model/` 中至少有一个被改字节的模型 fixture 与生成脚本
+- [x] `npm test -- --test-name-pattern 'failure'` 退出 0
+- [x] `grep -cE 'ModelIntegrityError|UnsupportedModelError|InvalidAudioError|ReferenceLengthError|InputTooLongError|InferenceError' test/failures.test.ts` 输出 `>= 6`
+- [x] 每个用例断言 `extract()` 未返回结果（抛错或 rejected），且错误对象含 `code`
+- [x] `node --test test/failures.test.ts`（或项目最终 runner 的等价命令）退出 0
+- [x] `test/fixtures/corrupt-model/` 中至少有一个被改字节的模型 fixture 与生成脚本
 
 ## DoD
 
