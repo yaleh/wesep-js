@@ -1,7 +1,7 @@
 ---
 id: AC-014
 title: demo e2e：两段上传的响应体可解码回放，且同一进程 /api/info 身份与 metadata 一致
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-005
 criterion: "node --import tsx -e 'const
@@ -71,6 +71,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T06:01:36.641Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
