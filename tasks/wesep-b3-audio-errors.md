@@ -1,7 +1,7 @@
 ---
 id: wesep-b3-audio-errors
 title: B3 音频转换/校验与六类结构化错误
-status: todo
+status: ready
 labels:
   - gap
 parent: null
