@@ -1,7 +1,7 @@
 ---
 id: gap-goal003-exit-conditions-section
 title: "GOAL-003 充分性 insufficient：正文缺非空 ## 退出条件 节 —— 提案修订正文节结构（不改 AC 集合）"
-status: needs-human
+status: done
 labels:
   - gap
 parent: null
@@ -52,11 +52,11 @@ GOAL-003 的正文在 store 里只有一段散文，`goal_get GOAL-003` 与 `goa
 
 ## AC
 
-- [ ] GOAL-003 正文含 `## 退出条件` 节且节文本非空，并与「拟用正文」中该节逐字相同（机械：用 0.39.0 `goal-body-sections` 的切分规则取节文本，`hasExitConditions` 等价判据打印 `true`，且该节与提案块逐字节 diff 为空）。
-- [ ] GOAL-003 正文含 `## 范围` 节且 `scopeSections()` 计数为 1、节文本非空（机械：同一脚本，`heading.startsWith("范围") && text.length > 0`）。
-- [ ] 用 0.39.0 的 `goalSufficiencyVerdict(goal, inScopeAcs)` 复算，GOAL-003 的机械 verdict 由 `insufficient` 变为 `not-evaluated`（机械：复刻 `splitSections`+`hasExitConditions` 的脚本对修订后正文打印 `hasExitConditions=true`；判据只在「缺节」这一点上从红转非红，语义判官此时才会被调用）。
-- [ ] 修订后 GOAL-003 仍为 `status: active`、AC-005 仍为 `status: active`，在域 AC 集仍只有 AC-005 一条（机械：`goal_get GOAL-003` 读 status；读 `goals/AC-005-*.md` 的 `^status:` 行）。
-- [ ] 正文修订由人裁定后经 `goal_write` 执行，执行者不得自行改写 goal 正文或翻任何 GOAL/AC 状态（待外部）
+- [x] GOAL-003 正文含 `## 退出条件` 节且节文本非空，并与「拟用正文」中该节逐字相同（机械：用 0.39.0 `goal-body-sections` 的切分规则取节文本，`hasExitConditions` 等价判据打印 `true`，且该节与提案块逐字节 diff 为空）。
+- [x] GOAL-003 正文含 `## 范围` 节且 `scopeSections()` 计数为 1、节文本非空（机械：同一脚本，`heading.startsWith("范围") && text.length > 0`）。
+- [x] 用 0.39.0 的 `goalSufficiencyVerdict(goal, inScopeAcs)` 复算，GOAL-003 的机械 verdict 由 `insufficient` 变为 `not-evaluated`（机械：复刻 `splitSections`+`hasExitConditions` 的脚本对修订后正文打印 `hasExitConditions=true`；判据只在「缺节」这一点上从红转非红，语义判官此时才会被调用）。
+- [x] 修订后 GOAL-003 仍为 `status: active`、AC-005 仍为 `status: active`，在域 AC 集仍只有 AC-005 一条（机械：`goal_get GOAL-003` 读 status；读 `goals/AC-005-*.md` 的 `^status:` 行）。
+- [x] 正文修订由人裁定后经 `goal_write` 执行，执行者不得自行改写 goal 正文或翻任何 GOAL/AC 状态（待外部）
 
 ## DoD
 
@@ -99,3 +99,9 @@ claudecodeui 的 Voice Input 是第一个消费方，当前用 Python/PyTorch �
 AC-005 通过——本库仅按对端 task id 读取其 status=done 并核对证据；未 done 时保持 active，
 且不作为本库已完成的证据。
 ```
+
+## 裁定记录
+
+2026-12-22，人（本项目用户）在会话中裁定：接受 (b) 范围归位，不改 AC 集合。
+
+已应用（commit 83ef1c6）：GOAL-003 正文改为「背景 / 范围 / 非目标 / 退出条件」四节。「源码是否已用 wesep-js 替换」明确为消费方接入任务自身裁定的内容，本库只读 task id / status / 证据路径。`hasExitConditions` 复算 true、`scopeSections`=1；GOAL-003 仍 active，AC 集合仍为 {AC-005}，AC-005 判据行为未变。
