@@ -1,11 +1,17 @@
 ---
 id: GOAL-002
 title: wesep-js 运行时可用：合法模型包确定输出，六类错误 fail-closed，info() 返回实测身份
-status: active
+status: achieved
 kind: goal
 origin: docs/PLAN.md §4.2/§5 与契约 §5.1.6。消费方过滤开启时
   fail-closed：本库任何错误都不得被当作已过滤；不吞错、不静默截断、不回退原音频。
 activatedAt: 2026-12-22T02:02:40.758Z
+statusLog:
+  - at: 2026-12-22T08:31:44.345Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: all ACs achieved + sufficiency covered"
 ---
 ## 背景
 
