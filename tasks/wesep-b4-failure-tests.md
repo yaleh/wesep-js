@@ -1,7 +1,7 @@
 ---
 id: wesep-b4-failure-tests
 title: B4 六类失败路径集成测试（fail-closed）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
