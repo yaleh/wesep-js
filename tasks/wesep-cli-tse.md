@@ -1,7 +1,7 @@
 ---
 id: wesep-cli-tse
 title: CLI：node 端 info/extract，失败 fail-closed 且不写输出
-status: ready
+status: done
 labels:
   - gap
 parent: null
