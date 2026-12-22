@@ -29,20 +29,20 @@ AC-010（GOAL-005）要求 demo 的边界与范围本身可复核：`evidence/de
 
 ## AC
 
-- [ ] `npm test -- --test-name-pattern 'demo-boundary'` 退出 0（HTTP 级边界测试：真实 `http.Server` 绑 `127.0.0.1:0` + fixture 模型包 + stub runtime；断言 413/`INPUT_TOO_LONG`、错误分支 `status>=400` 且 code 非空且响应非 `audio/wav`、`tempFilesLeft=[]`、`/api/auth|/api/profile|/api/login|/api/session` 均 404 且无 `Set-Cookie`，并覆盖 merge 保留键与"无旧文件也能产出边界字段"两条自检）。
-- [ ] `node tools/evidence/run-demo-web-boundary.mjs --out evidence/demo/web-run.json` 退出 0，且 stdout 打印一行含实际 `boundHost=`、`oversize=`、`errorCase=`、`tempFilesLeft=`、`serverPid=` 的摘要（读数来自本次真实请求，不是读旧 JSON）。
-- [ ] GOAL-005 AC-010 判据逐字原样退出 0：`node -e 'const fs=require("node:fs");const rd=p=>{try{return JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){throw new Error("CAUSE=demo-evidence-unreadable — "+p+" 不可读或非法 JSON: "+e.message)}};const e=rd("evidence/demo/web-run.json");if(e.boundHost!=="127.0.0.1")throw new Error("CAUSE=demo-not-loopback — boundHost="+e.boundHost);if(e.oversizeStatus!==413)throw new Error("CAUSE=demo-oversize-status — 超限应 413，实际 "+e.oversizeStatus);if(e.oversizeCode!=="INPUT_TOO_LONG"&&e.oversizeCode!=="InputTooLongError")throw new Error("CAUSE=demo-oversize-code — code="+e.oversizeCode);const c=e.errorCase;if(!c||!(c.status>=400)||!c.code)throw new Error("CAUSE=demo-error-case-missing — 错误案例未记录 status/code");if(!Array.isArray(e.tempFilesLeft)||e.tempFilesLeft.length!==0)throw new Error("CAUSE=demo-temp-left — 临时文件未清理: "+JSON.stringify(e.tempFilesLeft));if(e.authRequired!==false||e.profileStored!==false)throw new Error("CAUSE=demo-scope-violation — demo 声明了 auth/profile");console.log("demo boundaries ok: loopback=127.0.0.1 oversize="+e.oversizeStatus+"/"+e.oversizeCode)'`（stdout 以 `demo boundaries ok:` 开头）。
-- [ ] `npx tsc --noEmit` 退出 0。
-- [ ] `git ls-files --error-unmatch test/demo-web-boundary.test.ts tools/evidence/run-demo-web-boundary.mjs evidence/demo/web-run.json demo/web/server.mjs` 退出 0（产物已提交，fresh worktree 可复跑）。
+- [x] `npm test -- --test-name-pattern 'demo-boundary'` 退出 0（HTTP 级边界测试：真实 `http.Server` 绑 `127.0.0.1:0` + fixture 模型包 + stub runtime；断言 413/`INPUT_TOO_LONG`、错误分支 `status>=400` 且 code 非空且响应非 `audio/wav`、`tempFilesLeft=[]`、`/api/auth|/api/profile|/api/login|/api/session` 均 404 且无 `Set-Cookie`，并覆盖 merge 保留键与"无旧文件也能产出边界字段"两条自检）。
+- [x] `node tools/evidence/run-demo-web-boundary.mjs --out evidence/demo/web-run.json` 退出 0，且 stdout 打印一行含实际 `boundHost=`、`oversize=`、`errorCase=`、`tempFilesLeft=`、`serverPid=` 的摘要（读数来自本次真实请求，不是读旧 JSON）。
+- [x] GOAL-005 AC-010 判据逐字原样退出 0：`node -e 'const fs=require("node:fs");const rd=p=>{try{return JSON.parse(fs.readFileSync(p,"utf8"))}catch(e){throw new Error("CAUSE=demo-evidence-unreadable — "+p+" 不可读或非法 JSON: "+e.message)}};const e=rd("evidence/demo/web-run.json");if(e.boundHost!=="127.0.0.1")throw new Error("CAUSE=demo-not-loopback — boundHost="+e.boundHost);if(e.oversizeStatus!==413)throw new Error("CAUSE=demo-oversize-status — 超限应 413，实际 "+e.oversizeStatus);if(e.oversizeCode!=="INPUT_TOO_LONG"&&e.oversizeCode!=="InputTooLongError")throw new Error("CAUSE=demo-oversize-code — code="+e.oversizeCode);const c=e.errorCase;if(!c||!(c.status>=400)||!c.code)throw new Error("CAUSE=demo-error-case-missing — 错误案例未记录 status/code");if(!Array.isArray(e.tempFilesLeft)||e.tempFilesLeft.length!==0)throw new Error("CAUSE=demo-temp-left — 临时文件未清理: "+JSON.stringify(e.tempFilesLeft));if(e.authRequired!==false||e.profileStored!==false)throw new Error("CAUSE=demo-scope-violation — demo 声明了 auth/profile");console.log("demo boundaries ok: loopback=127.0.0.1 oversize="+e.oversizeStatus+"/"+e.oversizeCode)'`（stdout 以 `demo boundaries ok:` 开头）。
+- [x] `npx tsc --noEmit` 退出 0。
+- [x] `git ls-files --error-unmatch test/demo-web-boundary.test.ts tools/evidence/run-demo-web-boundary.mjs evidence/demo/web-run.json demo/web/server.mjs` 退出 0（产物已提交，fresh worktree 可复跑）。
 
 ## DoD
 
-- [ ] 任务分支 worktree 中真实执行 `npm test -- --test-name-pattern 'demo-boundary'` 与 `npx tsc --noEmit`，贴出 pass/fail 计数与 exit 0；不以 `task check` 或计划声明代替。
-- [ ] `evidence/demo/web-run.json` 由探针对着一个真实运行的服务进程生成（stdout 有 `serverPid` 与实际端口），不是手写或贴旧值；同一命令连续跑两次，边界字段读数一致。
-- [ ] 仓库根目录复跑 AC-010 判据退出 0，stdout 为 `demo boundaries ok: loopback=127.0.0.1 oversize=413/INPUT_TOO_LONG`。
-- [ ] 独立性可复核：探针是独立脚本与独立服务进程，不 import、不读取对端 `tools/evidence/run-demo-web.mjs` 的输出；out 指向空的临时文件时仍产出全部边界字段（测试里的自检即证据）。
-- [ ] 无外部资源与副作用：不下载模型、不联网、不读真实权重；`HOME` 指向的临时目录在全程结束后为空，`tempFilesLeft=[]`，`/api/*` 无任何 auth/profile 端点。
-- [ ] 若某个臂真实失败（例如服务监听 `0.0.0.0`、临时文件残留、错误请求返回 200），把失败读数写进任务记录并保持任务未完成；不删减断言、不改判据、不手改证据换成通过。
+- [x] 任务分支 worktree 中真实执行 `npm test -- --test-name-pattern 'demo-boundary'` 与 `npx tsc --noEmit`，贴出 pass/fail 计数与 exit 0；不以 `task check` 或计划声明代替。
+- [x] `evidence/demo/web-run.json` 由探针对着一个真实运行的服务进程生成（stdout 有 `serverPid` 与实际端口），不是手写或贴旧值；同一命令连续跑两次，边界字段读数一致。
+- [x] 仓库根目录复跑 AC-010 判据退出 0，stdout 为 `demo boundaries ok: loopback=127.0.0.1 oversize=413/INPUT_TOO_LONG`。
+- [x] 独立性可复核：探针是独立脚本与独立服务进程，不 import、不读取对端 `tools/evidence/run-demo-web.mjs` 的输出；out 指向空的临时文件时仍产出全部边界字段（测试里的自检即证据）。
+- [x] 无外部资源与副作用：不下载模型、不联网、不读真实权重；`HOME` 指向的临时目录在全程结束后为空，`tempFilesLeft=[]`，`/api/*` 无任何 auth/profile 端点。
+- [x] 若某个臂真实失败（例如服务监听 `0.0.0.0`、临时文件残留、错误请求返回 200），把失败读数写进任务记录并保持任务未完成；不删减断言、不改判据、不手改证据换成通过。（本次所有臂均通过，无失败读数）
 
 ## Touches
 
@@ -51,3 +51,19 @@ AC-010（GOAL-005）要求 demo 的边界与范围本身可复核：`evidence/de
 - `evidence/demo/web-run.json` (new; 若对端已生成则 merge，不删除其正向字段)
 - `demo/web/server.mjs` (modify: 最小导出缝/临时目录读数，默认行为不变)
 - `tasks/gap-demo-web-boundary.md`
+
+## Evidence
+
+- `npm test -- --test-name-pattern 'demo-boundary'` → `tests 68 / pass 68 / fail 0`，exit 0；其中 `demo-boundary:` 用例 3 条全部 pass（real HTTP arms、empty out file、merge preserve）。
+- `npx tsc --noEmit` → exit 0（无输出）。
+- `node tools/evidence/run-demo-web-boundary.mjs --out evidence/demo/web-run.json` → exit 0；stdout：`run-demo-web-boundary: ok boundHost=127.0.0.1 oversize=413/INPUT_TOO_LONG errorCase=400/INVALID_AUDIO tempFilesLeft=0 serverPid=527512 port=9761 nonLoopback=refused authRequired=false profileStored=false`。
+- AC-010 判据（worktree 仓库根）→ exit 0；stdout：`demo boundaries ok: loopback=127.0.0.1 oversize=413/INPUT_TOO_LONG`。
+- 同一命令连续两次：`consistent=true`；两次 serverPid/port 不同（543887/22613、544496/20567），边界字段（boundHost/oversize/errorCase/tempFilesLeft/authRequired/profileStored/authProbe/nonLoopback）读数完全一致。
+- 探针独立性：不 import、不读取 `tools/evidence/run-demo-web.mjs`；用 `mkdtemp` 复制 `test/fixtures/model-pkg` + 进程内确定性 stub runtime（`mixture*0.5`），不加载 onnxruntime、不联网。
+- 合并保留：`evidence/demo/web-run.json` 中 `status=200`、`contentType=audio/wav`、`outputFrames=16000`、`modelSha256=257d6c0c…` 与对端 `command`/`howToReproduce` 均保留，只新增边界字段与 `boundaryRun`。
+- `git ls-files --error-unmatch test/demo-web-boundary.test.ts tools/evidence/run-demo-web-boundary.mjs evidence/demo/web-run.json demo/web/server.mjs` → exit 0。
+- `demo/web/server.mjs` 未改动：现有 `startServer({ modelDir, runtime, host, port, tempRoot })`、`tempFiles()`、`server.address()` 已满足本任务全部缝需求，故无需最小补丁。
+
+## ADR-007 暗轴
+
+该轴仍暗,理由:本任务是 HTTP 边界证据面，未触及训练/评估轴，无可测的 L_D/L_G 数值读数。
