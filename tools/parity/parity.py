@@ -368,7 +368,10 @@ class PythonWeSepBackend:
 
         torch = self.torch
         with torch.no_grad():
-            ref = torch.from_numpy(reference.astype(np.float32))
+            # kaldi.fbank expects (channel, time); the upstream Extractor passes
+            # the (1, M) tensor returned by torchaudio.load.  Its output is
+            # (frames, 80), so mean(dim=0) is the upstream CMN over time.
+            ref = torch.from_numpy(reference[None, :].astype(np.float32))
             feat = kaldi.fbank(
                 ref,
                 num_mel_bins=80,
