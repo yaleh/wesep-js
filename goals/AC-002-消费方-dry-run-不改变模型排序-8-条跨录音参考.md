@@ -1,7 +1,7 @@
 ---
 id: AC-002
 title: 消费方 dry run 不改变模型排序（>=8 条跨录音参考）
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-001
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -32,6 +32,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T03:18:21.510Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
