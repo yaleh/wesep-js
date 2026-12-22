@@ -1,7 +1,7 @@
 ---
 id: gap-goal006-playable-audio-repro-ac
 title: GOAL-006 充分性 insufficient：提案新增 AC-013 见证「产出可播放音频，证据可复跑」（不应用）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
