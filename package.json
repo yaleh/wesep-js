@@ -6,7 +6,8 @@
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./web": "./src/index.web.ts"
   },
   "bin": {
     "wesep-js": "./dist/cli.js"
@@ -26,6 +27,7 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "onnxruntime-node": "1.20.1"
+    "onnxruntime-node": "1.20.1",
+    "onnxruntime-web": "1.20.1"
   }
 }
