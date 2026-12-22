@@ -28,10 +28,10 @@ goal_ac: AC-001
 
 ## Touches
 
-- `tools/export/export_wesep_onnx.py`
-- `tools/export/check_max_input.py`
-- `tools/export/requirements.txt`
-- `tools/export/metadata.schema.json`
-- `tools/export/tests/test_export.py`
-- `evidence/model/export-run.json`
+- `tools/export/export_wesep_onnx.py` (new)
+- `tools/export/check_max_input.py` (new)
+- `tools/export/requirements.txt` (new)
+- `tools/export/metadata.schema.json` (new)
+- `tools/export/tests/test_export.py` (new)
+- `evidence/model/export-run.json` (new)
 - `tasks/wesep-a1-export-wrapper.md`
