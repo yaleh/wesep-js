@@ -1,7 +1,7 @@
 ---
 id: gap-consumer-adjudication-pointer
 title: 登记消费方接入裁定：只读对端接入任务 status=done 并写 evidence/consumer/consumer-integration.json
-status: todo
+status: ready
 labels:
   - gap
 parent: null
