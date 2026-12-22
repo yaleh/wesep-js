@@ -1,7 +1,7 @@
 ---
 id: wesep-b1-model-package
 title: B1 模型包解析与 SHA-256 完整性校验
-status: ready
+status: done
 labels:
   - gap
 parent: null
