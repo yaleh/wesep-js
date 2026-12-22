@@ -592,11 +592,58 @@ def parse_args(argv=None):
         action="store_true",
         help="do not re-verify per-file sample hashes (not used by the committed run)",
     )
+    parser.add_argument(
+        "--graph",
+        choices=["frontend", "encoder", "separator"],
+        help="run one split-graph boundary parity case (A3 fallback ladder) "
+             "instead of whole-model parity",
+    )
+    parser.add_argument(
+        "--split-dir",
+        default=os.environ.get("WESEP_SPLIT_DIR", "/tmp/wesep-export-split"),
+        help="split export dir produced by 'export_wesep_onnx.py --mode split'",
+    )
     return parser.parse_args(argv)
+
+
+def _run_graph_parity(args) -> int:
+    """Delegate one split-graph boundary case to the A3 checker.
+
+    Whole-model parity is this tool's job; per-boundary parity lives with the
+    export fallback tooling (task wesep-a3-export-fallback), which owns the
+    split graphs and the pre-registered per-stage thresholds.  This mode is a
+    thin, additive entry point so the AC can name one tool for both.
+    """
+    export_dir = Path(__file__).resolve().parents[1] / "export"
+    if str(export_dir) not in sys.path:
+        sys.path.insert(0, str(export_dir))
+    import export_backbone_check as backbone
+
+    checkpoint = args.checkpoint
+    if not checkpoint and args.model_dir:
+        checkpoint = str(Path(args.model_dir) / "avg_model.pt")
+    if not checkpoint:
+        checkpoint = os.environ.get("WESEP_CHECKPOINT")
+    source_dir = args.wesep_src or os.environ.get("WESEP_SRC")
+    criteria = args.criteria or str(
+        Path(__file__).resolve().parents[2]
+        / "evidence" / "parity" / "graph-parity-criteria.json")
+
+    argv = ["--graph", args.graph, "--split-dir", args.split_dir,
+            "--criteria", criteria]
+    if args.samples:
+        argv += ["--samples", args.samples]
+    if checkpoint:
+        argv += ["--checkpoint", checkpoint]
+    if source_dir:
+        argv += ["--source-dir", source_dir]
+    return backbone.main(argv)
 
 
 def main(argv=None) -> int:
     args = parse_args(argv)
+    if args.graph:
+        return _run_graph_parity(args)
     missing = [
         flag
         for flag, value in (
