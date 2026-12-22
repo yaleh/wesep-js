@@ -1,0 +1,4 @@
+# Development-only sample. `demo/` is a local demonstration of this library and
+# is deliberately not part of the published npm package (see package.json /
+# .npmignore contract). Ignore everything in this subtree when packing.
+*
