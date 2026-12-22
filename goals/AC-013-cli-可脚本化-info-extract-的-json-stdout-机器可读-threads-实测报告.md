@@ -1,7 +1,7 @@
 ---
 id: AC-013
 title: CLI 可脚本化：info/extract 的 --json stdout 机器可读，--threads 实测报告
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-004
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -50,6 +50,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T05:33:51.033Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
