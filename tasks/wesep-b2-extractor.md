@@ -32,13 +32,13 @@ goal_ac: AC-004
 ## Touches
 
 - `src/extractor.ts`
-- `src/runtime/node.ts`
+- `src/runtime/node.ts` (new)
 - `src/runtime/types.ts`
 - `src/index.ts`
-- `tools/evidence/run-info.mjs`
-- `tools/evidence/run-determinism.mjs`
-- `evidence/runtime/info.json`
-- `evidence/runtime/determinism.json`
-- `test/extractor.test.ts`
-- `test/fixtures/stub-runtime.ts`
+- `tools/evidence/run-info.mjs` (new)
+- `tools/evidence/run-determinism.mjs` (new)
+- `evidence/runtime/info.json` (new)
+- `evidence/runtime/determinism.json` (new)
+- `test/extractor.test.ts` (new)
+- `test/fixtures/stub-runtime.ts` (new)
 - `tasks/wesep-b2-extractor.md`
