@@ -1,7 +1,7 @@
 ---
 id: wesep-validate-peer-samples
 title: 用对端确认的音频样本验证 CLI 与 Web demo（输出一致性 + 可选 Python 对比）
-status: ready
+status: done
 labels:
   - gap
 parent: null
