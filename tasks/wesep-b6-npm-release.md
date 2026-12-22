@@ -1,7 +1,7 @@
 ---
 id: wesep-b6-npm-release
 title: B6 发布 wesep-js 0.1.0（不含权重，G1 达标后）
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -71,7 +71,3 @@ depends_on:
 ### ADR-007 暗轴记录
 
 该轴仍暗,理由:本任务只调整 npm 包元数据/构建产物/忽略清单、README/CHANGELOG 与包契约测试，未改动 src/ 模块图或依赖方向，未运行 ArchGuard 图轴测量。
-
-## Blocker
-
-无。上轮「worker 未落地（AC 未全勾 3/5）」记录已解除：AC 5/5 均已按 registry/tag/干净安装的真实读数验证；`task_check` 返回 `ok:true, acChecked:5/5`。
