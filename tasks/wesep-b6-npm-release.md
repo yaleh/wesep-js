@@ -24,8 +24,8 @@ depends_on:
 - [x] `npm test` 退出 0
 - [x] `npm pack --dry-run --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const bad=j[0].files.filter(f=>/\\.(onnx|pt|bin|safetensors)$/.test(f.path));if(bad.length)throw new Error("CAUSE=weights-in-package — "+bad.map(f=>f.path).join(","));console.log("pack ok")})'` 输出 `pack ok`
 - [x] `npm publish --dry-run` 退出 0
-- [ ] 人授权后在干净目录执行 `npm install wesep-js@0.1.0` 并成功 `info()`（待外部：npm 2FA 一次性密码只能由账户持有人提供）
-- [ ] `git tag v0.1.0` 存在且指向发布提交
+- [x] 干净目录 `npm install wesep-js@0.1.0` 成功，并通过 `loadModelPackage()` + `WeSepExtractor.load()` 调用 `info()`（发布已由账户持有人完成，2FA 阻塞解除）
+- [x] `git tag v0.1.0` 存在且指向发布提交 `d9b05d7`
 
 ## DoD
 
@@ -49,21 +49,23 @@ depends_on:
 - AC1 `npm test` → exit 0；合并后 98 tests / 0 fail / 0 skip。
 - AC2 原命令逐字执行 → 输出 `pack ok`，exit 0。tarball 14 files：`dist/index.js`、`dist/index.d.ts`、`dist/cli.js`、6 个 `dist/**/*.d.ts`、`README.md`、`CHANGELOG.md`、`MODEL_ASSETS.md`、`THIRD_PARTY_NOTICES`、`package.json`；无 `*.onnx|*.pt|*.bin|*.safetensors`。
 - AC3 `npm publish --dry-run` → exit 0（`+ wesep-js@0.1.0`，total files: 14，仅 dry-run）。
-- AC4 未满足（待外部）：真实 `npm publish` → exit 1 `npm error code EOTP — This operation requires a one-time password`。npm 账户（`npm whoami` = `yalehwang`）对发布强制 2FA，OTP 只能由账户持有人提供，执行者无法代替。已确认包名未被占用：`npm view wesep-js` → E404（可用）。
-- AC5 未满足：因未真实发布，未创建 `v0.1.0` tag（不把 tag 指向未发布提交）。
+- AC4/AC5 已在第三轮（2026-12-22）真实发布后完成，见下「发布完成记录」。
+
+### 发布完成记录（2026-12-22 第三轮）
+
+- 发布事实（registry 读数）：`npm view wesep-js@0.1.0 version dist.tarball dist.shasum time` → `version=0.1.0`、`dist.tarball=https://registry.npmjs.org/wesep-js/-/wesep-js-0.1.0.tgz`、`dist.shasum=c8169ecf083ee0702d9b18ab5857f711426414be`、`time['0.1.0']=2026-12-22T09:55:31.448Z`。发布由 npm 账户持有人（`yalehwang`，发布强制 2FA）完成，上轮 EOTP 阻塞解除。
+- 发布提交对应：registry tarball 解包后 14 个文件与工作树 head `d9b05d7` 的 `npm pack` 结果**逐文件 sha256 完全一致**（`diff -r` 无差异）；两 tarball 的 gzip 字节长度不同（registry 29880 B vs local 30122 B）仅为压缩元数据差异，内容相同。故发布提交 = `d9b05d7ef10771285a883f3b85eb9c37ca6d5a35`。
+- AC4：新建空目录执行 `npm install --no-audit --no-fund wesep-js@0.1.0` → **exit 0**（added 26 packages），解析入口为 `<install>/node_modules/wesep-js/dist/index.js`；随后对 `test/fixtures/model-pkg` 执行 `loadModelPackage()`（4 个文件哈希校验通过）+ `WeSepExtractor.load()` + `info()` → **exit 0**，`info()` 返回 `{"family":"wesep-bsrnn-ecapa","sourceRevision":"fixture-b1-0001","modelSha256":"e5852d4eda90155a18b46222042bc36f1752daaf881dd06c9cb483535057add5","opset":17,"outputNormalization":"raw","threads":1,"requestedThreads":1,"runtime":{"name":"onnxruntime-node","version":"1.20.1"},"limits":{"referenceMinSeconds":3,"referenceMaxSeconds":10,"maxInputSeconds":60}}`。模型包为仓库测试夹具（权重本不在 npm 包内，符合包契约），加载/校验/`info()` 路径均走真实安装产物。
+- AC5：`git tag -a v0.1.0 d9b05d7` 创建于发布提交；`git rev-parse v0.1.0^{commit}` = `d9b05d7ef10771285a883f3b85eb9c37ca6d5a35`，`git tag -l v0.1.0` 输出 `v0.1.0`。tag 仅存在于本地仓库（未推送到 origin；本轮未执行 push）。
 - 仓库地址绑定：`package.json` 新增 `repository`=`git+https://github.com/yaleh/wesep-js.git`、`homepage`、`bugs`；`git remote -v` 已有 origin `https://github.com/yaleh/wesep-js`。README「发布状态」与 CHANGELOG 更新为 0.1.0 发布形态并写明风险接受依据。
 - 预合并闸：`registry-bare-filename-scan --check --root <wt>` → exit 1，输出 `known-sample supervisor-bus-identity.sh not found by scan (carrier plugin/scripts/quay-deliver.ts ...)`：本仓无 `plugin/scripts/quay-deliver.ts`，属 known-sample carrier 缺失的自检红，非本任务 bare-pin（与上轮一致）。`anti-drift-touches-check --task wesep-b6-npm-release --worktree <wt> --merge-target develop` → `ANTI-DRIFT OK: 6 actual file(s), all within declared Touches`。
 
-## 发布阻塞（needs-human）
+## 发布阻塞（原 needs-human，现已解除）
 
-### npm 2FA（EOTP）——发布动作需账户持有人执行
+### npm 2FA（EOTP）——已由账户持有人完成发布
 
-- 发布门已绿、包名可用、凭据已配置，唯一剩余阻塞是 npm 对 `publish` 强制的一次性密码：`npm publish` 返回 `EOTP`，需账户持有人在浏览器/认证器上生成 OTP。执行者（worker）无法代取 OTP，且不得伪造。该阻塞不改变任务定义，也不得据此勾选 AC4/AC5。
-- 解阻塞由人执行（在 `/data/home/yale/work/wesep-js-worktrees/wesep-b6-npm-release`，head `d9b05d7`）：
-  1. `npm publish`（输入 OTP）——发布 14 文件、tarball shasum `5f44823a43787f71deeabf0df68579d4f91c9ba8`；
-  2. 干净临时目录 `npm install wesep-js@0.1.0`，加载 `loadModelPackage()` + `WeSepExtractor.load()` 后调用 `info()` 成功（AC4）；
-  3. `git tag v0.1.0` 指向发布提交 `d9b05d7`（AC5）。
-- 完成后经 task ABI 勾选 AC4/AC5 并附上真实安装/`info()` 输出与 tag 读数；发布失败则保留未勾并更新本段。
+- 上轮 `npm publish` 返回 `EOTP`（强制 2FA），worker 无法代取 OTP，故未勾选 AC4/AC5。
+- 本轮 registry 显示 `wesep-js@0.1.0` 已于 `2026-12-22T09:55:31.448Z` 发布；发布内容与 `d9b05d7` 逐文件一致。AC4（干净安装 + `info()`）与 AC5（`v0.1.0` tag）均已按上事实验证并勾选。
 
 ### ADR-007 暗轴记录
 
@@ -71,8 +73,4 @@ depends_on:
 
 ## Blocker
 
-**2026-12-22T09:00:23.093Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 3/5，剩余未勾 2）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：8ab0043e-bd6f-482d-b60b-47fadf3e83d9
+无。上轮「worker 未落地（AC 未全勾 3/5）」记录已解除：AC 5/5 均已按 registry/tag/干净安装的真实读数验证。
