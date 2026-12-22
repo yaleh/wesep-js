@@ -1,7 +1,7 @@
 ---
 id: AC-006
 title: 合法模型包确定输出，且 session 按 revision 懒加载
-status: draft
+status: active
 kind: criterion
 goal: GOAL-002
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -36,4 +36,15 @@ expect: 同一合法模型包 + 同一输入连续两次 extract() 输出逐元�
 origin: docs/PLAN.md §10「给定合法的模型包与两段音频，输出确定的目标音频」与 §4.2「InferenceSession 按 model
   revision 懒加载并缓存，不得每个音频段创建」；2026-12-22 充分性判官指出 AC-003/AC-004 未见证这两条，人类裁定接受
   AC-006（gap-goal002-deterministic-output-ac）。
+activatedAt: 2026-12-22T02:23:07.320Z
+statusLog:
+  - at: 2026-12-22T02:23:07.320Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T02:23:07.319Z
 ---
