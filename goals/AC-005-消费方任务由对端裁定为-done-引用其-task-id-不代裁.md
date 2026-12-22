@@ -1,7 +1,7 @@
 ---
 id: AC-005
 title: 消费方任务由对端裁定为 done（引用其 task id，不代裁）
-status: draft
+status: active
 kind: criterion
 goal: GOAL-003
 criterion: "node -e 'const
@@ -35,4 +35,15 @@ criterion: "node -e 'const
 expect: 对端登记并裁定的接入任务 status=done，且接入证据文件存在 ⇒ 消费方落地完成；本库只读取该裁定，不代替它。
 origin: CLAUDE.md：goal achieved 独立裁定；消费方 2026-12-22
   说明接入任务由其登记（待其用户确认）。docs/PLAN.md §10 声明 claudecodeui 是第一个消费方。
+activatedAt: 2026-12-22T02:02:46.378Z
+statusLog:
+  - at: 2026-12-22T02:02:46.378Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T02:02:46.378Z
 ---
