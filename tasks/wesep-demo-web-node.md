@@ -1,7 +1,7 @@
 ---
 id: wesep-demo-web-node
 title: 本地 Node Web demo：上传 mixture+reference，返回可播放 target WAV
-status: todo
+status: ready
 labels:
   - gap
 parent: null
