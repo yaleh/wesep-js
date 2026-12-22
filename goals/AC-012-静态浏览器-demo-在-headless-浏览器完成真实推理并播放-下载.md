@@ -1,7 +1,7 @@
 ---
 id: AC-012
 title: 静态浏览器 demo 在 headless 浏览器完成真实推理并播放/下载
-status: draft
+status: active
 kind: criterion
 goal: GOAL-006
 criterion: "node -e 'const
@@ -31,4 +31,15 @@ expect: evidence/demo/browser-run.json 记录
   pageLoaded=true、modelSource=user-file、outputFrames>0、无外部网络请求、截图存在非空、browserName/playwrightVersion
   可读。
 origin: 2026-12-22 人裁定：浏览器 demo 需真实可运行（本地选模型，不下载），并有可复跑证据；docs/PLAN.md §11。
+activatedAt: 2026-12-22T03:36:33.577Z
+statusLog:
+  - at: 2026-12-22T03:36:33.577Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T03:36:33.577Z
 ---
