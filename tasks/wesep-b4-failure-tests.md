@@ -31,8 +31,8 @@ goal_ac: AC-003
 
 ## Touches
 
-- `test/failures.test.ts`
-- `test/fixtures/corrupt-model/metadata.json`
-- `test/fixtures/corrupt-model/sha256sums`
-- `test/helpers/assert-error.ts`
+- `test/failures.test.ts` (new)
+- `test/fixtures/corrupt-model/metadata.json` (new)
+- `test/fixtures/corrupt-model/sha256sums` (new)
+- `test/helpers/assert-error.ts` (new)
 - `tasks/wesep-b4-failure-tests.md`
