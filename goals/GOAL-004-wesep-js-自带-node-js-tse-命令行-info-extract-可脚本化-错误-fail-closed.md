@@ -21,4 +21,4 @@ activatedAt: 2026-12-22T03:36:25.955Z
 
 ## 退出条件
 
-AC-007 与 AC-008 通过——CLI 的 info 与一次真实 extract 产出可播放 WAV 且证据 JSON 可复跑；错误路径映射六类 code、非零退出且不产生输出文件。
+AC-007、AC-008 与 AC-013 通过——CLI 的 info 与一次真实 extract 产出可播放 WAV 且证据 JSON 可复跑；错误路径映射六类 code、非零退出且不产生输出文件；AC-013 要求 info/extract 的 --json stdout 机器可读且 --threads 实测报告。
