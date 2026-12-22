@@ -1,7 +1,7 @@
 ---
 id: AC-009
 title: Node Web demo 端到端：上传两段 WAV 返回可播放 target WAV
-status: draft
+status: active
 kind: criterion
 goal: GOAL-005
 criterion: "node -e 'const
@@ -32,4 +32,15 @@ expect: demo-web 测试通过；evidence/demo/web-run.json 记录 HTTP
   一致、exitCode=0。
 origin: 2026-12-22 人裁定：项目自带 TSE web demo，先 Node 本地服务；docs/PLAN.md §3 目标 7、§8
   Phase E、§11。
+activatedAt: 2026-12-22T03:36:32.588Z
+statusLog:
+  - at: 2026-12-22T03:36:32.588Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T03:36:32.588Z
 ---
