@@ -1,0 +1,1274 @@
+{
+  "schemaVersion": 1,
+  "task": "wesep-validate-peer-samples",
+  "measuredAt": "2026-12-22T04:18:56.425Z",
+  "exitCode": 0,
+  "scope": "user",
+  "manifest": {
+    "manifestFilePath": "/home/yale/.local/share/claudecodeui/voice-tse-round1/manifest.json",
+    "sha256": "e89dff7e648908c69140dbea68e3eeebd2955151d717417a2ed0ac2a0b603b54",
+    "expectedSha256": "e89dff7e648908c69140dbea68e3eeebd2955151d717417a2ed0ac2a0b603b54",
+    "schema": "voice-tse-round1/manifest@1",
+    "status": "complete",
+    "sampleRate": 16000,
+    "enrollSeconds": 3,
+    "snrLevelsDb": [
+      -5,
+      0,
+      5,
+      10
+    ],
+    "targets": 5,
+    "mixtures": 20,
+    "crossRecordingTargets": 2,
+    "artifactsVerified": 25,
+    "artifactChecks": [
+      {
+        "path": "audio/clean/librispeech-001.wav",
+        "sha256": "f65867477d560aa4371cc5fc92cc0c3decebecd803b86e26048f2b3ac46fd76d",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-001__snr-5.wav",
+        "sha256": "be496747949b16c829144b1e45a3be82391acd610fc1006067698b18c781c61d",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-001__snr+0.wav",
+        "sha256": "ca78eb1a1e4478dbd45999553290cf14a94fb82275cd578d9480d8028fd58d3d",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-001__snr+5.wav",
+        "sha256": "603248bd13187c364813330c3b844f90b9420cf4cff33016415cb432e4a3bdd8",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-001__snr+10.wav",
+        "sha256": "255ed318cfac2dd4638937d3fb8f17c4ac8a7bfa0c7607845508294ed3e04979",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/clean/librispeech-003.wav",
+        "sha256": "1b8d72f63b70e75a36e91da58dcf57da6d31f8d3a07b6c0ef8f9a408bc9ac7c1",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-003__snr-5.wav",
+        "sha256": "2e5438de81dc395b17095c821b67a2be00dbec1cc1b6746f6f086267110729e1",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-003__snr+0.wav",
+        "sha256": "b4a5d1a2cfd2385a673c81c2311a25ede299c39685b9b1917f8a604ab5621a8e",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-003__snr+5.wav",
+        "sha256": "99c2459c159e780c446fa41a0520c71c69c439afdef49816da73c4ec7fe4d4dd",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-003__snr+10.wav",
+        "sha256": "c39ba1aba342b5d7a4ebeaf2e31c1ece513d5d47cb5c06b54680a0c4e990dd70",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/clean/librispeech-004.wav",
+        "sha256": "9b42ae9dfe588464d9b4d3b89dee61c7608fe0fb3dbab71e9ffdde77c9041f58",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-004__snr-5.wav",
+        "sha256": "8a2fe4b63b7d2fa1fd90a2e1945e9f78bcee9a59029db63a645cd5e48be87ba8",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-004__snr+0.wav",
+        "sha256": "2cc01d531a3e930bd9dded835a04eab256b708d05654e1c4e7126006ea64c195",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-004__snr+5.wav",
+        "sha256": "f61a6ac346969a7bf6254035508def1950e70aa30b1c3129a268ee0ad06c7c84",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/librispeech-004__snr+10.wav",
+        "sha256": "28475550a7f1f47a216d84f5cb30023a16ab4a18d979beb106f9f6aeef9b4a72",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/clean/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "sha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+        "sha256": "173466910f1324af3e588f13099d5b4c4ff4d9880e54fca8f2863292009c95bd",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0.wav",
+        "sha256": "02352a30f3b1bad39f7d507b2e43855989e35c8144954dd0cba7aa1fab1780a6",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5.wav",
+        "sha256": "9264e94ca45658979c98c521dc03ccd22159f4e495332e7e1bb3b499a9a13f70",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10.wav",
+        "sha256": "19d7f2d9fcf9238e376660d0011131407337802f2f02ecdb1cc057764794be07",
+        "bytes": 256044
+      },
+      {
+        "path": "audio/clean/0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "sha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+        "bytes": 220844
+      },
+      {
+        "path": "audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.wav",
+        "sha256": "84d553d83137cd280c2ace3bf4af1e76d32a60d4240690efa841022cff7b7cd0",
+        "bytes": 220844
+      },
+      {
+        "path": "audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0.wav",
+        "sha256": "1f1869633280aca17c4665deb90f7c1077779de430cf98dd0cca3ff41c034396",
+        "bytes": 220844
+      },
+      {
+        "path": "audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5.wav",
+        "sha256": "9beb087fbc0bd1384976908accc44e813913800c8b11fe2e9e41d3d715748fe9",
+        "bytes": 220844
+      },
+      {
+        "path": "audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10.wav",
+        "sha256": "c7c71a39db972b67bf383f2313b8cc092be6316167bd3f044aa654c4dbd8d840",
+        "bytes": 220844
+      }
+    ],
+    "enrollmentChecks": [
+      {
+        "target": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+        "mode": "voice_store_reference",
+        "sourcePath": "/home/yale/.cloudcli/voice-data/72722c13-8d2e-4e8d-a8fe-0f2ea072792f-0.wav",
+        "sourceSha256": "bdae0ce0c52c5fce82c07e48b4ad06b4498875f4bbc338002edc1cdb54076f56",
+        "windowStartSample": 0,
+        "seconds": 3,
+        "referencePath": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/02e8fa2d-reference__3s.wav",
+        "referenceSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+        "sampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa"
+      },
+      {
+        "target": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+        "mode": "voice_store_reference",
+        "sourcePath": "/home/yale/.cloudcli/voice-data/e1230f2d-2f9c-4509-a1d2-11111862816e-0.wav",
+        "sourceSha256": "58c7de3ee5dda7e516498a1c8f5c875f1d247fa7d8039cd284d0414f02e331da",
+        "windowStartSample": 3849,
+        "seconds": 3,
+        "referencePath": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/0524db17-reference__3s.wav",
+        "referenceSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+        "sampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498"
+      }
+    ]
+  },
+  "model": {
+    "dir": "/tmp/wesep-model-pkg",
+    "onnxPath": "/tmp/wesep-model-pkg/model.onnx",
+    "onnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+    "family": "wesep-bsrnn-ecapa",
+    "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+    "opset": 17,
+    "outputNormalization": "raw",
+    "runtime": {
+      "onnx": "1.17.0",
+      "onnxruntime": "1.20.1",
+      "python": "3.12.3",
+      "torch": "2.5.1+cpu",
+      "torchaudio": "2.5.1+cpu"
+    },
+    "referenceMinSeconds": 3,
+    "referenceMaxSeconds": 10,
+    "maxInputSeconds": 60
+  },
+  "threads": 1,
+  "audioOutputRoot": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo",
+  "pythonOutputs": "available",
+  "pythonRoot": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep",
+  "runs": [
+    {
+      "id": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+      "target": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": -5,
+      "evaluationSeconds": 8,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+        "sha256": "173466910f1324af3e588f13099d5b4c4ff4d9880e54fca8f2863292009c95bd",
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/02e8fa2d-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5887.429,
+      "ok": true,
+      "stdoutSha256": "e832d342047b4b74515d88a6ec537912ca4a0e5c1404c6689a08c99ece96a950",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 8,
+          "sha256": "ee3953a2fc59078bb831238f5793fd94bc3d2333bbec79a39c0c6c69e308df73"
+        },
+        "readback": {
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 141.611,
+          "decodeMs": 2.386,
+          "inferenceMs": 5576.65,
+          "writeMs": 5.209,
+          "totalMs": 5725.855
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "ee3953a2fc59078bb831238f5793fd94bc3d2333bbec79a39c0c6c69e308df73",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+        "sha256": "ee3953a2fc59078bb831238f5793fd94bc3d2333bbec79a39c0c6c69e308df73",
+        "bytes": 256044,
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 8,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.npy",
+        "signalSha256": "040f6bf0d7c63c044f6237cb77521d0d86f8403f7a764e48952ed4ac3d1d1e5e",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+        "listeningWavSha256": "92198b01a81d9778c6f045dccd3520582030c75d25643749c37c969b07cd95d6",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.021907661110162735,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 41.079847564775704,
+          "listeningMatchesRawScaledMaxLsb": 0.712149024799146,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 714,
+        "dequantizedMaxAbsDiff": 1.245117,
+        "dequantizedMeanAbsDiff": 0.231607,
+        "dequantizedSamplesAbove1Lsb": 7,
+        "dequantizedMaxAbsDiffAt": 50177,
+        "quantizationBoundLsb": 0.5,
+        "frames": 128000,
+        "pythonFrames": 128000,
+        "pythonDtype": "<f4",
+        "siSdrDb": 13.585183,
+        "mixSiSdrDb": -4.91981,
+        "siSdrIncreaseDb": 18.504993,
+        "pythonSiSdrDb": 13.583665,
+        "pythonSiSdrIncreaseDb": 18.503475,
+        "siSdrIncreaseDeltaDb": 0.001518
+      }
+    },
+    {
+      "id": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+      "target": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": 0,
+      "evaluationSeconds": 8,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0.wav",
+        "sha256": "02352a30f3b1bad39f7d507b2e43855989e35c8144954dd0cba7aa1fab1780a6",
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/02e8fa2d-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5711.696,
+      "ok": true,
+      "stdoutSha256": "bfe0050a5730dee4e944edc29db90721e27c4a2328f354a6ebbac1e9995e8499",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0.wav",
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 8,
+          "sha256": "2c95809556224530498f0668c5f29924c4b5bd02de4c0a887a31898c6a5b3351"
+        },
+        "readback": {
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 136.496,
+          "decodeMs": 2.207,
+          "inferenceMs": 5420.399,
+          "writeMs": 5.01,
+          "totalMs": 5564.112
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "2c95809556224530498f0668c5f29924c4b5bd02de4c0a887a31898c6a5b3351",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0.wav",
+        "sha256": "2c95809556224530498f0668c5f29924c4b5bd02de4c0a887a31898c6a5b3351",
+        "bytes": 256044,
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 8,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0.npy",
+        "signalSha256": "49959f74115f36966ca2f764053aad89b7cab731dbf220df49c0b17b1d09b31a",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0.wav",
+        "listeningWavSha256": "7f2a57643677a64dfb8388a15b2f8cffa341ab35a757e77f90b744fc72c1dd73",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.027764292433857918,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 32.414417945287354,
+          "listeningMatchesRawScaledMaxLsb": 0.6316067640873371,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 3791,
+        "dequantizedMaxAbsDiff": 0.664429,
+        "dequantizedMeanAbsDiff": 0.228789,
+        "dequantizedSamplesAbove1Lsb": 0,
+        "dequantizedMaxAbsDiffAt": 90787,
+        "quantizationBoundLsb": 0.5,
+        "frames": 128000,
+        "pythonFrames": 128000,
+        "pythonDtype": "<f4",
+        "siSdrDb": 22.240008,
+        "mixSiSdrDb": 0.014802,
+        "siSdrIncreaseDb": 22.225206,
+        "pythonSiSdrDb": 22.27639,
+        "pythonSiSdrIncreaseDb": 22.261588,
+        "siSdrIncreaseDeltaDb": -0.036382
+      }
+    },
+    {
+      "id": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+      "target": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": 10,
+      "evaluationSeconds": 8,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10.wav",
+        "sha256": "19d7f2d9fcf9238e376660d0011131407337802f2f02ecdb1cc057764794be07",
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/02e8fa2d-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5677.852,
+      "ok": true,
+      "stdoutSha256": "b1fd7f77ca9cbaa671621d0673597ede2c6c3dd23b9638455b34d1de62af9ceb",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10.wav",
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 8,
+          "sha256": "43d9fa4f1b7ee008ea0c90baf809544e0d457029a71ad1f45da81d999c622d32"
+        },
+        "readback": {
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 141.75,
+          "decodeMs": 2.377,
+          "inferenceMs": 5380.643,
+          "writeMs": 5.02,
+          "totalMs": 5529.79
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "43d9fa4f1b7ee008ea0c90baf809544e0d457029a71ad1f45da81d999c622d32",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10.wav",
+        "sha256": "43d9fa4f1b7ee008ea0c90baf809544e0d457029a71ad1f45da81d999c622d32",
+        "bytes": 256044,
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 8,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10.npy",
+        "signalSha256": "bbffe0bd1b08ccaaa3ae6cd4e6876f0274be106e9c34565025f0a0142104b8dd",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10.wav",
+        "listeningWavSha256": "f263476aa667ef785cc4e58690a6443c450e911f016b6244269468c62e917419",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.027906283736228943,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 32.24948858876129,
+          "listeningMatchesRawScaledMaxLsb": 0.649676092863956,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 848,
+        "dequantizedMaxAbsDiff": 0.57567,
+        "dequantizedMeanAbsDiff": 0.224489,
+        "dequantizedSamplesAbove1Lsb": 0,
+        "dequantizedMaxAbsDiffAt": 11027,
+        "quantizationBoundLsb": 0.5,
+        "frames": 128000,
+        "pythonFrames": 128000,
+        "pythonDtype": "<f4",
+        "siSdrDb": 23.543965,
+        "mixSiSdrDb": 10.001254,
+        "siSdrIncreaseDb": 13.542711,
+        "pythonSiSdrDb": 23.60591,
+        "pythonSiSdrIncreaseDb": 13.604656,
+        "siSdrIncreaseDeltaDb": -0.061945
+      }
+    },
+    {
+      "id": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+      "target": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": 5,
+      "evaluationSeconds": 8,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5.wav",
+        "sha256": "9264e94ca45658979c98c521dc03ccd22159f4e495332e7e1bb3b499a9a13f70",
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/02e8fa2d-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5827.689,
+      "ok": true,
+      "stdoutSha256": "8d72a0c44b4d96a90815337abf454b1dc70a0dc46af316768324aec46603d753",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5.wav",
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 8,
+          "sha256": "9852166ad5bbbbade5ee87d9a56adcfc920f6c9bf4fa752cff288a4a0db6f890"
+        },
+        "readback": {
+          "frames": 128000,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 140.884,
+          "decodeMs": 2.741,
+          "inferenceMs": 5529.994,
+          "writeMs": 5.945,
+          "totalMs": 5679.565
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "9852166ad5bbbbade5ee87d9a56adcfc920f6c9bf4fa752cff288a4a0db6f890",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5.wav",
+        "sha256": "9852166ad5bbbbade5ee87d9a56adcfc920f6c9bf4fa752cff288a4a0db6f890",
+        "bytes": 256044,
+        "frames": 128000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 8,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5.npy",
+        "signalSha256": "d10c073257af0bd689f1cd75024062d1d2258e5ce4d26a4c9d7eacb080d46d37",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5.wav",
+        "listeningWavSha256": "3397c6d18a64105a10a0064209112bdb0df24e7c2b3b19d97dfc9139a1611f50",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.02741904743015766,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 32.822561804842216,
+          "listeningMatchesRawScaledMaxLsb": 0.588939742421644,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 992,
+        "dequantizedMaxAbsDiff": 0.641437,
+        "dequantizedMeanAbsDiff": 0.223772,
+        "dequantizedSamplesAbove1Lsb": 0,
+        "dequantizedMaxAbsDiffAt": 58868,
+        "quantizationBoundLsb": 0.5,
+        "frames": 128000,
+        "pythonFrames": 128000,
+        "pythonDtype": "<f4",
+        "siSdrDb": 19.499404,
+        "mixSiSdrDb": 5.013828,
+        "siSdrIncreaseDb": 14.485577,
+        "pythonSiSdrDb": 19.524999,
+        "pythonSiSdrIncreaseDb": 14.511171,
+        "siSdrIncreaseDeltaDb": -0.025594
+      }
+    },
+    {
+      "id": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+      "target": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": -5,
+      "evaluationSeconds": 6.9,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.wav",
+        "sha256": "84d553d83137cd280c2ace3bf4af1e76d32a60d4240690efa841022cff7b7cd0",
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/0524db17-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5218.88,
+      "ok": true,
+      "stdoutSha256": "540ede01880b02427312f4e003cd232722f6ed3460172991fd081d8e6af1697c",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.wav",
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 6.9,
+          "sha256": "9668691d8bc6270c82fa9bd49445a7633e8fe966670d519266522cb52ef8f150"
+        },
+        "readback": {
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 138.565,
+          "decodeMs": 2.293,
+          "inferenceMs": 4916.95,
+          "writeMs": 4.695,
+          "totalMs": 5062.503
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "9668691d8bc6270c82fa9bd49445a7633e8fe966670d519266522cb52ef8f150",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.wav",
+        "sha256": "9668691d8bc6270c82fa9bd49445a7633e8fe966670d519266522cb52ef8f150",
+        "bytes": 220844,
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 6.9,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.npy",
+        "signalSha256": "b292042815f4feb136cea04d63a261384aa66f4970e82dd11de6f0a2b6088acc",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.wav",
+        "listeningWavSha256": "8972b588b8586c0a61af1270a7f1a8ca76fc39b76574c5723815c6d01235f17e",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.033807422965765,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 26.620289272494848,
+          "listeningMatchesRawScaledMaxLsb": 0.7779336252751818,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 8843,
+        "dequantizedMaxAbsDiff": 0.543213,
+        "dequantizedMeanAbsDiff": 0.248422,
+        "dequantizedSamplesAbove1Lsb": 0,
+        "dequantizedMaxAbsDiffAt": 95160,
+        "quantizationBoundLsb": 0.5,
+        "frames": 110400,
+        "pythonFrames": 110400,
+        "pythonDtype": "<f4",
+        "siSdrDb": 12.544127,
+        "mixSiSdrDb": -5.089394,
+        "siSdrIncreaseDb": 17.633521,
+        "pythonSiSdrDb": 12.544164,
+        "pythonSiSdrIncreaseDb": 17.633558,
+        "siSdrIncreaseDeltaDb": -0.000037
+      }
+    },
+    {
+      "id": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+      "target": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": 0,
+      "evaluationSeconds": 6.9,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0.wav",
+        "sha256": "1f1869633280aca17c4665deb90f7c1077779de430cf98dd0cca3ff41c034396",
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/0524db17-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5190.908,
+      "ok": true,
+      "stdoutSha256": "07df21dd4f63638f12de8be6b42fbba814a468d17ce64f2b45fb741525dc8088",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0.wav",
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 6.9,
+          "sha256": "c9e7f695d13ff0d203a64ea0f921483e35ddf5a473e48ca48f4732c10a79fcd8"
+        },
+        "readback": {
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 145.811,
+          "decodeMs": 2.622,
+          "inferenceMs": 4887.59,
+          "writeMs": 5.34,
+          "totalMs": 5041.364
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "c9e7f695d13ff0d203a64ea0f921483e35ddf5a473e48ca48f4732c10a79fcd8",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0.wav",
+        "sha256": "c9e7f695d13ff0d203a64ea0f921483e35ddf5a473e48ca48f4732c10a79fcd8",
+        "bytes": 220844,
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 6.9,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0.npy",
+        "signalSha256": "50d62478c1dc18ceac0fc2b6ce76e9d9e9d1c990b2b72cb4424b0e874b782ece",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0.wav",
+        "listeningWavSha256": "43592acdc03d9329881a7c0630b8cd9b3e8c79118eac1a736db9db92b93cf402",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.07095716148614883,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 12.683193071102865,
+          "listeningMatchesRawScaledMaxLsb": 0.7932758130264119,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 1194,
+        "dequantizedMaxAbsDiff": 0.546021,
+        "dequantizedMeanAbsDiff": 0.24271,
+        "dequantizedSamplesAbove1Lsb": 0,
+        "dequantizedMaxAbsDiffAt": 5618,
+        "quantizationBoundLsb": 0.5,
+        "frames": 110400,
+        "pythonFrames": 110400,
+        "pythonDtype": "<f4",
+        "siSdrDb": 18.309667,
+        "mixSiSdrDb": -0.070324,
+        "siSdrIncreaseDb": 18.379991,
+        "pythonSiSdrDb": 18.309622,
+        "pythonSiSdrIncreaseDb": 18.379946,
+        "siSdrIncreaseDeltaDb": 0.000045
+      }
+    },
+    {
+      "id": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+      "target": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": 10,
+      "evaluationSeconds": 6.9,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10.wav",
+        "sha256": "c7c71a39db972b67bf383f2313b8cc092be6316167bd3f044aa654c4dbd8d840",
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/0524db17-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5248.861,
+      "ok": true,
+      "stdoutSha256": "6a43f700154d529db2cf6ac4365c9e0dd45cfede0f3afd1d2281b83b91c0aafc",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10.wav",
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 6.9,
+          "sha256": "15c2b87db92be4d02acbb48a5dbd21cbbfbca0e0258af22c08f25a6e3f4f054d"
+        },
+        "readback": {
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 141.033,
+          "decodeMs": 3.03,
+          "inferenceMs": 4946.047,
+          "writeMs": 5.816,
+          "totalMs": 5095.926
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "15c2b87db92be4d02acbb48a5dbd21cbbfbca0e0258af22c08f25a6e3f4f054d",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10.wav",
+        "sha256": "15c2b87db92be4d02acbb48a5dbd21cbbfbca0e0258af22c08f25a6e3f4f054d",
+        "bytes": 220844,
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 6.9,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10.npy",
+        "signalSha256": "8d926f3f136136131fa34be56fdd80e82b6bffaa99211e2daa1eea6f7522fe16",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10.wav",
+        "listeningWavSha256": "739e103acc8e6d1cc656957d324423525bdd99399081653c29866dd83cba9a80",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.11581799387931824,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 7.770497042488987,
+          "listeningMatchesRawScaledMaxLsb": 0.7727581160761474,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 74,
+        "dequantizedMaxAbsDiff": 0.579468,
+        "dequantizedMeanAbsDiff": 0.249847,
+        "dequantizedSamplesAbove1Lsb": 0,
+        "dequantizedMaxAbsDiffAt": 56206,
+        "quantizationBoundLsb": 0.5,
+        "frames": 110400,
+        "pythonFrames": 110400,
+        "pythonDtype": "<f4",
+        "siSdrDb": 23.19271,
+        "mixSiSdrDb": 10.023669,
+        "siSdrIncreaseDb": 13.16904,
+        "pythonSiSdrDb": 23.192692,
+        "pythonSiSdrIncreaseDb": 13.169023,
+        "siSdrIncreaseDeltaDb": 0.000017
+      }
+    },
+    {
+      "id": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+      "target": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+      "scope": "user-cross-recording",
+      "language": "zh",
+      "snrDb": 5,
+      "evaluationSeconds": 6.9,
+      "mixture": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/mix/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5.wav",
+        "sha256": "9beb087fbc0bd1384976908accc44e813913800c8b11fe2e9e41d3d715748fe9",
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "reference": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/0524db17-reference__3s.wav",
+        "source": "manifest-enrollment",
+        "mode": "voice_store_reference",
+        "sha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+        "frames": 48000,
+        "sampleRate": 16000,
+        "channels": 1,
+        "pythonReferencePath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "deltaVsPythonReference": {
+          "maxAbsDiff": 1,
+          "length": 48000,
+          "lengthMatches": true
+        }
+      },
+      "exitCode": 0,
+      "signal": null,
+      "wallMs": 5150.177,
+      "ok": true,
+      "stdoutSha256": "cb88958af78d9c17f313b0c110ea2b68136a34c3c7f9a05e93d32fc3167e3871",
+      "stderr": null,
+      "report": {
+        "ok": true,
+        "command": "extract",
+        "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "opset": 17,
+        "outputNormalization": "raw",
+        "threads": 1,
+        "requestedThreads": 1,
+        "runtimeName": "onnxruntime-node",
+        "runtimeVersion": "1.20.1",
+        "output": {
+          "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5.wav",
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1,
+          "durationSeconds": 6.9,
+          "sha256": "a625cd6bb41410c2cd4d5bf1c6db4bd9ed789884541a9a0019aa4f009ece1436"
+        },
+        "readback": {
+          "frames": 110400,
+          "sampleRate": 16000,
+          "channels": 1
+        },
+        "timings": {
+          "modelLoadMs": 136.215,
+          "decodeMs": 2.841,
+          "inferenceMs": 4863.565,
+          "writeMs": 5.203,
+          "totalMs": 5007.825
+        },
+        "nodeVersion": "v24.21.0",
+        "exitCode": 0
+      },
+      "crossChecks": {
+        "exitCodeZero": true,
+        "reportParsed": true,
+        "reportExitCodeZero": true,
+        "reportShaMatchesFile": true,
+        "reportFramesMatchFile": true,
+        "reportModelShaMatches": true,
+        "framesMatchMixture": true,
+        "pcmAnswersGrid": true,
+        "sampleRate": 16000,
+        "channels": 1
+      },
+      "outputSha256": "a625cd6bb41410c2cd4d5bf1c6db4bd9ed789884541a9a0019aa4f009ece1436",
+      "output": {
+        "path": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5.wav",
+        "sha256": "a625cd6bb41410c2cd4d5bf1c6db4bd9ed789884541a9a0019aa4f009ece1436",
+        "bytes": 220844,
+        "frames": 110400,
+        "sampleRate": 16000,
+        "channels": 1,
+        "audioFormat": "pcm16",
+        "durationSeconds": 6.9,
+        "privateMode": "0600"
+      },
+      "python": {
+        "comparedTo": "signals/<id>.npy (float32 raw, output_norm:false)",
+        "signalPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/signals/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5.npy",
+        "signalSha256": "ad348d95551431294164021abaca4cb92e50b2ba3ce3560e6eee68b077f46a4d",
+        "receiptPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/samples/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5.json",
+        "listeningWavPath": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/wesep/outputs/0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5.wav",
+        "listeningWavSha256": "5982f0693157d3ee4fd3ac69738cc9fcf4b3432e033c473124b3b39504188e4f",
+        "listeningNormalisation": {
+          "pythonOutputNorm": false,
+          "pythonWavformNorm": true,
+          "rawPeak": 0.0979325994849205,
+          "listeningPeak": 0.89996337890625,
+          "listeningScaleToRaw": 9.1896200411266,
+          "listeningMatchesRawScaledMaxLsb": 0.7720134923984006,
+          "note": "the python listening WAV is the raw output scaled to a 0.9 peak; it is not byte/scale comparable to a raw run"
+        },
+        "maxAbsDiff": 1,
+        "maxAbsDiffUnit": "pcm16-lsb",
+        "maxAbsDiffAt": 1339,
+        "dequantizedMaxAbsDiff": 0.560791,
+        "dequantizedMeanAbsDiff": 0.24854,
+        "dequantizedSamplesAbove1Lsb": 0,
+        "dequantizedMaxAbsDiffAt": 5615,
+        "quantizationBoundLsb": 0.5,
+        "frames": 110400,
+        "pythonFrames": 110400,
+        "pythonDtype": "<f4",
+        "siSdrDb": 19.512996,
+        "mixSiSdrDb": 4.934248,
+        "siSdrIncreaseDb": 14.578748,
+        "pythonSiSdrDb": 19.513101,
+        "pythonSiSdrIncreaseDb": 14.578853,
+        "siSdrIncreaseDeltaDb": -0.000105
+      }
+    }
+  ],
+  "attribution": {
+    "pair": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+    "reason": "the manifest enrollment WAV and the python reference WAV differ by up to 1 LSB (16-bit rounding); re-running with the python reference isolates model/runtime divergence from reference quantisation",
+    "manifestEnrollment": {
+      "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/audio/enrollment/02e8fa2d-reference__3s.wav",
+      "dequantizedMaxAbsDiff": 1.245117
+    },
+    "pythonReference": {
+      "path": "/home/yale/.local/share/claudecodeui/voice-tse-model-compare/same-corpus-v1/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+      "sha256": "b36fb93325cf60b062776a1a2a775c43466fa228a8b8d3ad53c1228757065372",
+      "frames": 48000
+    },
+    "exitCode": 0,
+    "outputSha256": "96185ea8eb1e993a01f238868c905cd58f2a191a3d72136a3bfe56340e15e4ae",
+    "outputPath": "/home/yale/.local/share/claudecodeui/voice-tse-cli-demo/attribution-02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+    "dequantizedMaxAbsDiff": 0.504501,
+    "maxAbsDiff": 1,
+    "siSdrIncreaseDeltaDb": -0.006676
+  },
+  "summary": {
+    "pairs": 8,
+    "cliExitZero": 8,
+    "ok": 8,
+    "failures": 0,
+    "pythonComparisons": 8,
+    "pythonMaxAbsDiff": 1,
+    "pythonDequantizedMaxAbsDiff": 1.245117,
+    "pythonSamplesAbove1Lsb": 7,
+    "meanSiSdrIncreaseDb": 16.564973,
+    "meanPythonSiSdrIncreaseDb": 16.580284
+  },
+  "nodeVersion": "v24.21.0",
+  "command": [
+    "/data/home/yale/.nvm/versions/node/v24.21.0/bin/node",
+    "tools/evidence/run-cli-peer-samples.mjs",
+    "--manifest",
+    "/home/yale/.local/share/claudecodeui/voice-tse-round1/manifest.json",
+    "--model",
+    "/tmp/wesep-model-pkg",
+    "--out",
+    "evidence/cli/peer-samples-run.json"
+  ],
+  "howToReproduce": [
+    "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
+    "node tools/evidence/run-cli-peer-samples.mjs \\",
+    "  --manifest /home/yale/.local/share/claudecodeui/voice-tse-round1/manifest.json \\",
+    "  --model \"$WESEP_MODEL_DIR\" --out evidence/cli/peer-samples-run.json"
+  ]
+}
