@@ -80,6 +80,31 @@ test('browser-demo evidence runner: headless Playwright + required report fields
   assert.ok(runner.includes('evidence/demo/browser-run.json') || runner.includes('--out'), 'runner must write the JSON report');
 });
 
+test('browser-demo evidence runner: two-run reproducibility (GOAL-006 AC-015)', () => {
+  // The runner must run the page more than once, save each run's WAV under a
+  // deterministic name, and fail closed when the saved audio differs by more
+  // than the pre-registered threshold read from disk.
+  for (const marker of [
+    "--runs",
+    "--output-dir",
+    "browser-output.wav",
+    "browser-output-rerun.wav",
+    "rerunWav",
+    "outputWavSha256",
+    "runAt",
+    "maxAbsDiff",
+    "parity-criteria.json",
+    "browser-output-not-reproducible",
+  ]) {
+    assert.ok(runner.includes(marker), `runner must support ${marker}`);
+  }
+  assert.match(
+    runner,
+    /runs\s*\.\s*push\(/,
+    'runner must append one entry per run to the runs[] report array',
+  );
+});
+
 test('browser-demo README documents the reproducible evidence command', () => {
   assert.ok(readme.includes('tools/evidence/run-browser-demo.mjs'), 'README must name the evidence runner');
   assert.ok(readme.includes('--screenshot'), 'README must show the screenshot argument');

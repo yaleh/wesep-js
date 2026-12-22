@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 /**
- * Headless-browser evidence for the pure-static demo (task
- * `wesep-demo-web-browser`, GOAL-006 AC-012).
+ * Headless-browser evidence for the pure-static demo (tasks
+ * `wesep-demo-web-browser` / GOAL-006 AC-012 and
+ * `wesep-browser-playback-evidence` / GOAL-006 AC-015).
  *
  * Usage (repo root):
  *   WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa
  *   node tools/evidence/run-browser-demo.mjs \
  *     --model "$WESEP_MODEL_DIR" \
+ *     --runs 2 \
  *     --out evidence/demo/browser-run.json \
- *     --screenshot evidence/demo/browser-demo.png
+ *     --output-dir evidence/demo
  *
  * What it actually does (no mocked browser, no canned JSON):
  *
@@ -18,25 +20,31 @@
  *      (`onnxruntime-web` stays external, resolved by the page's import map),
  *      and serves `node_modules/onnxruntime-web/dist` as `./vendor/ort/`;
  *   3. starts a 127.0.0.1-only static server for `demo/browser/` and drives the
- *      real page in headless Chromium through Playwright:
+ *      real page in headless Chromium through Playwright, `--runs` times in
+ *      fresh browser pages:
  *        - injects model.onnx, metadata.json, mixture WAV, reference WAV
  *          through the page's file inputs (`modelSource = "user-file"`);
  *        - clicks Extract and waits for the in-browser WASM inference;
  *        - plays the produced WAV through `<audio>` and downloads it through
- *          the page's `<a download>` link, decoding the saved bytes again;
+ *          the page's `<a download>` link into `--output-dir`
+ *          (`browser-output.wav`, `browser-output-rerun.wav`, …), decoding the
+ *          saved bytes again in Node;
  *        - records every request (same-origin as paths, foreign as full URLs)
- *          and takes a full-page screenshot.
+ *          and takes a full-page screenshot of the last run.
+ *   4. decodes the saved WAVs from disk and checks the runs are reproducible:
+ *      the pre-registered `thresholds.maxAbsDiff` from
+ *      `evidence/parity/parity-criteria.json` bounds the per-sample difference.
  *
  * Any failed arm exits non-zero and writes no report claiming success. Every
- * reading in the report is measured in this run.
+ * reading in the report is measured in this run; the JSON never carries a
+ * hand-computed diff — the goal criterion re-decodes the WAV files itself.
  */
 
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -46,7 +54,9 @@ import { decodeWav, WESEP_SAMPLE_RATE } from '../../src/audio.ts';
 const REPO_ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const DEMO_ROOT = join(REPO_ROOT, 'demo', 'browser');
 const ORT_DIST = join(REPO_ROOT, 'node_modules', 'onnxruntime-web', 'dist');
-const TASK = 'wesep-demo-web-browser';
+const PARITY_CRITERIA_PATH = join(REPO_ROOT, 'evidence', 'parity', 'parity-criteria.json');
+const TASK = 'wesep-browser-playback-evidence';
+const MAX_RUNS = 8;
 const INFERENCE_TIMEOUT_MS = 300_000;
 
 const MIME = {
@@ -68,6 +78,8 @@ const { values } = parseArgs({
     reference: { type: 'string', default: 'test/fixtures/audio/reference-3s.wav' },
     out: { type: 'string' },
     screenshot: { type: 'string' },
+    'output-dir': { type: 'string' },
+    runs: { type: 'string', default: '1' },
   },
 });
 
@@ -94,15 +106,29 @@ async function readJson(path) {
 
 if (!values.model) fail('CAUSE=browser-args — --model is required');
 if (!values.out) fail('CAUSE=browser-args — --out is required');
-if (!values.screenshot) fail('CAUSE=browser-args — --screenshot is required');
+
+const runsRequested = Number(values.runs);
+check(
+  Number.isInteger(runsRequested) && runsRequested >= 1 && runsRequested <= MAX_RUNS,
+  'browser-args',
+  `--runs must be an integer between 1 and ${MAX_RUNS}, got ${String(values.runs)}`,
+);
 
 const modelDir = resolve(values.model);
 const mixturePath = resolve(values.mixture);
 const referencePath = resolve(values.reference);
 const outPath = resolve(values.out);
-const screenshotPath = resolve(values.screenshot);
+const outputDir = values['output-dir'] ? resolve(values['output-dir']) : dirname(outPath);
+const screenshotPath = values.screenshot ? resolve(values.screenshot) : join(outputDir, 'browser-demo.png');
 const modelOnnxPath = join(modelDir, 'model.onnx');
 const metadataPath = join(modelDir, 'metadata.json');
+
+/** Deterministic per-run WAV name: run 0 is the primary, run 1 the rerun. */
+function outputWavPath(index) {
+  if (index === 0) return join(outputDir, 'browser-output.wav');
+  if (index === 1) return join(outputDir, 'browser-output-rerun.wav');
+  return join(outputDir, `browser-output-run${index + 1}.wav`);
+}
 
 for (const [label, path] of [
   ['model.onnx', modelOnnxPath],
@@ -112,6 +138,14 @@ for (const [label, path] of [
 ]) {
   check(existsSync(path), 'browser-input-missing', `${label} not found at ${path}`);
 }
+
+const parityCriteria = await readJson(PARITY_CRITERIA_PATH);
+const maxAbsDiffThreshold = parityCriteria?.thresholds?.maxAbsDiff;
+check(
+  typeof maxAbsDiffThreshold === 'number' && maxAbsDiffThreshold > 0,
+  'browser-parity-threshold',
+  `parity-criteria.thresholds.maxAbsDiff must be a positive number, got ${String(maxAbsDiffThreshold)}`,
+);
 
 // ── model identity, measured in Node ───────────────────────────────────────
 const modelBytes = await readFile(modelOnnxPath);
@@ -195,172 +229,264 @@ try {
 }
 const playwrightVersion = require('playwright-core/package.json').version;
 
-const requests = [];
+const runs = [];
+const allRequests = [];
 const pageErrors = [];
 const startedAt = new Date().toISOString();
 const startedMs = Date.now();
 let browser;
-let downloadDir;
+let screenshotBytes = null;
 let report = null;
 
+await mkdir(outputDir, { recursive: true });
 await rm(outPath, { force: true }).catch(() => undefined);
 await rm(screenshotPath, { force: true }).catch(() => undefined);
+for (let index = 0; index < MAX_RUNS; index += 1) {
+  await rm(outputWavPath(index), { force: true }).catch(() => undefined);
+}
 
 try {
   browser = await playwright.chromium.launch({
     headless: true,
     args: ['--autoplay-policy=no-user-gesture-required', '--disable-dev-shm-usage'],
   });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 960 } });
-  const page = await context.newPage();
-  page.on('request', (request) => {
-    const url = request.url();
-    // Only real network requests are recorded (browser-internal blob:/data:
-    // URLs are not network activity). Same-origin requests are recorded as
-    // paths; anything foreign keeps its full URL so a network leak is visible
-    // to the evidence check.
-    if (!/^https?:/i.test(url)) return;
-    requests.push(url.startsWith(base) ? `/${url.slice(base.length)}` : url);
-  });
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  page.on('console', (message) => {
-    if (message.type() === 'error') pageErrors.push(`console: ${message.text()}`);
-  });
 
-  await page.goto(base, { waitUntil: 'load', timeout: 30_000 });
-  const pageLoaded = await page.evaluate(() => document.readyState === 'complete');
-  check(pageLoaded, 'browser-page-not-loaded', `document.readyState at ${base} was not complete`);
-
-  // Wait for the module to evaluate (it publishes window.__wesepDemo).
-  await page
-    .waitForFunction(() => globalThis.__wesepDemo !== undefined, null, { timeout: 30_000, polling: 100 })
-    .catch(() => {
-      throw new Error(
-        `CAUSE=browser-module-not-loaded — window.__wesepDemo never appeared; page errors: ${
-          pageErrors.join(' | ') || '<none>'
-        }`,
-      );
-    });
-
-  await page.setInputFiles('#model', modelOnnxPath);
-  await page.setInputFiles('#metadata', metadataPath);
-  await page.setInputFiles('#mixture', mixturePath);
-  await page.setInputFiles('#reference', referencePath);
-  await page.click('#extract-button');
-
-  await page
-    .waitForFunction(
-      () => {
-        const state = globalThis.__wesepDemo?.state;
-        return state === 'done' || state === 'error';
-      },
-      null,
-      { timeout: INFERENCE_TIMEOUT_MS, polling: 250 },
-    )
-    .catch(() => {
-      throw new Error(
-        `CAUSE=browser-demo-timeout — inference did not finish within ${INFERENCE_TIMEOUT_MS} ms; page errors: ${
-          pageErrors.join(' | ') || '<none>'
-        }`,
-      );
-    });
-
-  const pageState = await page.evaluate(() => globalThis.__wesepDemo);
-  if (pageState.state === 'error') {
-    throw new Error(
-      `CAUSE=browser-demo-error — ${pageState.error?.code ?? 'UNKNOWN'}: ${pageState.error?.message ?? '<no message>'}`,
-    );
-  }
-  const result = pageState.result;
-  check(result && Number.isInteger(result.outputFrames), 'browser-demo-result', 'page published no result');
-  check(
-    result.modelSource === 'user-file',
-    'browser-demo-model-source',
-    `page result modelSource=${String(result.modelSource)}, expected user-file`,
-  );
-  check(result.outputFrames > 0, 'browser-demo-output-empty', `outputFrames=${result.outputFrames}`);
-  check(
-    result.modelSha256 === modelSha256,
-    'browser-model-hash-mismatch',
-    `page model SHA-256=${result.modelSha256} != node sha256=${modelSha256}`,
-  );
-  check(
-    String(result.runtime ?? '').includes('onnxruntime-web'),
-    'browser-runtime',
-    `runtime=${result.runtime}`,
-  );
-
-  // ── play the target through the page's <audio> ──────────────────────────
-  const playback = await page.evaluate(async () => {
-    const audio = document.querySelector('#player');
-    let error = null;
+  for (let index = 0; index < runsRequested; index += 1) {
+    const runAt = new Date().toISOString();
+    const runStartedMs = Date.now();
+    const requests = [];
+    const context = await browser.newContext({ viewport: { width: 1280, height: 960 } });
     try {
-      await Promise.race([
-        audio.play(),
-        new Promise((_, reject) => setTimeout(() => reject(new Error('play() did not settle in 10 s')), 10_000)),
+      const page = await context.newPage();
+      page.on('request', (request) => {
+        const url = request.url();
+        // Only real network requests are recorded (browser-internal blob:/data:
+        // URLs are not network activity). Same-origin requests are recorded as
+        // paths; anything foreign keeps its full URL so a network leak is
+        // visible to the evidence check.
+        if (!/^https?:/i.test(url)) return;
+        const entry = url.startsWith(base) ? `/${url.slice(base.length)}` : url;
+        requests.push(entry);
+        allRequests.push(entry);
+      });
+      page.on('pageerror', (error) => {
+        pageErrors.push(error.message);
+      });
+      page.on('console', (message) => {
+        if (message.type() === 'error') pageErrors.push(`console: ${message.text()}`);
+      });
+
+      await page.goto(base, { waitUntil: 'load', timeout: 30_000 });
+      const pageLoaded = await page.evaluate(() => document.readyState === 'complete');
+      check(pageLoaded, 'browser-page-not-loaded', `document.readyState at ${base} was not complete`);
+
+      // Wait for the module to evaluate (it publishes window.__wesepDemo).
+      await page
+        .waitForFunction(() => globalThis.__wesepDemo !== undefined, null, { timeout: 30_000, polling: 100 })
+        .catch(() => {
+          throw new Error(
+            `CAUSE=browser-module-not-loaded — window.__wesepDemo never appeared; page errors: ${
+              pageErrors.join(' | ') || '<none>'
+            }`,
+          );
+        });
+
+      await page.setInputFiles('#model', modelOnnxPath);
+      await page.setInputFiles('#metadata', metadataPath);
+      await page.setInputFiles('#mixture', mixturePath);
+      await page.setInputFiles('#reference', referencePath);
+      await page.click('#extract-button');
+
+      await page
+        .waitForFunction(
+          () => {
+            const state = globalThis.__wesepDemo?.state;
+            return state === 'done' || state === 'error';
+          },
+          null,
+          { timeout: INFERENCE_TIMEOUT_MS, polling: 250 },
+        )
+        .catch(() => {
+          throw new Error(
+            `CAUSE=browser-demo-timeout — inference did not finish within ${INFERENCE_TIMEOUT_MS} ms; page errors: ${
+              pageErrors.join(' | ') || '<none>'
+            }`,
+          );
+        });
+
+      const pageState = await page.evaluate(() => globalThis.__wesepDemo);
+      if (pageState.state === 'error') {
+        throw new Error(
+          `CAUSE=browser-demo-error — ${pageState.error?.code ?? 'UNKNOWN'}: ${pageState.error?.message ?? '<no message>'}`,
+        );
+      }
+      const result = pageState.result;
+      check(result && Number.isInteger(result.outputFrames), 'browser-demo-result', 'page published no result');
+      check(
+        result.modelSource === 'user-file',
+        'browser-demo-model-source',
+        `page result modelSource=${String(result.modelSource)}, expected user-file`,
+      );
+      check(result.outputFrames > 0, 'browser-demo-output-empty', `outputFrames=${result.outputFrames}`);
+      check(
+        result.modelSha256 === modelSha256,
+        'browser-model-hash-mismatch',
+        `page model SHA-256=${result.modelSha256} != node sha256=${modelSha256}`,
+      );
+      check(
+        String(result.runtime ?? '').includes('onnxruntime-web'),
+        'browser-runtime',
+        `runtime=${result.runtime}`,
+      );
+
+      // ── play the target through the page's <audio> ────────────────────────
+      const playback = await page.evaluate(async () => {
+        const audio = document.querySelector('#player');
+        let error = null;
+        try {
+          await Promise.race([
+            audio.play(),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('play() did not settle in 10 s')), 10_000)),
+          ]);
+        } catch (cause) {
+          error = String(cause);
+        }
+        await new Promise((done) => setTimeout(done, 400));
+        return {
+          played: audio.paused === false,
+          paused: audio.paused,
+          currentTime: audio.currentTime,
+          duration: Number.isFinite(audio.duration) ? audio.duration : null,
+          readyState: audio.readyState,
+          error,
+        };
+      });
+      check(playback.error === null, 'browser-playback-failed', `audio.play() failed: ${playback.error}`);
+      check(playback.played, 'browser-playback-not-started', `audio.paused=${playback.paused}`);
+      check(playback.readyState >= 1, 'browser-playback-not-ready', `readyState=${playback.readyState}`);
+
+      // ── download the target through the page's <a download> ───────────────
+      const targetPath = outputWavPath(index);
+      const [download] = await Promise.all([
+        page.waitForEvent('download', { timeout: 30_000 }),
+        page.click('#download'),
       ]);
-    } catch (cause) {
-      error = String(cause);
+      const suggestedFilename = download.suggestedFilename();
+      check(
+        suggestedFilename === 'target.wav',
+        'browser-download-name',
+        `suggested filename=${suggestedFilename}`,
+      );
+      await mkdir(dirname(targetPath), { recursive: true });
+      await download.saveAs(targetPath);
+      const downloadedBytes = await readFile(targetPath);
+      const downloadedWav = decodeWav(new Uint8Array(downloadedBytes), { label: `downloaded-target-run${index + 1}` });
+      check(
+        downloadedWav.samples.length === result.outputFrames,
+        'browser-download-frames',
+        `downloaded frames=${downloadedWav.samples.length} != outputFrames=${result.outputFrames}`,
+      );
+      check(
+        downloadedWav.sampleRate === WESEP_SAMPLE_RATE && downloadedWav.channels === 1,
+        'browser-download-format',
+        `downloaded ${downloadedWav.sampleRate} Hz × ${downloadedWav.channels} channels`,
+      );
+      const outputWavSha256 = sha256(new Uint8Array(downloadedBytes));
+      check(
+        outputWavSha256 === result.outputSha256,
+        'browser-download-sha',
+        `downloaded sha256=${outputWavSha256} != page outputSha256=${result.outputSha256}`,
+      );
+
+      // ── full-page screenshot with the result visible (last run only) ──────
+      if (index === runsRequested - 1) {
+        await mkdir(dirname(screenshotPath), { recursive: true });
+        await page.screenshot({ path: screenshotPath, fullPage: true });
+        const screenshot = await stat(screenshotPath);
+        check(screenshot.size > 0, 'browser-screenshot-empty', `screenshot is 0 bytes: ${screenshotPath}`);
+        screenshotBytes = screenshot.size;
+      }
+
+      const externalRequests = requests.filter((entry) => /^https?:\/\//i.test(entry));
+      check(
+        externalRequests.length === 0,
+        'browser-demo-network',
+        `external requests observed in run ${index + 1}: ${externalRequests.join(', ')}`,
+      );
+
+      runs.push({
+        index,
+        runAt,
+        exitCode: 0,
+        outputWav: repoPath(targetPath),
+        outputFrames: result.outputFrames,
+        outputBytes: downloadedBytes.byteLength,
+        outputWavSha256,
+        outputSampleRate: downloadedWav.sampleRate,
+        outputChannels: downloadedWav.channels,
+        elapsedMs: result.elapsedMs,
+        runDurationMs: Date.now() - runStartedMs,
+        sessionsCreated: result.sessionsCreated,
+        runtime: result.runtime,
+        runtimeVersion: result.runtimeVersion,
+        threads: result.threads,
+        memory: result.memory,
+        mixtureFrames: result.mixtureFrames,
+        referenceFrames: result.referenceFrames,
+        playback,
+        download: {
+          suggestedFilename,
+          downloadAttribute: await page.getAttribute('#download', 'download'),
+          hrefScheme: (await page.getAttribute('#download', 'href') ?? '').split(':')[0],
+        },
+        requests,
+        externalRequests,
+      });
+    } catch (error) {
+      throw new Error(
+        `run ${index + 1}/${runsRequested} failed: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`,
+      );
+    } finally {
+      await context.close().catch(() => undefined);
     }
-    await new Promise((done) => setTimeout(done, 400));
-    return {
-      played: audio.paused === false,
-      paused: audio.paused,
-      currentTime: audio.currentTime,
-      duration: Number.isFinite(audio.duration) ? audio.duration : null,
-      readyState: audio.readyState,
-      error,
+  }
+
+  // ── reproducibility: re-decode both saved WAVs from disk ─────────────────
+  let reproducibility = null;
+  if (runs.length >= 2) {
+    const primaryWav = decodeWav(new Uint8Array(await readFile(resolve(runs[0].outputWav))), {
+      label: 'browser-output',
+    });
+    const rerunWav = decodeWav(new Uint8Array(await readFile(resolve(runs[1].outputWav))), {
+      label: 'browser-output-rerun',
+    });
+    check(
+      primaryWav.samples.length === rerunWav.samples.length,
+      'browser-output-rerun-frames',
+      `run frames differ: ${primaryWav.samples.length} vs ${rerunWav.samples.length}`,
+    );
+    let maxAbsDiff = 0;
+    for (let i = 0; i < primaryWav.samples.length; i += 1) {
+      const diff = Math.abs(primaryWav.samples[i] - rerunWav.samples[i]);
+      if (diff > maxAbsDiff) maxAbsDiff = diff;
+    }
+    check(
+      maxAbsDiff <= maxAbsDiffThreshold,
+      'browser-output-not-reproducible',
+      `two runs differ by maxAbsDiff=${maxAbsDiff} > pre-registered ${maxAbsDiffThreshold}`,
+    );
+    reproducibility = {
+      framesMatch: true,
+      frames: primaryWav.samples.length,
+      maxAbsDiff,
+      threshold: maxAbsDiffThreshold,
+      thresholdSource: repoPath(PARITY_CRITERIA_PATH),
     };
-  });
-  check(playback.error === null, 'browser-playback-failed', `audio.play() failed: ${playback.error}`);
-  check(playback.played, 'browser-playback-not-started', `audio.paused=${playback.paused}`);
-  check(playback.readyState >= 1, 'browser-playback-not-ready', `readyState=${playback.readyState}`);
+  }
 
-  // ── download the target through the page's <a download> ─────────────────
-  downloadDir = await mkdtemp(join(tmpdir(), 'wesep-browser-download-'));
-  const [download] = await Promise.all([
-    page.waitForEvent('download', { timeout: 30_000 }),
-    page.click('#download'),
-  ]);
-  const suggestedFilename = download.suggestedFilename();
-  check(
-    suggestedFilename === 'target.wav',
-    'browser-download-name',
-    `suggested filename=${suggestedFilename}`,
-  );
-  const downloadedPath = join(downloadDir, 'target.wav');
-  await download.saveAs(downloadedPath);
-  const downloadedBytes = await readFile(downloadedPath);
-  const downloadedWav = decodeWav(new Uint8Array(downloadedBytes), { label: 'downloaded-target' });
-  check(
-    downloadedWav.samples.length === result.outputFrames,
-    'browser-download-frames',
-    `downloaded frames=${downloadedWav.samples.length} != outputFrames=${result.outputFrames}`,
-  );
-  check(
-    downloadedWav.sampleRate === WESEP_SAMPLE_RATE && downloadedWav.channels === 1,
-    'browser-download-format',
-    `downloaded ${downloadedWav.sampleRate} Hz × ${downloadedWav.channels} channels`,
-  );
-  const outputWavSha256 = sha256(new Uint8Array(downloadedBytes));
-  check(
-    outputWavSha256 === result.outputSha256,
-    'browser-download-sha',
-    `downloaded sha256=${outputWavSha256} != page outputSha256=${result.outputSha256}`,
-  );
-
-  // ── full-page screenshot with the result visible ────────────────────────
-  await mkdir(dirname(screenshotPath), { recursive: true });
-  await page.screenshot({ path: screenshotPath, fullPage: true });
-  const screenshot = await stat(screenshotPath);
-  check(screenshot.size > 0, 'browser-screenshot-empty', `screenshot is 0 bytes: ${screenshotPath}`);
-
-  const externalRequests = requests.filter((entry) => /^https?:\/\//i.test(entry));
-  check(
-    externalRequests.length === 0,
-    'browser-demo-network',
-    `external requests observed: ${externalRequests.join(', ')}`,
-  );
+  const primary = runs[0];
+  const rerun = runs[1] ?? null;
+  const externalRequests = allRequests.filter((entry) => /^https?:\/\//i.test(entry));
 
   report = {
     schemaVersion: 1,
@@ -369,6 +495,7 @@ try {
     startedAt,
     durationMs: Date.now() - startedMs,
     exitCode: 0,
+    runsRequested,
     pageLoaded: true,
     modelSource: 'user-file',
     modelSha256,
@@ -376,58 +503,81 @@ try {
     modelRevision: metadata.sourceRevision,
     modelOnnxBytes: modelBytes.byteLength,
     metadataSha256: sha256(await readFile(metadataPath)),
-    runtime: result.runtime,
-    runtimeVersion: result.runtimeVersion,
+    runtime: primary.runtime,
+    runtimeVersion: primary.runtimeVersion,
     runtimeBinding: 'wesep-js/web',
-    threads: result.threads,
-    memory: result.memory,
+    threads: primary.threads,
+    memory: primary.memory,
     headless: true,
     browserName: browser.browserType().name(),
     browserVersion: browser.version(),
     playwrightVersion,
-    mixture: { path: repoPath(mixturePath), frames: result.mixtureFrames },
-    reference: { path: repoPath(referencePath), frames: result.referenceFrames },
-    outputFrames: result.outputFrames,
-    outputBytes: result.outputBytes,
-    outputSha256: result.outputSha256,
-    outputSampleRate: result.outputSampleRate,
-    outputChannels: result.outputChannels,
-    outputDurationSeconds: result.outputFrames / WESEP_SAMPLE_RATE,
-    elapsedMs: result.elapsedMs,
-    sessionsCreated: result.sessionsCreated,
-    playback,
+    mixture: { path: repoPath(mixturePath), frames: primary.mixtureFrames },
+    reference: { path: repoPath(referencePath), frames: primary.referenceFrames },
+    outputWav: primary.outputWav,
+    rerunWav: rerun?.outputWav ?? null,
+    outputFrames: primary.outputFrames,
+    outputBytes: primary.outputBytes,
+    outputSha256: primary.outputWavSha256,
+    outputSampleRate: primary.outputSampleRate,
+    outputChannels: primary.outputChannels,
+    outputDurationSeconds: primary.outputFrames / WESEP_SAMPLE_RATE,
+    elapsedMs: primary.elapsedMs,
+    sessionsCreated: primary.sessionsCreated,
+    playback: primary.playback,
     download: {
-      suggestedFilename,
-      downloadAttribute: await page.getAttribute('#download', 'download'),
-      hrefScheme: (await page.getAttribute('#download', 'href') ?? '').split(':')[0],
-      bytes: downloadedBytes.byteLength,
-      frames: downloadedWav.samples.length,
-      sampleRate: downloadedWav.sampleRate,
-      channels: downloadedWav.channels,
-      sha256: outputWavSha256,
+      suggestedFilename: primary.download.suggestedFilename,
+      downloadAttribute: primary.download.downloadAttribute,
+      hrefScheme: primary.download.hrefScheme,
+      bytes: primary.outputBytes,
+      frames: primary.outputFrames,
+      sampleRate: primary.outputSampleRate,
+      channels: primary.outputChannels,
+      sha256: primary.outputWavSha256,
     },
-    requests,
+    reproducibility,
+    runs: runs.map((run) => ({
+      index: run.index,
+      runAt: run.runAt,
+      exitCode: run.exitCode,
+      outputWav: run.outputWav,
+      outputFrames: run.outputFrames,
+      outputBytes: run.outputBytes,
+      outputWavSha256: run.outputWavSha256,
+      outputSampleRate: run.outputSampleRate,
+      outputChannels: run.outputChannels,
+      elapsedMs: run.elapsedMs,
+      runDurationMs: run.runDurationMs,
+      sessionsCreated: run.sessionsCreated,
+      runtime: run.runtime,
+      runtimeVersion: run.runtimeVersion,
+      playback: run.playback,
+      requests: run.requests,
+      externalRequests: run.externalRequests,
+    })),
+    requests: allRequests,
     externalRequests,
     screenshot: repoPath(screenshotPath),
-    screenshotBytes: screenshot.size,
+    screenshotBytes,
     pageErrors,
     command:
-      `node tools/evidence/run-browser-demo.mjs --model "$WESEP_MODEL_DIR" ` +
-      `--out ${repoPath(outPath)} --screenshot ${repoPath(screenshotPath)}`,
+      `node tools/evidence/run-browser-demo.mjs --model "$WESEP_MODEL_DIR" --runs ${runsRequested} ` +
+      `--out ${repoPath(outPath)} --output-dir ${repoPath(outputDir)}`,
     howToReproduce: [
       'WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa',
       'node tools/evidence/run-browser-demo.mjs --model "$WESEP_MODEL_DIR" \\',
-      `  --out ${repoPath(outPath)} \\`,
-      `  --screenshot ${repoPath(screenshotPath)}`,
+      `  --runs ${runsRequested} --out ${repoPath(outPath)} \\`,
+      `  --output-dir ${repoPath(outputDir)}`,
     ],
   };
 
   await mkdir(dirname(outPath), { recursive: true });
   await writeFile(outPath, `${JSON.stringify(report, null, 2)}\n`);
   console.log(
-    `run-browser-demo: ok pageLoaded=true modelSource=user-file outputFrames=${report.outputFrames} ` +
-      `outputSha256=${report.outputSha256.slice(0, 12)}… runtime=${report.runtime} ` +
-      `threads=${report.threads} browser=${report.browserName}@${report.browserVersion} ` +
+    `run-browser-demo: ok runs=${report.runs.length} pageLoaded=true modelSource=user-file ` +
+      `outputFrames=${report.outputFrames} outputSha256=${report.outputSha256.slice(0, 12)}… ` +
+      `maxAbsDiff=${reproducibility === null ? 'n/a' : reproducibility.maxAbsDiff} ` +
+      `runtime=${report.runtime} threads=${report.threads} browser=${report.browserName}@${report.browserVersion} ` +
       `playwright=${report.playwrightVersion} requests=${report.requests.length} ` +
       `externalRequests=${report.externalRequests.length} screenshot=${report.screenshot}`,
   );
@@ -437,7 +587,6 @@ try {
 } finally {
   if (browser !== undefined) await browser.close().catch(() => undefined);
   server.close();
-  if (downloadDir !== undefined) await rm(downloadDir, { recursive: true, force: true }).catch(() => undefined);
 }
 
 if (report === null && process.exitCode === undefined) {

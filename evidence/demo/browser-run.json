@@ -1,10 +1,11 @@
 {
   "schemaVersion": 1,
-  "task": "wesep-demo-web-browser",
-  "measuredAt": "2026-12-22T04:53:13.890Z",
-  "startedAt": "2026-12-22T04:53:09.062Z",
-  "durationMs": 4828,
+  "task": "wesep-browser-playback-evidence",
+  "measuredAt": "2026-12-22T05:24:20.104Z",
+  "startedAt": "2026-12-22T05:24:10.395Z",
+  "durationMs": 9709,
   "exitCode": 0,
+  "runsRequested": 2,
   "pageLoaded": true,
   "modelSource": "user-file",
   "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
@@ -34,18 +35,20 @@
     "path": "test/fixtures/audio/reference-3s.wav",
     "frames": 48000
   },
+  "outputWav": "evidence/demo/browser-output.wav",
+  "rerunWav": "evidence/demo/browser-output-rerun.wav",
   "outputFrames": 16000,
   "outputBytes": 32044,
   "outputSha256": "845c21d16bea70dbe90d92fd75dc981f83b9eaac8e7906a4630e7975a638e7de",
   "outputSampleRate": 16000,
   "outputChannels": 1,
   "outputDurationSeconds": 1,
-  "elapsedMs": 4084,
+  "elapsedMs": 4162,
   "sessionsCreated": 1,
   "playback": {
     "played": true,
     "paused": false,
-    "currentTime": 0.306683,
+    "currentTime": 0.309972,
     "duration": 1,
     "readyState": 4,
     "error": null
@@ -60,7 +63,85 @@
     "channels": 1,
     "sha256": "845c21d16bea70dbe90d92fd75dc981f83b9eaac8e7906a4630e7975a638e7de"
   },
+  "reproducibility": {
+    "framesMatch": true,
+    "frames": 16000,
+    "maxAbsDiff": 0,
+    "threshold": 0.0001,
+    "thresholdSource": "evidence/parity/parity-criteria.json"
+  },
+  "runs": [
+    {
+      "index": 0,
+      "runAt": "2026-12-22T05:24:10.453Z",
+      "exitCode": 0,
+      "outputWav": "evidence/demo/browser-output.wav",
+      "outputFrames": 16000,
+      "outputBytes": 32044,
+      "outputWavSha256": "845c21d16bea70dbe90d92fd75dc981f83b9eaac8e7906a4630e7975a638e7de",
+      "outputSampleRate": 16000,
+      "outputChannels": 1,
+      "elapsedMs": 4162,
+      "runDurationMs": 4780,
+      "sessionsCreated": 1,
+      "runtime": "onnxruntime-web@1.20.1",
+      "runtimeVersion": "1.20.1",
+      "playback": {
+        "played": true,
+        "paused": false,
+        "currentTime": 0.309972,
+        "duration": 1,
+        "readyState": 4,
+        "error": null
+      },
+      "requests": [
+        "/",
+        "/app.js",
+        "/vendor/wesep-web.js",
+        "/vendor/ort/ort.bundle.min.mjs",
+        "/vendor/ort/ort-wasm-simd-threaded.wasm"
+      ],
+      "externalRequests": []
+    },
+    {
+      "index": 1,
+      "runAt": "2026-12-22T05:24:15.242Z",
+      "exitCode": 0,
+      "outputWav": "evidence/demo/browser-output-rerun.wav",
+      "outputFrames": 16000,
+      "outputBytes": 32044,
+      "outputWavSha256": "845c21d16bea70dbe90d92fd75dc981f83b9eaac8e7906a4630e7975a638e7de",
+      "outputSampleRate": 16000,
+      "outputChannels": 1,
+      "elapsedMs": 4235,
+      "runDurationMs": 4854,
+      "sessionsCreated": 1,
+      "runtime": "onnxruntime-web@1.20.1",
+      "runtimeVersion": "1.20.1",
+      "playback": {
+        "played": true,
+        "paused": false,
+        "currentTime": 0.333841,
+        "duration": 1,
+        "readyState": 4,
+        "error": null
+      },
+      "requests": [
+        "/",
+        "/app.js",
+        "/vendor/wesep-web.js",
+        "/vendor/ort/ort.bundle.min.mjs",
+        "/vendor/ort/ort-wasm-simd-threaded.wasm"
+      ],
+      "externalRequests": []
+    }
+  ],
   "requests": [
+    "/",
+    "/app.js",
+    "/vendor/wesep-web.js",
+    "/vendor/ort/ort.bundle.min.mjs",
+    "/vendor/ort/ort-wasm-simd-threaded.wasm",
     "/",
     "/app.js",
     "/vendor/wesep-web.js",
@@ -69,13 +150,13 @@
   ],
   "externalRequests": [],
   "screenshot": "evidence/demo/browser-demo.png",
-  "screenshotBytes": 169579,
+  "screenshotBytes": 169261,
   "pageErrors": [],
-  "command": "node tools/evidence/run-browser-demo.mjs --model \"$WESEP_MODEL_DIR\" --out evidence/demo/browser-run.json --screenshot evidence/demo/browser-demo.png",
+  "command": "node tools/evidence/run-browser-demo.mjs --model \"$WESEP_MODEL_DIR\" --runs 2 --out evidence/demo/browser-run.json --output-dir evidence/demo",
   "howToReproduce": [
     "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
     "node tools/evidence/run-browser-demo.mjs --model \"$WESEP_MODEL_DIR\" \\",
-    "  --out evidence/demo/browser-run.json \\",
-    "  --screenshot evidence/demo/browser-demo.png"
+    "  --runs 2 --out evidence/demo/browser-run.json \\",
+    "  --output-dir evidence/demo"
   ]
 }
