@@ -30,10 +30,10 @@ web 绑定在浏览器/WASM 环境实际跑通一次推理；在冻结样本上�
 
 ## Touches
 
-- `src/runtime/web.ts`
-- `src/index.web.ts`
-- `test/web-runtime.test.ts`
-- `tools/parity/web_parity.mjs`
-- `evidence/demo/browser-parity.json`
+- `src/runtime/web.ts` (new)
+- `src/index.web.ts` (new)
+- `test/web-runtime.test.ts` (new)
+- `tools/parity/web_parity.mjs` (new)
+- `evidence/demo/browser-parity.json` (new)
 - `package.json`
 - `tasks/wesep-web-runtime.md`
