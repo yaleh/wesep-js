@@ -1,7 +1,7 @@
 ---
 id: wesep-b2-extractor
 title: B2 WeSepExtractor load/extract/info 与 Node 绑定（懒加载 + 实测身份）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
