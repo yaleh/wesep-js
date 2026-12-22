@@ -19,6 +19,7 @@
     "test": "node --import tsx --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "cli": "node --import tsx src/cli.ts",
+    "evidence:cli-scripting": "node tools/evidence/run-cli-scripting.mjs",
     "demo:web": "node demo/web/server.mjs"
   },
   "devDependencies": {

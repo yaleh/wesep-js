@@ -288,6 +288,9 @@ function jsonExtract(summary: ExtractSummary): string {
       requestedThreads: summary.requestedThreads,
       runtimeName: summary.runtimeName,
       runtimeVersion: summary.runtimeVersion,
+      // Top-level alias of `output.sha256`: scripting consumers (and AC-013) read
+      // the produced artifact hash without descending into the output object.
+      outputSha256: summary.outputSha256,
       output: {
         path: summary.outPath,
         frames: summary.frames,

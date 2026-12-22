@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "task": "wesep-cli-scripting-evidence",
+  "measuredAt": "2026-12-22T05:31:00.692Z",
+  "requestedThreads": 4,
+  "measuredThreads": 4,
+  "info": {
+    "exitCode": 0,
+    "jsonStdout": "{\n  \"ok\": true,\n  \"command\": \"info\",\n  \"modelDir\": \"/tmp/wesep-model-pkg\",\n  \"family\": \"wesep-bsrnn-ecapa\",\n  \"modelSha256\": \"257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712\",\n  \"modelRevision\": \"4c899c49c300a83f9cfd0d06a4acde7894abae0c\",\n  \"opset\": 17,\n  \"outputNormalization\": \"raw\",\n  \"threads\": 4,\n  \"requestedThreads\": 4,\n  \"runtimeName\": \"onnxruntime-node\",\n  \"runtimeVersion\": \"1.20.1\",\n  \"limits\": {\n    \"referenceMinSeconds\": 3,\n    \"referenceMaxSeconds\": 10,\n    \"maxInputSeconds\": 60\n  },\n  \"nodeVersion\": \"v24.21.0\",\n  \"exitCode\": 0\n}\n"
+  },
+  "extract": {
+    "exitCode": 0,
+    "jsonStdout": "{\n  \"ok\": true,\n  \"command\": \"extract\",\n  \"modelSha256\": \"257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712\",\n  \"modelRevision\": \"4c899c49c300a83f9cfd0d06a4acde7894abae0c\",\n  \"opset\": 17,\n  \"outputNormalization\": \"raw\",\n  \"threads\": 4,\n  \"requestedThreads\": 4,\n  \"runtimeName\": \"onnxruntime-node\",\n  \"runtimeVersion\": \"1.20.1\",\n  \"outputSha256\": \"5177738d0202fd7a3cc27f3d028191dd527328db172290892e319ddfcbc44317\",\n  \"output\": {\n    \"path\": \"/tmp/wesep-cli-scripting-pA7pmh/extract.wav\",\n    \"frames\": 16000,\n    \"sampleRate\": 16000,\n    \"channels\": 1,\n    \"durationSeconds\": 1,\n    \"sha256\": \"5177738d0202fd7a3cc27f3d028191dd527328db172290892e319ddfcbc44317\"\n  },\n  \"readback\": {\n    \"frames\": 16000,\n    \"sampleRate\": 16000,\n    \"channels\": 1\n  },\n  \"timings\": {\n    \"modelLoadMs\": 140.954,\n    \"decodeMs\": 2.322,\n    \"inferenceMs\": 777.154,\n    \"writeMs\": 2.545,\n    \"totalMs\": 922.974\n  },\n  \"nodeVersion\": \"v24.21.0\",\n  \"exitCode\": 0\n}\n"
+  },
+  "modelDir": "/tmp/wesep-model-pkg",
+  "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "opset": 17,
+  "family": "wesep-bsrnn-ecapa",
+  "runtimeName": "onnxruntime-node",
+  "runtimeVersion": "1.20.1",
+  "outputSha256": "5177738d0202fd7a3cc27f3d028191dd527328db172290892e319ddfcbc44317",
+  "outputFrames": 16000,
+  "sampleRate": 16000,
+  "channels": 1,
+  "outputPath": "/tmp/wesep-cli-scripting-pA7pmh/extract.wav",
+  "mixture": {
+    "path": "test/fixtures/audio/mixture-1s.wav",
+    "sha256": "0d68c44b31f9b1f6ff444b9dc583084ae2c06205e682590d5f38eaf537760d8d"
+  },
+  "reference": {
+    "path": "test/fixtures/audio/reference-3s.wav",
+    "sha256": "12183b1b4b16e7e9365f594a1f4aa47146ab4e2fcf8ecfa73d54a0747ecf57f9"
+  },
+  "commands": {
+    "info": [
+      "node",
+      "--import",
+      "tsx",
+      "src/cli.ts",
+      "info",
+      "--model",
+      "/tmp/wesep-model-pkg",
+      "--threads",
+      "4",
+      "--json"
+    ],
+    "extract": [
+      "node",
+      "--import",
+      "tsx",
+      "src/cli.ts",
+      "extract",
+      "--model",
+      "$WESEP_MODEL_DIR",
+      "--mixture",
+      "test/fixtures/audio/mixture-1s.wav",
+      "--reference",
+      "test/fixtures/audio/reference-3s.wav",
+      "--out",
+      "<tmp>/extract.wav",
+      "--threads",
+      "4",
+      "--json"
+    ]
+  },
+  "howToReproduce": [
+    "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
+    "node tools/evidence/run-cli-scripting.mjs --model \"$WESEP_MODEL_DIR\" --out evidence/cli/scripting.json"
+  ]
+}

@@ -73,7 +73,8 @@ wesep-js extract --model <modelDir> --mixture <wav> --reference <wav> --out <wav
 - 写出后 CLI 会用 `decodeWav` 回读自检（帧数/采样率/声道），不一致即失败。
 
 `--json` 成功输出字段：`modelSha256`、`modelRevision`、`opset`、`threads`、
-`runtimeVersion`、`output.{path,frames,sampleRate,channels,sha256}`、`readback.{frames,sampleRate,channels}`、
+`runtimeVersion`、`outputSha256`（`output.sha256` 的顶层别名，便于脚本直接读取）、
+`output.{path,frames,sampleRate,channels,sha256}`、`readback.{frames,sampleRate,channels}`、
 `timings.{modelLoadMs,decodeMs,inferenceMs,writeMs,totalMs}`、`exitCode: 0`。
 
 ## 失败语义：六类 code
@@ -141,6 +142,42 @@ node tools/evidence/run-cli.mjs \
   `cliWallMs`（含子进程启动的端到端耗时）。本次实测：load≈138.8 ms / decode≈1.7 ms /
   infer≈1131.0 ms / write≈4.2 ms / total≈1275.7 ms；`cliWallMs≈1393.7 ms`。
 - 六类 code 用真实 CLI 复跑均在 `exit=1` 下命中对应 code 且 `--out` 不存在（见上表）。
+
+## 可脚本化证据（`--json` / `--threads`）
+
+`evidence/cli/scripting.json` 由 `tools/evidence/run-cli-scripting.mjs` 生成（GOAL-004 /
+AC-013）：它 **spawn 真实 CLI** 依次执行
+
+```bash
+node --import tsx src/cli.ts info    --model "$WESEP_MODEL_DIR" --threads 4 --json
+node --import tsx src/cli.ts extract --model "$WESEP_MODEL_DIR" \
+  --mixture test/fixtures/audio/mixture-1s.wav \
+  --reference test/fixtures/audio/reference-3s.wav \
+  --out <tmp>/extract.wav --threads 4 --json
+```
+
+并记录每条命令的**原始 stdout**（`info.jsonStdout` / `extract.jsonStdout`，均可直接
+`JSON.parse`）与 `exitCode`、请求线程数 `requestedThreads`、以及从 CLI 读回并交叉核对的
+实测线程数 `measuredThreads`（必须落在 `1..requestedThreads`）。脚本还会独立哈希
+`model.onnx` 与写出的 WAV，核对 info 的 `modelSha256/modelRevision/opset` 与
+`metadata.json` 一致、extract 的 `outputSha256` 是所写文件的 64 位 hex。输出音频写到
+仓库外的临时目录，不进入版本库。
+
+复跑：
+
+```bash
+export WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa
+node tools/evidence/run-cli-scripting.mjs --model "$WESEP_MODEL_DIR" \
+  --out evidence/cli/scripting.json
+# 或：npm run evidence:cli-scripting -- --model "$WESEP_MODEL_DIR"
+# -> evidence/cli/scripting.json
+```
+
+判据（AC-013）实跑：
+
+```bash
+node -e 'const s=require("./evidence/cli/scripting.json");const i=JSON.parse(s.info.jsonStdout),e=JSON.parse(s.extract.jsonStdout);if(i.modelSha256!==require("./evidence/model/metadata.json").onnxSha256)throw new Error("CAUSE=info-model-mismatch");if(!/^[0-9a-f]{64}$/.test(e.outputSha256||""))throw new Error("CAUSE=extract-output-sha");if(!(Number.isInteger(s.measuredThreads)&&s.measuredThreads>=1&&s.measuredThreads<=s.requestedThreads))throw new Error("CAUSE=threads-not-measured")'
+```
 
 ## 测试夹具
 

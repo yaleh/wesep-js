@@ -235,6 +235,7 @@ test('cli: extract writes a decodable 16 kHz mono WAV and leaves no temp file', 
 
   assert.equal(result.code, 0, result.stderr);
   const report = JSON.parse(result.stdout) as {
+    outputSha256: string;
     output: { frames: number; sampleRate: number; channels: number; sha256: string };
     readback: { frames: number; sampleRate: number; channels: number };
   };
@@ -248,6 +249,8 @@ test('cli: extract writes a decodable 16 kHz mono WAV and leaves no temp file', 
   assert.equal(report.output.channels, 1);
   assert.equal(report.readback.frames, FIXTURE_MIXTURE_FRAMES);
   assert.match(report.output.sha256, /^[0-9a-f]{64}$/);
+  assert.match(report.outputSha256, /^[0-9a-f]{64}$/);
+  assert.equal(report.outputSha256, report.output.sha256, 'top-level outputSha256 aliases output.sha256');
   assert.deepEqual(await readdir(dir), ['out.wav'], 'no temp file may survive');
 });
 
