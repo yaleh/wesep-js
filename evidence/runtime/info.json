@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "task": "wesep-b2-extractor",
+  "measuredAt": "2026-12-22T03:02:38.338Z",
+  "modelDir": "/tmp/wesep-model-pkg",
+  "modelPath": "/tmp/wesep-model-pkg/model.onnx",
+  "family": "wesep-bsrnn-ecapa",
+  "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "opset": 17,
+  "outputNormalization": "raw",
+  "threads": 4,
+  "requestedThreads": 4,
+  "executionProviders": [
+    "cpu"
+  ],
+  "runtimeName": "onnxruntime-node",
+  "runtimeVersion": "1.20.1",
+  "nodeVersion": "v24.21.0",
+  "limits": {
+    "referenceMinSeconds": 3,
+    "referenceMaxSeconds": 10,
+    "maxInputSeconds": 60
+  },
+  "sessionsCreated": 0,
+  "exitCode": 0,
+  "howToReproduce": [
+    "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
+    "node tools/evidence/run-info.mjs --model \"$WESEP_MODEL_DIR\" --threads 4 --out evidence/runtime/info.json"
+  ]
+}

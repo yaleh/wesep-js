@@ -25,4 +25,12 @@ export type { ModelMetadata, ModelPackage, SupportedModelFamily } from './model.
 export { WeSepExtractor } from './extractor.ts';
 export type { LoadOptions, ExtractOptions, ExtractResult, ExtractorInfo } from './extractor.ts';
 
-export type { Runtime, RuntimeInput, RuntimeOutput } from './runtime/types.ts';
+export { NodeRuntime, createNodeRuntime, DEFAULT_EXECUTION_PROVIDERS } from './runtime/node.ts';
+export type { NodeRuntimeOptions } from './runtime/node.ts';
+export type {
+  Runtime,
+  RuntimeInput,
+  RuntimeOutput,
+  RuntimeSession,
+  SessionRequest,
+} from './runtime/types.ts';

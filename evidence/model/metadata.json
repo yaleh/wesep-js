@@ -1,0 +1,75 @@
+{
+  "channels": 1,
+  "checkpointBytes": 282633800,
+  "checkpointSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
+  "degraded": false,
+  "dynamicAxes": {
+    "mixture": {
+      "1": "mixture_len"
+    },
+    "reference": {
+      "1": "reference_len"
+    },
+    "target": {
+      "0": "Iftarget_dim_0",
+      "1": "target_len"
+    }
+  },
+  "exportMode": "full",
+  "family": "wesep-bsrnn-ecapa",
+  "inputNames": {
+    "mixture": "mixture",
+    "reference": "reference"
+  },
+  "inputShapes": {
+    "mixture": [
+      1,
+      "mixture_len"
+    ],
+    "reference": [
+      1,
+      "reference_len"
+    ]
+  },
+  "lastMeasurement": {
+    "inferenceSeconds": 13.496,
+    "outputMaxAbs": 0.029411552473902702,
+    "outputRms": 0.005491275996689276,
+    "outputSamples": 320000,
+    "peakRssBytes": 1434435584,
+    "problems": [],
+    "seconds": 20.0,
+    "sessionInitSeconds": 0.456,
+    "status": "ok"
+  },
+  "maxInputSeconds": 60,
+  "measurementStatus": "measured",
+  "notes": "Complete wrapper: kaldi log-mel fbank + CMN, ECAPA encoder, BSRNN separator, ISTFT, raw output. STFT/ISTFT are realised as exportable conv/DFT ops (torch.fft.rfft and torch.istft have no ONNX symbolic). degraded=true until check_max_input.py measures the real supported length.",
+  "onnxBytes": 115077333,
+  "onnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "opset": 17,
+  "outputLengthRule": "target length equals mixture length",
+  "outputName": "target",
+  "outputNormalization": "raw",
+  "outputShapes": {
+    "target": [
+      "Iftarget_dim_0",
+      "target_len"
+    ]
+  },
+  "referenceMaxSeconds": 10,
+  "referenceMinSeconds": 3,
+  "referenceRequired": true,
+  "runtime": {
+    "onnx": "1.17.0",
+    "onnxruntime": "1.20.1",
+    "python": "3.12.3",
+    "torch": "2.5.1+cpu",
+    "torchaudio": "2.5.1+cpu"
+  },
+  "sampleRate": 16000,
+  "schemaVersion": 1,
+  "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "supportedSeconds": 60,
+  "targetMaxInputSeconds": 60
+}

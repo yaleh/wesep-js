@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "task": "wesep-b2-extractor",
+  "measuredAt": "2026-12-22T03:02:41.426Z",
+  "modelDir": "/tmp/wesep-model-pkg",
+  "modelPath": "/tmp/wesep-model-pkg/model.onnx",
+  "family": "wesep-bsrnn-ecapa",
+  "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "metadataOnnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "opset": 17,
+  "runs": 2,
+  "outputSha256": [
+    "315eb75be40472445652eac4a691249c32a80071f63f3ed3abddc97e1b532b8e",
+    "315eb75be40472445652eac4a691249c32a80071f63f3ed3abddc97e1b532b8e"
+  ],
+  "uniqueOutputs": 1,
+  "maxAbsDiff": 0,
+  "outputSamples": 48000,
+  "outputSampleRate": 16000,
+  "sessionsCreated": {
+    "sameRevision": 1,
+    "distinctRevision": 2
+  },
+  "revisionProbe": {
+    "revision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c+determinism-probe",
+    "purpose": "prove the session cache is keyed by revision"
+  },
+  "threads": 4,
+  "requestedThreads": 4,
+  "runtimeName": "onnxruntime-node",
+  "runtimeVersion": "1.20.1",
+  "nodeVersion": "v24.21.0",
+  "input": {
+    "mixtureSamples": 48000,
+    "referenceSamples": 64000,
+    "mixtureSha256": "87cfe4a129ab2234d290f7e16730394e431575c41679462b27dfb3a4ca2e94eb",
+    "referenceSha256": "85fa96f8d816addaf8010fff7f8e94944ae3ce37e949b9f08d52f191e969bfa4"
+  },
+  "exitCode": 0,
+  "howToReproduce": [
+    "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
+    "node tools/evidence/run-determinism.mjs --model \"$WESEP_MODEL_DIR\" --runs 2 --out evidence/runtime/determinism.json"
+  ]
+}

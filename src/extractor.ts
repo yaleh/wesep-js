@@ -10,17 +10,23 @@
  *   4. runtime.run(...) + output shape    -> InferenceError
  */
 
+import { availableParallelism } from 'node:os';
+
 import { WESEP_SAMPLE_RATE, durationSeconds, validateAudio } from './audio.ts';
 import { InferenceError, InputTooLongError, ReferenceLengthError } from './errors.ts';
 import { loadModelPackage, type ModelPackage, type SupportedModelFamily } from './model.ts';
-import type { Runtime, RuntimeOutput } from './runtime/types.ts';
+import { NodeRuntime } from './runtime/node.ts';
+import type { Runtime, RuntimeInput, RuntimeOutput } from './runtime/types.ts';
 
 export interface LoadOptions {
   /** Absolute path to a verified model package (docs/PLAN.md §4.3). */
   readonly modelDir: string;
-  /** Inference backend; tests inject a deterministic fake. */
-  readonly runtime: Runtime;
-  /** Requested thread count (default 1); echoed back by {@link ExtractorInfo}. */
+  /**
+   * Inference backend. Defaults to the `onnxruntime-node` binding; tests and
+   * embedders inject a deterministic fake instead.
+   */
+  readonly runtime?: Runtime;
+  /** Requested thread count (default 1); read back by {@link ExtractorInfo}. */
   readonly threads?: number;
   /** Override the metadata reference window minimum. */
   readonly referenceMinSeconds?: number;
@@ -55,7 +61,10 @@ export interface ExtractorInfo {
   readonly modelSha256: string;
   readonly opset: number;
   readonly outputNormalization: string;
+  /** Effective thread count configured on the backend (<= `requestedThreads`). */
   readonly threads: number;
+  /** Thread count the caller asked for. */
+  readonly requestedThreads: number;
   readonly runtime: { readonly name: string; readonly version: string | null };
   readonly limits: {
     readonly referenceMinSeconds: number;
@@ -73,12 +82,20 @@ interface ResolvedLimits {
 export class WeSepExtractor {
   readonly #pkg: ModelPackage;
   readonly #runtime: Runtime;
+  readonly #requestedThreads: number;
   readonly #threads: number;
   readonly #limits: ResolvedLimits;
 
-  private constructor(pkg: ModelPackage, runtime: Runtime, threads: number, limits: ResolvedLimits) {
+  private constructor(
+    pkg: ModelPackage,
+    runtime: Runtime,
+    requestedThreads: number,
+    threads: number,
+    limits: ResolvedLimits,
+  ) {
     this.#pkg = pkg;
     this.#runtime = runtime;
+    this.#requestedThreads = requestedThreads;
     this.#threads = threads;
     this.#limits = limits;
   }
@@ -88,20 +105,26 @@ export class WeSepExtractor {
     if (typeof options !== 'object' || options === null) {
       // A call-shape error, not a data error: reported as a plain TypeError so
       // the six-class taxonomy stays reserved for domain failures.
-      throw new TypeError('WeSepExtractor.load requires { modelDir, runtime }');
+      throw new TypeError('WeSepExtractor.load requires { modelDir } and an optional runtime');
     }
     const pkg = await loadModelPackage(options.modelDir);
-    const runtime = options.runtime;
+    const runtime = options.runtime ?? new NodeRuntime();
     if (typeof runtime !== 'object' || runtime === null || typeof runtime.run !== 'function') {
       throw new InferenceError('runtime must implement run(input); no inference can be performed', {
         details: { modelDir: options.modelDir },
       });
     }
-    const threads = options.threads ?? 1;
-    if (!Number.isInteger(threads) || threads <= 0) {
+    const requestedThreads = options.threads ?? 1;
+    if (!Number.isInteger(requestedThreads) || requestedThreads <= 0) {
       throw new InferenceError(`threads must be a positive integer, got ${String(options.threads)}`, {
         details: { threads: String(options.threads) },
       });
+    }
+    // The effective value is what the backend is actually configured with; it
+    // never exceeds the request and is always at least one thread.
+    const threads = Math.max(1, Math.min(requestedThreads, availableParallelism()));
+    if (typeof runtime.initialize === 'function') {
+      await runtime.initialize();
     }
     const metadata = pkg.metadata;
     const limits: ResolvedLimits = {
@@ -120,7 +143,7 @@ export class WeSepExtractor {
         details: { maxInputSeconds: limits.maxInputSeconds },
       });
     }
-    return new WeSepExtractor(pkg, runtime, threads, limits);
+    return new WeSepExtractor(pkg, runtime, requestedThreads, threads, limits);
   }
 
   /** Actual runtime identity, as required by docs/PLAN.md §5 (`info()`). */
@@ -133,6 +156,7 @@ export class WeSepExtractor {
       opset: this.#pkg.metadata.opset,
       outputNormalization: this.#pkg.metadata.outputNormalization,
       threads: this.#threads,
+      requestedThreads: this.#requestedThreads,
       runtime: { name: this.#runtime.name, version: this.#runtime.version ?? null },
       limits: { ...this.#limits },
     };
@@ -190,16 +214,40 @@ export class WeSepExtractor {
       );
     }
 
+    const input: RuntimeInput = {
+      mixture,
+      reference,
+      sampleRate: WESEP_SAMPLE_RATE,
+      metadata: this.#pkg.metadata,
+      threads: this.#threads,
+      modelPath: this.#pkg.modelPath,
+      revision: this.#pkg.metadata.sourceRevision,
+    };
+
     let output: RuntimeOutput;
     try {
-      output = await this.#runtime.run({
-        mixture,
-        reference,
-        sampleRate: WESEP_SAMPLE_RATE,
-        metadata: this.#pkg.metadata,
-        threads: this.#threads,
-      });
+      // Session-backed runtimes create their InferenceSession lazily and cache it
+      // per model revision; runtimes without a session factory are called directly.
+      if (typeof this.#runtime.createSession === 'function') {
+        const session = await this.#runtime.createSession({
+          modelPath: input.modelPath,
+          revision: input.revision,
+          threads: input.threads,
+          metadata: input.metadata,
+        });
+        if (typeof session !== 'object' || session === null || typeof session.run !== 'function') {
+          throw new InferenceError(`runtime ${this.#runtime.name} returned an invalid session`, {
+            details: { runtime: this.#runtime.name, revision: input.revision },
+          });
+        }
+        output = await session.run(input);
+      } else {
+        output = await this.#runtime.run(input);
+      }
     } catch (cause) {
+      if (cause instanceof InferenceError) {
+        throw cause;
+      }
       throw new InferenceError(
         `runtime ${this.#runtime.name} failed: ${cause instanceof Error ? cause.message : String(cause)}`,
         { cause, details: { runtime: this.#runtime.name, mixtureSamples: mixture.length } },
