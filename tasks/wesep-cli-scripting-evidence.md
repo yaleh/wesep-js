@@ -1,7 +1,7 @@
 ---
 id: wesep-cli-scripting-evidence
 title: CLI --json/--threads 可脚本化证据（info/extract stdout 可解析）
-status: ready
+status: done
 labels:
   - gap
 parent: null
