@@ -10,10 +10,14 @@ The model asset is released from the separate project:
 ../wesep-model-release      # local scaffold; its source.json pins this repo
 ```
 
-The Hugging Face model repository is **not published yet**. Publication is
-blocked until the VoxCeleb1 checkpoint/redistribution license gate is signed
-off in [`docs/LICENSE-AUDIT.md`](docs/LICENSE-AUDIT.md); before that, HF may
-only be private/gated.
+The model is publicly available from Hugging Face:
+[`yaleh/wesep-bsrnn-ecapa-onnx`](https://huggingface.co/yaleh/wesep-bsrnn-ecapa-onnx).
+Pin revision `53aff5334daee94489e2982e290b00a1a9380fa5` for reproducible
+installs and verify the package with `sha256sum -c sha256sums`. The model card
+uses `license: other`; an owner risk-acceptance record is published, while the
+VoxCeleb1 checkpoint's exact redistribution license remains **unconfirmed**.
+See [`docs/LICENSE-AUDIT.md`](docs/LICENSE-AUDIT.md) and the model repository's
+[`THIRD_PARTY_NOTICES`](https://huggingface.co/yaleh/wesep-bsrnn-ecapa-onnx/blob/main/THIRD_PARTY_NOTICES).
 
 ## Model package
 
