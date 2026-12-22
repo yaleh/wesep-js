@@ -1,7 +1,7 @@
 ---
 id: AC-007
 title: CLI info/extract 可运行并产出可播放 WAV（证据可复跑）
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-004
 criterion: "node -e 'const
@@ -43,6 +43,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T03:54:38.426Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
