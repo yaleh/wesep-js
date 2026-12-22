@@ -1,7 +1,7 @@
 ---
 id: gap-goal-001-exit-conditions-section
 title: "补齐 GOAL-001 正文的 ## 退出条件 节（充分性 insufficient 的结构性修复提案）"
-status: needs-human
+status: done
 labels:
   - gap
 parent: null
