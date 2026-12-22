@@ -1,11 +1,18 @@
 ---
 id: GOAL-003
 title: wesep-js 消费方落地：claudecodeui Voice Input 用本库替换 Python sidecar（对端裁定）
-status: active
+status: needs-human
 kind: goal
 origin: docs/PLAN.md §10：claudecodeui 是第一个消费方。对端 2026-12-22
   说明接入任务由其登记（待其用户确认）；本库只引用其 task id 并读取 status，不代替该裁定。
 activatedAt: 2026-12-22T02:02:41.064Z
+statusLog:
+  - at: 2026-12-22T03:33:39.143Z
+    from: active
+    to: needs-human
+    actor: goal-cli
+    reason: "human deferred consumer integration (2026-12-22): project-local CLI and
+      web demo take priority; resume when the consumer files its access task"
 ---
 ## 背景
 
