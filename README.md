@@ -7,7 +7,7 @@ TypeScript/JavaScript 运行时库，用于 **WeSep** 目标说话人提取（ta
 - 推理后端：ONNX Runtime（`onnxruntime-node` 优先，浏览器可选 `onnxruntime-web`）
 - 上游：https://github.com/wenet-e2e/wesep（Python / PyTorch）
 
-设计方案见 [docs/PLAN.md](docs/PLAN.md)。
+设计方案见 [docs/PLAN.md](docs/PLAN.md)。模型权重与发布材料不在本仓库：见 [MODEL_ASSETS.md](MODEL_ASSETS.md)。
 
 ## CLI
 
