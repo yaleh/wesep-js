@@ -213,11 +213,16 @@ def _source_revision(source_root: str, explicit: str | None) -> str:
         return "unknown"
 
 
-def _build_wrapper(model_args: dict, checkpoint: str):
-    """Instantiate an ONNX-exportable BSRNN subclass and load the checkpoint."""
+def _torch_ops():
+    """Build the exportable STFT / ISTFT / fbank ops as plain closures.
+
+    Tensors are created here (never at import time) so this module stays
+    importable without torch.  The closures are pure functions of their inputs
+    and are shared by the full-graph export and the split-graph export so the
+    two produce identical arithmetic at every boundary.
+    """
     import torch
     import torch.nn.functional as F
-    from wesep.utils.checkpoint import load_pretrained_model
 
     # ---- DFT bases (computed in float64, stored float32) -----------------
     def dft_bases():
@@ -296,6 +301,28 @@ def _build_wrapper(model_args: dict, checkpoint: str):
         eps = torch.tensor(torch.finfo(torch.float32).eps)
         return torch.max(energies, eps).log()
 
+    return {
+        "cos_m": cos_m,
+        "sin_m": sin_m,
+        "win": win,
+        "stft_ri": stft_ri,
+        "istft_ri": istft_ri,
+        "exportable_fbank": exportable_fbank,
+    }
+
+
+def _build_model(model_args: dict, checkpoint: str):
+    """Instantiate an ONNX-exportable BSRNN subclass and load the checkpoint.
+
+    Returns ``(model, ops)``.  Exposing the ops lets the split export reuse the
+    exact same STFT/ISTFT/fbank arithmetic at its boundaries.
+    """
+    import torch
+    from wesep.utils.checkpoint import load_pretrained_model
+
+    ops = _torch_ops()
+    stft_ri, istft_ri = ops["stft_ri"], ops["istft_ri"]
+
     from wesep.models.bsrnn import BSRNN
 
     class ExportableBSRNN(BSRNN):
@@ -303,10 +330,83 @@ def _build_wrapper(model_args: dict, checkpoint: str):
 
         This is a line-for-line copy of ``wesep.models.bsrnn.BSRNN.forward``;
         only the STFT/ISTFT boundary is substituted.  All learned modules and
-        state-dict keys are inherited unchanged.
+        state-dict keys are inherited unchanged.  ``_encode`` / ``_separate``
+        are the two halves the split export exposes as separate graphs.
         """
 
+        def _encode(self, spk_emb_input):
+            """fbank features [B,T,80] -> spk embedding [B,1,D,1] (+ dummy label)."""
+            predict_speaker_lable = torch.tensor(0.0).to(spk_emb_input.device)
+            if self.joint_training:
+                if not self.spk_feat:
+                    if self.feat_type == "consistent":
+                        with torch.no_grad():
+                            spk_emb_input = self.preEmphasis(spk_emb_input)
+                            spk_emb_input = self.spk_encoder(spk_emb_input) + 1e-8
+                            spk_emb_input = spk_emb_input.log()
+                            spk_emb_input = spk_emb_input - torch.mean(
+                                spk_emb_input, dim=-1, keepdim=True)
+                            spk_emb_input = spk_emb_input.permute(0, 2, 1)
+                tmp = self.spk_model(spk_emb_input)
+                spk_emb_input = tmp[-1] if isinstance(tmp, tuple) else tmp
+                predict_speaker_lable = self.pred_linear(spk_emb_input)
+            spk_embedding = self.spk_transform(spk_emb_input)
+            return spk_embedding.unsqueeze(1).unsqueeze(3), predict_speaker_lable
+
+        def _separate(self, wav_input, spk_embedding):
+            """mixture [B,N] + embedding [B,1,D,1] -> target [B,N]."""
+            batch_size, nsample = wav_input.shape
+            nch = 1
+
+            real, imag = stft_ri(wav_input)
+            spec_ri = torch.stack([real, imag], 1)  # B,2,F,T
+            subband_spec = []
+            subband_mix_ri = []
+            band_idx = 0
+            for i in range(len(self.band_width)):
+                subband_spec.append(
+                    spec_ri[:, :, band_idx:band_idx + self.band_width[i]].contiguous()
+                )
+                subband_mix_ri.append(
+                    (real[:, band_idx:band_idx + self.band_width[i]],
+                     imag[:, band_idx:band_idx + self.band_width[i]])
+                )
+                band_idx += self.band_width[i]
+
+            subband_feature = []
+            for i, bn_func in enumerate(self.BN):
+                subband_feature.append(
+                    bn_func(subband_spec[i].view(
+                        batch_size * nch, self.band_width[i] * 2, -1))
+                )
+            subband_feature = torch.stack(subband_feature, 1)
+
+            sep_output = self.separator(
+                subband_feature, spk_embedding, torch.tensor(nch))
+
+            est_real_parts = []
+            est_imag_parts = []
+            for i, mask_func in enumerate(self.mask):
+                this_output = mask_func(sep_output[:, i]).view(
+                    batch_size * nch, 2, 2, self.band_width[i], -1)
+                this_mask = this_output[:, 0] * torch.sigmoid(this_output[:, 1])
+                mask_real = this_mask[:, 0]
+                mask_imag = this_mask[:, 1]
+                mix_real, mix_imag = subband_mix_ri[i]
+                est_real_parts.append(mix_real * mask_real - mix_imag * mask_imag)
+                est_imag_parts.append(mix_real * mask_imag + mix_imag * mask_real)
+            est_real = torch.cat(est_real_parts, 1)
+            est_imag = torch.cat(est_imag_parts, 1)
+
+            output = istft_ri(est_real, est_imag, nsample)
+            output = output.view(batch_size, nch, -1)
+            return torch.squeeze(output, dim=1)
+
         def forward(self, input, embeddings):
+            # Kept as the original line-for-line inline body (same op order as
+            # the a1 export, so the full graph's onnxSha256 is unchanged).
+            # ``_encode``/``_separate`` below are the split-export halves; the
+            # boundary parity check asserts they chain to this same output.
             wav_input = input
             spk_emb_input = embeddings
             batch_size, nsample = wav_input.shape
@@ -373,6 +473,18 @@ def _build_wrapper(model_args: dict, checkpoint: str):
             output = output.view(batch_size, nch, -1)
             return torch.squeeze(output, dim=1), predict_speaker_lable
 
+    model = ExportableBSRNN(**model_args)
+    load_pretrained_model(model, checkpoint)
+    model.eval()
+    return model, ops
+
+
+def _build_wrapper(model_args: dict, checkpoint: str):
+    import torch
+
+    model, ops = _build_model(model_args, checkpoint)
+    exportable_fbank = ops["exportable_fbank"]
+
     class ExportWrapper(torch.nn.Module):
         def __init__(self, model):
             super().__init__()
@@ -384,11 +496,244 @@ def _build_wrapper(model_args: dict, checkpoint: str):
             out = self.model(mixture, feats.unsqueeze(0))
             return out[0] if isinstance(out, (tuple, list)) else out
 
-    model = ExportableBSRNN(**model_args)
-    load_pretrained_model(model, checkpoint)
-    model.eval()
-    wrapper = ExportWrapper(model).eval()
-    return wrapper
+    return ExportWrapper(model).eval()
+
+
+# --------------------------------------------------------------------------
+# split export: several graphs joined at explicit tensor boundaries
+# --------------------------------------------------------------------------
+def _make_split_modules(model, ops):
+    """Build the three split graphs (classes are defined lazily, torch-free import)."""
+    import torch
+
+    class _Frontend(torch.nn.Module):
+        """reference [1,M] -> CMN'd log-mel features [1,T,80]."""
+
+        def __init__(self, ops):
+            super().__init__()
+            self._ops = ops
+
+        def forward(self, reference):
+            feats = self._ops["exportable_fbank"](reference)  # [T,80]
+            feats = feats - feats.mean(0)                      # CMN
+            return feats.unsqueeze(0)                          # [1,T,80]
+
+    class _Encoder(torch.nn.Module):
+        """features [1,T,80] -> speaker embedding [1,1,D,1]."""
+
+        def __init__(self, model):
+            super().__init__()
+            self.model = model
+
+        def forward(self, features):
+            embedding, _ = self.model._encode(features)
+            return embedding
+
+    class _Separator(torch.nn.Module):
+        """mixture [1,N] + embedding [1,1,D,1] -> target [1,N]."""
+
+        def __init__(self, model):
+            super().__init__()
+            self.model = model
+
+        def forward(self, mixture, spk_embedding):
+            return self.model._separate(mixture, spk_embedding)
+
+    return {
+        "frontend": _Frontend(ops).eval(),
+        "encoder": _Encoder(model).eval(),
+        "separator": _Separator(model).eval(),
+    }
+
+
+def _export_graph(module, args, path, input_names, output_names, dynamic_axes,
+                  opset):
+    import torch
+    import onnx
+
+    torch.onnx.export(
+        module,
+        args,
+        str(path),
+        input_names=input_names,
+        output_names=output_names,
+        dynamic_axes=dynamic_axes,
+        opset_version=opset,
+        do_constant_folding=True,
+    )
+    onnx.checker.check_model(str(path))
+    return extract_graph_facts(onnx.load(str(path)))
+
+
+def export_split(
+    checkpoint: str,
+    out_dir: str,
+    *,
+    source_dir: str | None = None,
+    source_revision: str | None = None,
+    opset: int = OPSET,
+    target_max_input_seconds: int = TARGET_MAX_INPUT_SECONDS,
+    dummy_mixture_seconds: float = 2.0,
+    dummy_reference_seconds: float = 4.0,
+) -> dict:
+    """Export the wrapper as three graphs joined at explicit tensor boundaries.
+
+    ``frontend``  reference [1,M]                -> features [1,T,80]
+    ``encoder``   features  [1,T,80]             -> embedding [1,1,192,1]
+    ``separator`` mixture [1,N] + embedding      -> target [1,N]
+
+    The chain computes exactly the same thing as the single full graph; the
+    split exists so each boundary can be parity-checked independently and so a
+    future checkpoint that breaks one stage does not force a sidecar for the
+    whole model.
+    """
+    checkpoint = str(Path(checkpoint).resolve())
+    if Path(checkpoint).is_dir():
+        checkpoint = str((Path(checkpoint) / "avg_model.pt").resolve())
+    model_dir = Path(checkpoint).parent
+    config_path = model_dir / "config.yaml"
+    if not Path(checkpoint).is_file():
+        raise SystemExit("CAUSE=checkpoint-missing — %s" % checkpoint)
+    if not config_path.is_file():
+        raise SystemExit("CAUSE=config-missing — expected %s next to checkpoint" % config_path)
+
+    source_root = _prepare_source(source_dir)
+    import yaml
+    import torch
+
+    cfg = yaml.safe_load(open(config_path, "r", encoding="utf-8"))
+    model_args = dict(cfg["model_args"]["tse_model"])
+    model_args["spk_model_init"] = False  # checkpoint already carries the speaker encoder
+
+    torch.manual_seed(0)
+    model, ops = _build_model(model_args, checkpoint)
+    modules = _make_split_modules(model, ops)
+
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    dummy_mix = torch.zeros(1, int(SAMPLE_RATE * dummy_mixture_seconds))
+    dummy_ref = torch.zeros(1, int(SAMPLE_RATE * dummy_reference_seconds))
+
+    graphs = [
+        {
+            "stage": "frontend",
+            "file": "frontend.onnx",
+            "module": modules["frontend"],
+            "args": (dummy_ref,),
+            "input_names": ["reference"],
+            "output_names": ["features"],
+            "dynamic_axes": {"reference": {1: "reference_len"},
+                             "features": {1: "frames"}},
+        },
+        {
+            "stage": "encoder",
+            "file": "encoder.onnx",
+            "module": modules["encoder"],
+            "args": (torch.zeros(1, 300, 80),),
+            "input_names": ["features"],
+            "output_names": ["embedding"],
+            "dynamic_axes": {"features": {1: "frames"}},
+        },
+        {
+            "stage": "separator",
+            "file": "separator.onnx",
+            "module": modules["separator"],
+            "args": (dummy_mix, torch.zeros(1, 1, 192, 1)),
+            "input_names": ["mixture", "spk_embedding"],
+            "output_names": ["target"],
+            "dynamic_axes": {"mixture": {1: "mixture_len"},
+                             "target": {1: "target_len"}},
+        },
+    ]
+
+    facts_by_stage = {}
+    graph_records = []
+    for g in graphs:
+        path = out / g["file"]
+        facts = _export_graph(
+            g["module"], g["args"], path, g["input_names"], g["output_names"],
+            g["dynamic_axes"], opset,
+        )
+        facts_by_stage[g["stage"]] = facts
+        graph_records.append({
+            "stage": g["stage"],
+            "file": g["file"],
+            "sha256": sha256_file(path),
+            "bytes": os.path.getsize(path),
+            "inputNames": list(g["input_names"]),
+            "outputNames": list(g["output_names"]),
+            "inputs": facts["inputs"],
+            "outputs": facts["outputs"],
+            "dynamicAxes": facts["dynamicAxes"],
+        })
+
+    # A boundary is the tensor handed from one graph to the next.  Each one is
+    # a parity case: the split export is only accepted when every boundary has
+    # been checked against the Python reference (recorded by boundary_parity).
+    boundaries = [
+        {
+            "stage": "frontend",
+            "between": "reference -> features",
+            "tensor": "features",
+            "parityCase": "frontend",
+            "criteria": "maxAbsDiff/meanAbsDiff",
+        },
+        {
+            "stage": "encoder",
+            "between": "features -> embedding",
+            "tensor": "embedding",
+            "parityCase": "encoder",
+            "criteria": "maxAbsDiff/meanAbsDiff",
+        },
+        {
+            "stage": "separator",
+            "between": "mixture+embedding -> target",
+            "tensor": "target",
+            "parityCase": "separator",
+            "criteria": "maxAbsDiff/meanAbsDiff",
+        },
+    ]
+
+    runtime = {
+        "torch": torch.__version__,
+        "torchaudio": __import__("torchaudio").__version__,
+        "onnx": __import__("onnx").__version__,
+        "onnxruntime": _ort_version(),
+        "python": sys.version.split()[0],
+    }
+    metadata = {
+        "schemaVersion": SCHEMA_VERSION,
+        "family": "wesep-bsrnn-ecapa",
+        "exportMode": "split",
+        "sourceRevision": _source_revision(source_root, source_revision),
+        "checkpointSha256": sha256_file(checkpoint),
+        "checkpointBytes": os.path.getsize(checkpoint),
+        "opset": opset,
+        "sampleRate": SAMPLE_RATE,
+        "channels": CHANNELS,
+        "referenceRequired": True,
+        "referenceMinSeconds": REFERENCE_MIN_SECONDS,
+        "referenceMaxSeconds": REFERENCE_MAX_SECONDS,
+        "targetMaxInputSeconds": int(target_max_input_seconds),
+        "maxInputSeconds": int(target_max_input_seconds),
+        "supportedSeconds": None,
+        "degraded": True,
+        "measurementStatus": "unmeasured",
+        "outputNormalization": "raw",
+        "outputLengthRule": "target length equals mixture length",
+        "graphs": graph_records,
+        "boundaries": boundaries,
+        "runtime": runtime,
+        "notes": (
+            "Split export: frontend (kaldi log-mel fbank + CMN), encoder "
+            "(ECAPA), separator (BSRNN + ISTFT).  Chaining the three graphs "
+            "reproduces the full wrapper; each boundary is a parity case "
+            "checked by tools/export/boundary_parity.py.  STFT/ISTFT and the "
+            "fbank rfft are realised as exportable conv/DFT ops."
+        ),
+    }
+    write_json_atomic(out / "metadata.json", metadata)
+    return metadata
 
 
 def export_model(
@@ -593,17 +938,38 @@ def main(argv=None) -> int:
     if args.self_check:
         self_check(args.self_check)
         return 0
-    if not args.checkpoint or not args.out:
-        ap.error("--checkpoint and --out are required unless --self-check is used")
-    if args.mode != "full":
-        print("CAUSE=split-mode-not-implemented — split export is owned by "
-              "task wesep-a3-export-fallback", file=sys.stderr)
-        return 2
+    # The documented AC invocation omits --checkpoint/--source-dir: fall back to
+    # the same environment names the rest of the toolchain uses.
+    checkpoint = args.checkpoint or os.environ.get("WESEP_CHECKPOINT")
+    source_dir = args.source_dir or os.environ.get("WESEP_SRC")
+    if not checkpoint or not args.out:
+        ap.error("--checkpoint (or WESEP_CHECKPOINT) and --out are required "
+                 "unless --self-check is used")
+
+    if args.mode == "split":
+        meta = export_split(
+            checkpoint,
+            args.out,
+            source_dir=source_dir,
+            source_revision=args.source_revision,
+            opset=args.opset,
+            target_max_input_seconds=args.max_input_seconds,
+        )
+        print(json.dumps({
+            "exportMode": meta["exportMode"],
+            "checkpointSha256": meta["checkpointSha256"],
+            "sourceRevision": meta["sourceRevision"],
+            "opset": meta["opset"],
+            "graphs": [{"stage": g["stage"], "file": g["file"], "sha256": g["sha256"]}
+                       for g in meta["graphs"]],
+            "boundaries": [b["stage"] for b in meta["boundaries"]],
+        }, indent=2))
+        return 0
 
     meta = export_model(
-        args.checkpoint,
+        checkpoint,
         args.out,
-        source_dir=args.source_dir,
+        source_dir=source_dir,
         source_revision=args.source_revision,
         opset=args.opset,
         target_max_input_seconds=args.max_input_seconds,

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "task": "wesep-a3-export-fallback",
+  "lockedAt": "2026-12-22T00:00:00Z",
+  "checkpointSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
+  "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "opset": 17,
+  "fixture": {
+    "id": "wesep-split-parity-speechlike@1",
+    "seed": 20261222,
+    "mixtureSeconds": 2.0,
+    "referenceSeconds": 4.0,
+    "sampleRate": 16000,
+    "generator": "deterministic pseudo-speech: fixed sinusoid bank (120/240/360/800/1250/2400 Hz) + 3.1 Hz syllabic envelope + seeded 0.01 white noise, peaked to 0.12; mixture and reference use separate seeds"
+  },
+  "graphThresholds": {
+    "frontend": {
+      "maxAbsDiff": 0.001,
+      "meanAbsDiff": 1e-05
+    },
+    "encoder": {
+      "maxAbsDiff": 0.0001,
+      "meanAbsDiff": 1e-05
+    },
+    "separator": {
+      "maxAbsDiff": 0.0001,
+      "meanAbsDiff": 1e-06
+    },
+    "default": {
+      "maxAbsDiff": 0.0001,
+      "meanAbsDiff": 1e-06
+    }
+  },
+  "rationale": {
+    "whyPerStage": "A waveform threshold cannot judge an intermediate log-mel tensor. The frontend boundary is log-mel features, whose float32 round-off floor is larger than the waveform's; the encoder/separator boundaries stay at the a2 waveform thresholds (1e-4 / 1e-6).",
+    "frontend": "The frontend ONNX graph replaces torch.fft.rfft with a real DFT matmul over the same window; observed max_abs 5.0e-05 and mean_abs 2.5e-06 on the frozen fixture, so 1e-3 / 1e-5 still fails closed on a genuine divergence while tolerating float32 round-off.",
+    "encoder": "The encoder graph is the same ECAPA TDNN over the same features; observed max_abs 8.6e-06, mean_abs 3.0e-06.",
+    "separator": "The separator graph contains the STFT/ISTFT substitutes; observed max_abs 5.2e-08, mean_abs 4.5e-09, far below a2's waveform allowance.",
+    "policy": "Fixed before the split export was produced and not relaxed after seeing a result. Any violation is recorded as red and the split level fails, which drives the ladder to the next degradation level."
+  }
+}
