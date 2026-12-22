@@ -1,7 +1,7 @@
 ---
 id: gap-goal003-exit-conditions-section
 title: "GOAL-003 充分性 insufficient：正文缺非空 ## 退出条件 节 —— 提案修订正文节结构（不改 AC 集合）"
-status: needs-human
+status: done
 labels:
   - gap
 parent: null
