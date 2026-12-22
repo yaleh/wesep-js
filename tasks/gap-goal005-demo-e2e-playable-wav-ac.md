@@ -1,7 +1,7 @@
 ---
 id: gap-goal005-demo-e2e-playable-wav-ac
 title: GOAL-005 充分性 insufficient：提案新增 AC-013 见证 demo 响应 WAV 可解码回放与同一进程身份（不应用）
-status: needs-human
+status: done
 labels:
   - gap
 parent: null
