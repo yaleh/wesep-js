@@ -90,10 +90,10 @@ node -e 'const fs=require("node:fs");const rd=p=>{try{return JSON.parse(fs.readF
 
 ## AC
 
-- [ ] `## Proposal` 的首个非空行逐字点名标题腿与范围腿：`node -e 'const fs=require("fs");const t=fs.readFileSync("tasks/gap-goal004-cli-scriptability-ac.md","utf8");const l=t.split(/\r?\n/);const i=l.findIndex(x=>/^## Proposal$/.test(x.trim()));const n=l.slice(i+1).find(x=>x.trim().length>0)||"";if(!n.includes("info/extract 可脚本化"))throw new Error("CAUSE=summary-missing-title-leg");if(!n.includes("--threads")||!n.includes("--json"))throw new Error("CAUSE=summary-missing-scope-legs");console.log("summary ok")'` 退出 0。
-- [ ] `## Proposal` 段（切到 `## AC` 之前）逐字包含退出条件句、范围句、AC-007/AC-008 的 title、criterion 与证据 schema、红态与不越权声明：`node -e 'const fs=require("fs");const t=fs.readFileSync("tasks/gap-goal004-cli-scriptability-ac.md","utf8");const b=t.split(/^## AC$/m)[0];const need=["info/extract 可脚本化","CLI 的 info 与一次真实 extract 产出可播放 WAV 且证据 JSON 可复跑","不复制推理逻辑","CLI info/extract 可运行并产出可播放 WAV（证据可复跑）","CLI 错误映射六类 code、非零退出且失败不写输出文件","一次都没有出现","evidence/cli/scripting.json","CAUSE=threads-not-measured","CAUSE=json-stdout-unparseable","现在读不到","不声称","不写 goal store","不翻任何 GOAL/AC 状态"];const miss=need.filter(x=>!b.includes(x));if(miss.length)throw new Error("CAUSE=proposal-body-missing — "+miss.join(" | "));console.log("proposal body ok: "+need.length+" phrases")'` 退出 0。
-- [ ] 本任务未写 goal store：`git status --porcelain goals/` 输出为空，且 `git diff --quiet HEAD -- goals/` 退出 0。
-- [ ] 去重段存在且点名两个相关载体：`grep -qF -- '<!-- dedup-ref -->' tasks/gap-goal004-cli-scriptability-ac.md && grep -qF -- 'wesep-cli-tse' tasks/gap-goal004-cli-scriptability-ac.md && grep -qF -- 'gap-cli-six-error-codes-fail-closed' tasks/gap-goal004-cli-scriptability-ac.md` 退出 0。
+- [x] `## Proposal` 的首个非空行逐字点名标题腿与范围腿：`node -e 'const fs=require("fs");const t=fs.readFileSync("tasks/gap-goal004-cli-scriptability-ac.md","utf8");const l=t.split(/\r?\n/);const i=l.findIndex(x=>/^## Proposal$/.test(x.trim()));const n=l.slice(i+1).find(x=>x.trim().length>0)||"";if(!n.includes("info/extract 可脚本化"))throw new Error("CAUSE=summary-missing-title-leg");if(!n.includes("--threads")||!n.includes("--json"))throw new Error("CAUSE=summary-missing-scope-legs");console.log("summary ok")'` 退出 0。
+- [x] `## Proposal` 段（切到 `## AC` 之前）逐字包含退出条件句、范围句、AC-007/AC-008 的 title、criterion 与证据 schema、红态与不越权声明：`node -e 'const fs=require("fs");const t=fs.readFileSync("tasks/gap-goal004-cli-scriptability-ac.md","utf8");const b=t.split(/^## AC$/m)[0];const need=["info/extract 可脚本化","CLI 的 info 与一次真实 extract 产出可播放 WAV 且证据 JSON 可复跑","不复制推理逻辑","CLI info/extract 可运行并产出可播放 WAV（证据可复跑）","CLI 错误映射六类 code、非零退出且失败不写输出文件","一次都没有出现","evidence/cli/scripting.json","CAUSE=threads-not-measured","CAUSE=json-stdout-unparseable","现在读不到","不声称","不写 goal store","不翻任何 GOAL/AC 状态"];const miss=need.filter(x=>!b.includes(x));if(miss.length)throw new Error("CAUSE=proposal-body-missing — "+miss.join(" | "));console.log("proposal body ok: "+need.length+" phrases")'` 退出 0。
+- [x] 本任务未写 goal store：`git status --porcelain goals/` 输出为空，且 `git diff --quiet HEAD -- goals/` 退出 0。
+- [x] 去重段存在且点名两个相关载体：`grep -qF -- '<!-- dedup-ref -->' tasks/gap-goal004-cli-scriptability-ac.md && grep -qF -- 'wesep-cli-tse' tasks/gap-goal004-cli-scriptability-ac.md && grep -qF -- 'gap-cli-six-error-codes-fail-closed' tasks/gap-goal004-cli-scriptability-ac.md` 退出 0。
 
 ## DoD
 
@@ -109,3 +109,14 @@ node -e 'const fs=require("node:fs");const rd=p=>{try{return JSON.parse(fs.readF
 ## Needs-Human
 
 **为什么是 needs-human**：这是 AC 集合的裁定点——须由人决定是否采纳 (a) 新增 AC-013、以及由哪个执行载体产出 `evidence/cli/scripting.json`；执行者不得自裁，也不得自行改 goal 正文。本 agent 未写 goal store、未翻任何 GOAL/AC 状态。
+
+## 裁定记录
+
+2026-12-22，人（本项目用户）在会话中裁定：接受本提案，新增 AC-013（GOAL-004）。
+
+已应用：
+- AC-013 创建并激活（criterion 实跑为红：scripting-evidence-unreadable）；
+- GOAL-004 的退出条件已加入 AC-013；
+- 执行载体 wesep-cli-scripting-evidence（todo，依赖 wesep-cli-tse），产出 evidence/cli/scripting.json。
+
+AC 集合现为 {AC-007, AC-008, AC-013}；未改 AC-007/AC-008 的 title/expect/criterion。
