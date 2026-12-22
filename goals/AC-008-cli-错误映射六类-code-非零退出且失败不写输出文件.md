@@ -1,7 +1,7 @@
 ---
 id: AC-008
 title: CLI 错误映射六类 code、非零退出且失败不写输出文件
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-004
 criterion: "node -e 'const
@@ -31,6 +31,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T04:06:12.671Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured

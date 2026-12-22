@@ -102,5 +102,59 @@
     "node tools/evidence/run-demo-web.mjs --model \"$WESEP_MODEL_DIR\" \\",
     "  --mixture test/fixtures/audio/mixture-1s.wav \\",
     "  --reference test/fixtures/audio/reference-3s.wav --out evidence/demo/web-run.json"
-  ]
+  ],
+  "errorCases": [
+    {
+      "case": "missing-reference-field",
+      "status": 400,
+      "code": "INVALID_AUDIO",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "case": "empty-reference",
+      "status": 400,
+      "code": "INVALID_AUDIO",
+      "contentType": "application/json; charset=utf-8"
+    },
+    {
+      "case": "non-wav-mixture",
+      "status": 400,
+      "code": "INVALID_AUDIO",
+      "contentType": "application/json; charset=utf-8"
+    }
+  ],
+  "nonLoopback": "refused",
+  "homeTempDirEmpty": true,
+  "boundaryRun": {
+    "task": "gap-demo-web-boundary",
+    "measuredAt": "2026-12-22T04:08:01.696Z",
+    "startedAt": "2026-12-22T04:08:01.602Z",
+    "exitCode": 0,
+    "serverPid": 527512,
+    "port": 9761,
+    "url": "http://127.0.0.1:9761/",
+    "modelDir": "<temp-fixture>/model-pkg",
+    "modelFixtureSha256": "dcd2cfb6737e4e1ac3a812d61ab89022d21f3ac41d4c498e0d20a327da8bd8f5",
+    "limits": {
+      "referenceMinSeconds": 3,
+      "referenceMaxSeconds": 10,
+      "maxInputSeconds": 60
+    },
+    "runtime": {
+      "name": "stub-runtime",
+      "version": "stub-1.0.0"
+    },
+    "network": "none (fixture package + in-process stub runtime)",
+    "nodeVersion": "v24.21.0",
+    "command": [
+      "/data/home/yale/.nvm/versions/node/v24.21.0/bin/node",
+      "tools/evidence/run-demo-web-boundary.mjs",
+      "--out",
+      "evidence/demo/web-run.json"
+    ],
+    "howToReproduce": [
+      "node tools/evidence/run-demo-web-boundary.mjs --out evidence/demo/web-run.json",
+      "# boundary arms use test/fixtures/model-pkg + a deterministic stub runtime; no weights, no network"
+    ]
+  }
 }

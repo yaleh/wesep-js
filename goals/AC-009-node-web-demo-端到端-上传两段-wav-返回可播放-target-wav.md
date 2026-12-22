@@ -1,7 +1,7 @@
 ---
 id: AC-009
 title: Node Web demo 端到端：上传两段 WAV 返回可播放 target WAV
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-005
 criterion: "node -e 'const
@@ -39,6 +39,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T04:06:13.506Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
