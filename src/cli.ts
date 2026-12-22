@@ -336,11 +336,11 @@ async function runExtract(values: ParsedValues, deps: CliDeps, out: (chunk: stri
     channels: MONO_CHANNELS,
     label: 'output',
   });
-  await writeFileAtomic(outPath, wav);
 
-  // Prove the written file is a valid 16 kHz mono WAV that decodes back to the
-  // expected number of frames. A mismatch means the output is unusable.
-  const readbackAudio = decodeWav(await readFile(outPath), { label: 'output' });
+  // Prove the encoded bytes are a valid 16 kHz mono WAV that decodes back to
+  // the expected number of frames *before* touching `--out`. Fail-closed means
+  // a failed run never creates, truncates, or overwrites an output file.
+  const readbackAudio = decodeWav(wav, { label: 'output' });
   if (readbackAudio.samples.length !== result.audio.length) {
     throw new InvalidAudioError(
       `output WAV decodes to ${readbackAudio.samples.length} frames, expected ${result.audio.length}`,
@@ -362,8 +362,11 @@ async function runExtract(values: ParsedValues, deps: CliDeps, out: (chunk: stri
   }
 
   const info = extractor.info();
-  const afterWrite = performance.now();
   const elapsed = (from: number, to: number): number => Number((to - from).toFixed(3));
+  // Every validation succeeded: only now is `--out` written (atomically). A
+  // failure anywhere above leaves a pre-existing output file untouched.
+  await writeFileAtomic(outPath, wav);
+  const afterWrite = performance.now();
   const summary: ExtractSummary = {
     modelSha256: info.modelSha256,
     modelRevision: info.sourceRevision,
