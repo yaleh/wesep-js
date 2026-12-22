@@ -85,3 +85,11 @@ Touches 范围只有本库的指针文件与本任务自身文件；不需要另
 
 - evidence/consumer/consumer-integration.json
 - tasks/gap-consumer-adjudication-pointer.md
+
+## Blocker
+
+**2026-12-22T02:22:52.741Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 2/9，剩余未勾 7）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：5158be21-9249-4328-9a57-fef3af9843cc
