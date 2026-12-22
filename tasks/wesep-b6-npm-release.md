@@ -71,8 +71,8 @@ depends_on:
 
 ## Blocker
 
-**2026-12-22T09:00:00Z — worker 未落地（needs-human）**
+**2026-12-22T09:00:23.093Z — worker 未落地（exited-not-landed）**
 
-- 阻塞原因：真实 `npm publish` 被 npm 账户 2FA 拦截（`EOTP`），一次性密码只能由账户持有人提供；AC4（干净目录 registry 安装 + `info()`）与 AC5（`v0.1.0` tag）因此无法由执行者完成。
-- 已完成并可复用：merge develop（`d9b05d7`）、发布门绿（owner risk acceptance）、`npm test` 98/98、`npm pack` 无权重、`npm publish --dry-run` 绿、仓库地址绑定。
+- 未落地原因：AC 未全勾（checked 3/5，剩余未勾 2）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
+- session_id：8ab0043e-bd6f-482d-b60b-47fadf3e83d9
