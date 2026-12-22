@@ -1,7 +1,7 @@
 ---
 id: AC-010
 title: Web demo 边界：仅 loopback、超限 413 InputTooLong、错误不伪装成功、无 auth/profile
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-005
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -35,6 +35,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T04:10:14.865Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
