@@ -38,3 +38,7 @@ goal_ac: AC-003
 - `test/fixtures/corrupt-model/generate.mjs` (new)
 - `test/helpers/assert-error.ts` (new)
 - `tasks/wesep-b4-failure-tests.md`
+
+## ADR-007
+
+- L_G archguard: cycles=0 entities=47 relations=113
