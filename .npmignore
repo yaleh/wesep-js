@@ -1,0 +1,19 @@
+# Development-only trees. The published package is the built runtime
+# (`dist/`, produced by `prepack`) + documentation: it must not carry tests
+# (which contain *.onnx fixtures), TypeScript sources, evidence, task-store
+# files, export tooling, or the model-license snapshots that belong to the repo.
+src/
+adr/
+docs/
+evidence/
+goals/
+meta/
+milestones/
+tasks/
+test/
+third_party/
+tools/
+tsconfig.json
+AGENTS.md
+.claude/
+.quay/
