@@ -1,7 +1,7 @@
 ---
 id: gap-goal004-cli-scriptability-ac
 title: GOAL-004 充分性 insufficient：提案新增 AC 见证 CLI 可脚本化（--json 机器可读、--threads 实测；不应用）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
