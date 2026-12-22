@@ -299,95 +299,134 @@ test('cli: --json emits a structured error object on stderr', async (t) => {
   assert.equal(existsSync(outPath), false);
 });
 
-// ── fail-closed: all six codes, no output file ───────────────────────────
+// ── fail-closed: one test per §5 error code ─────────────────────────────
 
-test('cli: every §5 error code maps through and never writes the output file', async (t) => {
-  const dir = await makeTempDir('wesep-cli-codes-', t);
+interface FailClosedCase {
+  readonly code: (typeof SIX_CODES)[number];
+  readonly modelDir: string;
+  readonly mixture: string;
+  readonly reference: string;
+  readonly runtime: Runtime;
+}
 
-  const unsupportedDir = await makeTempDir('wesep-cli-unsupported-', t);
-  await writePackage(unsupportedDir, { family: 'some-other-model' });
-
-  const longMixturePath = join(dir, 'mixture-61s.wav');
-  await writeFile(longMixturePath, encodeWav(tone(61), { label: 'mixture-61s' }));
-
-  const cases: readonly {
-    readonly code: (typeof SIX_CODES)[number];
-    readonly modelDir: string;
-    readonly mixture: string;
-    readonly reference: string;
-    readonly runtime: Runtime;
-  }[] = [
-    {
-      code: 'MODEL_INTEGRITY',
-      modelDir: '/nonexistent-wesep-model-code',
-      mixture: MIXTURE_WAV,
-      reference: REFERENCE_WAV,
-      runtime: stubRuntime(),
-    },
-    {
-      code: 'UNSUPPORTED_MODEL',
-      modelDir: unsupportedDir,
-      mixture: MIXTURE_WAV,
-      reference: REFERENCE_WAV,
-      runtime: stubRuntime(),
-    },
-    {
-      code: 'INVALID_AUDIO',
-      modelDir: FIXTURE_MODEL_DIR,
-      mixture: join(dir, 'does-not-exist.wav'),
-      reference: REFERENCE_WAV,
-      runtime: stubRuntime(),
-    },
-    {
-      code: 'REFERENCE_LENGTH',
-      modelDir: FIXTURE_MODEL_DIR,
-      // A 1 s reference is below the 3 s metadata minimum.
-      mixture: MIXTURE_WAV,
-      reference: MIXTURE_WAV,
-      runtime: stubRuntime(),
-    },
-    {
-      code: 'INPUT_TOO_LONG',
-      modelDir: FIXTURE_MODEL_DIR,
-      mixture: longMixturePath,
-      reference: REFERENCE_WAV,
-      runtime: stubRuntime(),
-    },
-    {
-      code: 'INFERENCE',
-      modelDir: FIXTURE_MODEL_DIR,
-      mixture: MIXTURE_WAV,
-      reference: REFERENCE_WAV,
-      runtime: throwingRuntime(),
-    },
-  ];
-
-  assert.deepEqual(
-    cases.map((entry) => entry.code),
-    SIX_CODES,
-    'the table must cover exactly the six documented codes',
-  );
-
-  for (const [index, entry] of cases.entries()) {
-    const outPath = join(dir, `out-${index}-${entry.code}.wav`);
-    const result = await runCli(
-      [
-        'extract',
-        '--model',
-        entry.modelDir,
-        '--mixture',
-        entry.mixture,
-        '--reference',
-        entry.reference,
-        '--out',
-        outPath,
-      ],
-      { createRuntime: () => entry.runtime },
-    );
-
-    assert.notEqual(result.code, 0, `${entry.code}: expected a non-zero exit`);
-    const text = `${result.stdout}${result.stderr}`;
-    assert.ok(text.includes(entry.code), `${entry.code}: code missing from output: ${text}`);
-    assert.equal(existsSync(outPath), false, `${entry.code}: failure must not write the --out file`);
+/**
+ * Build one deterministic failing invocation for `code`. Every input is either
+ * a committed fixture or generated inside a temp directory; no network, no
+ * model download, no real user audio.
+ */
+async function failClosedCase(
+  code: (typeof SIX_CODES)[number],
+  t: TestContext,
+): Promise<FailClosedCase> {
+  const dir = await makeTempDir(`wesep-cli-${code.toLowerCase()}-`, t);
+  switch (code) {
+    case 'MODEL_INTEGRITY':
+      return {
+        code,
+        modelDir: '/nonexistent-wesep-model-code',
+        mixture: MIXTURE_WAV,
+        reference: REFERENCE_WAV,
+        runtime: stubRuntime(),
+      };
+    case 'UNSUPPORTED_MODEL': {
+      const modelDir = await makeTempDir('wesep-cli-unsupported-', t);
+      await writePackage(modelDir, { family: 'some-other-model' });
+      return {
+        code,
+        modelDir,
+        mixture: MIXTURE_WAV,
+        reference: REFERENCE_WAV,
+        runtime: stubRuntime(),
+      };
+    }
+    case 'INVALID_AUDIO':
+      return {
+        code,
+        modelDir: FIXTURE_MODEL_DIR,
+        mixture: join(dir, 'does-not-exist.wav'),
+        reference: REFERENCE_WAV,
+        runtime: stubRuntime(),
+      };
+    case 'REFERENCE_LENGTH':
+      return {
+        code,
+        modelDir: FIXTURE_MODEL_DIR,
+        // A 1 s reference is below the 3 s metadata minimum.
+        mixture: MIXTURE_WAV,
+        reference: MIXTURE_WAV,
+        runtime: stubRuntime(),
+      };
+    case 'INPUT_TOO_LONG': {
+      const mixture = join(dir, 'mixture-61s.wav');
+      await writeFile(mixture, encodeWav(tone(61), { label: 'mixture-61s' }));
+      return {
+        code,
+        modelDir: FIXTURE_MODEL_DIR,
+        mixture,
+        reference: REFERENCE_WAV,
+        runtime: stubRuntime(),
+      };
+    }
+    case 'INFERENCE':
+      return {
+        code,
+        modelDir: FIXTURE_MODEL_DIR,
+        mixture: MIXTURE_WAV,
+        reference: REFERENCE_WAV,
+        runtime: throwingRuntime(),
+      };
   }
+  const unreachable: never = code;
+  throw new Error(`unhandled error code: ${String(unreachable)}`);
+}
+
+function runFailClosedCase(entry: FailClosedCase, outPath: string): Promise<CliResult> {
+  return runCli(
+    [
+      'extract',
+      '--model',
+      entry.modelDir,
+      '--mixture',
+      entry.mixture,
+      '--reference',
+      entry.reference,
+      '--out',
+      outPath,
+    ],
+    { createRuntime: () => entry.runtime },
+  );
+}
+
+for (const code of SIX_CODES) {
+  test(`cli: ${code} exits non-zero, reports its code, writes no --out file`, async (t) => {
+    const dir = await makeTempDir(`wesep-cli-out-${code.toLowerCase()}-`, t);
+    const entry = await failClosedCase(code, t);
+    const outPath = join(dir, `${code}.wav`);
+
+    const result = await runFailClosedCase(entry, outPath);
+
+    assert.notEqual(result.code, 0, `${code}: expected a non-zero exit`);
+    const text = `${result.stdout}${result.stderr}`;
+    assert.ok(text.includes(code), `${code}: code missing from output: ${text}`);
+    assert.equal(existsSync(outPath), false, `${code}: failure must not write the --out file`);
+  });
+}
+
+test('cli: MODEL_INTEGRITY failure leaves a pre-existing --out file byte-identical', async (t) => {
+  const dir = await makeTempDir('wesep-cli-existing-', t);
+  const outPath = join(dir, 'existing.wav');
+  const original = Buffer.from('pre-existing output that a failed run must not touch\n');
+  await writeFile(outPath, original);
+  const before = sha256(original);
+
+  const result = await runFailClosedCase(await failClosedCase('MODEL_INTEGRITY', t), outPath);
+
+  assert.notEqual(result.code, 0, 'a missing model must not exit 0');
+  assert.equal(existsSync(outPath), true, 'a failed run must not delete a pre-existing --out file');
+  assert.equal(
+    sha256(await readFile(outPath)),
+    before,
+    'a failed run must not truncate or overwrite a pre-existing --out file',
+  );
+  assert.deepEqual(await readFile(outPath), original);
 });
