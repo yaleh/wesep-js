@@ -25,6 +25,7 @@ import {
   loadModelPackage,
   validateAudio,
 } from '../src/index.ts';
+import { WeSepError } from '../src/errors.ts';
 import type { Runtime, RuntimeInput, RuntimeOutput } from '../src/index.ts';
 
 const MODEL_BYTES = Buffer.from('wesep fixture model bytes — never executed\n');
@@ -106,6 +107,45 @@ function fakeRuntime(impl: (input: RuntimeInput) => RuntimeOutput | Promise<Runt
   };
 }
 
+// ── Taxonomy: six classes, six unique discriminator codes ────────────────
+test('six structured error classes exist with unique discriminating codes', () => {
+  const errorClasses = [
+    ModelIntegrityError,
+    UnsupportedModelError,
+    InvalidAudioError,
+    ReferenceLengthError,
+    InputTooLongError,
+    InferenceError,
+  ] as const;
+
+  const instances = errorClasses.map((ErrorClass) => new ErrorClass('fixture failure'));
+  for (const instance of instances) {
+    assert.ok(instance instanceof WeSepError, `${instance.name} must extend WeSepError`);
+    assert.ok(instance instanceof Error, `${instance.name} must extend Error`);
+    assert.equal(instance.name, instance.constructor.name);
+  }
+
+  const codes = instances.map((instance) => instance.code);
+  assert.equal(new Set(codes).size, 6, `codes must be unique, got ${codes.join(', ')}`);
+  assert.deepEqual([...new Set(codes)].sort(), [
+    'INFERENCE',
+    'INPUT_TOO_LONG',
+    'INVALID_AUDIO',
+    'MODEL_INTEGRITY',
+    'REFERENCE_LENGTH',
+    'UNSUPPORTED_MODEL',
+  ]);
+
+  const serialized = instances.map((instance) => instance.toJSON());
+  assert.deepEqual(
+    serialized.map((entry) => entry.code),
+    codes,
+    'toJSON must expose the same discriminator as the instance',
+  );
+  assert.ok(serialized.every((entry) => typeof entry.message === 'string'));
+  assert.ok(serialized.every((entry) => typeof entry.details === 'object' && entry.details !== null));
+});
+
 // ── ModelIntegrityError: hash mismatch ────────────────────────────────────
 test('ModelIntegrityError: tampered model bytes reject the package', async (t) => {
   const dir = await makeTempDir('wesep-errors-integrity-', t);
@@ -169,14 +209,20 @@ test('ReferenceLengthError: out-of-window reference is rejected', async (t) => {
   const runtime = fakeRuntime(() => assert.fail('runtime must not run on invalid reference'));
   const extractor = await WeSepExtractor.load({ modelDir: dir, runtime });
 
-  await assert.rejects(
-    extractor.extract({ mixture: tone(1), reference: tone(1) }),
-    (error: unknown) => {
-      assert.ok(error instanceof ReferenceLengthError, `expected ReferenceLengthError, got ${String(error)}`);
-      assert.equal(error.code, 'REFERENCE_LENGTH');
-      return true;
-    },
-  );
+  for (const seconds of [2, 11]) {
+    await assert.rejects(
+      extractor.extract({ mixture: tone(1), reference: tone(seconds) }),
+      (error: unknown) => {
+        assert.ok(error instanceof ReferenceLengthError, `expected ReferenceLengthError, got ${String(error)}`);
+        assert.equal(error.code, 'REFERENCE_LENGTH');
+        assert.equal(error.details['referenceSeconds'], seconds);
+        assert.equal(error.details['referenceMinSeconds'], 3);
+        assert.equal(error.details['referenceMaxSeconds'], 10);
+        return true;
+      },
+      `reference of ${seconds} s must be rejected`,
+    );
+  }
   assert.equal(runtime.calls, 0, 'no inference may run when the reference is out of window');
 });
 
@@ -188,10 +234,12 @@ test('InputTooLongError: over-long mixture is rejected', async (t) => {
   const extractor = await WeSepExtractor.load({ modelDir: dir, runtime });
 
   await assert.rejects(
-    extractor.extract({ mixture: tone(60.5), reference: tone(3) }),
+    extractor.extract({ mixture: tone(61), reference: tone(3) }),
     (error: unknown) => {
       assert.ok(error instanceof InputTooLongError, `expected InputTooLongError, got ${String(error)}`);
       assert.equal(error.code, 'INPUT_TOO_LONG');
+      assert.equal(error.details['mixtureSamples'], 61 * 16_000);
+      assert.equal(error.details['maxMixtureSamples'], 60 * 16_000);
       return true;
     },
   );
