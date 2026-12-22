@@ -1,7 +1,7 @@
 ---
 id: AC-008
 title: CLI 错误映射六类 code、非零退出且失败不写输出文件
-status: draft
+status: active
 kind: criterion
 goal: GOAL-004
 criterion: "node -e 'const
@@ -24,4 +24,15 @@ criterion: "node -e 'const
   code=MODEL_INTEGRITY\")'"
 expect: 缺失模型时 CLI 非零退出、报告 MODEL_INTEGRITY，且不创建 --out 文件；test/cli.test.ts 覆盖六类 code。
 origin: docs/PLAN.md §5 错误分类与 §11 自带接口约定；2026-12-22 人裁定 CLI 需可脚本化且 fail-closed。
+activatedAt: 2026-12-22T03:36:31.960Z
+statusLog:
+  - at: 2026-12-22T03:36:31.960Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T03:36:31.959Z
 ---
