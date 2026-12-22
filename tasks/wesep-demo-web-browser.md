@@ -29,12 +29,12 @@ goal_ac: AC-012
 
 ## Touches
 
-- `demo/browser/index.html`
-- `demo/browser/app.js`
-- `demo/browser/README.md`
-- `test/browser-demo.test.ts`
-- `tools/evidence/run-browser-demo.mjs`
-- `evidence/demo/browser-run.json`
-- `evidence/demo/browser-demo.png`
+- `demo/browser/index.html` (new)
+- `demo/browser/app.js` (new)
+- `demo/browser/README.md` (new)
+- `test/browser-demo.test.ts` (new)
+- `tools/evidence/run-browser-demo.mjs` (new)
+- `evidence/demo/browser-run.json` (new)
+- `evidence/demo/browser-demo.png` (new)
 - `package.json`
 - `tasks/wesep-demo-web-browser.md`
