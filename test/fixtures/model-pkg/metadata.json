@@ -1,0 +1,19 @@
+{
+  "family": "wesep-bsrnn-ecapa",
+  "sourceRevision": "fixture-b1-0001",
+  "checkpointSha256": "c7e5f82c05db22b258c0bcf01f975ccd0b78ba8b4d0395fdf012777f28fe2ff7",
+  "onnxSha256": "e5852d4eda90155a18b46222042bc36f1752daaf881dd06c9cb483535057add5",
+  "opset": 17,
+  "sampleRate": 16000,
+  "channels": 1,
+  "referenceRequired": true,
+  "referenceMinSeconds": 3,
+  "referenceMaxSeconds": 10,
+  "maxInputSeconds": 60,
+  "outputNormalization": "raw",
+  "inputNames": {
+    "mixture": "mixture",
+    "reference": "reference"
+  },
+  "outputName": "output"
+}

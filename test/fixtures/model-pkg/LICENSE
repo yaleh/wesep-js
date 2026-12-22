@@ -1,0 +1,5 @@
+Synthetic fixture license (not a real model license).
+
+This file exists only so the fixture package has the same on-disk shape as an
+installed WeSep package (docs/PLAN.md §4.3). It grants no rights and is not a
+copy of any upstream license text.
