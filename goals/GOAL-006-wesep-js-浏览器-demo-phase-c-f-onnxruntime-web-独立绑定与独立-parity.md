@@ -1,10 +1,16 @@
 ---
 id: GOAL-006
 title: wesep-js 浏览器 demo（Phase C/F）：onnxruntime-web 独立绑定与独立 parity
-status: active
+status: achieved
 kind: goal
 origin: 2026-12-22 人选择『两者都做（先 Node 后浏览器）』；docs/PLAN.md §3 目标 8、§8 Phase C/F、§11。
 activatedAt: 2026-12-22T03:36:26.619Z
+statusLog:
+  - at: 2026-12-22T06:02:25.892Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: all ACs achieved + sufficiency covered"
 ---
 ## 背景
 
