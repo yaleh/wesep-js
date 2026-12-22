@@ -1,7 +1,7 @@
 ---
 id: wesep-browser-playback-evidence
 title: 浏览器 demo 可播放 WAV + 两次运行复跑证据
-status: todo
+status: ready
 labels:
   - gap
 parent: null
