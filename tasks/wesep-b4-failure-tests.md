@@ -34,5 +34,7 @@ goal_ac: AC-003
 - `test/failures.test.ts` (new)
 - `test/fixtures/corrupt-model/metadata.json` (new)
 - `test/fixtures/corrupt-model/sha256sums` (new)
+- `test/fixtures/corrupt-model/model.onnx` (new)
+- `test/fixtures/corrupt-model/generate.mjs` (new)
 - `test/helpers/assert-error.ts` (new)
 - `tasks/wesep-b4-failure-tests.md`
