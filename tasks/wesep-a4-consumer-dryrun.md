@@ -1,7 +1,7 @@
 ---
 id: wesep-a4-consumer-dryrun
 title: A4 消费方 dry run 脚本与报告入库（>=8 条跨录音参考）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
