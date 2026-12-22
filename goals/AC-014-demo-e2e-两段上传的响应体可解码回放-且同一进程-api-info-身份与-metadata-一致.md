@@ -1,7 +1,7 @@
 ---
 id: AC-014
 title: demo e2e：两段上传的响应体可解码回放，且同一进程 /api/info 身份与 metadata 一致
-status: draft
+status: active
 kind: criterion
 goal: GOAL-005
 criterion: "node --import tsx -e 'const
@@ -64,4 +64,15 @@ expect: 同一次真实服务运行：multipart 上传 fixture mixture+reference
   serverPid 的 GET /api/info 200 且身份与 metadata 一致。
 origin: 2026-12-22 人裁定接受 gap-goal005-demo-e2e-playable-wav-ac 提案；demo 已实现
   /api/info 与 multipart，缺的是响应体/输入/进程身份证据。
+activatedAt: 2026-12-22T05:20:00.736Z
+statusLog:
+  - at: 2026-12-22T05:20:00.736Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T05:20:00.736Z
 ---
