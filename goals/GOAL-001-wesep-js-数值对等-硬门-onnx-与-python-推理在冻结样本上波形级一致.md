@@ -1,11 +1,17 @@
 ---
 id: GOAL-001
 title: wesep-js 数值对等（硬门）：ONNX 与 Python 推理在冻结样本上波形级一致
-status: active
+status: achieved
 kind: goal
 origin: docs/PLAN.md §6 与消费方 2026-12-22 集成契约（ea5e477）。G1 是替换 Python sidecar
   的硬门：parity 未达标不替换；阈值必须在 Phase A 开始前入库，先注册后出结果。
 activatedAt: 2026-12-22T02:02:40.464Z
+statusLog:
+  - at: 2026-12-22T03:18:22.900Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: all ACs achieved + sufficiency covered"
 ---
 ## 背景
 
