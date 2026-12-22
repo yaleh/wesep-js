@@ -1,7 +1,7 @@
 ---
 id: AC-004
 title: info() 返回实测运行时身份（哈希/revision/opset/线程数）
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-002
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -39,6 +39,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T03:06:54.901Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
