@@ -41,11 +41,11 @@ AC-001 与 AC-002 全部通过——阈值在结果前预注册，分桶覆盖�
 
 ## AC
 
-- [ ] 任务体逐字引用退出条件句：`grep -qF '退出条件：AC-001 与 AC-002 全部通过——阈值在结果前预注册，分桶覆盖参考 3/5/10 s 与长输入；未通过则保持 active、明确记录差距，且不得替换 Python sidecar。' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
-- [ ] `## Proposal` 后首个非空行逐字等于 `GOAL-001 充分性 insufficient：正文缺非空 ## 退出条件 节`：`node -e 'const fs=require("fs");const l=fs.readFileSync("tasks/gap-goal-001-exit-conditions-section.md","utf8").split(/\r?\n/);const i=l.findIndex(x=>/^## Proposal$/.test(x.trim()));const next=l.slice(i+1).find(x=>x.trim().length>0);if(!next||next.trim()!=="GOAL-001 充分性 insufficient：正文缺非空 ## 退出条件 节"){console.error("first-line mismatch:["+(next||"")+"]");process.exit(1)}'` 退出 0。
-- [ ] body 指出未覆盖部件是「缺 `## 退出条件` 节」的结构性原因并点名谓词：`grep -qF 'hasExitConditions' tasks/gap-goal-001-exit-conditions-section.md && grep -qF 'goal-body-sections.ts' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
-- [ ] body 逐条说明 AC-001（预注册 + 四桶）与 AC-002（≥8 跨录音 dry run）已承载 pass 条件、且明确不新增 AC：`grep -qF '不需要新增 AC' tasks/gap-goal-001-exit-conditions-section.md && grep -qF 'AC-001' tasks/gap-goal-001-exit-conditions-section.md && grep -qF 'AC-002' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
-- [ ] body 给出具体目标文件与逐字 `## 退出条件` 节内容：`grep -qF 'goals/GOAL-001-' tasks/gap-goal-001-exit-conditions-section.md && grep -qF '## 退出条件' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
+- [x] 任务体逐字引用退出条件句：`grep -qF '退出条件：AC-001 与 AC-002 全部通过——阈值在结果前预注册，分桶覆盖参考 3/5/10 s 与长输入；未通过则保持 active、明确记录差距，且不得替换 Python sidecar。' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
+- [x] `## Proposal` 后首个非空行逐字等于 `GOAL-001 充分性 insufficient：正文缺非空 ## 退出条件 节`：`node -e 'const fs=require("fs");const l=fs.readFileSync("tasks/gap-goal-001-exit-conditions-section.md","utf8").split(/\r?\n/);const i=l.findIndex(x=>/^## Proposal$/.test(x.trim()));const next=l.slice(i+1).find(x=>x.trim().length>0);if(!next||next.trim()!=="GOAL-001 充分性 insufficient：正文缺非空 ## 退出条件 节"){console.error("first-line mismatch:["+(next||"")+"]");process.exit(1)}'` 退出 0。
+- [x] body 指出未覆盖部件是「缺 `## 退出条件` 节」的结构性原因并点名谓词：`grep -qF 'hasExitConditions' tasks/gap-goal-001-exit-conditions-section.md && grep -qF 'goal-body-sections.ts' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
+- [x] body 逐条说明 AC-001（预注册 + 四桶）与 AC-002（≥8 跨录音 dry run）已承载 pass 条件、且明确不新增 AC：`grep -qF '不需要新增 AC' tasks/gap-goal-001-exit-conditions-section.md && grep -qF 'AC-001' tasks/gap-goal-001-exit-conditions-section.md && grep -qF 'AC-002' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
+- [x] body 给出具体目标文件与逐字 `## 退出条件` 节内容：`grep -qF 'goals/GOAL-001-' tasks/gap-goal-001-exit-conditions-section.md && grep -qF '## 退出条件' tasks/gap-goal-001-exit-conditions-section.md` 退出 0。
 
 ## DoD
 
@@ -58,3 +58,9 @@ AC-001 与 AC-002 全部通过——阈值在结果前预注册，分桶覆盖�
 
 - goals/GOAL-001-wesep-js-数值对等-硬门-onnx-与-python-推理在冻结样本上波形级一致.md
 - tasks/gap-goal-001-exit-conditions-section.md
+
+## 裁定记录
+
+2026-12-22，人（本项目用户）在会话中裁定：接受本提案并立即应用。
+
+已应用（commit 318df92）：GOAL-001 正文改为「背景 / 范围 / 非目标 / 退出条件」四节，原文逐字保留；不改 AC 集合。用 0.39.0 的 `splitSections`/`exitConditionsText` 复算：`hasExitConditions` 为 true、`scopeSections` 为 1；GOAL-001 仍为 active，AC-001/AC-002 仍 active。
