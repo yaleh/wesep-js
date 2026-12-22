@@ -1,7 +1,7 @@
 ---
 id: AC-015
 title: 静态浏览器 demo 产出可播放 WAV 且两次运行可复跑
-status: draft
+status: active
 kind: criterion
 goal: GOAL-006
 criterion: |-
@@ -65,4 +65,15 @@ expect: evidence/demo/browser-run.json 记录 outputWav/rerunWav、runtime 含
   runs[].outputWavSha256 一致，两次逐样本 maxAbsDiff 不超过 criteria 阈值。
 origin: 2026-12-22 人裁定接受 gap-goal006-playable-audio-repro-ac 提案；浏览器 demo
   已实现播放/下载，缺的是落盘 WAV 与第二次可复跑证据。
+activatedAt: 2026-12-22T05:20:01.117Z
+statusLog:
+  - at: 2026-12-22T05:20:01.117Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T05:20:01.116Z
 ---
