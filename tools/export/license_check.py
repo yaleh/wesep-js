@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
@@ -502,6 +503,47 @@ def verify(
     return 0
 
 
+def _valid_human_signoff(root: Path) -> Tuple[bool, str]:
+    """Accept a recorded owner risk-acceptance without changing audit status.
+
+    The signoff is a release authorization, not evidence that the upstream
+    VoxCeleb1 checkpoint license has become confirmed. The component remains
+    ``unconfirmed`` in the generated audit report.
+    """
+    path = root / "evidence" / "license-signoff.json"
+    if not path.is_file():
+        return False, "evidence/license-signoff.json is missing"
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return False, "cannot read evidence/license-signoff.json: {}".format(exc)
+    if not isinstance(record, dict):
+        return False, "signoff record must be a JSON object"
+    required = ("signer", "scope", "decision", "licenseText", "signedAt")
+    missing = [key for key in required if not isinstance(record.get(key), str) or not record[key].strip()]
+    if missing:
+        return False, "signoff fields missing/empty: {}".format(", ".join(missing))
+    if record.get("decision") != "approved":
+        return False, "signoff decision is not approved"
+    if record.get("residualRisksAccepted") is not True:
+        return False, "residualRisksAccepted must be true"
+    if not isinstance(record.get("residualRisks"), list) or not record["residualRisks"]:
+        return False, "residualRisks must list the accepted unresolved risks"
+    if not isinstance(record.get("auditCommit"), str) or not re.fullmatch(r"[0-9a-f]{40}", record["auditCommit"]):
+        return False, "auditCommit must be a 40-character lowercase commit id"
+    expected_audit_sha = record.get("auditSha256")
+    if not isinstance(expected_audit_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_audit_sha):
+        return False, "auditSha256 must be a 64-character lowercase SHA-256"
+    audit_path = root / "docs" / "LICENSE-AUDIT.md"
+    if not audit_path.is_file() or sha256_file(audit_path) != expected_audit_sha:
+        return False, "auditSha256 does not match docs/LICENSE-AUDIT.md"
+    if record.get("voxCelebStatus") != "unconfirmed":
+        return False, "voxCelebStatus must remain unconfirmed"
+    return True, "approved by {} on {} (VoxCeleb1 remains unconfirmed; risk accepted)".format(
+        record["signer"], record["signedAt"]
+    )
+
+
 def release_gate(
     root: Path,
     report_path: Path,
@@ -513,14 +555,24 @@ def release_gate(
         return result
     blockers = [component for component in components if component["status"] != "confirmed"]
     if blockers:
-        print("license-audit-gate: BLOCKED ({} component(s) unconfirmed)".format(len(blockers)))
-        for component in blockers:
-            print(
-                "  {}: {}".format(
-                    component["key"], component.get("blocker", component["license"])
+        signed_off, reason = _valid_human_signoff(root)
+        if not signed_off:
+            print("license-audit-gate: BLOCKED ({} component(s) unconfirmed)".format(len(blockers)))
+            for component in blockers:
+                print(
+                    "  {}: {}".format(
+                        component["key"], component.get("blocker", component["license"])
+                    )
                 )
+            print("  human signoff: {}".format(reason))
+            return 1
+        print(
+            "license-audit-gate: OK by explicit human risk acceptance; {} component(s) remain unconfirmed".format(
+                len(blockers)
             )
-        return 1
+        )
+        print("  {}".format(reason))
+        return 0
     print("license-audit-gate: OK (all components confirmed)")
     return 0
 

@@ -184,6 +184,69 @@ def test_release_gate_passes_when_all_components_confirmed(tmp_path):
     assert module.release_gate(root, report, components) == 0
 
 
+def test_release_gate_accepts_explicit_risk_acceptance_without_confirming_component(tmp_path):
+    module = load_module()
+    root = make_fake_root(tmp_path)
+    report = root / "docs" / "LICENSE-AUDIT.md"
+    generate_report(root, report)
+    audit_sha = module.sha256_file(report)
+    signoff = root / "evidence" / "license-signoff.json"
+    signoff.parent.mkdir(parents=True)
+    signoff.write_text(
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "signer": "Yale Huang",
+                "signedAt": "2026-12-22T12:00:00Z",
+                "scope": "npm-package-code and public HF model package weights",
+                "decision": "approved",
+                "licenseText": "Weights: VoxCeleb1 CC BY 4.0 attribution; conversion code: Apache-2.0. The checkpoint redistribution license remains unconfirmed; residual risk accepted.",
+                "auditCommit": "a" * 40,
+                "auditSha256": audit_sha,
+                "residualRisksAccepted": True,
+                "residualRisks": ["VoxCeleb1 checkpoint redistribution permission remains unconfirmed."],
+                "voxCelebStatus": "unconfirmed",
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    assert module.release_gate(root, report) == 0
+    payload = module.extract_payload(report.read_text(encoding="utf-8"))
+    checkpoint = next(c for c in payload["components"] if c["key"] == "voxceleb1-checkpoint")
+    assert checkpoint["status"] == "unconfirmed"
+
+
+def test_release_gate_rejects_signoff_for_changed_audit(tmp_path):
+    module = load_module()
+    root = make_fake_root(tmp_path)
+    report = root / "docs" / "LICENSE-AUDIT.md"
+    generate_report(root, report)
+    signoff = root / "evidence" / "license-signoff.json"
+    signoff.parent.mkdir(parents=True)
+    signoff.write_text(
+        json.dumps(
+            {
+                "signer": "Yale Huang",
+                "signedAt": "2026-12-22T12:00:00Z",
+                "scope": "public HF model package weights",
+                "decision": "approved",
+                "licenseText": "CC BY 4.0 with residual-risk acceptance.",
+                "auditCommit": "a" * 40,
+                "auditSha256": "0" * 64,
+                "residualRisksAccepted": True,
+                "residualRisks": ["VoxCeleb1 remains unconfirmed."],
+                "voxCelebStatus": "unconfirmed",
+            }
+        ),
+        encoding="utf-8",
+    )
+    result = module.release_gate(root, report)
+    assert result == 1
+
+
 def test_third_party_notices_covers_all_components():
     notices = (REPO_ROOT / "THIRD_PARTY_NOTICES").read_text(encoding="utf-8")
     matching_lines = [
