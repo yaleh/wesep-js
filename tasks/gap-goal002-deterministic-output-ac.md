@@ -2,7 +2,7 @@
 id: gap-goal002-deterministic-output-ac
 title: GOAL-002 充分性 insufficient：提案新增 AC-006 见证「合法模型包确定输出」+ session 按 revision
   懒加载（不应用）
-status: needs-human
+status: done
 labels:
   - gap
 parent: null
