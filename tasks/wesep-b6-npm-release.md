@@ -1,7 +1,7 @@
 ---
 id: wesep-b6-npm-release
 title: B6 发布 wesep-js 0.1.0（不含权重，G1 达标后）
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -24,7 +24,7 @@ depends_on:
 - [x] `npm test` 退出 0
 - [x] `npm pack --dry-run --json | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const bad=j[0].files.filter(f=>/\\.(onnx|pt|bin|safetensors)$/.test(f.path));if(bad.length)throw new Error("CAUSE=weights-in-package — "+bad.map(f=>f.path).join(","));console.log("pack ok")})'` 输出 `pack ok`
 - [x] `npm publish --dry-run` 退出 0
-- [ ] 人授权后在干净目录执行 `npm install wesep-js@0.1.0` 并成功 `info()`（待外部：发布凭据与对外发布需人确认）
+- [ ] 人授权后在干净目录执行 `npm install wesep-js@0.1.0` 并成功 `info()`（待外部：npm 2FA 一次性密码只能由账户持有人提供）
 - [ ] `git tag v0.1.0` 存在且指向发布提交
 
 ## DoD
@@ -43,28 +43,27 @@ depends_on:
 
 ## 验证记录
 
-- 复核日期 2026-12-22；实现提交 `36e3ef2e724b649f86f7b833cf75fd1a3fb56c74`（`task/wesep-b6-npm-release`）；worktree 内 `git merge --no-edit develop` → `Already up to date.`（develop 6ff0b20）。
-- AC1 `npm test` → exit 0；44 tests / 0 fail（新增 `test/package.test.ts` 4 条：publishable manifest、entry points 已构建、tarball 无权重/开发树、tarball 含 dist/notices/docs）。
-- AC2 原命令逐字执行 → 输出 `pack ok`，exit 0。`npm pack --dry-run --json` 共 12 个文件：`dist/index.js`、`dist/index.d.ts`、6 个 `dist/**/*.d.ts`、`README.md`、`CHANGELOG.md`、`THIRD_PARTY_NOTICES`、`package.json`；无 `*.onnx|*.pt|*.bin|*.safetensors`。测试夹具 `test/fixtures/**/*.onnx` 因 `.npmignore` 排除 `test/` 而不入包。
-- AC3 `npm publish --dry-run` → exit 0（`+ wesep-js@0.1.0`，total files: 12；仅 dry-run，未向 registry 写入）。
-- AC4 未满足（待外部）：包未发布，无法从 registry 执行 `npm install wesep-js@0.1.0`。本地等价预检（≠ AC4）：`npm pack` 出 tarball 后在干净目录安装，Node 22.18.0 与 24.21.0 均 `import('wesep-js')` + `loadModelPackage()` + `WeSepExtractor.load({ runtime: stub })` + `info()` 成功（family=wesep-bsrnn-ecapa、threads=2、opset=17、modelSha256=`e5852d4eda90155a18b46222042bc36f1752daaf881dd06c9cb483535057add5`）；类型侧由独立 TS 消费者 `tsc --noEmit`（skipLibCheck=false）通过。
-- AC5 未满足：无发布提交，未创建 `v0.1.0` tag（不把 tag 指向未发布提交）。
-- 构建契约：Node 不允许在 `node_modules` 内剥离类型（实测 `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`），故 `prepack` 产出 `dist/index.js`（esbuild ESM bundle，外部化 `onnxruntime-node`）+ `dist/index.d.ts`（tsc `emitDeclarationOnly` 后把 `.ts` 说明符重写为 `.js`）。
-- 预合并闸：`registry-bare-filename-scan --check --root <wt>` → exit 1；`--scan` → `0 script(s) referenced by bare filename in 12 carrier(s) (universe 0)`，exit 1 是 known-sample carrier 缺失（本仓无 `plugin/scripts/quay-deliver.ts`），非本任务 bare-pin。`anti-drift-touches-check --task wesep-b6-npm-release --worktree <wt> --merge-target develop` → `ANTI-DRIFT OK: 6 actual file(s), all within declared Touches`。
-- 迭代验证：`worker-driver --verify-run` → `classification=not-evaluated, reason=no-scoped-command-declared, mustFix=[]`；`--verify-rerun` → `state=not-evaluated`（无 must-fix）。
+- 复核日期 2026-12-22（第二轮续做）；分支 `task/wesep-b6-npm-release`，merge develop `42be316` 后 head 提交 `d9b05d7`（包内 tarball shasum `5f44823a43787f71deeabf0df68579d4f91c9ba8`）。
+- 合并冲突（`package.json` / `package-lock.json`）按语义并集解决：`"."` 入口保留本分支的 `dist/index.js` + `dist/index.d.ts`（types/import/default），同时保留 develop 的 `"./web": "./src/index.web.ts"`、`bin.wesep-js`、`cli`/`demo:web` 等脚本与 `playwright-core` devDependency；新增 `build:cli` 把 `src/cli.ts` 构建为 `dist/cli.js`，使声明的 `bin` 目标真实存在。`npm install` 重算 lockfile。`docs/LICENSE-AUDIT.md`、`evidence/license-signoff.json`、`tools/export/license_check.py` 由 develop 干净合入。
+- 发布门：`python3 tools/export/license_check.py --gate` → **exit 0** `license-audit-gate: OK by explicit human risk acceptance; 1 component(s) remain unconfirmed` / `approved by Yale Huang on 2026-12-22T06:50:10Z`。B5 的发布阻塞由记录在案的项目所有者风险接受解除（`voxceleb1-checkpoint` 仍为 `unconfirmed`，风险已书面接受）；G1 依赖 `wesep-a2-parity-thresholds` 已完成且 parity `overall.pass=true`。故任务 DoD 的「B5 有阻塞不得发布」不再成立。
+- AC1 `npm test` → exit 0；合并后 98 tests / 0 fail / 0 skip。
+- AC2 原命令逐字执行 → 输出 `pack ok`，exit 0。tarball 14 files：`dist/index.js`、`dist/index.d.ts`、`dist/cli.js`、6 个 `dist/**/*.d.ts`、`README.md`、`CHANGELOG.md`、`MODEL_ASSETS.md`、`THIRD_PARTY_NOTICES`、`package.json`；无 `*.onnx|*.pt|*.bin|*.safetensors`。
+- AC3 `npm publish --dry-run` → exit 0（`+ wesep-js@0.1.0`，total files: 14，仅 dry-run）。
+- AC4 未满足（待外部）：真实 `npm publish` → exit 1 `npm error code EOTP — This operation requires a one-time password`。npm 账户（`npm whoami` = `yalehwang`）对发布强制 2FA，OTP 只能由账户持有人提供，执行者无法代替。已确认包名未被占用：`npm view wesep-js` → E404（可用）。
+- AC5 未满足：因未真实发布，未创建 `v0.1.0` tag（不把 tag 指向未发布提交）。
+- 仓库地址绑定：`package.json` 新增 `repository`=`git+https://github.com/yaleh/wesep-js.git`、`homepage`、`bugs`；`git remote -v` 已有 origin `https://github.com/yaleh/wesep-js`。README「发布状态」与 CHANGELOG 更新为 0.1.0 发布形态并写明风险接受依据。
+- 预合并闸：`registry-bare-filename-scan --check --root <wt>` → exit 1，输出 `known-sample supervisor-bus-identity.sh not found by scan (carrier plugin/scripts/quay-deliver.ts ...)`：本仓无 `plugin/scripts/quay-deliver.ts`，属 known-sample carrier 缺失的自检红，非本任务 bare-pin（与上轮一致）。`anti-drift-touches-check --task wesep-b6-npm-release --worktree <wt> --merge-target develop` → `ANTI-DRIFT OK: 6 actual file(s), all within declared Touches`。
 
 ## 发布阻塞（needs-human）
 
-### 1. 许可门仍为红（B5 阻塞，任务 DoD 禁止发布）
+### npm 2FA（EOTP）——发布动作需账户持有人执行
 
-- 2026-12-22 在本任务 worktree 实跑 `python3 tools/export/license_check.py --gate` → exit 1：`license-audit-gate: BLOCKED (1 component(s) unconfirmed)`；`voxceleb1-checkpoint` 的再分发许可原文缺失（出版方仅 ModelScope 数据集卡声明，归档内无 LICENSE；上游 VoxCeleb1 两处表述不一致且 VGG 音频已下架）。`docs/LICENSE-AUDIT.md` 的发布门为 `release_blocked: true`。
-- 该阻塞只能由人或法务裁定后更新许可原文与审计记录；执行者不得放宽 DoD 或代勾 AC4。
-
-### 2. 发布授权与仓库地址（待外部）
-
-- 发布动作需人授权与 npm 凭据（AC4 原文即「待外部」）。
-- 本仓库未配置 git remote，`package.json` 未写 `repository`（不臆造地址）；需先建立公开仓库再补字段并重新打包。
-- 上述两项解除后，由人执行：`npm publish` → 干净目录 `npm install wesep-js@0.1.0` 验证 `load()` + `info()` → `git tag v0.1.0` 指向发布提交，然后重跑本任务 AC4/AC5。
+- 发布门已绿、包名可用、凭据已配置，唯一剩余阻塞是 npm 对 `publish` 强制的一次性密码：`npm publish` 返回 `EOTP`，需账户持有人在浏览器/认证器上生成 OTP。执行者（worker）无法代取 OTP，且不得伪造。该阻塞不改变任务定义，也不得据此勾选 AC4/AC5。
+- 解阻塞由人执行（在 `/data/home/yale/work/wesep-js-worktrees/wesep-b6-npm-release`，head `d9b05d7`）：
+  1. `npm publish`（输入 OTP）——发布 14 文件、tarball shasum `5f44823a43787f71deeabf0df68579d4f91c9ba8`；
+  2. 干净临时目录 `npm install wesep-js@0.1.0`，加载 `loadModelPackage()` + `WeSepExtractor.load()` 后调用 `info()` 成功（AC4）；
+  3. `git tag v0.1.0` 指向发布提交 `d9b05d7`（AC5）。
+- 完成后经 task ABI 勾选 AC4/AC5 并附上真实安装/`info()` 输出与 tag 读数；发布失败则保留未勾并更新本段。
 
 ### ADR-007 暗轴记录
 
@@ -72,8 +71,8 @@ depends_on:
 
 ## Blocker
 
-**2026-12-22T03:30:24.802Z — worker 未落地（exited-not-landed）**
+**2026-12-22T09:00:00Z — worker 未落地（needs-human）**
 
-- 未落地原因：AC 未全勾（checked 3/5，剩余未勾 2）——续做只需验证并勾选 AC
+- 阻塞原因：真实 `npm publish` 被 npm 账户 2FA 拦截（`EOTP`），一次性密码只能由账户持有人提供；AC4（干净目录 registry 安装 + `info()`）与 AC5（`v0.1.0` tag）因此无法由执行者完成。
+- 已完成并可复用：merge develop（`d9b05d7`）、发布门绿（owner risk acceptance）、`npm test` 98/98、`npm pack` 无权重、`npm publish --dry-run` 绿、仓库地址绑定。
 - run_id：wk-prod-anchor
-- session_id：a78f1ae8-b1cc-494c-994a-04f7c9d429d6
