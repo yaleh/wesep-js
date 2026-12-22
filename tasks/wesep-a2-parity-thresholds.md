@@ -33,7 +33,11 @@ goal_ac: AC-001
 - `tools/parity/parity.py` (new)
 - `tools/parity/metrics.py` (new)
 - `tools/parity/criteria.schema.json` (new)
+- `tools/parity/make_frozen_samples.py` (new)
+- `tools/parity/requirements.txt` (new)
 - `tools/parity/tests/test_metrics.py` (new)
+- `tools/parity/tests/test_parity.py` (new)
+- `tools/parity/tests/test_samples.py` (new)
 - `evidence/parity/parity-criteria.json` (new)
 - `evidence/parity/parity-report.json` (new)
 - `tasks/wesep-a2-parity-thresholds.md`
