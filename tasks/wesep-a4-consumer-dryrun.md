@@ -30,9 +30,9 @@ goal_ac: AC-002
 
 ## Touches
 
-- `tools/parity/consumer_dryrun.py`
-- `tools/parity/consumer-dryrun.schema.json`
-- `tools/parity/tests/test_consumer_dryrun.py`
-- `evidence/parity/consumer-dry-run.json`
+- `tools/parity/consumer_dryrun.py` (new)
+- `tools/parity/consumer-dryrun.schema.json` (new)
+- `tools/parity/tests/test_consumer_dryrun.py` (new)
+- `evidence/parity/consumer-dry-run.json` (new)
 - `docs/PLAN.md`
 - `tasks/wesep-a4-consumer-dryrun.md`
