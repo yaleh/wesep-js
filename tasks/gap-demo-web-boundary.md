@@ -1,7 +1,7 @@
 ---
 id: gap-demo-web-boundary
 title: 本地 Web demo 边界独立验收：仅 loopback、超限 413 INPUT_TOO_LONG、错误不伪装成功、无 auth/profile
-status: ready
+status: done
 labels:
   - gap
 parent: null
