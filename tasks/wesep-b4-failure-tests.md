@@ -19,11 +19,11 @@ goal_ac: AC-003
 
 ## AC
 
-- [ ] `npm test -- --test-name-pattern 'failure'` 退出 0
-- [ ] `grep -cE 'ModelIntegrityError|UnsupportedModelError|InvalidAudioError|ReferenceLengthError|InputTooLongError|InferenceError' test/failures.test.ts` 输出 `>= 6`
-- [ ] 每个用例断言 `extract()` 未返回结果（抛错或 rejected），且错误对象含 `code`
-- [ ] `node --test test/failures.test.ts`（或项目最终 runner 的等价命令）退出 0
-- [ ] `test/fixtures/corrupt-model/` 中至少有一个被改字节的模型 fixture 与生成脚本
+- [x] `npm test -- --test-name-pattern 'failure'` 退出 0
+- [x] `grep -cE 'ModelIntegrityError|UnsupportedModelError|InvalidAudioError|ReferenceLengthError|InputTooLongError|InferenceError' test/failures.test.ts` 输出 `>= 6`
+- [x] 每个用例断言 `extract()` 未返回结果（抛错或 rejected），且错误对象含 `code`
+- [x] `node --test test/failures.test.ts`（或项目最终 runner 的等价命令）退出 0
+- [x] `test/fixtures/corrupt-model/` 中至少有一个被改字节的模型 fixture 与生成脚本
 
 ## DoD
 
@@ -34,5 +34,11 @@ goal_ac: AC-003
 - `test/failures.test.ts` (new)
 - `test/fixtures/corrupt-model/metadata.json` (new)
 - `test/fixtures/corrupt-model/sha256sums` (new)
+- `test/fixtures/corrupt-model/model.onnx` (new)
+- `test/fixtures/corrupt-model/generate.mjs` (new)
 - `test/helpers/assert-error.ts` (new)
 - `tasks/wesep-b4-failure-tests.md`
+
+## ADR-007
+
+- L_G archguard: cycles=0 entities=47 relations=113
