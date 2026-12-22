@@ -1,7 +1,7 @@
 ---
 id: wesep-demo-web-playback-evidence
 title: Web demo 响应体可回放 + 同进程 /api/info 身份证据
-status: ready
+status: done
 labels:
   - gap
 parent: null
