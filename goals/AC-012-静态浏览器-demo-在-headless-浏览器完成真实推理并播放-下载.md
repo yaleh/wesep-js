@@ -1,7 +1,7 @@
 ---
 id: AC-012
 title: 静态浏览器 demo 在 headless 浏览器完成真实推理并播放/下载
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-006
 criterion: "node -e 'const
@@ -38,6 +38,11 @@ statusLog:
     to: active
     actor: goal-cli
     reason: ""
+  - at: 2026-12-22T04:54:32.720Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: not-evaluated
   reason: no judge configured
