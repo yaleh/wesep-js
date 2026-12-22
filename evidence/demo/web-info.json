@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "task": "wesep-demo-web-node",
-  "measuredAt": "2026-12-22T05:29:04.998Z",
-  "startedAt": "2026-12-22T05:29:03.678Z",
-  "url": "http://127.0.0.1:23297/",
+  "measuredAt": "2026-12-22T06:01:29.700Z",
+  "startedAt": "2026-12-22T06:01:28.443Z",
+  "url": "http://127.0.0.1:6273/",
   "ok": true,
   "family": "wesep-bsrnn-ecapa",
   "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
@@ -25,6 +25,6 @@
   "profileStored": false,
   "status": 200,
   "contentType": "application/json; charset=utf-8",
-  "serverPid": 3937711,
+  "serverPid": 1505510,
   "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c"
 }
