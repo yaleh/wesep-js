@@ -41,6 +41,7 @@ goal_ac: AC-002
 - AC5：`python3 -m pytest tools/parity/tests/test_consumer_dryrun.py -q` → 9 passed；`python3 -m pytest tools/parity/tests -q` → 43 passed。
 - 报告 sha256=`1e4b752e776e4d32315d169835b3df99be2efab3c3553c70f2d88d78332a302f`；排序不变，替换 Python sidecar 的语义前提成立（DoD 的失败分支未触发）。
 - 绑定语义：报告的 `sampleSetId` 记录预注册 criteria 的冻结样本集身份（样本根以 `criteriaSampleSetId` 显式声明并由工具校验相等）；dry run 样本根自身身份记录为 `dryRunSampleSetId=2ed0b5f9c78c6c0bd278c96690ae710e93b47b771ca36cfb75d55942b2fd1eaa`。
+- 预合并检查：`anti-drift-touches-check` 通过（5 个实际文件全在 Touches 内）。`registry-bare-filename-scan.js --check --root <worktree>` 直接运行 exit 1，原因是 wesep-js 不是 quay 形态树（无 `plugin/scripts/quay-deliver.ts` 载体，known-sample `supervisor-bus-identity.sh` 扫不到）；主检出基线同样 exit 1，且 driver 自身的 dead-set-check 对同一 worktree 记录 `not-applicable`（与 a1/a2/a3 一致）——不是本 diff 引入的裸文件名引用。
 
 该轴仍暗,理由:本任务只新增 Python parity 工具与证据，未改 TypeScript 模块图，也未运行 ArchGuard 图轴测量。
 
