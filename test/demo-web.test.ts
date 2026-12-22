@@ -298,3 +298,26 @@ test('demo-web: multipart parser rejects a body without the declared boundary', 
   assert.throws(() => parseMultipart(body, 'multipart/form-data; boundary=xyz'), /boundary/);
   assert.throws(() => parseMultipart(body, 'application/octet-stream'), /multipart\/form-data/);
 });
+
+test('demo-web: playback evidence runner saves the response body and same-process /api/info identity', async () => {
+  // GOAL-005 AC-014: the real evidence runner must persist the exact response
+  // bytes plus the `/api/info` payload from the same server process, and bind
+  // them through requestParts/inputSha256/responseSha256/serverPid. This is a
+  // source contract; the real artifacts are produced by running the runner.
+  const runner = await readFile(join(REPO_ROOT, 'tools', 'evidence', 'run-demo-web.mjs'), 'utf8');
+  for (const marker of [
+    '--target-out',
+    '--info-out',
+    'web-target.wav',
+    'web-info.json',
+    'requestParts',
+    'inputSha256',
+    'responsePath',
+    'responseSha256',
+    'sourceRevision',
+  ]) {
+    assert.ok(runner.includes(marker), `run-demo-web.mjs must support ${marker}`);
+  }
+  assert.match(runner, /writeFile\(\s*targetOutPath\s*,/, 'runner must write the raw response bytes to --target-out');
+  assert.match(runner, /writeFile\(\s*infoOutPath\s*,/, 'runner must write /api/info evidence to --info-out');
+});

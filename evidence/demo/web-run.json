@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "task": "wesep-demo-web-node",
-  "measuredAt": "2026-12-22T04:00:11.072Z",
-  "startedAt": "2026-12-22T04:00:09.798Z",
+  "measuredAt": "2026-12-22T05:29:04.997Z",
+  "startedAt": "2026-12-22T05:29:03.678Z",
   "exitCode": 0,
-  "serverPid": 3269240,
+  "serverPid": 3937711,
   "boundHost": "127.0.0.1",
-  "port": 26707,
-  "url": "http://127.0.0.1:26707/",
+  "port": 23297,
+  "url": "http://127.0.0.1:23297/",
   "modelDir": "/tmp/wesep-model-pkg",
   "modelSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
   "modelRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
@@ -80,9 +80,9 @@
   "tempFilesLeft": [],
   "tempRootRemoved": true,
   "writeLog": [
-    "<tempRoot>/body-r7rklhmcyv-tiu20wae5hr",
-    "<tempRoot>/body-r7rl3cqks5-itt8q9fm6zb",
-    "<tempRoot>/body-r7rl3qrptj-chpod9psyp8"
+    "<tempRoot>/body-r9nmy2wv45-ygyf6f0id5f",
+    "<tempRoot>/body-r9nngqkr1w-8uvtrm72w5v",
+    "<tempRoot>/body-r9nnh4on3p-fpi6551pgy9"
   ],
   "nodeVersion": "v24.21.0",
   "command": [
@@ -95,13 +95,18 @@
     "--reference",
     "test/fixtures/audio/reference-3s.wav",
     "--out",
-    "evidence/demo/web-run.json"
+    "evidence/demo/web-run.json",
+    "--target-out",
+    "evidence/demo/web-target.wav",
+    "--info-out",
+    "evidence/demo/web-info.json"
   ],
   "howToReproduce": [
     "WESEP_MODEL_DIR=/abs/path/to/wesep-bsrnn-ecapa",
     "node tools/evidence/run-demo-web.mjs --model \"$WESEP_MODEL_DIR\" \\",
     "  --mixture test/fixtures/audio/mixture-1s.wav \\",
-    "  --reference test/fixtures/audio/reference-3s.wav --out evidence/demo/web-run.json"
+    "  --reference test/fixtures/audio/reference-3s.wav --out evidence/demo/web-run.json \\",
+    "  --target-out evidence/demo/web-target.wav --info-out evidence/demo/web-info.json"
   ],
   "errorCases": [
     {
@@ -156,5 +161,16 @@
       "node tools/evidence/run-demo-web-boundary.mjs --out evidence/demo/web-run.json",
       "# boundary arms use test/fixtures/model-pkg + a deterministic stub runtime; no weights, no network"
     ]
-  }
+  },
+  "requestParts": [
+    "mixture",
+    "reference"
+  ],
+  "inputSha256": {
+    "mixture": "0d68c44b31f9b1f6ff444b9dc583084ae2c06205e682590d5f38eaf537760d8d",
+    "reference": "12183b1b4b16e7e9365f594a1f4aa47146ab4e2fcf8ecfa73d54a0747ecf57f9"
+  },
+  "responsePath": "evidence/demo/web-target.wav",
+  "responseSha256": "2327941ea63887762dc36e2ad5d359d755e68998d426e8a2aec980a2a39b31ae",
+  "infoPath": "evidence/demo/web-info.json"
 }
