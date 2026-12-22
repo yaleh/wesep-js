@@ -1,7 +1,7 @@
 ---
 id: wesep-b5-license-audit
 title: B5 WeSep/ECAPA/VoxCeleb1 许可逐项核实
-status: ready
+status: done
 labels:
   - gap
 parent: null
