@@ -1,7 +1,7 @@
 ---
 id: wesep-a2-parity-thresholds
 title: A2 parity 工具 + 预注册阈值 + 参考长度/长输入分桶报告
-status: todo
+status: ready
 labels:
   - gap
 parent: null
