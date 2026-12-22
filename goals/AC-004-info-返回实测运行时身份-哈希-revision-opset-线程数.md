@@ -1,7 +1,7 @@
 ---
 id: AC-004
 title: info() 返回实测运行时身份（哈希/revision/opset/线程数）
-status: draft
+status: active
 kind: criterion
 goal: GOAL-002
 criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
@@ -32,4 +32,15 @@ criterion: "node -e 'const fs=require(\"node:fs\");const rd=p=>{try{return
 expect: info() 返回的 modelSha256/modelRevision/opset/threads/runtimeVersion 与模型包
   metadata 一致或为实测值，证明运行时身份可核对。
 origin: docs/PLAN.md §5：info() 返回实际运行时身份；消费方契约要求模型包哈希是唯一身份、线程数读回实测值（ea5e477）。
+activatedAt: 2026-12-22T02:02:46.061Z
+statusLog:
+  - at: 2026-12-22T02:02:46.061Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T02:02:46.060Z
 ---
