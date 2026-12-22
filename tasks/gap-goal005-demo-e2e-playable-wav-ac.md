@@ -93,12 +93,12 @@ node --import tsx -e 'const fs=require("node:fs"),crypto=require("node:crypto");
 
 ## AC
 
-- [ ] body 逐字引用 GOAL-005 标题、退出条件与被点名的退出条件片段：`grep -qF 'wesep-js 自带本地 Node Web demo：上传 mixture+reference，浏览器播放目标音频' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'e2e 证据显示上传两段音频得到可播放 WAV 且模型身份与 metadata 一致' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
-- [ ] body 逐字引用 AC-009 与 AC-010 的 expect，并说明两者只读 JSON 字段、不读响应体：`grep -qF 'outputFrames>0' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'oversizeStatus=413' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF '从不读取 HTTP 响应体' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
-- [ ] body 给出 AC-013 的完整 id/title/expect/criterion 与三条腿的独立读数：`grep -qF 'AC-013' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'CAUSE=demo-playback-body-mismatch' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'CAUSE=demo-info-different-process' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
-- [ ] body 说明当前红态与「正确的红」：`grep -qF 'CAUSE=demo-playback-body-missing' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF '正确的红' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
-- [ ] body 明示不越权：`grep -qF '不写 goal store' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF '不翻任何 GOAL/AC 状态' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
-- [ ] 任务文件通过 shipped schema 检查：`node /home/yale/.claude/plugins/cache/quay/quay/0.39.0/scripts/dist/task-schema-check.js tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
+- [x] body 逐字引用 GOAL-005 标题、退出条件与被点名的退出条件片段：`grep -qF 'wesep-js 自带本地 Node Web demo：上传 mixture+reference，浏览器播放目标音频' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'e2e 证据显示上传两段音频得到可播放 WAV 且模型身份与 metadata 一致' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
+- [x] body 逐字引用 AC-009 与 AC-010 的 expect，并说明两者只读 JSON 字段、不读响应体：`grep -qF 'outputFrames>0' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'oversizeStatus=413' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF '从不读取 HTTP 响应体' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
+- [x] body 给出 AC-013 的完整 id/title/expect/criterion 与三条腿的独立读数：`grep -qF 'AC-013' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'CAUSE=demo-playback-body-mismatch' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF 'CAUSE=demo-info-different-process' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
+- [x] body 说明当前红态与「正确的红」：`grep -qF 'CAUSE=demo-playback-body-missing' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF '正确的红' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
+- [x] body 明示不越权：`grep -qF '不写 goal store' tasks/gap-goal005-demo-e2e-playable-wav-ac.md && grep -qF '不翻任何 GOAL/AC 状态' tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
+- [x] 任务文件通过 shipped schema 检查：`node /home/yale/.claude/plugins/cache/quay/quay/0.39.0/scripts/dist/task-schema-check.js tasks/gap-goal005-demo-e2e-playable-wav-ac.md` 退出 0。
 
 ## DoD
 
@@ -115,3 +115,14 @@ node --import tsx -e 'const fs=require("node:fs"),crypto=require("node:crypto");
 ## Needs-Human
 
 **为什么是 needs-human**：这是 GOAL-005 在域 AC 集合的裁定点——须由人决定是否新增 AC-013（或改走 (b) 收窄退出条件），并指定执行载体；执行者不得自裁，也不得自行改 goal 正文或翻任何 GOAL/AC 状态。本 agent 未写 goal store、未改 `goals/*.md`、未翻任何 GOAL/AC 状态。
+
+## 裁定记录
+
+2026-12-22，人（本项目用户）在会话中裁定：接受本提案，新增 AC-014（GOAL-005）。
+
+已应用：
+- AC-014 创建并激活（criterion 实跑为红：web-info.json / 响应体不可读）；
+- GOAL-005 的退出条件已加入 AC-014；
+- 执行载体 wesep-demo-web-playback-evidence（todo，依赖 wesep-demo-web-node），产出 evidence/demo/web-target.wav、web-info.json 与更新后的 web-run.json。
+
+AC 集合现为 {AC-009, AC-010, AC-014}；未改 AC-009/AC-010 的判据。
