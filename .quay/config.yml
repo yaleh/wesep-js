@@ -161,6 +161,14 @@ loop:
       probe: "architecture-analysis"
 
 # ─────────────────────────────────────────────────────────────────────
+# Goal ring — max concurrently ACTIVE goals (default 3; read by readGoalPolicy)
+# ─────────────────────────────────────────────────────────────────────
+# Raised from the default so the project-provided surfaces (CLI, Node web demo, browser demo)
+# can be tracked alongside the core runtime goals. A goal parked at needs-human does not count.
+goals:
+  cap: 5
+
+# ─────────────────────────────────────────────────────────────────────
 # Section 4: Serve — the web server's bind binding (OPTIONAL, COMMENTED OUT)
 # ─────────────────────────────────────────────────────────────────────
 # The web server's bind host/port. ⛔ NOT WRITTEN: the uncommented defaults below are exactly the
