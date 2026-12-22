@@ -1,7 +1,7 @@
 ---
 id: AC-007
 title: CLI info/extract 可运行并产出可播放 WAV（证据可复跑）
-status: draft
+status: active
 kind: criterion
 goal: GOAL-004
 criterion: "node -e 'const
@@ -36,4 +36,15 @@ criterion: "node -e 'const
 expect: npm run cli/--help 正常；info 输出模型身份；extract 对真实模型与两段 WAV 产出 16 kHz mono 目标
   WAV，evidence/cli/extract-run.json 记录模型/输出哈希、帧数与 exitCode=0。
 origin: 2026-12-22 人裁定：项目自带 Node.js TSE CLI；docs/PLAN.md §3 目标 6、§8 Phase D、§11。
+activatedAt: 2026-12-22T03:36:31.551Z
+statusLog:
+  - at: 2026-12-22T03:36:31.551Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
+fidelity:
+  verdict: not-evaluated
+  reason: no judge configured
+  at: 2026-12-22T03:36:31.551Z
 ---
