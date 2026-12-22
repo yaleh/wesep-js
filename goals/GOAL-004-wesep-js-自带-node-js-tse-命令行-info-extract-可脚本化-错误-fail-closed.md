@@ -1,11 +1,17 @@
 ---
 id: GOAL-004
 title: wesep-js 自带 Node.js TSE 命令行：info/extract 可脚本化、错误 fail-closed
-status: active
+status: achieved
 kind: goal
 origin: 2026-12-22 人裁定：本项目自己应提供基于 Node.js 的 TSE 命令行；docs/PLAN.md §3 目标 6、§8
   Phase D、§11。
 activatedAt: 2026-12-22T03:36:25.955Z
+statusLog:
+  - at: 2026-12-22T05:33:53.612Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: all ACs achieved + sufficiency covered"
 ---
 ## 背景
 
