@@ -1,0 +1,20 @@
+# Verification-time dependencies for the parity toolchain.
+#
+# NOT runtime dependencies of the npm package: the library itself only needs
+# onnxruntime-node.  These pins reproduce the environment in which the parity
+# report was produced.  CPU torch wheels come from the PyTorch CPU index:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.5.1 torchaudio==2.5.1
+#
+# The upstream WeSep source is imported from a checkout (WESEP_SRC), not
+# installed from PyPI; put the repo root and its sibling wespeaker checkout on
+# sys.path (parity.py does this).  See also tools/export/requirements.txt.
+
+torch==2.5.1
+torchaudio==2.5.1
+numpy==2.5.5
+PyYAML==6.0.2
+onnxruntime==1.20.1
+soundfile==0.14.0
+jsonschema==4.23.0
+setuptools==84.2.1
+pytest==8.3.4

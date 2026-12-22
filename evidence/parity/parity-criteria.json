@@ -1,0 +1,29 @@
+{
+  "buckets": [
+    "ref3s",
+    "ref5s",
+    "ref10s",
+    "inputLong"
+  ],
+  "checkpointSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
+  "commit": "90a2ab37c306e5c1a343de26145b3b8f12f56ff3",
+  "goalAc": "AC-001",
+  "lockedAt": "2026-12-22T02:50:18Z",
+  "onnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+  "registrationNote": "commit names the git commit that first contains these thresholds. The field itself is filled in the immediately following metadata-only commit, because a commit cannot contain its own SHA; that follow-up changes no threshold. No parity result on the frozen sample set had been produced when this file was written.",
+  "sampleSetId": "c591f627bc7d581cd4348db3ccbe632424770d2365bce81b232c5fc7eb490113",
+  "schemaVersion": 1,
+  "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+  "task": "wesep-a2-parity-thresholds",
+  "thresholdRationale": {
+    "maxAbsDiff": "1e-4 absolute is ~ -80 dB relative to full scale and <0.3% of the wrapper's observed output peak (~0.03-0.09, see evidence/model/export-run.json). The exported graph replaces only torch.fft.rfft / torch.istft with mathematically identical elementary ops, so anything above 1e-4 is a real divergence rather than float32 noise.",
+    "meanAbsDiff": "1e-6 element-weighted mean is two orders below the per-element max allowance and pins the typical drift, not just a single outlier.",
+    "policy": "Fixed before any result on this sample set was produced. Not to be relaxed after seeing the report; a violation is reported as red and leaves goal AC-001 active.",
+    "sisdrDelta": "0.1 dB is far below the spread of SI-SDR across the frozen corpus, so a genuine quality change cannot hide inside the tolerance."
+  },
+  "thresholds": {
+    "maxAbsDiff": 0.0001,
+    "meanAbsDiff": 1e-06,
+    "sisdrDelta": 0.1
+  }
+}

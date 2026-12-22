@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wesep-js.invalid/schemas/parity-criteria.schema.json",
+  "title": "WeSep pre-registered parity criteria",
+  "description": "Thresholds and fixture identity that MUST be committed before any parity result exists. A report is only admissible when its sampleSetId and checkpointSha256 equal these values and this commit is an ancestor of the report's commit.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "lockedAt",
+    "commit",
+    "sampleSetId",
+    "checkpointSha256",
+    "thresholds"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schemaVersion": {
+      "type": "integer",
+      "const": 1
+    },
+    "lockedAt": {
+      "type": "string",
+      "minLength": 10,
+      "description": "UTC timestamp at which the thresholds were fixed (before any result)."
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$",
+      "description": "Git commit that registered these thresholds; must be an ancestor of the report commit."
+    },
+    "sampleSetId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 identity of the frozen sample set (see tools/parity/make_frozen_samples.py)."
+    },
+    "checkpointSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "description": "SHA-256 of the exported WeSep checkpoint / avg_model.pt."
+    },
+    "thresholds": {
+      "type": "object",
+      "required": ["maxAbsDiff", "meanAbsDiff", "sisdrDelta"],
+      "additionalProperties": false,
+      "properties": {
+        "maxAbsDiff": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Maximum allowed element-wise |python - onnx| for any sample in a bucket."
+        },
+        "meanAbsDiff": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Maximum allowed element-weighted mean |python - onnx| in a bucket."
+        },
+        "sisdrDelta": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Maximum allowed absolute ONNX-minus-Python SI-SDR delta (dB) averaged per bucket."
+        }
+      }
+    },
+    "buckets": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["ref3s", "ref5s", "ref10s", "inputLong"]
+      },
+      "minItems": 4,
+      "maxItems": 4
+    }
+  }
+}
