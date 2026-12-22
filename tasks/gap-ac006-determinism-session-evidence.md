@@ -1,7 +1,7 @@
 ---
 id: gap-ac006-determinism-session-evidence
 title: AC-006 载体：真实模型包复跑确定输出 + revision 懒加载并纳入套件守护
-status: todo
+status: ready
 labels:
   - gap
 parent: null
