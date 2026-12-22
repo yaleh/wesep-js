@@ -23,3 +23,8 @@ node_modules/
 # release / build staging outputs (NOT source; weights never enter the repo — docs/PLAN.md §3)
 dist/
 release/
+
+# evidence audio artifacts: produced locally for goal criteria, never committed (reports/hashes are)
+evidence/**/*.wav
+evidence/**/*.npy
+evidence/**/*.flac
