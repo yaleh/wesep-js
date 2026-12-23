@@ -1,7 +1,7 @@
 ---
 id: gap-p0-p3-evidence-runner
 title: 固化 P0–P3 目标缺席与重叠评估 evidence runner
-status: ready
+status: done
 labels:
   - gap
 parent: null
