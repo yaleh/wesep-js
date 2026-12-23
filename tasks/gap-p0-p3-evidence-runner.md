@@ -35,4 +35,4 @@ extra:
 - `tools/evidence/run-target-absent.mjs` (new)
 - `test/target-absent-evidence.test.ts` (new)
 - `evidence/cli/target-absent-evaluation.json` (new)
-- `tasks/gap-p0-p3-evidence-runner.md` (new)
+- `tasks/gap-p0-p3-evidence-runner.md`
