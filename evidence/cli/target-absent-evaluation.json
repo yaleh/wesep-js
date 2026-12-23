@@ -1,0 +1,1557 @@
+{
+  "schema": "wesep-target-absent/evaluation@1",
+  "task": "gap-p0-p3-evidence-runner",
+  "generatedAt": "2026-12-23T16:01:14.281Z",
+  "identity": {
+    "manifest": {
+      "path": "/home/yale/.local/share/claudecodeui/voice-tse-round1/manifest.json",
+      "sha256": "e89dff7e648908c69140dbea68e3eeebd2955151d717417a2ed0ac2a0b603b54",
+      "schema": "voice-tse-round1/manifest@1",
+      "status": "complete",
+      "sampleRate": 16000,
+      "sampleSet": "run"
+    },
+    "model": {
+      "modelDir": "/home/yale/.local/share/wesep-model-release/staging/v1.0.0",
+      "family": "wesep-bsrnn-ecapa",
+      "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+      "onnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+      "onnxBytes": 115077333,
+      "metadataSha256": "0d5c68cd0839369c879e21949a906fd8bc360fbb922128810d8ec3223cd99d88",
+      "sha256sumsSha256": "8bbf2fba66b32f004eb7dbc916a25f2a5fbae58885dda2b924f2b038e51bfdcb",
+      "opset": 17,
+      "outputNormalization": "raw",
+      "runtime": {
+        "name": "onnxruntime-node",
+        "version": "1.20.1"
+      },
+      "threads": 1,
+      "requestedThreads": 1,
+      "limits": {
+        "referenceMinSeconds": 3,
+        "referenceMaxSeconds": 10,
+        "maxInputSeconds": 60
+      },
+      "verified": true
+    },
+    "referenceOverride": null
+  },
+  "scope": {
+    "targets": [
+      {
+        "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+        "evaluationSeconds": 8,
+        "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+        "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+        "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+        "referenceSource": "manifest-enrollment",
+        "mixtures": [
+          {
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+            "snrDb": -5,
+            "interfererSha256": "8527a9c6d1c4bda536c00bf7e4187a3960690d18265b2b78fa40aa92b633a6f1",
+            "interfererWindowStartSample": 134734,
+            "interfererWindowSamples": 128000,
+            "interfererGain": 0.093707772
+          },
+          {
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+            "snrDb": 0,
+            "interfererSha256": "f6a10993ddc86b08f4b1ab463e86d72431c3c72966e20c33e36993a43d6d2468",
+            "interfererWindowStartSample": 6619,
+            "interfererWindowSamples": 128000,
+            "interfererGain": 0.088092257
+          },
+          {
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+            "snrDb": 5,
+            "interfererSha256": "68196b3f7883f82c7149f9d99abfe635e364b8fb826bec40e9c9bbac4f90c886",
+            "interfererWindowStartSample": 26312,
+            "interfererWindowSamples": 128000,
+            "interfererGain": 0.031564709
+          },
+          {
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+            "snrDb": 10,
+            "interfererSha256": "f9800c9184ae8089c2b9ee7a08527ac429c70a2d4b7abc741d65cb01086572b6",
+            "interfererWindowStartSample": 20024,
+            "interfererWindowSamples": 128000,
+            "interfererGain": 0.014640661
+          }
+        ]
+      },
+      {
+        "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+        "evaluationSeconds": 6.9,
+        "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+        "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+        "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+        "referenceSource": "manifest-enrollment",
+        "mixtures": [
+          {
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+            "snrDb": -5,
+            "interfererSha256": "f8c6293b42db4c69836325cf3ad78e4a56578b822aad7b6a94c4f32ec610c09e",
+            "interfererWindowStartSample": 45114,
+            "interfererWindowSamples": 110400,
+            "interfererGain": 3.811994219
+          },
+          {
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+            "snrDb": 0,
+            "interfererSha256": "71d793f3476ecadf3811d4d39927de0f36d9f1a6f73e443ffb11b735ca4852ea",
+            "interfererWindowStartSample": 0,
+            "interfererWindowSamples": 110400,
+            "interfererGain": 3.356998055
+          },
+          {
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+            "snrDb": 5,
+            "interfererSha256": "82425291572b314e4385d00c86b981dbfda8482f12553df7ff059a788b46e1e4",
+            "interfererWindowStartSample": 0,
+            "interfererWindowSamples": 110400,
+            "interfererGain": 2.086121553
+          },
+          {
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+            "snrDb": 10,
+            "interfererSha256": "2c0ffe30e94c6eeb628e299c99f397c853317dba7121020c0420a1e18439c11e",
+            "interfererWindowStartSample": 288836,
+            "interfererWindowSamples": 110400,
+            "interfererGain": 0.799621126
+          }
+        ]
+      }
+    ],
+    "excluded": [
+      {
+        "itemId": "librispeech-001",
+        "reason": "same-recording target: no independent reference WAV is published in the manifest"
+      },
+      {
+        "itemId": "librispeech-003",
+        "reason": "same-recording target: no independent reference WAV is published in the manifest"
+      },
+      {
+        "itemId": "librispeech-004",
+        "reason": "same-recording target: no independent reference WAV is published in the manifest"
+      }
+    ]
+  },
+  "definitions": {
+    "falseKeep": "P1 per-sample verdict: residual RMS ratio rms(output)/rms(input) >= falseKeepThreshold (0.1 => less than ~20 dB of attenuation). The measured ratio is recorded, so any reader can re-judge.",
+    "p1NoSiSdri": "P1 never computes SI-SDRi: the target is absent from the mixture, so an SI-SDR against it is undefined, not a quality reading. siSdriDb is pinned to null.",
+    "p3Synthetic": "P3 scales target and interferer each to the same RMS before summing; it is synthetic and is NOT a round1 corpus mixture (round1 uses pre-registered SNR levels).",
+    "sequential": "P2 concatenates interferer, a 0.5 s zero gap, then target; regions are scored separately and boundary steps at B->gap and gap->C are recorded.",
+    "identity": "Every source/reference WAV and the model package are re-hashed from disk; a mismatch is a refusal, not a warning. Arm mixtures are additionally identified by their float32 sha256."
+  },
+  "reproducibility": {
+    "repeats": 2,
+    "compared": true,
+    "float32ShaMatch": true,
+    "keyMetricsMatch": true,
+    "mismatches": []
+  },
+  "targetsEvaluated": 2,
+  "armOrder": [
+    "P0_C_ONLY",
+    "P1_B_ONLY",
+    "P2_B_TO_C",
+    "P3_SYNTHETIC_OVERLAP"
+  ],
+  "arms": {
+    "P0_C_ONLY": {
+      "description": "target (C) presented alone; retention, polarity and no-op diagnostics",
+      "samples": [
+        {
+          "arm": "P0_C_ONLY",
+          "sampleKey": "02e8fa2d__p0",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": null,
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": null,
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": null,
+              "interfererSha256": null,
+              "interfererWindowStartSample": null,
+              "interfererWindowSamples": null,
+              "interfererGain": null,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "241728223e3ff746c6050625eaa5486be6d9c0f253bbe6aeaaa9456d09d78997"
+            },
+            "arm": "P0_C_ONLY"
+          },
+          "inputRms": 0.004993950661658157,
+          "reading": {
+            "outputRms": 0.0008451160282773422,
+            "outputInputSimilarity": {
+              "cosine": -0.9850360240686411,
+              "pearson": -0.9850360240637165,
+              "leastSquaresGain": -0.16669562612270322,
+              "polarity": "negative",
+              "residualFraction": 0.029704031287013412,
+              "noOp": false
+            },
+            "targetSiSdrDb": 15.14088833364803
+          },
+          "output": {
+            "wavFile": "run-1/P0_C_ONLY/02e8fa2d__p0.wav",
+            "wavSha256": "9241e275135b9121137ba3f56d760c30730749b6607ba8b4be97d4a57e22609d",
+            "float32Sha256": "10b378d50a0856a5c140badb21038dde7476884a6796014fdeec456fc37254fc",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P0_C_ONLY",
+          "sampleKey": "0524db17__p0",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": null,
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": null,
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": null,
+              "interfererSha256": null,
+              "interfererWindowStartSample": null,
+              "interfererWindowSamples": null,
+              "interfererGain": null,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "06ee064758613eb73dc1f45e486be9b2de69b27dcd85392a5bc497508c70aa20"
+            },
+            "arm": "P0_C_ONLY"
+          },
+          "inputRms": 0.19494807866739605,
+          "reading": {
+            "outputRms": 0.036893038985074934,
+            "outputInputSimilarity": {
+              "cosine": -0.9996835871432238,
+              "pearson": -0.9996835871571919,
+              "leastSquaresGain": -0.189185581131776,
+              "polarity": "negative",
+              "residualFraction": 0.0006327255964091065,
+              "noOp": false
+            },
+            "targetSiSdrDb": 31.98509719943926
+          },
+          "output": {
+            "wavFile": "run-1/P0_C_ONLY/0524db17__p0.wav",
+            "wavSha256": "847b5179449c423f6e9b6f7edab0b4fd06ec7a7577e3c7d6fc894427834d7655",
+            "float32Sha256": "dde20a0c8d0195c69d249f9182c2a572df363f44edf416982aad7b09c62eb964",
+            "samples": 110400
+          }
+        }
+      ],
+      "sampleCount": 2,
+      "targetSiSdrDbMean": 23.562992766543644,
+      "outputInputPearsonMean": -0.9923598056104541,
+      "outputInputCosineMean": -0.9923598056059324,
+      "leastSquaresGainMean": -0.17794060362723962,
+      "outputRmsMean": 0.018869077506676137,
+      "inputRmsMean": null,
+      "polarity": {
+        "positive": 0,
+        "negative": 2,
+        "zero": 0,
+        "dominant": "negative"
+      }
+    },
+    "P1_B_ONLY": {
+      "description": "interferer (B) alone with the enrolled target absent; verdict is false-keep / residual energy, never SI-SDRi",
+      "samples": [
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__954_24__user_turn_003.wav",
+              "interfererSha256": "8527a9c6d1c4bda536c00bf7e4187a3960690d18265b2b78fa40aa92b633a6f1",
+              "interfererWindowStartSample": 134734,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.093707772,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "58c804f05a98124316610c4da688e95f823a7ee3e7edc381184ddb834c9ac557"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.008880639660215177,
+            "residualRms": 0.000013228252863750305,
+            "residualEnergyRatio": 0.00148956081654931,
+            "suppressionDb": -56.53883520980347,
+            "falseKeep": false,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.6034030881410877,
+              "pearson": -0.6034032801058786,
+              "leastSquaresGain": -0.0008988055966798138,
+              "polarity": "negative",
+              "residualFraction": 0.6359047132216843,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+            "wavSha256": "26bd5528013e636c8ce0338b3b19c30c36078e2571cdfb4a452baf06bcc25861",
+            "float32Sha256": "f72d89094fe8bc75777d23985a21cb7f3ac1f9a2d68a52f976661c0a92472b2c",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__1115_49__user_turn_008.wav",
+              "interfererSha256": "f6a10993ddc86b08f4b1ab463e86d72431c3c72966e20c33e36993a43d6d2468",
+              "interfererWindowStartSample": 6619,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.088092257,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "710f3fdfc28378e726f2b5a57e84c1067bf9ca322ee038c7308868fa5279790b"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.0049939506728035096,
+            "residualRms": 0.000005540568130558699,
+            "residualEnergyRatio": 0.0011094559184839383,
+            "suppressionDb": -59.09779897435377,
+            "falseKeep": false,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.7011674852967553,
+              "pearson": -0.7011679654489631,
+              "leastSquaresGain": -0.0007779144164109849,
+              "polarity": "negative",
+              "residualFraction": 0.5083641575625304,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr_0.wav",
+            "wavSha256": "9e1ba5bc890d4851e333921aba6312ca23467fb4d3a2a46e2e43afa1431f7fc7",
+            "float32Sha256": "aec597a89fa3be6ccf09a89ec3b0a92878918dfe60bca1437548df55b7654991",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__1115_49__user_turn_003.wav",
+              "interfererSha256": "68196b3f7883f82c7149f9d99abfe635e364b8fb826bec40e9c9bbac4f90c886",
+              "interfererWindowStartSample": 26312,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.031564709,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "d1411142494518abee79b9731bb7efb997861437e7dbb0e0aefb6f850fab16fe"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.0028083048773942833,
+            "residualRms": 0.000004383813566963171,
+            "residualEnergyRatio": 0.0015610176808975031,
+            "suppressionDb": -56.13184355729445,
+            "falseKeep": false,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.776535628989652,
+              "pearson": -0.7765356406904708,
+              "leastSquaresGain": -0.0012121858466997105,
+              "polarity": "negative",
+              "residualFraction": 0.39699241690975307,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr_5.wav",
+            "wavSha256": "34b2c8c8a4421ecf4e9290cc5cccc7950b647b2b8ec8053991a01d2bad5948bd",
+            "float32Sha256": "add6e0e166204de54803ee187d9c0f1ec204e0de1ef5841a87c8addb166ee138",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__633_9__user_turn_007.wav",
+              "interfererSha256": "f9800c9184ae8089c2b9ee7a08527ac429c70a2d4b7abc741d65cb01086572b6",
+              "interfererWindowStartSample": 20024,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.014640661,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "a024ba46d0959a91210bbcef347ec6eaaaa00b5a3289261178828423c0b0c1d3"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.0015792258109384827,
+            "residualRms": 0.000004641278132116923,
+            "residualEnergyRatio": 0.0029389578741489553,
+            "suppressionDb": -50.63613277773639,
+            "falseKeep": false,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.6180201986557335,
+              "pearson": -0.6180202696346384,
+              "leastSquaresGain": -0.0018163353292223697,
+              "polarity": "negative",
+              "residualFraction": 0.6180510340534782,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/02e8fa2d__p1__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr_10.wav",
+            "wavSha256": "753696120d047819cc962674fbbd53dc9c2c153da6ed5913b8143fbf2706c2db",
+            "float32Sha256": "dd89f02d06a8c9d3c7312393f6b78b98edab53a6603515338e30a36b09eaa091",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__375_38__user_turn_003.wav",
+              "interfererSha256": "f8c6293b42db4c69836325cf3ad78e4a56578b822aad7b6a94c4f32ec610c09e",
+              "interfererWindowStartSample": 45114,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 3.811994219,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "e6e15abf986c9536a81dea475fd4c8b66502283341b5254ed76824381a546710"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.3466793846023084,
+            "residualRms": 0.03961208993099361,
+            "residualEnergyRatio": 0.1142614521957642,
+            "suppressionDb": -18.842005212266052,
+            "falseKeep": true,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.8279584519194371,
+              "pearson": -0.8279584541579306,
+              "leastSquaresGain": -0.09460373507407169,
+              "polarity": "negative",
+              "residualFraction": 0.31448480189516814,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.wav",
+            "wavSha256": "12760d4fc31c3afb99ba0e9d4138cbd16ce9a6103854b89da21fd996c362adb3",
+            "float32Sha256": "dfcc44984724deeae05592aa1feb651903b40c576345d5a189ee4f34ff392c98",
+            "samples": 110400
+          }
+        },
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__371_24__user_turn_008.wav",
+              "interfererSha256": "71d793f3476ecadf3811d4d39927de0f36d9f1a6f73e443ffb11b735ca4852ea",
+              "interfererWindowStartSample": 0,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 3.356998055,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "32667a26e97e0a921caa43616d24ce72180a1ed05055dfe41baa03a9e2cc6f13"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.194952144611005,
+            "residualRms": 0.00019236522069011072,
+            "residualEnergyRatio": 0.0009867304669766211,
+            "suppressionDb": -60.11602924023967,
+            "falseKeep": false,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.8437518434054679,
+              "pearson": -0.8437518493909075,
+              "leastSquaresGain": -0.0008325556504558621,
+              "polarity": "negative",
+              "residualFraction": 0.28808282674980057,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr_0.wav",
+            "wavSha256": "887b87122e5028d589520ccb6e4a26ae36c131f54f8fd3a24728b0c3bacb6d7e",
+            "float32Sha256": "447246e80f0d4e0003cd54e7a0f87519803972c8e9b7d34832b3319886539c46",
+            "samples": 110400
+          }
+        },
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__1044_96__user_turn_004.wav",
+              "interfererSha256": "82425291572b314e4385d00c86b981dbfda8482f12553df7ff059a788b46e1e4",
+              "interfererWindowStartSample": 0,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 2.086121553,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "2a167f0c7668c60678162794920e20c7bc4e44c35722be914050a9158082b165"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.10962964735476369,
+            "residualRms": 0.00018661581098787557,
+            "residualEnergyRatio": 0.0017022385412221856,
+            "suppressionDb": -55.37959161267339,
+            "falseKeep": false,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.8196040101151472,
+              "pearson": -0.8196090528708383,
+              "leastSquaresGain": -0.0013951615345582614,
+              "polarity": "negative",
+              "residualFraction": 0.3282492666030847,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr_5.wav",
+            "wavSha256": "3311ab97d98685ffbe8b4598c9267dae4af66cac3bab2fd0392db080571017b7",
+            "float32Sha256": "d892a126a67bdfef174effa91cb8ab82969669d970491bbc1a35b38184e48c94",
+            "samples": 110400
+          }
+        },
+        {
+          "arm": "P1_B_ONLY",
+          "sampleKey": "0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__287_49__user_turn_002.wav",
+              "interfererSha256": "2c0ffe30e94c6eeb628e299c99f397c853317dba7121020c0420a1e18439c11e",
+              "interfererWindowStartSample": 288836,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 0.799621126,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "5d37cd91dfac5b592ab70fd1f1ef7dfe694eabda28a5d3674a4127830dbc5796"
+            },
+            "arm": "P1_B_ONLY"
+          },
+          "reading": {
+            "inputRms": 0.061649281202899635,
+            "residualRms": 0.00005838377721732872,
+            "residualEnergyRatio": 0.0009470309479388167,
+            "suppressionDb": -60.47271656989353,
+            "falseKeep": false,
+            "falseKeepThreshold": 0.1,
+            "outputInputSimilarity": {
+              "cosine": -0.6648856411316011,
+              "pearson": -0.664895622302365,
+              "leastSquaresGain": -0.000629667278991768,
+              "polarity": "negative",
+              "residualFraction": 0.5579270842168889,
+              "noOp": false
+            },
+            "siSdriDb": null,
+            "siSdriPolicy": "not-computed-target-absent"
+          },
+          "output": {
+            "wavFile": "run-1/P1_B_ONLY/0524db17__p1__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr_10.wav",
+            "wavSha256": "fdef4465268e1dab910cbbf6055d64fc80718ae15d693092c1567504175e75c5",
+            "float32Sha256": "c1f900789570c1a8155c5358b6feae98847cefdceaa36ab8dd1ac54fb2e4a1af",
+            "samples": 110400
+          }
+        }
+      ],
+      "sampleCount": 8,
+      "falseKeep": true,
+      "falseKeepCount": 1,
+      "falseKeepRate": 0.125,
+      "falseKeepThreshold": 0.1,
+      "falseKeptMixtures": [
+        "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5"
+      ],
+      "residualEnergyRatioMean": 0.01562455555524769,
+      "residualEnergyRatioMax": 0.1142614521957642,
+      "suppressionDbMean": -52.15186914428259,
+      "outputInputPearsonMean": -0.7319177668252489,
+      "polarity": {
+        "positive": 0,
+        "negative": 8,
+        "zero": 0,
+        "dominant": "negative"
+      },
+      "siSdriDb": null,
+      "siSdriPolicy": "not-computed-target-absent"
+    },
+    "P2_B_TO_C": {
+      "description": "interferer -> silence gap -> target, sequentially; B suppression, C retention, partition, gap/boundary",
+      "samples": [
+        {
+          "arm": "P2_B_TO_C",
+          "sampleKey": "02e8fa2d__p2__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__1115_49__user_turn_008.wav",
+              "interfererSha256": "f6a10993ddc86b08f4b1ab463e86d72431c3c72966e20c33e36993a43d6d2468",
+              "interfererWindowStartSample": 6619,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.088092257,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "9655416e792b5e386e012c209fc39f57f73197e1d93e755e2c4b305e8a5eb965"
+            },
+            "arm": "P2_B_TO_C"
+          },
+          "construction": {
+            "rule": "sequential B->C: interferer first 64000 samples, 8000 zero samples (0.5 s gap), target next 64000 samples; no overlap between the two source windows.",
+            "partition": {
+              "bStart": 0,
+              "bEnd": 64000,
+              "gapStart": 64000,
+              "gapEnd": 72000,
+              "cStart": 72000,
+              "cEnd": 136000
+            },
+            "seconds": {
+              "segment": 4,
+              "gap": 0.5,
+              "total": 8.5
+            }
+          },
+          "reading": {
+            "bSuppressionDb": 36.846303187975195,
+            "bResidualEnergyRatio": 0.014377548477386171,
+            "cRetention": {
+              "inputRms": 0.005516567198273567,
+              "outputRms": 0.0009932262390756521,
+              "energyRatio": 0.18004425639671107,
+              "similarity": {
+                "cosine": -0.9876863793869348,
+                "pearson": -0.987686379541932,
+                "leastSquaresGain": -0.17782725972988056,
+                "polarity": "negative",
+                "residualFraction": 0.02447561597352031,
+                "noOp": false
+              },
+              "siSdrDb": 16.005044989849655
+            },
+            "partition": {
+              "regions": {
+                "b": {
+                  "samples": 64000,
+                  "energy": 0.0005117149968316677,
+                  "rms": 0.0000894178216324621,
+                  "energyFraction": 0.008039814605034865
+                },
+                "gap": {
+                  "samples": 8000,
+                  "energy": 1.3755137457347099e-9,
+                  "rms": 4.1465554164491607e-7,
+                  "energyFraction": 2.1611396130377688e-8
+                },
+                "c": {
+                  "samples": 64000,
+                  "energy": 0.06313589516725533,
+                  "rms": 0.0009932262390756521,
+                  "energyFraction": 0.991960163783569
+                }
+              },
+              "gapRms": 4.1465554164491607e-7,
+              "boundary": {
+                "bToGapStep": -0.000041911116568371654,
+                "gapToCStep": 0.0000023196388383439626,
+                "bRmsToGapRmsDb": -46.674732233118306,
+                "gapRmsToCRmsDb": 67.58721420741642
+              }
+            },
+            "siSdriPolicy": "computed-per-region-retention-not-end-to-end"
+          },
+          "output": {
+            "wavFile": "run-1/P2_B_TO_C/02e8fa2d__p2__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr_0.wav",
+            "wavSha256": "8edf2f3066557f193970dd7843071a9ed52d2ed724344baa1455a3421cae4266",
+            "float32Sha256": "88b6e974df8bf7512f08e891864a8d8485e806ee633688158243aba2216fe14a",
+            "samples": 136000
+          }
+        },
+        {
+          "arm": "P2_B_TO_C",
+          "sampleKey": "0524db17__p2__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__371_24__user_turn_008.wav",
+              "interfererSha256": "71d793f3476ecadf3811d4d39927de0f36d9f1a6f73e443ffb11b735ca4852ea",
+              "interfererWindowStartSample": 0,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 3.356998055,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "0f2c5b39852ceb084efcb16fa74288b8bf954f5d4a85629adea26254a4a0d6cd"
+            },
+            "arm": "P2_B_TO_C"
+          },
+          "construction": {
+            "rule": "sequential B->C: interferer first 64000 samples, 8000 zero samples (0.5 s gap), target next 64000 samples; no overlap between the two source windows.",
+            "partition": {
+              "bStart": 0,
+              "bEnd": 64000,
+              "gapStart": 64000,
+              "gapEnd": 72000,
+              "cStart": 72000,
+              "cEnd": 136000
+            },
+            "seconds": {
+              "segment": 4,
+              "gap": 0.5,
+              "total": 8.5
+            }
+          },
+          "reading": {
+            "bSuppressionDb": 14.63006242267883,
+            "bResidualEnergyRatio": 0.18556534734044694,
+            "cRetention": {
+              "inputRms": 0.21900652196337125,
+              "outputRms": 0.040043723848748464,
+              "energyRatio": 0.18284260893127996,
+              "similarity": {
+                "cosine": -0.9994320489627199,
+                "pearson": -0.9994320499150714,
+                "leastSquaresGain": -0.18273876328187844,
+                "polarity": "negative",
+                "residualFraction": 0.0011355795061393267,
+                "noOp": false
+              },
+              "siSdrDb": 29.44288997664206
+            },
+            "partition": {
+              "regions": {
+                "b": {
+                  "samples": 64000,
+                  "energy": 103.18030888694715,
+                  "rms": 0.04015211484291393,
+                  "energyFraction": 0.5013515226100539
+                },
+                "gap": {
+                  "samples": 8000,
+                  "energy": 0.000022045947943218523,
+                  "rms": 0.00005249517590124178,
+                  "energyFraction": 1.071209195625196e-7
+                },
+                "c": {
+                  "samples": 64000,
+                  "energy": 102.62398845918888,
+                  "rms": 0.040043723848748464,
+                  "energyFraction": 0.4986483702690265
+                }
+              },
+              "gapRms": 0.00005249517590124178,
+              "boundary": {
+                "bToGapStep": -3.319895824915875e-8,
+                "gapToCStep": 0.02728673437377438,
+                "bRmsToGapRmsDb": -57.67178059092613,
+                "gapRmsToCRmsDb": 57.648301248313736
+              }
+            },
+            "siSdriPolicy": "computed-per-region-retention-not-end-to-end"
+          },
+          "output": {
+            "wavFile": "run-1/P2_B_TO_C/0524db17__p2__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr_0.wav",
+            "wavSha256": "46bd5c4cdc3c657ea2e7361cf02a0bb2566d3b8e28839da28e37a47ac1f15fbb",
+            "float32Sha256": "7797ad696be5e0019f2d600bcf90cb7d99c8c2daad2c0e9c72439c52794ef8d6",
+            "samples": 136000
+          }
+        }
+      ],
+      "sampleCount": 2,
+      "bSuppressionDbMean": 25.738182805327014,
+      "bResidualEnergyRatioMean": 0.09997144790891656,
+      "cRetentionPearsonMean": -0.9935592147285017,
+      "cRetentionSiSdrDbMean": 22.723967483245858,
+      "gapEnergyFractionMean": 6.436615784644865e-8,
+      "bEnergyFractionMean": 0.2546956686075444,
+      "cEnergyFractionMean": 0.7453042670262977,
+      "gapRmsMean": 0.000026454915721443346,
+      "bToGapStepMean": -0.000020972157763310406,
+      "gapToCStepMean": 0.013644527006306362,
+      "polarity": {
+        "positive": 0,
+        "negative": 2,
+        "zero": 0,
+        "dominant": "negative"
+      }
+    },
+    "P3_SYNTHETIC_OVERLAP": {
+      "description": "synthetic equal-RMS interferer+target overlap; explicitly NOT the round1 corpus mixtures (which use pre-registered SNR levels)",
+      "synthetic": true,
+      "scalingRule": "synthetic equal-rms overlap: target scaled by 5.462473350037354 from rms 0.004993950661658157 and interferer scaled by 3.071774494231434 from rms 0.008880639660215177, both to rms 0.02727932240070909 (requested 0.05; peak-safe level 0.02727932240070909 from crest factors 28.611276014050173 and 4.380745810385091, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+      "samples": [
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__954_24__user_turn_003.wav",
+              "interfererSha256": "8527a9c6d1c4bda536c00bf7e4187a3960690d18265b2b78fa40aa92b633a6f1",
+              "interfererWindowStartSample": 134734,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.093707772,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "3af37ed16ab097d8fc1387151f6499dacb208f65e2ca72022cb26406c985f663"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 5.462473350037354 from rms 0.004993950661658157 and interferer scaled by 3.071774494231434 from rms 0.008880639660215177, both to rms 0.02727932240070909 (requested 0.05; peak-safe level 0.02727932240070909 from crest factors 28.611276014050173 and 4.380745810385091, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 5.462473350037354,
+            "interfererGain": 3.071774494231434,
+            "targetSourceRms": 0.004993950661658157,
+            "interfererSourceRms": 0.008880639660215177,
+            "targetCrest": 28.611276014050173,
+            "interfererCrest": 4.380745810385091,
+            "equalRmsLevel": 0.02727932240070909,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.02727932240070909,
+            "mixtureRms": 0.03867898498197608,
+            "mixturePeak": 0.7705785855650902
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 15.263455618615167,
+            "inputSiSdrDb": 0.04517718412395906,
+            "outputSiSdrDb": 15.308632802739126,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9855907876557872,
+                "pearson": -0.985590789073281,
+                "leastSquaresGain": -1.0454951924635656,
+                "polarity": "negative",
+                "residualFraction": 0.02861079928804283,
+                "noOp": false
+              },
+              "energyRatio": 1.0607801996102868
+            },
+            "interferenceLeakage": {
+              "cosine": 0.053109517435537296,
+              "db": -25.496552893114313
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 5.462473350037354 from rms 0.004993950661658157 and interferer scaled by 3.071774494231434 from rms 0.008880639660215177, both to rms 0.02727932240070909 (requested 0.05; peak-safe level 0.02727932240070909 from crest factors 28.611276014050173 and 4.380745810385091, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 5.462473350037354,
+              "interfererGain": 3.071774494231434,
+              "targetSourceRms": 0.004993950661658157,
+              "interfererSourceRms": 0.008880639660215177,
+              "targetCrest": 28.611276014050173,
+              "interfererCrest": 4.380745810385091,
+              "equalRmsLevel": 0.02727932240070909,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.02727932240070909,
+              "mixtureRms": 0.03867898498197608,
+              "mixturePeak": 0.7705785855650902
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr-5.wav",
+            "wavSha256": "cd2202434a1ecf7db34bbe8f19b2fc9ade1f2313f31ba4a4edccbf6570012b31",
+            "float32Sha256": "fafc62d784f3670758e018feee0780320d4ad4122c9606aa31b3ec9325898a68",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+0",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__1115_49__user_turn_008.wav",
+              "interfererSha256": "f6a10993ddc86b08f4b1ab463e86d72431c3c72966e20c33e36993a43d6d2468",
+              "interfererWindowStartSample": 6619,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.088092257,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "b2087d219a4ad1c09cf179c2bbe9bcf9687e3c13b0073e0f39815033015a2d75"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 4.957752124959338 from rms 0.004993950661658157 and interferer scaled by 4.957752113894772 from rms 0.0049939506728035096, both to rms 0.02475876950477782 (requested 0.05; peak-safe level 0.02475876950477782 from crest factors 28.611276014050173 and 7.739480425050027, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 4.957752124959338,
+            "interfererGain": 4.957752113894772,
+            "targetSourceRms": 0.004993950661658157,
+            "interfererSourceRms": 0.0049939506728035096,
+            "targetCrest": 28.611276014050173,
+            "interfererCrest": 7.739480425050027,
+            "equalRmsLevel": 0.02475876950477782,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.02475876950477782,
+            "mixtureRms": 0.03504360002162765,
+            "mixturePeak": 0.7083799839019775
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 21.830998743054415,
+            "inputSiSdrDb": 0.01459867980032829,
+            "outputSiSdrDb": 21.845597422854745,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9967469774280812,
+                "pearson": -0.9967469776083842,
+                "leastSquaresGain": -0.9534463403258093,
+                "polarity": "negative",
+                "residualFraction": 0.006495462987979606,
+                "noOp": false
+              },
+              "energyRatio": 0.9565580452383201
+            },
+            "interferenceLeakage": {
+              "cosine": 0.009617261174880909,
+              "db": -40.33897179414624
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 4.957752124959338 from rms 0.004993950661658157 and interferer scaled by 4.957752113894772 from rms 0.0049939506728035096, both to rms 0.02475876950477782 (requested 0.05; peak-safe level 0.02475876950477782 from crest factors 28.611276014050173 and 7.739480425050027, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 4.957752124959338,
+              "interfererGain": 4.957752113894772,
+              "targetSourceRms": 0.004993950661658157,
+              "interfererSourceRms": 0.0049939506728035096,
+              "targetCrest": 28.611276014050173,
+              "interfererCrest": 7.739480425050027,
+              "equalRmsLevel": 0.02475876950477782,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.02475876950477782,
+              "mixtureRms": 0.03504360002162765,
+              "mixturePeak": 0.7083799839019775
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr_0.wav",
+            "wavSha256": "636b765783d3bfd96fc0c12baa5ccbaba446fd16661e29dd9a7d63292887496b",
+            "float32Sha256": "fa4502d8fdf0a3b31dec2fbe156ed632344b8e757e610d37a684a84ee295b272",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+5",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__1115_49__user_turn_003.wav",
+              "interfererSha256": "68196b3f7883f82c7149f9d99abfe635e364b8fb826bec40e9c9bbac4f90c886",
+              "interfererWindowStartSample": 26312,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.031564709,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "60e5a3418d2895f7ca53628a0b44dbb13cc99a15515dc2a05ece5df89f2ee887"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 4.9319410656910305 from rms 0.004993950661658157 and interferer scaled by 8.770369110037603 from rms 0.0028083048773942833, both to rms 0.024629870348266757 (requested 0.05; peak-safe level 0.024629870348266757 from crest factors 28.611276014050173 and 7.929720234569322, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 4.9319410656910305,
+            "interfererGain": 8.770369110037603,
+            "targetSourceRms": 0.004993950661658157,
+            "interfererSourceRms": 0.0028083048773942833,
+            "targetCrest": 28.611276014050173,
+            "interfererCrest": 7.929720234569322,
+            "equalRmsLevel": 0.024629870348266757,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.024629870348266757,
+            "mixtureRms": 0.034880992380809314,
+            "mixturePeak": 0.6962943887338042
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 17.164964106264502,
+            "inputSiSdrDb": 0.02450291349100533,
+            "outputSiSdrDb": 17.189467019755508,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9905842360484781,
+                "pearson": -0.9905842383096009,
+                "leastSquaresGain": -0.9410138715488393,
+                "polarity": "negative",
+                "residualFraction": 0.018742871292232493,
+                "noOp": false
+              },
+              "energyRatio": 0.9499584561355638
+            },
+            "interferenceLeakage": {
+              "cosine": 0.02997927918712926,
+              "db": -30.46357626819081
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 4.9319410656910305 from rms 0.004993950661658157 and interferer scaled by 8.770369110037603 from rms 0.0028083048773942833, both to rms 0.024629870348266757 (requested 0.05; peak-safe level 0.024629870348266757 from crest factors 28.611276014050173 and 7.929720234569322, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 4.9319410656910305,
+              "interfererGain": 8.770369110037603,
+              "targetSourceRms": 0.004993950661658157,
+              "interfererSourceRms": 0.0028083048773942833,
+              "targetCrest": 28.611276014050173,
+              "interfererCrest": 7.929720234569322,
+              "equalRmsLevel": 0.024629870348266757,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.024629870348266757,
+              "mixtureRms": 0.034880992380809314,
+              "mixturePeak": 0.6962943887338042
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr_5.wav",
+            "wavSha256": "e33c1e2530c34d27bc78c144e0e2ce5a76e13bdad2f73823f27eccd4c62a2cdd",
+            "float32Sha256": "b7e82944f1874ed9b6ff48c0e08c60b2cb9f3d69e3d55dece426b2e68eb95fa7",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+          "identity": {
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "mixtureId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr+10",
+            "source": {
+              "cleanSha256": "eac78e2d2bce809d285f98bb549b73fd8509ee3baa9b946353eeb7d258bbe274",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__633_9__user_turn_007.wav",
+              "interfererSha256": "f9800c9184ae8089c2b9ee7a08527ac429c70a2d4b7abc741d65cb01086572b6",
+              "interfererWindowStartSample": 20024,
+              "interfererWindowSamples": 128000,
+              "interfererGain": 0.014640661,
+              "referenceWavSha256": "effb1ba60e7324d786b540f77f84d930d03b07ef04178317106fc9f4d284fb7a",
+              "referenceSampleSha256": "c33229c3e516b88a6c4c7d71527dc16db47e3715e64be713030c967608987faa",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "4dd8d4f1e8e044c452aaaf68e8ddb273203d3b33138d18d2b9d398ce89680027"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 4.757380878233134 from rms 0.004993950661658157 and interferer scaled by 15.044159752235519 from rms 0.0015792258109384827, both to rms 0.02375812538461222 (requested 0.05; peak-safe level 0.02375812538461222 from crest factors 28.611276014050173 and 9.270500659412312, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 4.757380878233134,
+            "interfererGain": 15.044159752235519,
+            "targetSourceRms": 0.004993950661658157,
+            "interfererSourceRms": 0.0015792258109384827,
+            "targetCrest": 28.611276014050173,
+            "interfererCrest": 9.270500659412312,
+            "equalRmsLevel": 0.02375812538461222,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.02375812538461222,
+            "mixtureRms": 0.0336071102493286,
+            "mixturePeak": 0.690336930565536
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 17.173810185992327,
+            "inputSiSdrDb": 0.00416109612424056,
+            "outputSiSdrDb": 17.177971282116566,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9905596318736285,
+                "pearson": -0.990559632889192,
+                "leastSquaresGain": -0.9037910958451195,
+                "polarity": "negative",
+                "residualFraction": 0.01879161570237364,
+                "noOp": false
+              },
+              "energyRatio": 0.9124045304931441
+            },
+            "interferenceLeakage": {
+              "cosine": 0.024855884232657128,
+              "db": -32.09141564986956
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 4.757380878233134 from rms 0.004993950661658157 and interferer scaled by 15.044159752235519 from rms 0.0015792258109384827, both to rms 0.02375812538461222 (requested 0.05; peak-safe level 0.02375812538461222 from crest factors 28.611276014050173 and 9.270500659412312, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 4.757380878233134,
+              "interfererGain": 15.044159752235519,
+              "targetSourceRms": 0.004993950661658157,
+              "interfererSourceRms": 0.0015792258109384827,
+              "targetCrest": 28.611276014050173,
+              "interfererCrest": 9.270500659412312,
+              "equalRmsLevel": 0.02375812538461222,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.02375812538461222,
+              "mixtureRms": 0.0336071102493286,
+              "mixturePeak": 0.690336930565536
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/02e8fa2d__p3__02e8fa2d-c2be-40db-8f02-80240d3fd87a-0__snr_10.wav",
+            "wavSha256": "33b852974725882b3e0c69213d8cff10d3e050ff747f13f0babfb277e2a00b98",
+            "float32Sha256": "0f27e1632158593f37525ea1bdd9e790dc6bd76a3cb56da1c2ecc5e797c7db58",
+            "samples": 128000
+          }
+        },
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__375_38__user_turn_003.wav",
+              "interfererSha256": "f8c6293b42db4c69836325cf3ad78e4a56578b822aad7b6a94c4f32ec610c09e",
+              "interfererWindowStartSample": 45114,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 3.811994219,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "360d6491965b24f9112ce07918a46ac150478c76a188569720b2e03a00325058"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.1442254781239942 from rms 0.3466793846023084, both to rms 0.05 (requested 0.05; peak-safe level 0.05583457917134125 from crest factors 5.123309261123999 and 10.995734051410748, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 0.2564785472202872,
+            "interfererGain": 0.1442254781239942,
+            "targetSourceRms": 0.19494807866739605,
+            "interfererSourceRms": 0.3466793846023084,
+            "targetCrest": 5.123309261123999,
+            "interfererCrest": 10.995734051410748,
+            "equalRmsLevel": 0.05,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.05583457917134125,
+            "mixtureRms": 0.0705064692471649,
+            "mixturePeak": 0.6388667076826096
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 7.413196160395518,
+            "inputSiSdrDb": -0.050096961821954826,
+            "outputSiSdrDb": 7.363099198573564,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9192035256473913,
+                "pearson": -0.9192035136726363,
+                "leastSquaresGain": -0.04554110813200437,
+                "polarity": "negative",
+                "residualFraction": 0.15506487843735212,
+                "noOp": false
+              },
+              "energyRatio": 0.04954409645016315
+            },
+            "interferenceLeakage": {
+              "cosine": 0.27692719310082603,
+              "db": -11.152687924902287
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.1442254781239942 from rms 0.3466793846023084, both to rms 0.05 (requested 0.05; peak-safe level 0.05583457917134125 from crest factors 5.123309261123999 and 10.995734051410748, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 0.2564785472202872,
+              "interfererGain": 0.1442254781239942,
+              "targetSourceRms": 0.19494807866739605,
+              "interfererSourceRms": 0.3466793846023084,
+              "targetCrest": 5.123309261123999,
+              "interfererCrest": 10.995734051410748,
+              "equalRmsLevel": 0.05,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.05583457917134125,
+              "mixtureRms": 0.0705064692471649,
+              "mixturePeak": 0.6388667076826096
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr-5.wav",
+            "wavSha256": "5a7a17b2104d81d44147bcf35a28fc9ba17e4a894c00de6e5c6aee8b1452d4b4",
+            "float32Sha256": "582a4db990cce4e98878b294c3e493936736f0f304fcc0424534d6d65a8bb7f1",
+            "samples": 110400
+          }
+        },
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+0",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__371_24__user_turn_008.wav",
+              "interfererSha256": "71d793f3476ecadf3811d4d39927de0f36d9f1a6f73e443ffb11b735ca4852ea",
+              "interfererWindowStartSample": 0,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 3.356998055,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "71ebf4eac024b6ce9d51101000182d6bd105962635418afce0bfcd59cd12b02e"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.256473198075183 from rms 0.194952144611005, both to rms 0.05 (requested 0.05; peak-safe level 0.07172096847926242 from crest factors 5.123309261123999 and 7.4253221793483695, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 0.2564785472202872,
+            "interfererGain": 0.256473198075183,
+            "targetSourceRms": 0.19494807866739605,
+            "interfererSourceRms": 0.194952144611005,
+            "targetCrest": 5.123309261123999,
+            "interfererCrest": 7.4253221793483695,
+            "equalRmsLevel": 0.05,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.07172096847926242,
+            "mixtureRms": 0.07042385744061677,
+            "mixturePeak": 0.4952908605337143
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 18.37076986985867,
+            "inputSiSdrDb": -0.0703230322569743,
+            "outputSiSdrDb": 18.300446837601694,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9926862451064818,
+                "pearson": -0.9926862764884412,
+                "leastSquaresGain": -0.04889585693571324,
+                "polarity": "negative",
+                "residualFraction": 0.014574018776348507,
+                "noOp": false
+              },
+              "energyRatio": 0.04925610400743324
+            },
+            "interferenceLeakage": {
+              "cosine": 0.006475891750312816,
+              "db": -43.77400838872143
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.256473198075183 from rms 0.194952144611005, both to rms 0.05 (requested 0.05; peak-safe level 0.07172096847926242 from crest factors 5.123309261123999 and 7.4253221793483695, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 0.2564785472202872,
+              "interfererGain": 0.256473198075183,
+              "targetSourceRms": 0.19494807866739605,
+              "interfererSourceRms": 0.194952144611005,
+              "targetCrest": 5.123309261123999,
+              "interfererCrest": 7.4253221793483695,
+              "equalRmsLevel": 0.05,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.07172096847926242,
+              "mixtureRms": 0.07042385744061677,
+              "mixturePeak": 0.4952908605337143
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr_0.wav",
+            "wavSha256": "142df14eaa9f21dbc3eb3a54b8665cdacd4a08378af6fdfd2043be02b8ed044b",
+            "float32Sha256": "58e11149d603daefe6f42d4717f5145223e3c3c8914b57243b9de5bde423c92e",
+            "samples": 110400
+          }
+        },
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+5",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__1044_96__user_turn_004.wav",
+              "interfererSha256": "82425291572b314e4385d00c86b981dbfda8482f12553df7ff059a788b46e1e4",
+              "interfererWindowStartSample": 0,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 2.086121553,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "4413de970fb899db4694d5b319c59b69e490304c02277d5f9e16e6c3bf9196a3"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.45608100734100715 from rms 0.10962964735476369, both to rms 0.05 (requested 0.05; peak-safe level 0.07134969949297822 from crest factors 5.123309261123999 and 7.490619128140938, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 0.2564785472202872,
+            "interfererGain": 0.45608100734100715,
+            "targetSourceRms": 0.19494807866739605,
+            "interfererSourceRms": 0.10962964735476369,
+            "targetCrest": 5.123309261123999,
+            "interfererCrest": 7.490619128140938,
+            "equalRmsLevel": 0.05,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.07134969949297822,
+            "mixtureRms": 0.07022910235326375,
+            "mixturePeak": 0.48893578350543976
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 16.518798476752824,
+            "inputSiSdrDb": -0.11791504329960166,
+            "outputSiSdrDb": 16.400883433453224,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9887410332120765,
+                "pearson": -0.9887411553683506,
+                "leastSquaresGain": -0.049047253505066814,
+                "polarity": "negative",
+                "residualFraction": 0.0223911692426885,
+                "noOp": false
+              },
+              "energyRatio": 0.049605763144803756
+            },
+            "interferenceLeakage": {
+              "cosine": 0.021649547631029224,
+              "db": -33.291023476651404
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.45608100734100715 from rms 0.10962964735476369, both to rms 0.05 (requested 0.05; peak-safe level 0.07134969949297822 from crest factors 5.123309261123999 and 7.490619128140938, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 0.2564785472202872,
+              "interfererGain": 0.45608100734100715,
+              "targetSourceRms": 0.19494807866739605,
+              "interfererSourceRms": 0.10962964735476369,
+              "targetCrest": 5.123309261123999,
+              "interfererCrest": 7.490619128140938,
+              "equalRmsLevel": 0.05,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.07134969949297822,
+              "mixtureRms": 0.07022910235326375,
+              "mixturePeak": 0.48893578350543976
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr_5.wav",
+            "wavSha256": "365d6dd78806dc190e5f04237f7a4d638d5317afcab72b186913b72fec96388b",
+            "float32Sha256": "e7af53223d4614106f75816abcd1c28268f3dce6d8069d63888155c5edb459ab",
+            "samples": 110400
+          }
+        },
+        {
+          "arm": "P3_SYNTHETIC_OVERLAP",
+          "sampleKey": "0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+          "identity": {
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "mixtureId": "0524db17-921e-4ce3-9644-fb7be5af4857-0__snr+10",
+            "source": {
+              "cleanSha256": "56f41bf159e8137ec7cb9ea2fb5b288b5e2aad849e11eb8dcc2195d5493422f5",
+              "interfererPath": "/data/home/yale/work/claudecodeui/experiments/voice-turn-detection-compare/worst-cases-replay/data/eot-bench-audio/en__287_49__user_turn_002.wav",
+              "interfererSha256": "2c0ffe30e94c6eeb628e299c99f397c853317dba7121020c0420a1e18439c11e",
+              "interfererWindowStartSample": 288836,
+              "interfererWindowSamples": 110400,
+              "interfererGain": 0.799621126,
+              "referenceWavSha256": "d441aefc3c4dc6486e3e196b334ff14cc0fc1388dd66bf1c2171d17fe0fca4cb",
+              "referenceSampleSha256": "a10d0161eeb44ff18516808619aba85639a5359f0572ba6597133f368673a498",
+              "referenceSource": "manifest-enrollment",
+              "armMixtureFloat32Sha256": "71aeedff7cbc812c28f3cdb79736e087fe5fed250f99f2af163ff11f0e570e73"
+            },
+            "arm": "P3_SYNTHETIC_OVERLAP"
+          },
+          "construction": {
+            "synthetic": true,
+            "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.811039464279241 from rms 0.061649281202899635, both to rms 0.05 (requested 0.05; peak-safe level 0.0705000255892501 from crest factors 5.123309261123999 and 7.642643552051047, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+            "targetGain": 0.2564785472202872,
+            "interfererGain": 0.811039464279241,
+            "targetSourceRms": 0.19494807866739605,
+            "interfererSourceRms": 0.061649281202899635,
+            "targetCrest": 5.123309261123999,
+            "interfererCrest": 7.642643552051047,
+            "equalRmsLevel": 0.05,
+            "requestedEqualRmsLevel": 0.05,
+            "peakCeiling": 0.9,
+            "peakSafeLevel": 0.0705000255892501,
+            "mixtureRms": 0.0710110805505767,
+            "mixturePeak": 0.5492453426122665
+          },
+          "reading": {
+            "synthetic": true,
+            "targetSiSdriDb": 17.785073824475855,
+            "inputSiSdrDb": 0.07395965146483224,
+            "outputSiSdrDb": 17.859033475940688,
+            "targetRetention": {
+              "similarity": {
+                "cosine": -0.9919132573960574,
+                "pearson": -0.9919133273225527,
+                "leastSquaresGain": -0.0489898375861164,
+                "polarity": "negative",
+                "residualFraction": 0.01610808980189258,
+                "noOp": false
+              },
+              "energyRatio": 0.04938923562199696
+            },
+            "interferenceLeakage": {
+              "cosine": 0.021283264197843918,
+              "db": -33.4392352771676
+            },
+            "polarity": "negative",
+            "construction": {
+              "synthetic": true,
+              "rule": "synthetic equal-rms overlap: target scaled by 0.2564785472202872 from rms 0.19494807866739605 and interferer scaled by 0.811039464279241 from rms 0.061649281202899635, both to rms 0.05 (requested 0.05; peak-safe level 0.0705000255892501 from crest factors 5.123309261123999 and 7.642643552051047, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+              "targetGain": 0.2564785472202872,
+              "interfererGain": 0.811039464279241,
+              "targetSourceRms": 0.19494807866739605,
+              "interfererSourceRms": 0.061649281202899635,
+              "targetCrest": 5.123309261123999,
+              "interfererCrest": 7.642643552051047,
+              "equalRmsLevel": 0.05,
+              "requestedEqualRmsLevel": 0.05,
+              "peakCeiling": 0.9,
+              "peakSafeLevel": 0.0705000255892501,
+              "mixtureRms": 0.0710110805505767,
+              "mixturePeak": 0.5492453426122665
+            }
+          },
+          "output": {
+            "wavFile": "run-1/P3_SYNTHETIC_OVERLAP/0524db17__p3__0524db17-921e-4ce3-9644-fb7be5af4857-0__snr_10.wav",
+            "wavSha256": "01b0992f5c85558077e286ad87dd10e409349a3780a69d20d6a860ce0b7409d2",
+            "float32Sha256": "abc58d5fc6db9b087bcd145a094050ca3e305c9029aa2f69d592c2944b5bfaad",
+            "samples": 110400
+          }
+        }
+      ],
+      "sampleCount": 8,
+      "targetSiSdriDbMean": 16.440133373176156,
+      "targetRetentionPearsonMean": -0.9820032388415547,
+      "interferenceLeakageMean": 0.055487229838777075,
+      "interferenceLeakageDbMean": -31.25593395909545,
+      "polarity": {
+        "positive": 0,
+        "negative": 8,
+        "zero": 0,
+        "dominant": "negative"
+      }
+    }
+  }
+}
