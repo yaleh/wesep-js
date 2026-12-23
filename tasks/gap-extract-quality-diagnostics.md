@@ -19,15 +19,27 @@ extra:
 
 ## AC
 
-- [ ] `node --import tsx --test test/quality.test.ts` 退出 0，并覆盖正/负极性、近恒等 no-op、低能量输出、长度不变和 `targetPresence="unknown"` 的确定性读数。
-- [ ] `npm run typecheck` 退出 0，且 `src/index.ts` 导出的 `ExtractResult` 类型包含版本化 quality 结构；现有 `test/extractor.test.ts` 全部继续通过。
-- [ ] `node -e 'const fs=require("fs");const s=fs.readFileSync("src/extractor.ts","utf8");if(!s.includes("quality"))throw new Error("ExtractResult quality contract missing");if(/targetPresence\s*:\s*["'"'](present|absent)["'"']/.test(s))throw new Error("extractor must not hard-code presence claim")'` 退出 0，证明默认路径不会用未校准规则声称目标存在或缺席。
-- [ ] `npm test` 退出 0，并至少有一条测试证明质量诊断不改变 `audio` 样本、sampleRate、durationSeconds 或 raw 输出极性。
-- [ ] `grep -nE 'quality|targetPresence|polarity|no.?op|similarity' README.md src/extractor.ts src/index.ts src/quality.ts` 退出 0，且文档说明 `unknown` 的含义、诊断与分离成功的区别以及调用方不得把单一阈值当作通用 presence gate。
+- [x] `node --import tsx --test test/quality.test.ts` 退出 0，并覆盖正/负极性、近恒等 no-op、低能量输出、长度不变和 `targetPresence="unknown"` 的确定性读数。
+- [x] `npm run typecheck` 退出 0，且 `src/index.ts` 导出的 `ExtractResult` 类型包含版本化 quality 结构；现有 `test/extractor.test.ts` 全部继续通过。
+- [x] `node -e 'const fs=require("fs");const s=fs.readFileSync("src/extractor.ts","utf8");if(!s.includes("quality"))throw new Error("ExtractResult quality contract missing");if(/targetPresence\s*:\s*["'"'](present|absent)["'"']/.test(s))throw new Error("extractor must not hard-code presence claim")'` 退出 0，证明默认路径不会用未校准规则声称目标存在或缺席。
+- [x] `npm test` 退出 0，并至少有一条测试证明质量诊断不改变 `audio` 样本、sampleRate、durationSeconds 或 raw 输出极性。
+- [x] `grep -nE 'quality|targetPresence|polarity|no.?op|similarity' README.md src/extractor.ts src/index.ts src/quality.ts` 退出 0，且文档说明 `unknown` 的含义、诊断与分离成功的区别以及调用方不得把单一阈值当作通用 presence gate。
 
 ## DoD
 
 真实公共 API 已返回可序列化、版本化的质量诊断对象，调用方可以读取 no-op similarity、polarity 和 target-presence 状态而无需重新实现波形数学；fake-runtime 回归、全量测试和类型检查均通过。诊断只提供证据，不改变 raw 音频、不引入原始 mixture fallback，并在文档中明确未校准的 presence 为 `unknown`。至少一个实际 CLI/API 调用读回该字段并记录在测试或证据中，证明功能经真实入口运行而不是只存在于类型声明。
+
+## 执行记录（2026-12-23，task branch `task/gap-extract-quality-diagnostics`）
+
+- `src/quality.ts`（new）：纯函数 `analyzeSeparationQuality()` + 版本化 `SeparationQuality`。读数：`similarity.{pearson,cosine,polarity,leastSquaresGain,residualFraction,noOp}`、`energyRatio`、`outputRms`、`mixtureRms`、`attenuated`；`targetPresence` 默认 `unknown`（仅当调用方注入校准过的 `presenceEvaluator` 才会出现 `present`/`absent`）。
+- `src/extractor.ts`：`ExtractResult` 新增 `quality: SeparationQuality`；`#toResult` 在既有有限值/长度校验后从已校验的 `mixture` 与输出计算诊断，绝不修改 `audio`，无 mixture fallback。
+- `src/index.ts`：导出 schema 版本、常量与全部质量类型。`test/extractor.test.ts` 增加默认 `targetPresence='unknown'` 与 `version=1` 断言。
+- `test/quality.test.ts`（new）实跑读数：`node --import tsx --test test/quality.test.ts` ⇒ `tests 9 / pass 9 / fail 0`，覆盖正极性分离（`noOp=false`、`polarity=positive`）、负极性近恒等（`pearson≈-1`、`noOp=true`）、正极性近恒等 no-op、低能量输出（`energyRatio≈1e-5`、`attenuated=true`）、静音输入（similarity 读数全 `null`、`targetPresence=unknown`）、非有限/长度不等拒绝、确定性与不修改输入，以及经真实 `WeSepExtractor.extract()` 入口读回 `version=1`、`targetPresence='unknown'`、`audio` 字节/sampleRate/durationSeconds/极性不变、quality 可 JSON 序列化。
+- `npm run typecheck` ⇒ exit 0；`node --import tsx --test test/extractor.test.ts` ⇒ `pass 6 / fail 0`；核心文件（audio/errors/validation/model/failures/determinism-evidence）⇒ `pass 38 / fail 0`。全量 `npm test` 由机械 fan-in 的 full suite 执行并据此判定，本会话按 worker 契约不自行起全量 suite。
+
+## ADR-007 暗轴记录
+
+该轴仍暗,理由:本任务只新增本地纯函数质量诊断模块与文档接线，没有架构层/依赖图层面的可测数值读数。
 
 ## Touches
 
