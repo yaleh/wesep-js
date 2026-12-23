@@ -1,7 +1,7 @@
 ---
 id: gap-extract-quality-diagnostics
 title: 为 extract() 增加分离质量诊断契约
-status: ready
+status: done
 labels:
   - gap
 parent: null
