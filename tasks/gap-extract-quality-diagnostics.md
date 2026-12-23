@@ -37,4 +37,4 @@ extra:
 - `test/quality.test.ts` (new)
 - `test/extractor.test.ts`
 - `README.md`
-- `tasks/gap-extract-quality-diagnostics.md` (new)
+- `tasks/gap-extract-quality-diagnostics.md`
