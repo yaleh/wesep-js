@@ -25,6 +25,26 @@ export type { ModelMetadata, ModelPackage, SupportedModelFamily } from './model.
 export { WeSepExtractor } from './extractor.ts';
 export type { LoadOptions, ExtractOptions, ExtractResult, ExtractorInfo } from './extractor.ts';
 
+export {
+  analyzeSeparationQuality,
+  SEPARATION_QUALITY_VERSION,
+  SILENT_RMS,
+  ATTENUATION_RATIO,
+  NO_OP_RESIDUAL_FRACTION,
+  POLARITY_EPS,
+  DEFAULT_PRESENCE_BASIS,
+} from './quality.ts';
+export type {
+  SeparationQuality,
+  SeparationEvidence,
+  SimilarityReading,
+  TargetPresence,
+  OutputPolarity,
+  PresenceEvaluation,
+  PresenceEvaluator,
+  QualityOptions,
+} from './quality.ts';
+
 export { NodeRuntime, createNodeRuntime, DEFAULT_EXECUTION_PROVIDERS } from './runtime/node.ts';
 export type { NodeRuntimeOptions } from './runtime/node.ts';
 export type {

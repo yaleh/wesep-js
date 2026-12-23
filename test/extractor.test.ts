@@ -100,6 +100,11 @@ test('extractor: consecutive extracts for one revision create exactly one sessio
   assert.equal(runtime.sessionRequests[0]?.revision, revision);
   assert.equal(runtime.sessionRequests[0]?.modelPath, modelPath);
   assert.deepEqual(first.audio, second.audio);
+  // Every result surfaces the versioned quality diagnostics; with no calibrated
+  // presence evaluator the target-presence state is `unknown` (not "absent").
+  assert.equal(first.quality.version, 1);
+  assert.equal(first.quality.targetPresence, 'unknown');
+  assert.equal(second.quality.targetPresence, 'unknown');
 });
 
 test('extractor: a distinct revision creates a second session', async (t) => {

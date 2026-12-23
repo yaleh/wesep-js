@@ -45,6 +45,32 @@ const { audio, sampleRate } = await extractor.extract({ mixture, reference });
 `InvalidAudioError`、`ReferenceLengthError`、`InputTooLongError`、`InferenceError`），
 不会回退为输入混音或静默截断。
 
+### 分离质量诊断（quality diagnostics）
+
+`extract()` 的返回值除 `audio` / `sampleRate` / `durationSeconds` 外，还带一个版本化的
+`quality` 诊断对象（`SeparationQuality`，`version` 随 schema 变化）。它是**诊断证据**，
+不是「分离成功」的判决，也**不改变** `audio` 的任何一个样本：
+
+- `quality.similarity` — 输出/输入相似度：signed `pearson` 与 scale-invariant `cosine`
+  相关系数、最小二乘增益 `leastSquaresGain`、扣除最佳拟合增益后的相对残差
+  `residualFraction`，以及 `noOp` 布尔读数。`noOp: true`（残差近零）表示输出只是混音
+  的缩放拷贝（近似 no-op），没有真正分离；正/负极性近恒等输出都会被识别。
+- `quality.similarity.polarity` — 相对混音的极性（`positive` / `negative` /
+  `undetermined`），来自带符号相关。
+- `quality.energyRatio` / `quality.attenuated` — 输出能量相对输入：`attenuated: true`
+  表示整体衰减（输出能量远低于输入），这同样不是分离。
+- `quality.targetPresence` — 目标存在状态：`present` | `absent` | `unknown`。
+
+**`unknown` 的含义**：本库**不内置**经过校准的目标存在评估器，因此默认路径的
+`targetPresence` 恒为 `unknown`，表示「未判定」，绝不等于「目标缺席」。单看输出幅度、
+能量或某一个相似度阈值，都不足以声称目标存在或缺席；`extract()` 不会把这类未校准规则
+伪装成 `present` / `absent`。需要 `present` / `absent` 的调用方必须自带经过校准的
+`PresenceEvaluator`（`analyzeSeparationQuality` 的 `presenceEvaluator` 选项），并用自己
+的数据校准——**单一阈值不能当作通用 presence gate**。
+
+诊断失败不会伪装成推理失败，也不会回退到原始混音：`quality` 只对已通过既有校验的
+有限、等长缓冲计算，计算过程不修改 `audio`，也不引入原始混音 fallback。
+
 ## 发布状态
 
 `0.1.0` 发布到 npm：`npm install wesep-js@0.1.0`。安装后从包入口 `loadModelPackage()` +

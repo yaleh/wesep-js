@@ -15,6 +15,7 @@ import { availableParallelism } from 'node:os';
 import { WESEP_SAMPLE_RATE, durationSeconds, validateAudio } from './audio.ts';
 import { InferenceError, InputTooLongError, ReferenceLengthError } from './errors.ts';
 import { loadModelPackage, type ModelPackage, type SupportedModelFamily } from './model.ts';
+import { analyzeSeparationQuality, type SeparationQuality } from './quality.ts';
 import { NodeRuntime } from './runtime/node.ts';
 import type { Runtime, RuntimeInput, RuntimeOutput } from './runtime/types.ts';
 
@@ -52,6 +53,13 @@ export interface ExtractResult {
   readonly audio: Float32Array;
   readonly sampleRate: number;
   readonly durationSeconds: number;
+  /**
+   * Versioned separation-quality diagnostics (output/input similarity, polarity
+   * and target-presence state). These are evidence only: they never change
+   * `audio`, and `targetPresence` is `'unknown'` unless a calibrated evaluator
+   * is supplied — the default path never claims the target is present/absent.
+   */
+  readonly quality: SeparationQuality;
 }
 
 export interface ExtractorInfo {
@@ -254,10 +262,11 @@ export class WeSepExtractor {
       );
     }
 
-    return this.#toResult(output, mixture.length);
+    return this.#toResult(output, mixture);
   }
 
-  #toResult(output: RuntimeOutput, expectedSamples: number): ExtractResult {
+  #toResult(output: RuntimeOutput, mixture: Float32Array): ExtractResult {
+    const expectedSamples = mixture.length;
     const runtimeName = this.#runtime.name;
     if (typeof output !== 'object' || output === null) {
       throw new InferenceError(`runtime ${runtimeName} returned no output object`, {
@@ -294,6 +303,18 @@ export class WeSepExtractor {
       }
       result[i] = value;
     }
-    return { audio: result, sampleRate: WESEP_SAMPLE_RATE, durationSeconds: durationSeconds(expectedSamples) };
+    // Diagnostics are computed from the already-validated mixture and output:
+    // `analyzeSeparationQuality` is a pure function over finite equal-length
+    // buffers, so it cannot change the raw audio or reclassify an inference
+    // failure. `targetPresence` stays `'unknown'` by default (no calibrated
+    // evaluator is bundled), so amplitude alone is never presented as a
+    // presence/absence verdict.
+    const quality = analyzeSeparationQuality(mixture, result);
+    return {
+      audio: result,
+      sampleRate: WESEP_SAMPLE_RATE,
+      durationSeconds: durationSeconds(expectedSamples),
+      quality,
+    };
   }
 }
