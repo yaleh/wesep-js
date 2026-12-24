@@ -1,0 +1,832 @@
+{
+  "schema": "wesep-multireference/evaluation@1",
+  "task": "gap-wesep-multireference-embedding-eval",
+  "generatedAt": "2026-12-24T13:48:46.514Z",
+  "identity": {
+    "manifest": {
+      "path": "/home/yale/.local/share/wesep-multireference-private/manifest.json",
+      "sha256": "4227e044610b637a4efc02a69fd4186af361bbf4bd372716b57919ecd82dadf4",
+      "schema": "wesep-multireference/manifest@1",
+      "sampleRate": 16000
+    },
+    "model": {
+      "modelDir": "/home/yale/.local/share/wesep-model-release/staging/v1.0.0",
+      "family": "wesep-bsrnn-ecapa",
+      "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+      "onnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+      "onnxBytes": 115077333,
+      "metadataSha256": "0d5c68cd0839369c879e21949a906fd8bc360fbb922128810d8ec3223cd99d88",
+      "sha256sumsSha256": "8bbf2fba66b32f004eb7dbc916a25f2a5fbae58885dda2b924f2b038e51bfdcb",
+      "opset": 17,
+      "outputNormalization": "raw",
+      "runtime": {
+        "name": "onnxruntime-node",
+        "version": "1.20.1"
+      },
+      "threads": 1,
+      "requestedThreads": 1,
+      "limits": {
+        "referenceMinSeconds": 3,
+        "referenceMaxSeconds": 10,
+        "maxInputSeconds": 60
+      },
+      "verified": true
+    },
+    "checkpoint": {
+      "name": "checkpoint",
+      "declaredSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
+      "declaredPath": "/home/yale/.local/share/wesep-multireference-private/material/avg_model.pt",
+      "present": false,
+      "actualSha256": null
+    },
+    "config": {
+      "name": "config",
+      "declaredSha256": null,
+      "declaredPath": "/home/yale/.local/share/wesep-multireference-private/material/config.yaml",
+      "present": false,
+      "actualSha256": null
+    },
+    "source": {
+      "name": "source",
+      "declaredSha256": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+      "declaredPath": "/home/yale/.local/share/wesep-multireference-private/material/WeSep",
+      "present": false,
+      "actualSha256": null
+    },
+    "references": [
+      {
+        "targetId": "librispeech-001",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-001-refA.wav",
+        "declaredSha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+        "actualSha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+        "verified": true,
+        "group": "english_profile",
+        "language": "en",
+        "session": "source:librispeech-001.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-001",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-001-refB.wav",
+        "declaredSha256": "5820f6f8ad846b1a8e1263915c9f7b050e68088567331a5fc1f46f787a0585cb",
+        "actualSha256": "5820f6f8ad846b1a8e1263915c9f7b050e68088567331a5fc1f46f787a0585cb",
+        "verified": true,
+        "group": "english_profile",
+        "language": "en",
+        "session": "source:librispeech-001.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-001",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-003-refA.wav",
+        "declaredSha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+        "actualSha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+        "verified": true,
+        "group": "wrong_speaker_control",
+        "language": "en",
+        "session": "source:librispeech-003.wav",
+        "sameTargetConfirmed": false,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-003",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-003-refA.wav",
+        "declaredSha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+        "actualSha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+        "verified": true,
+        "group": "english_profile",
+        "language": "en",
+        "session": "source:librispeech-003.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-003",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-003-refB.wav",
+        "declaredSha256": "fa51b402a677df249c05d6211f4ff9eb562e158395fe9242d7eebae9bcd63c2c",
+        "actualSha256": "fa51b402a677df249c05d6211f4ff9eb562e158395fe9242d7eebae9bcd63c2c",
+        "verified": true,
+        "group": "english_profile",
+        "language": "en",
+        "session": "source:librispeech-003.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-003",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-004-refA.wav",
+        "declaredSha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+        "actualSha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+        "verified": true,
+        "group": "wrong_speaker_control",
+        "language": "en",
+        "session": "source:librispeech-004.wav",
+        "sameTargetConfirmed": false,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-004",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-004-refA.wav",
+        "declaredSha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+        "actualSha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+        "verified": true,
+        "group": "english_profile",
+        "language": "en",
+        "session": "source:librispeech-004.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-004",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-004-refB.wav",
+        "declaredSha256": "72f850903e9857ac8700040c609352729e2983feba86bc4fb061efd88dfb320b",
+        "actualSha256": "72f850903e9857ac8700040c609352729e2983feba86bc4fb061efd88dfb320b",
+        "verified": true,
+        "group": "english_profile",
+        "language": "en",
+        "session": "source:librispeech-004.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "librispeech-004",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refA.wav",
+        "declaredSha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+        "actualSha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+        "verified": true,
+        "group": "wrong_speaker_control",
+        "language": "zh",
+        "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "sameTargetConfirmed": false,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refA.wav",
+        "declaredSha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+        "actualSha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+        "verified": true,
+        "group": "same_recording_zh",
+        "language": "zh",
+        "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refB.wav",
+        "declaredSha256": "913be50661f55eae5073babfdda3aa3c8b5e56b115ea3fd73e02c5b2e4944de9",
+        "actualSha256": "913be50661f55eae5073babfdda3aa3c8b5e56b115ea3fd73e02c5b2e4944de9",
+        "verified": true,
+        "group": "same_recording_zh",
+        "language": "zh",
+        "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refA.wav",
+        "declaredSha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+        "actualSha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+        "verified": true,
+        "group": "wrong_speaker_control",
+        "language": "zh",
+        "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "sameTargetConfirmed": false,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refA.wav",
+        "declaredSha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+        "actualSha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+        "verified": true,
+        "group": "same_recording_zh",
+        "language": "zh",
+        "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refB.wav",
+        "declaredSha256": "e880a313a14ed6230476b99bb12801bf4e19886b8e04c858f7f69a8347685d4d",
+        "actualSha256": "e880a313a14ed6230476b99bb12801bf4e19886b8e04c858f7f69a8347685d4d",
+        "verified": true,
+        "group": "same_recording_zh",
+        "language": "zh",
+        "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "sameTargetConfirmed": true,
+        "durationSeconds": 3
+      },
+      {
+        "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+        "path": "/home/yale/.local/share/wesep-multireference-private/references/librispeech-001-refA.wav",
+        "declaredSha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+        "actualSha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+        "verified": true,
+        "group": "wrong_speaker_control",
+        "language": "en",
+        "session": "source:librispeech-001.wav",
+        "sameTargetConfirmed": false,
+        "durationSeconds": 3
+      }
+    ],
+    "split": {
+      "stages": [],
+      "parity": {
+        "status": "not_evaluable",
+        "thresholds": null,
+        "detail": null
+      }
+    },
+    "outputs": []
+  },
+  "referenceGroups": {
+    "groupKinds": [
+      "same_recording_zh",
+      "cross_recording_zh",
+      "english_profile",
+      "wrong_speaker_control"
+    ],
+    "fusionCandidateGroups": [
+      "same_recording_zh",
+      "cross_recording_zh",
+      "english_profile"
+    ],
+    "counts": {
+      "same_recording_zh": 4,
+      "cross_recording_zh": 0,
+      "english_profile": 6,
+      "wrong_speaker_control": 5
+    },
+    "fusionCandidateCount": 10,
+    "controlCount": 5,
+    "crossRecordingAvailable": false,
+    "targets": [
+      {
+        "targetId": "librispeech-001",
+        "language": "en",
+        "session": "source:librispeech-001.wav",
+        "groups": [
+          {
+            "kind": "english_profile",
+            "count": 2,
+            "references": [
+              {
+                "path": "references/librispeech-001-refA.wav",
+                "sha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+                "targetId": "librispeech-001",
+                "session": "source:librispeech-001.wav",
+                "language": "en",
+                "sameTargetConfirmed": true
+              },
+              {
+                "path": "references/librispeech-001-refB.wav",
+                "sha256": "5820f6f8ad846b1a8e1263915c9f7b050e68088567331a5fc1f46f787a0585cb",
+                "targetId": "librispeech-001",
+                "session": "source:librispeech-001.wav",
+                "language": "en",
+                "sameTargetConfirmed": true
+              }
+            ]
+          },
+          {
+            "kind": "wrong_speaker_control",
+            "count": 1,
+            "references": [
+              {
+                "path": "references/librispeech-003-refA.wav",
+                "sha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+                "targetId": "librispeech-003",
+                "session": "source:librispeech-003.wav",
+                "language": "en",
+                "sameTargetConfirmed": false
+              }
+            ]
+          }
+        ],
+        "fusionCandidates": [
+          {
+            "path": "references/librispeech-001-refA.wav",
+            "sha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+            "group": "english_profile",
+            "targetId": "librispeech-001",
+            "session": "source:librispeech-001.wav",
+            "language": "en",
+            "sameTargetConfirmed": true
+          },
+          {
+            "path": "references/librispeech-001-refB.wav",
+            "sha256": "5820f6f8ad846b1a8e1263915c9f7b050e68088567331a5fc1f46f787a0585cb",
+            "group": "english_profile",
+            "targetId": "librispeech-001",
+            "session": "source:librispeech-001.wav",
+            "language": "en",
+            "sameTargetConfirmed": true
+          }
+        ],
+        "controls": [
+          {
+            "path": "references/librispeech-003-refA.wav",
+            "sha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+            "group": "wrong_speaker_control",
+            "targetId": "librispeech-003",
+            "session": "source:librispeech-003.wav",
+            "language": "en",
+            "sameTargetConfirmed": false
+          }
+        ],
+        "issues": [],
+        "fusionCandidateCount": 2,
+        "controlCount": 1
+      },
+      {
+        "targetId": "librispeech-003",
+        "language": "en",
+        "session": "source:librispeech-003.wav",
+        "groups": [
+          {
+            "kind": "english_profile",
+            "count": 2,
+            "references": [
+              {
+                "path": "references/librispeech-003-refA.wav",
+                "sha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+                "targetId": "librispeech-003",
+                "session": "source:librispeech-003.wav",
+                "language": "en",
+                "sameTargetConfirmed": true
+              },
+              {
+                "path": "references/librispeech-003-refB.wav",
+                "sha256": "fa51b402a677df249c05d6211f4ff9eb562e158395fe9242d7eebae9bcd63c2c",
+                "targetId": "librispeech-003",
+                "session": "source:librispeech-003.wav",
+                "language": "en",
+                "sameTargetConfirmed": true
+              }
+            ]
+          },
+          {
+            "kind": "wrong_speaker_control",
+            "count": 1,
+            "references": [
+              {
+                "path": "references/librispeech-004-refA.wav",
+                "sha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+                "targetId": "librispeech-004",
+                "session": "source:librispeech-004.wav",
+                "language": "en",
+                "sameTargetConfirmed": false
+              }
+            ]
+          }
+        ],
+        "fusionCandidates": [
+          {
+            "path": "references/librispeech-003-refA.wav",
+            "sha256": "41d3da38dbe4d751176ceb83daddacfe4c70511a3333dc5364b93c2473c56d1f",
+            "group": "english_profile",
+            "targetId": "librispeech-003",
+            "session": "source:librispeech-003.wav",
+            "language": "en",
+            "sameTargetConfirmed": true
+          },
+          {
+            "path": "references/librispeech-003-refB.wav",
+            "sha256": "fa51b402a677df249c05d6211f4ff9eb562e158395fe9242d7eebae9bcd63c2c",
+            "group": "english_profile",
+            "targetId": "librispeech-003",
+            "session": "source:librispeech-003.wav",
+            "language": "en",
+            "sameTargetConfirmed": true
+          }
+        ],
+        "controls": [
+          {
+            "path": "references/librispeech-004-refA.wav",
+            "sha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+            "group": "wrong_speaker_control",
+            "targetId": "librispeech-004",
+            "session": "source:librispeech-004.wav",
+            "language": "en",
+            "sameTargetConfirmed": false
+          }
+        ],
+        "issues": [],
+        "fusionCandidateCount": 2,
+        "controlCount": 1
+      },
+      {
+        "targetId": "librispeech-004",
+        "language": "en",
+        "session": "source:librispeech-004.wav",
+        "groups": [
+          {
+            "kind": "english_profile",
+            "count": 2,
+            "references": [
+              {
+                "path": "references/librispeech-004-refA.wav",
+                "sha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+                "targetId": "librispeech-004",
+                "session": "source:librispeech-004.wav",
+                "language": "en",
+                "sameTargetConfirmed": true
+              },
+              {
+                "path": "references/librispeech-004-refB.wav",
+                "sha256": "72f850903e9857ac8700040c609352729e2983feba86bc4fb061efd88dfb320b",
+                "targetId": "librispeech-004",
+                "session": "source:librispeech-004.wav",
+                "language": "en",
+                "sameTargetConfirmed": true
+              }
+            ]
+          },
+          {
+            "kind": "wrong_speaker_control",
+            "count": 1,
+            "references": [
+              {
+                "path": "references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refA.wav",
+                "sha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+                "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+                "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+                "language": "zh",
+                "sameTargetConfirmed": false
+              }
+            ]
+          }
+        ],
+        "fusionCandidates": [
+          {
+            "path": "references/librispeech-004-refA.wav",
+            "sha256": "52ddfd3116b2b36aa8f7b88189e4e4307d66ae05e08e440d964cc11c29733167",
+            "group": "english_profile",
+            "targetId": "librispeech-004",
+            "session": "source:librispeech-004.wav",
+            "language": "en",
+            "sameTargetConfirmed": true
+          },
+          {
+            "path": "references/librispeech-004-refB.wav",
+            "sha256": "72f850903e9857ac8700040c609352729e2983feba86bc4fb061efd88dfb320b",
+            "group": "english_profile",
+            "targetId": "librispeech-004",
+            "session": "source:librispeech-004.wav",
+            "language": "en",
+            "sameTargetConfirmed": true
+          }
+        ],
+        "controls": [
+          {
+            "path": "references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refA.wav",
+            "sha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+            "group": "wrong_speaker_control",
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+            "language": "zh",
+            "sameTargetConfirmed": false
+          }
+        ],
+        "issues": [],
+        "fusionCandidateCount": 2,
+        "controlCount": 1
+      },
+      {
+        "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+        "language": "zh",
+        "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+        "groups": [
+          {
+            "kind": "same_recording_zh",
+            "count": 2,
+            "references": [
+              {
+                "path": "references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refA.wav",
+                "sha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+                "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+                "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+                "language": "zh",
+                "sameTargetConfirmed": true
+              },
+              {
+                "path": "references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refB.wav",
+                "sha256": "913be50661f55eae5073babfdda3aa3c8b5e56b115ea3fd73e02c5b2e4944de9",
+                "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+                "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+                "language": "zh",
+                "sameTargetConfirmed": true
+              }
+            ]
+          },
+          {
+            "kind": "wrong_speaker_control",
+            "count": 1,
+            "references": [
+              {
+                "path": "references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refA.wav",
+                "sha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+                "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+                "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+                "language": "zh",
+                "sameTargetConfirmed": false
+              }
+            ]
+          }
+        ],
+        "fusionCandidates": [
+          {
+            "path": "references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refA.wav",
+            "sha256": "b83651c26c85e089bdfd1bb17bd2371db41eb5b27a9bf0118ec3e40e52ad963d",
+            "group": "same_recording_zh",
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+            "language": "zh",
+            "sameTargetConfirmed": true
+          },
+          {
+            "path": "references/02e8fa2d-c2be-40db-8f02-80240d3fd87a-0-refB.wav",
+            "sha256": "913be50661f55eae5073babfdda3aa3c8b5e56b115ea3fd73e02c5b2e4944de9",
+            "group": "same_recording_zh",
+            "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+            "session": "source:02e8fa2d-c2be-40db-8f02-80240d3fd87a-0.wav",
+            "language": "zh",
+            "sameTargetConfirmed": true
+          }
+        ],
+        "controls": [
+          {
+            "path": "references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refA.wav",
+            "sha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+            "group": "wrong_speaker_control",
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+            "language": "zh",
+            "sameTargetConfirmed": false
+          }
+        ],
+        "issues": [],
+        "fusionCandidateCount": 2,
+        "controlCount": 1
+      },
+      {
+        "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+        "language": "zh",
+        "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+        "groups": [
+          {
+            "kind": "same_recording_zh",
+            "count": 2,
+            "references": [
+              {
+                "path": "references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refA.wav",
+                "sha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+                "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+                "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+                "language": "zh",
+                "sameTargetConfirmed": true
+              },
+              {
+                "path": "references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refB.wav",
+                "sha256": "e880a313a14ed6230476b99bb12801bf4e19886b8e04c858f7f69a8347685d4d",
+                "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+                "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+                "language": "zh",
+                "sameTargetConfirmed": true
+              }
+            ]
+          },
+          {
+            "kind": "wrong_speaker_control",
+            "count": 1,
+            "references": [
+              {
+                "path": "references/librispeech-001-refA.wav",
+                "sha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+                "targetId": "librispeech-001",
+                "session": "source:librispeech-001.wav",
+                "language": "en",
+                "sameTargetConfirmed": false
+              }
+            ]
+          }
+        ],
+        "fusionCandidates": [
+          {
+            "path": "references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refA.wav",
+            "sha256": "d566ee02486d7bd4545467f4f2d0900e7b1be5a0dc04273951b585f29f9dc7a3",
+            "group": "same_recording_zh",
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+            "language": "zh",
+            "sameTargetConfirmed": true
+          },
+          {
+            "path": "references/0524db17-921e-4ce3-9644-fb7be5af4857-0-refB.wav",
+            "sha256": "e880a313a14ed6230476b99bb12801bf4e19886b8e04c858f7f69a8347685d4d",
+            "group": "same_recording_zh",
+            "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+            "session": "source:0524db17-921e-4ce3-9644-fb7be5af4857-0.wav",
+            "language": "zh",
+            "sameTargetConfirmed": true
+          }
+        ],
+        "controls": [
+          {
+            "path": "references/librispeech-001-refA.wav",
+            "sha256": "58e1bc0d0c51812016f5cc35d47c6ee1f210f1157c12728433f0d7c29cd735c3",
+            "group": "wrong_speaker_control",
+            "targetId": "librispeech-001",
+            "session": "source:librispeech-001.wav",
+            "language": "en",
+            "sameTargetConfirmed": false
+          }
+        ],
+        "issues": [],
+        "fusionCandidateCount": 2,
+        "controlCount": 1
+      }
+    ]
+  },
+  "fusion": {
+    "algorithm": "l2-normalized-mean",
+    "normalization": "l2-normalize-each-embedding",
+    "aggregation": "arithmetic-mean",
+    "renormalize": true,
+    "embeddingDimensions": null
+  },
+  "parity": {
+    "status": "not_evaluable",
+    "thresholds": null,
+    "detail": null
+  },
+  "readiness": {
+    "status": "not_evaluable",
+    "missingArtifacts": [
+      "split:frontend:undeclared",
+      "split:encoder:undeclared",
+      "split:separator:undeclared",
+      "material:checkpoint:missing",
+      "material:config:missing",
+      "material:source:missing",
+      "parity:missing"
+    ],
+    "reasons": [
+      "split stage frontend is not declared in the manifest",
+      "split stage encoder is not declared in the manifest",
+      "split stage separator is not declared in the manifest",
+      "private checkpoint input is missing",
+      "private config input is missing",
+      "private source input is missing",
+      "full-vs-split parity result is missing"
+    ]
+  },
+  "arms": [
+    {
+      "id": "P0_C_ONLY",
+      "description": "target (C) presented alone; retention / polarity / no-op diagnostics",
+      "status": "not_evaluable",
+      "reason": "private embedding-fusion experiment did not run",
+      "sampleCount": 0,
+      "readings": null
+    },
+    {
+      "id": "P1_B_ONLY",
+      "description": "interferer (B) alone with the enrolled target absent; verdict is false-keep / residual energy, never SI-SDRi",
+      "status": "not_evaluable",
+      "reason": "private embedding-fusion experiment did not run",
+      "sampleCount": 0,
+      "readings": null,
+      "siSdriDb": null,
+      "siSdriPolicy": "not-computed-target-absent"
+    },
+    {
+      "id": "P2_B_TO_C",
+      "description": "interferer -> silence gap -> target, sequentially; suppression, retention, partition, boundary",
+      "status": "not_evaluable",
+      "reason": "private embedding-fusion experiment did not run",
+      "sampleCount": 0,
+      "readings": null
+    },
+    {
+      "id": "P3_SYNTHETIC_OVERLAP",
+      "description": "synthetic equal-RMS interferer+target overlap; explicitly NOT a round1 corpus mixture (pre-registered SNR levels)",
+      "status": "not_evaluable",
+      "reason": "private embedding-fusion experiment did not run",
+      "sampleCount": 0,
+      "readings": null,
+      "synthetic": true
+    },
+    {
+      "id": "SINGLE_REFERENCE",
+      "description": "each confirmed same-target reference scored on its own (full graph)",
+      "status": "not_evaluable",
+      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "readings": null,
+      "candidateCount": 10,
+      "siSdriDb": null
+    },
+    {
+      "id": "WAVEFORM_CONCAT",
+      "description": "all confirmed same-target references concatenated into one reference waveform",
+      "status": "not_evaluable",
+      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "readings": null,
+      "candidateCount": 10,
+      "constraint": {
+        "minSeconds": 3,
+        "maxSeconds": 10
+      },
+      "siSdriDb": null
+    },
+    {
+      "id": "EMBEDDING_FUSION",
+      "description": "private encoder -> L2-normalized-mean embedding fusion -> separator (requires the split export)",
+      "status": "not_evaluable",
+      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "readings": null,
+      "algorithm": "l2-normalized-mean",
+      "candidateCount": 10,
+      "missingArtifacts": [
+        "split:frontend:undeclared",
+        "split:encoder:undeclared",
+        "split:separator:undeclared",
+        "material:checkpoint:missing",
+        "material:config:missing",
+        "material:source:missing",
+        "parity:missing"
+      ],
+      "siSdriDb": null
+    },
+    {
+      "id": "WRONG_SPEAKER_CONTROL",
+      "description": "a different speaker / unrelated reference; must NOT be treated as a fusion candidate",
+      "status": "not_evaluable",
+      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "readings": null,
+      "controlCount": 5,
+      "siSdriDb": null
+    }
+  ],
+  "conclusion": {
+    "status": "not_evaluable",
+    "resultDriven": true,
+    "fusionVerdict": "not_evaluable",
+    "fusionBetterThanBestSingle": null,
+    "missingArtifacts": [
+      "split:frontend:undeclared",
+      "split:encoder:undeclared",
+      "split:separator:undeclared",
+      "material:checkpoint:missing",
+      "material:config:missing",
+      "material:source:missing",
+      "parity:missing"
+    ],
+    "reasons": [
+      "split stage frontend is not declared in the manifest",
+      "split stage encoder is not declared in the manifest",
+      "split stage separator is not declared in the manifest",
+      "private checkpoint input is missing",
+      "private config input is missing",
+      "private source input is missing",
+      "full-vs-split parity result is missing"
+    ],
+    "note": "private embedding-fusion experiment did not run: no improvement or degradation is claimed, and waveform concatenation is not presented as embedding fusion",
+    "armStatuses": [
+      {
+        "id": "SINGLE_REFERENCE",
+        "status": "not_evaluable"
+      },
+      {
+        "id": "WAVEFORM_CONCAT",
+        "status": "not_evaluable"
+      },
+      {
+        "id": "EMBEDDING_FUSION",
+        "status": "not_evaluable"
+      },
+      {
+        "id": "WRONG_SPEAKER_CONTROL",
+        "status": "not_evaluable"
+      }
+    ]
+  },
+  "definitions": {
+    "fusionCandidates": "Only references explicitly confirmed (sameTargetConfirmed=true) to belong to the SAME target speaker are fusion candidates. A wrong-speaker / unrelated reference is a control and is never fused.",
+    "waveformConcat": "Waveform concatenation is its own arm; references are concatenated in declared order up to 10 s and require at least 3 s. It is never presented as an embedding-fusion result.",
+    "p1NoSiSdri": "P1 (target absent) never computes SI-SDRi: an SI-SDR against an absent target is undefined. siSdriDb is null.",
+    "p3Synthetic": "P3 scales target and interferer each to the same RMS before summing; it is synthetic and is NOT a round1 corpus mixture.",
+    "notEvaluable": "The private embedding-fusion experiment is fail-closed: missing split graphs, checkpoint/config/source material or a pre-registered parity pass makes the fusion arm not_evaluable. No improvement or degradation is claimed in that state."
+  },
+  "experimentReproducibility": {
+    "requestedRepeats": 1,
+    "ran": false,
+    "error": null
+  }
+}
