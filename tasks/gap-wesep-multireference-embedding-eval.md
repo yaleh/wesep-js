@@ -1,7 +1,7 @@
 ---
 id: gap-wesep-multireference-embedding-eval
 title: 评估 WeSep 多参考 speaker embedding 融合
-status: ready
+status: done
 labels:
   - gap
 parent: null
