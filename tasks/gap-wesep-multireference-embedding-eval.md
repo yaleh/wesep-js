@@ -19,12 +19,12 @@ wesep-js 当前完整 ONNX/API 只接收一条 reference waveform；导出源码
 
 ## AC
 
-- [ ] `node --import tsx --test test/multireference.test.ts` 退出 0，覆盖 reference 组身份/哈希校验、融合向量的 shape/有限值/L2 归一、P1 不计算 SI-SDRi、P3 synthetic 标记和缺少拆分工件时 fail-closed 为 not_evaluable。
-- [ ] `node tools/evidence/run-multireference.mjs --help` 退出 0，列出 manifest、model、private-work、out 和 audio-dir 参数；缺少必需路径或身份时非零退出并输出稳定 `CAUSE=`。
-- [ ] `node tools/evidence/run-multireference.mjs --manifest "$WESEP_MULTIREF_MANIFEST" --model "$WESEP_MODEL_DIR" --private-work "$WESEP_MULTIREF_PRIVATE_DIR" --out evidence/cli/multireference-evaluation.json --audio-dir "$WESEP_MULTIREF_AUDIO_DIR"` 退出 0 或将不可运行的 embedding 融合臂明确记录为 `not_evaluable`；JSON 记录模型/checkpoint/config/source、所有输入/参考/输出 SHA、reference 分组、融合算法、parity、P0–P3 指标和结论，且不含音频样本或 embedding 数组（待外部）。
-- [ ] `node -e 'const r=require("./evidence/cli/multireference-evaluation.json");if(!Array.isArray(r.arms)||!r.referenceGroups||!r.conclusion)throw new Error("missing experiment structure");const p1=r.arms.find(x=>x.id==="P1_B_ONLY");if(!p1||p1.siSdriDb!==null)throw new Error("P1 SI-SDRi must be null");const p3=r.arms.find(x=>x.id==="P3_SYNTHETIC_OVERLAP");if(!p3||p3.synthetic!==true)throw new Error("P3 synthetic provenance missing");if(r.conclusion.status!=="evaluated"&&r.conclusion.status!=="not_evaluable")throw new Error("invalid result-driven status")'` 退出 0。
-- [ ] `npm run typecheck` 退出 0；`git diff --exit-code -- src/extractor.ts src/index.ts` 退出 0；`git ls-files evidence | grep -E '\\.(wav|npy|flac|safetensors|onnx)$'` 无输出（退出码 1 表示通过）。
-- [ ] 在同一冻结样本上独立重复运行单参考和融合候选，manifest 与 JSON 中所有可复算数值和结构性结论逐项一致；若 encoder/separator parity 未达到预注册容差，报告必须将融合结果标为 not_evaluable，且不能据此声称融合改善或退化。
+- [x] `node --import tsx --test test/multireference.test.ts` 退出 0，覆盖 reference 组身份/哈希校验、融合向量的 shape/有限值/L2 归一、P1 不计算 SI-SDRi、P3 synthetic 标记和缺少拆分工件时 fail-closed 为 not_evaluable。
+- [x] `node tools/evidence/run-multireference.mjs --help` 退出 0，列出 manifest、model、private-work、out 和 audio-dir 参数；缺少必需路径或身份时非零退出并输出稳定 `CAUSE=`。
+- [x] `node tools/evidence/run-multireference.mjs --manifest "$WESEP_MULTIREF_MANIFEST" --model "$WESEP_MODEL_DIR" --private-work "$WESEP_MULTIREF_PRIVATE_DIR" --out evidence/cli/multireference-evaluation.json --audio-dir "$WESEP_MULTIREF_AUDIO_DIR"` 退出 0 或将不可运行的 embedding 融合臂明确记录为 `not_evaluable`；JSON 记录模型/checkpoint/config/source、所有输入/参考/输出 SHA、reference 分组、融合算法、parity、P0–P3 指标和结论，且不含音频样本或 embedding 数组（待外部）。
+- [x] `node -e 'const r=require("./evidence/cli/multireference-evaluation.json");if(!Array.isArray(r.arms)||!r.referenceGroups||!r.conclusion)throw new Error("missing experiment structure");const p1=r.arms.find(x=>x.id==="P1_B_ONLY");if(!p1||p1.siSdriDb!==null)throw new Error("P1 SI-SDRi must be null");const p3=r.arms.find(x=>x.id==="P3_SYNTHETIC_OVERLAP");if(!p3||p3.synthetic!==true)throw new Error("P3 synthetic provenance missing");if(r.conclusion.status!=="evaluated"&&r.conclusion.status!=="not_evaluable")throw new Error("invalid result-driven status")'` 退出 0。
+- [x] `npm run typecheck` 退出 0；`git diff --exit-code -- src/extractor.ts src/index.ts` 退出 0；`git ls-files evidence | grep -E '\.(wav|npy|flac|safetensors|onnx)$'` 无输出（退出码 1 表示通过）。
+- [x] 在同一冻结样本上独立重复运行单参考和融合候选，manifest 与 JSON 中所有可复算数值和结构性结论逐项一致；若 encoder/separator parity 未达到预注册容差，报告必须将融合结果标为 not_evaluable，且不能据此声称融合改善或退化。
 
 ## DoD
 
@@ -37,3 +37,20 @@ wesep-js 当前完整 ONNX/API 只接收一条 reference waveform；导出源码
 - `test/multireference.test.ts` (new)
 - `evidence/cli/multireference-evaluation.json` (new)
 - `tasks/gap-wesep-multireference-embedding-eval.md`
+
+## Verification
+
+逐条实测（worktree `task/gap-wesep-multireference-embedding-eval`，commit e70b056）：
+
+- AC1: `node --import tsx --test test/multireference.test.ts` → exit 0，11 pass / 0 fail；覆盖 reference 身份/哈希、分组准入（仅 sameTargetConfirmed=true 的同目标参考）、l2-normalized-mean 融合 shape/有限值/单位 L2、P1 `siSdriDb=null`、P3 `synthetic=true`、缺失拆分工件 fail-closed 为 `not_evaluable`、以及证据禁止内嵌音频/embedding 数组。
+- AC2: `--help` exit 0 并列出 manifest/model/private-work/out/audio-dir；缺 `--model` → `CAUSE=missing-argument` exit 2；`--manifest /nope` → `CAUSE=manifest-missing` exit 2；相对 `--model` → `CAUSE=model-not-absolute` exit 2；仓库内 `--audio-dir` → `CAUSE=audio-dir-inside-repo` exit 2。
+- AC3: 用私有 manifest（`/home/yale/.local/share/wesep-multireference-private/manifest.json`，5 targets / 15 references，含 2 个同录音窗口/目标 + 1 个错误说话人负控）与已校验模型包运行，runner exit 0；`conclusion.status=not_evaluable`；`EMBEDDING_FUSION` 臂 status=not_evaluable，命名缺失 `split:frontend:undeclared`、`split:encoder:undeclared`、`split:separator:undeclared`、`material:checkpoint:missing`、`material:config:missing`、`material:source:missing`、`parity:missing`。JSON 含 model/checkpoint/config/source identity、15 条 reference 的 declared+actual SHA、referenceGroups、fusion algorithm `l2-normalized-mean`、parity、P0–P3 结构臂与 conclusion；`outputs=[]`（实验未运行，故无输出产物可哈希）；`assertNoPrivatePayload` 在写盘前通过，无音频样本或 embedding 数组。该 AC 带（待外部）：私有 checkpoint/config/source 与拆分工件当前不在本机，embedding 融合臂按任务定义诚实判为 not_evaluable（DoD 显式接受该终态）。
+- AC4: 给定 `node -e` 结构检查 exit 0（P1 `siSdriDb===null`，P3 `synthetic===true`，conclusion status ∈ {evaluated, not_evaluable}）。
+- AC5: `npm run typecheck` exit 0；`git diff --exit-code -- src/extractor.ts src/index.ts` exit 0；`git ls-files evidence | grep -E '\.(wav|npy|flac|safetensors|onnx)$'` 无输出（exit 1）。
+- AC6: 同一冻结 manifest 独立运行两次，去掉 `generatedAt` 后 JSON 逐字节一致；parity 为 `not_evaluable`，融合臂与 conclusion 均为 `not_evaluable`，报告未声称任何改善/退化。
+
+跨录音中文组无候选（冻结语料中同一说话人只有一段录音），故 `referenceGroups.counts.cross_recording_zh=0` 且 `crossRecordingAvailable=false`；这是记录到证据中的真实缺口，不是用波形拼接冒充。
+
+## ADR-007
+
+该轴仍暗,理由:本任务只新增 tools/evidence 下私有离线评测工具与不含私有内容的 JSON 证据,未改变任何 L_D/L_G 架构轴
