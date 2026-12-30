@@ -102,7 +102,7 @@ The CLI is **admission only**: even a valid signature yields `corpusAdmission=no
 It accepts no audio/test-manifest argument and launches no scorer. It cannot police unreported file reads by arbitrary external programs; a future runner must durably record test access and enforce the same gate before opening test data.
 A passed policy check is necessary, not sufficient for scoring: the future scorer must independently verify frozen corpus identity, support, scenario strata, CI evaluability, version and receipt binding.
 
-## Actual local audit and outstanding acceptance
+## Historical local audit and former AC5 blocker
 
 On 2026-12-30 the validator was actually invoked on the **existing authorized local** earlier round-one metadata, not a fixture.
 For reproduction set `WESEP_CONTINUOUS_MANIFEST` to that private source whose **whole-file SHA** is
@@ -111,10 +111,10 @@ Its existing schema is `voice-tse-round1/manifest@1`, not `wesep-continuous/mani
 The source path remains local; no source metadata was copied into this repository.
 
 Observed: exit **1**, `CAUSE=manifest-shape`; `metadataValid=false`, `corpusSufficient=false`, accepted `support=null`, `assetBytesHashed=false`.
-`evidence/continuous/protocol-audit.json` records the source identity and missing-contract categories.
+The audit for that failed run recorded the source identity and missing-contract categories; a private exact-byte copy is retained with the recovery receipts. `evidence/continuous/protocol-audit.json` now contains the successful metadata-only recovery described below.
 This is **not AC5 success**: compatible roles, crop intervals, original-session/recording ancestry, target/enrollment confirmation and split assignments must be supplied or truthfully converted by the metadata owner before that AC can pass. Do not infer session independence or mark existing processed output raw to satisfy the schema.
 No sufficient support is asserted from the old corpus. Required support and natural-scene coverage remain unestablished; synthetic records alone are not proof.
-The task must remain unfinished/`needs-human` for that missing compatible real metadata.
+That run required the task to remain unfinished/`needs-human`; the subsequent metadata-only recovery below supersedes this particular blocker, without approving any quality budget or completing the frozen corpus.
 Approval itself is not an unmet requirement of this protocol task: the actual pending proposal was separately run and correctly refused with exit **1**, `CAUSE=policy-not-locked`.
 No candidate, calibration quality score, or test-set score was computed.
 
@@ -167,4 +167,36 @@ Required iterative worker commands were launched in the background and their out
 - `registry-bare-filename-scan.js --check --root "$WT"`: exit **1**, `RED: known-sample supervisor-bus-identity.sh not found by scan (carrier plugin/scripts/quay-deliver.ts drifted or scanner broken)`. A pristine `git archive develop` extracted into an ignored worktree-local directory produced the **same exit 1 and message**. The repository has no Quay `plugin/scripts` universe. `--scan` process exit 0 reports `0 script(s)` in `24 carrier(s)`, **universe 0**, followed by its known-sample warning. Neither read is claimed as a passing registry gate; do not add fake Quay carrier files or patch the installed plugin to make it green.
 - `anti-drift-touches-check.js --task gap-continuous-target-eval-contract --worktree "$WT" --merge-target develop`: exit **0**, `9 actual file(s), all within declared Touches (10 glob(s))` before task evidence write-back. Re-run after the task ABI write to verify the propagated Touches/body on the final candidate; the task file may remain outside the counted delta if its ABI commit is already on develop.
 
-The registry mismatch follows the existing cross-project lesson for non-Quay repositories; it is distinct from the actual AC5 metadata blocker. No green scoped-gate cache is written for either not-evaluated or red readings.
+The registry mismatch follows the existing cross-project lesson for non-Quay repositories; it is distinct from the historical AC5 metadata blocker. No green scoped-gate cache is written for either not-evaluated or red readings.
+
+## Existing-material recovery: AC5 re-run (2026-12-31)
+
+The user authorized searching existing session history, reusing already authorized local sources and constructing more complex synthetic scenes. Actual historical user statements were located for the original recording attachment, the non-target opening passage, the target voice near the end, and two previously confirmed Chinese enrollment pairs. Those statements are provenance leads and identity evidence, not permission to fabricate source lineage or approve numeric quality budgets.
+
+The historical source plan indexes 416 corpus WAVs and 144 user voice-data WAVs. This recovery rehashed and read WAV headers for **all 560 entries**, with **560/560 matches** to the indexed file identities. The indexed durations are 5,174.830375 seconds and 1,743.24 seconds respectively. The user pool has 141 distinct hashes, not 144 unique byte sequences. File counts, hash counts and summed indexed durations do not establish independent people, independent sessions, unique listening time or corpus sufficiency. Corpus speaker/chapter metadata was also located; enrollment/source relationships must be derived from that metadata rather than filenames alone. The private inventory retains source paths and metadata identities; no audio, transcripts or embeddings are committed.
+
+For the unchanged AC5, a new private `wesep-continuous/manifest@1` uses one **real target-labelled enrollment window** from the original user-provided attachment, not the processed voice-data output and not a fixture. The original file is rehashed in full; its verified WAV header supplies 252,800 frames at 16 kHz mono PCM16, and the selected half-open source range is [192000,240000). It is a view of the supplied original, not a newly encoded crop. The known provenance boundary is the original supplied recording; no claim is made that the browser/device applied no earlier DSP. The entire original and all its descendants are kept in one source-event/ancestor group. The selected three-second target region is based on prior user statements plus the existing region mapping; it is coarse speaker-region metadata, not newly verified sample-accurate VAD truth.
+
+AC5 was executed twice from the owner worktree with `WESEP_CONTINUOUS_MANIFEST` pointing to this private manifest:
+
+```sh
+node tools/experiments/continuous/validate-manifest.mjs \
+  --manifest "$WESEP_CONTINUOUS_MANIFEST" \
+  --out evidence/continuous/protocol-audit.json
+```
+
+Both executions returned **exit 0** and byte-identical public audits:
+
+- Manifest whole-file SHA-256: `a0a3fbbe98fc94c310804dc159731978d04b8c8a16cd1c9d7676b4affa54ba9a`.
+- Public audit SHA-256: `3f030018802d235408f0fae3267b21f559271bad899cbf22c254c5f7c591d768`.
+- `metadataValid=true`, `assetBytesHashed=true`, `cause=null`, `exitCode=0`.
+- `corpusSufficient=false`, `policyStatus=pending_review`, `scoringStarted=false`, `testAudioRead=false`.
+- Support is explicitly **one enrollment record**, one known source-event group, three selected seconds, **zero calibration and zero test records**. This satisfies a real metadata smoke invocation, not a frozen evaluation corpus or a quality result.
+
+The missing-legacy-schema rejection has therefore been addressed without changing the validator, original AC5, numeric budgets, identity policy or split-isolation rules. Completing/recovering the task remains a separate Quay lifecycle action; this re-run does not itself tick an AC or set a task status.
+
+The same local preparation also generated **nine deterministic synthetic scene drafts totaling 820 seconds**: target-only with long silence, target-absent with long silence, sequential target return, four simultaneous-overlap SNR variants (-5/0/+5/+10 dB), long absence followed by return, and a two-source non-target overlap draft. Private receipts bind exact parent-file identities, source ranges, placements and linear/peak-safe gains. They are clearly marked synthetic and **not scoring-eligible**; repeats do not increase independent recording/session support. The additional corpus source has explicit dataset speaker/chapter provenance, but natural-overlap truth and frame-accurate speech activity must not be inferred from a construction recipe. These drafts are inputs for the later corpus task, not evidence that its coverage or approved sufficiency thresholds have passed.
+
+Private recovery inventory SHA-256: `a42cac7091878b044ed9b8399f189e6ba85b6a76ab5d0743c828f4f2af0a04d7`.
+Private derived-scene manifest SHA-256: `a89c8751371ffd0192671c7c49b9ee25493a41d46a257bd99cefce6e4c472ee7`.
+The authorized operator's private recovery root contains the builder, exact source inventory, history pointers, manifest, prior failed audit and both command receipts. No candidate/model inference, test scoring, threshold selection, new capture, upload or paid hosted service occurred.

@@ -1,22 +1,38 @@
 {
   "schema": "wesep-continuous/protocol-audit@1",
-  "metadataValid": false,
+  "metadataValid": true,
   "corpusSufficient": false,
   "policyStatus": "pending_review",
   "scoringStarted": false,
   "testAudioRead": false,
-  "assetBytesHashed": false,
-  "manifestSha256": "e89dff7e648908c69140dbea68e3eeebd2955151d717417a2ed0ac2a0b603b54",
-  "support": null,
-  "cause": "manifest-shape",
+  "assetBytesHashed": true,
+  "manifestSha256": "a0a3fbbe98fc94c310804dc159731978d04b8c8a16cd1c9d7676b4affa54ba9a",
+  "support": {
+    "records": 1,
+    "roles": {
+      "raw": 1,
+      "derived": 0,
+      "processed": 0
+    },
+    "splits": {
+      "enrollment": 1,
+      "calibration": 0,
+      "test": 0
+    },
+    "scenarios": {
+      "natural": 1,
+      "synthetic": 0
+    },
+    "originalSessions": 1,
+    "ancestorRecordings": 1,
+    "rawListeningSeconds": 3,
+    "targetSeconds": 3,
+    "nonTargetSeconds": 0
+  },
+  "cause": null,
   "gaps": [
-    "continuous-schema-required",
-    "record-roles-required",
-    "whole-file-identities-required",
-    "sample-ranges-required",
-    "original-session-ancestry-required",
-    "confirmed-target-enrollment-required",
-    "split-assignments-required"
+    "approved-sufficiency-budget-missing",
+    "scenario-synthetic-missing"
   ],
-  "exitCode": 1
+  "exitCode": 0
 }
