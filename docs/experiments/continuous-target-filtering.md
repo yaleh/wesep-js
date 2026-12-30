@@ -140,3 +140,14 @@ npm run typecheck
 Failure-boundary review: startup/missing files and malformed JSON are exercised; assets are read/rehashed per invocation, with an unreadable asset producing a stable refusal. There is no connection, live model session or long-running network operation in these tools, so mid-session connection failure is not applicable.
 The privacy/scope test checks the actual committed + uncommitted + untracked task delta, rejects a media extension and production/package path, and uses a closed aggregate audit allowlist with nested private-payload injection negatives. It is not a general PII detector for arbitrary prose; manually keep documentation and receipts sanitized as well.
 The worker does not run the project's full suite or fan-in; those belong to the worker-driver.
+
+### Driver and pre-merge readings
+
+Required iterative worker commands were launched in the background and their outputs read:
+
+- `worker-driver.js --verify-run --task gap-continuous-target-eval-contract --worktree "$WT" --root "$ROOT"`: process exit 0, **classification=not-evaluated**, `reason=no-scoped-command-declared`, `exitCode=null`, `mustFix=[]`. This is not a scoped-test pass.
+- `worker-driver.js --verify-rerun --task gap-continuous-target-eval-contract --worktree "$WT" --root "$ROOT"`: process exit 0, **state=not-evaluated**, `reason=verify-state-missing`, `fellBackToScopedGate=true`, `exitCode=null`. No executable scoped gate was declared; no suite was run as a substitute.
+- `registry-bare-filename-scan.js --check --root "$WT"`: exit **1**, `RED: known-sample supervisor-bus-identity.sh not found by scan (carrier plugin/scripts/quay-deliver.ts drifted or scanner broken)`. A pristine `git archive develop` extracted into an ignored worktree-local directory produced the **same exit 1 and message**. The repository has no Quay `plugin/scripts` universe. `--scan` process exit 0 reports `0 script(s)` in `24 carrier(s)`, **universe 0**, followed by its known-sample warning. Neither read is claimed as a passing registry gate; do not add fake Quay carrier files or patch the installed plugin to make it green.
+- `anti-drift-touches-check.js --task gap-continuous-target-eval-contract --worktree "$WT" --merge-target develop`: exit **0**, `9 actual file(s), all within declared Touches (10 glob(s))` before task evidence write-back. Re-run after the task ABI write to include the task record itself.
+
+The registry mismatch follows the existing cross-project lesson for non-Quay repositories; it is distinct from the actual AC5 metadata blocker. No green scoped-gate cache is written for either not-evaluated or red readings.
