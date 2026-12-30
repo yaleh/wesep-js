@@ -1,7 +1,7 @@
 ---
 id: gap-continuous-target-eval-contract
 title: 持续目标语音过滤的数据协议、指标与锁定质量预算
-status: todo
+status: ready
 labels:
   - gap
 parent: null
