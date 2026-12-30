@@ -1,0 +1,201 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { mkdtemp, readFile, writeFile, rm, mkdir, symlink } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { spawnSync } from 'node:child_process';
+import { createHash, generateKeyPairSync, sign } from 'node:crypto';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+const tool = (name: string) => join(root, 'tools/experiments/continuous', name + '.mjs');
+const sha = (v: string | Buffer) => createHash('sha256').update(v).digest('hex');
+const json = (p: string, v: unknown) => writeFile(p, JSON.stringify(v, null, 2) + '\n');
+const load = (name: string): Promise<any> => import(tool(name));
+const scenes = ['silence', 'environment', 'P0', 'P1', 'P2', 'P3', 'P4', 'return'];
+function cli(name: string, args: string[]) {
+  return spawnSync(process.execPath, [tool(name), ...args], { cwd: root, encoding: 'utf8' });
+}
+async function fixture(dir: string) {
+  const { canonicalJson, policyDigest } = await load('check-policy-lock');
+  const policy = JSON.parse(await readFile(join(root, 'tools/experiments/continuous/quality-policy.proposal.json'), 'utf8'));
+  policy.status = 'locked';
+  for (const key of Object.keys(policy.contract.budgets)) policy.contract.budgets[key] = 0.5;
+  Object.assign(policy.contract.sufficiency, { minimumSessionCount: 1, minimumListeningHours: 0.001,
+    minimumNonTargetMinutes: 0.01, minimumTargetSeconds: 1, minimumEvents: 1, minimumClusters: 1,
+    confidenceLevel: 0.95, intervalMethod: 'session-cluster-bootstrap' });
+  const digest = policyDigest(policy.contract);
+  policy.lock = { version: policy.contract.version, policySha256: digest, approval: 'approval.json' };
+  // Isolated fixture authority only, never an approval for real assets.
+  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
+  const receipt = { schema: 'wesep-continuous/approval@1', reviewerId: 'fixture',
+    scope: 'continuous-quality-policy', decision: 'approved', approvedAt: '2026-01-01T00:00:00Z',
+    version: policy.contract.version, policySha256: digest };
+  await json(join(dir, 'approval.json'), { ...receipt, signature: sign(null, Buffer.from(canonicalJson(receipt)), privateKey).toString('base64') });
+  await json(join(dir, 'trust.json'), { schema: 'wesep-continuous/reviewers@1', reviewers: [{ id: 'fixture',
+    publicKey: publicKey.export({ type: 'spki', format: 'pem' }), scopes: ['continuous-quality-policy'] }] });
+  await json(join(dir, 'policy.json'), policy);
+  const records: any[] = [], labels: any[] = [];
+  for (const [i, split] of ['enrollment', 'calibration', 'test'].entries()) {
+    for (const family of (split === 'enrollment' ? ['natural'] : ['natural', 'synthetic'])) {
+      const id = `r${i}-${family}`, source = `r${i}-natural`;
+      await writeFile(join(dir, id + '.bin'), id);
+      records.push({ id, role: family === 'synthetic' ? 'derived' : 'raw', split, scenario: family,
+        path: id + '.bin', sha256: sha(id), sampleRate: 10, totalSamples: 100,
+        range: { start: 0, end: 100 }, ancestorRecordingIds: [`a${i}`], originalSessionIds: [`s${i}`],
+        parents: family === 'synthetic' ? [source] : [], transform: family === 'synthetic' ? 'mix' : null,
+        targetId: 'target', speakerIds: ['target', 'other-a', 'other-b'], identityConfirmed: true,
+        enrollmentSourceIds: split === 'enrollment' ? [] : ['r0-natural'], independentSourceIds: [],
+        annotations: { target: [[1, 3]], nonTarget: [[4, 6]] } });
+      labels.push({ recordId: id, language: 'zh', reliable: true, provenance: 'isolated-owner-label-fixture',
+        uncertain: [], scenes: split === 'enrollment' ? [] : scenes.map((kind, k) => ({ kind, range: [k, k + 1] })) });
+    }
+  }
+  const input = { schema: 'wesep-continuous/corpus-input@1', manifest: { schema: 'wesep-continuous/manifest@1', records },
+    labels, declaredSessionCount: 3, oracleReferences: [] };
+  await json(join(dir, 'input.json'), input);
+  return { input, policy };
+}
+function buildArgs(dir: string, dest = 'private') {
+  return ['--manifest', join(dir, 'input.json'), '--policy', join(dir, 'policy.json'),
+    '--trust', join(dir, 'trust.json'), '--private-out', join(dir, dest)];
+}
+function rejected(result: ReturnType<typeof cli>, cause: string) {
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, new RegExp(`CAUSE=${cause}(?:\\s|$)`));
+  const audit = JSON.parse(result.stdout);
+  assert.equal(audit.corpusSufficient, false);
+  assert.equal(audit.scoringStarted, false);
+}
+
+test('corpus-contract: dedicated builder and auditor expose the versioned freeze API', async () => {
+  const builder = await readFile(tool('build-corpus'), 'utf8').catch(() => '');
+  assert.match(builder, /export async function buildCorpus/, 'versioned deterministic corpus builder must exist');
+  assert.equal(typeof (await load('audit-corpus')).auditCorpus, 'function');
+});
+
+test('corpus-negative-controls', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'continuous-corpus-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { input } = await fixture(dir);
+  await t.test('positive: signed fixture policy, original-session splits and complete stratified scene matrix', async () => {
+    const result = cli('build-corpus', buildArgs(dir));
+    assert.equal(result.status, 0, result.stderr);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.status, 'frozen'); assert.equal(report.corpusSufficient, true);
+    assert.equal(report.support.originalSessions, 3);
+    assert.equal(report.support.bySplit.test.synthetic.clusters, 1);
+    const audit = cli('audit-corpus', ['--manifest', join(dir, 'private/manifest.json'), '--policy', join(dir, 'policy.json'), '--trust', join(dir, 'trust.json')]);
+    assert.equal(audit.status, 0, audit.stderr);
+  });
+  const mutations: [string, string, (v: any) => void][] = [
+    ['wrong SHA', 'manifest-sha-mismatch', v => { v.manifest.records[1].sha256 = '0'.repeat(64); }],
+    ['test-session reference', 'manifest-split-leakage', v => { v.manifest.records[0].originalSessionIds = ['s2']; }],
+    ['shared ancestor', 'manifest-split-leakage', v => { v.manifest.records[3].ancestorRecordingIds = ['a1']; }],
+    ['synthetic windows cannot inflate sessions', 'corpus-session-count', v => { v.declaredSessionCount = 5; }],
+    ['oracle mixed into actual enrollment', 'corpus-oracle-reference', v => { v.oracleReferences = [{ recordId: 'r2-natural', referenceId: 'r0-natural' }]; }],
+    ['identity unconfirmed', 'manifest-identity', v => { v.manifest.records[1].identityConfirmed = false; }],
+    ['unreliable labels', 'corpus-labels-unreliable', v => { v.labels[1].reliable = false; }],
+    ['uncertain labels excluded', 'corpus-labels-unreliable', v => { v.labels[1].uncertain = [[1, 2]]; }],
+    ['label provenance absent', 'corpus-labels', v => { v.labels[1].provenance = ''; }],
+    ['scene matrix missing', 'corpus-insufficient-evidence', v => { v.labels[3].scenes = []; v.labels[4].scenes = []; }],
+  ];
+  for (const [name, cause, mutate] of mutations) await t.test(name, async () => {
+    const value = structuredClone(input); mutate(value); await json(join(dir, 'input.json'), value);
+    rejected(cli('build-corpus', buildArgs(dir, 'draft-' + mutations.findIndex(x => x[0] === name))), cause);
+  });
+  await json(join(dir, 'input.json'), input);
+  await t.test('oracle remains separate and same-session explicit oracle cannot supply actual enrollment', async () => {
+    const value = structuredClone(input);
+    value.oracleReferences = [{ recordId: 'r2-natural', referenceId: 'r2-synthetic' }] as any;
+    await json(join(dir, 'input.json'), value);
+    assert.equal(cli('build-corpus', buildArgs(dir, 'oracle')).status, 0);
+  });
+  await t.test('frozen digest and policy binding are rederived, not trusted', async () => {
+    const path = join(dir, 'private/manifest.json');
+    const frozen = JSON.parse(await readFile(path, 'utf8'));
+    frozen.content.labels[1].reliable = false; await json(join(dir, 'tampered.json'), frozen);
+    rejected(cli('audit-corpus', ['--manifest', join(dir, 'tampered.json'), '--policy', join(dir, 'policy.json'), '--trust', join(dir, 'trust.json')]), 'corpus-content-drift');
+  });
+  await t.test('startup, malformed input and missing assets refuse with sanitized causes', async () => {
+    await writeFile(join(dir, 'input.json'), '{'); rejected(cli('build-corpus', buildArgs(dir, 'broken')), 'corpus-input');
+    await json(join(dir, 'input.json'), input); await rm(join(dir, 'r1-natural.bin'));
+    rejected(cli('build-corpus', buildArgs(dir, 'missing')), 'manifest-asset-unreadable');
+  });
+});
+
+test('two-freezes-same-digest: fixture deterministic content and explicit real-input requirement', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'corpus-two-freezes-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await fixture(dir);
+  for (const dest of ['one', 'two']) assert.equal(cli('build-corpus', buildArgs(dir, dest)).status, 0);
+  const a = JSON.parse(await readFile(join(dir, 'one/manifest.json'), 'utf8'));
+  const b = JSON.parse(await readFile(join(dir, 'two/manifest.json'), 'utf8'));
+  const { canonicalJson } = await load('check-policy-lock');
+  assert.equal(a.contentSha256, sha(canonicalJson(a.content)));
+  assert.equal(a.contentSha256, b.contentSha256);
+  assert.deepEqual(await readFile(join(dir, 'one/labels.json')), await readFile(join(dir, 'two/labels.json')));
+  // Explicit skip is not real-data acceptance. The worker must run with real inputs for AC5.
+  await t.test('real-authorized-input-two-freezes', { skip: !process.env.WESEP_CONTINUOUS_MANIFEST }, async () => {
+    assert.ok(process.env.WESEP_CONTINUOUS_MANIFEST && process.env.WESEP_CONTINUOUS_POLICY,
+      'real authorized corpus input and policy required; fixture parity alone does not satisfy AC5');
+    const args = ['--manifest', process.env.WESEP_CONTINUOUS_MANIFEST!, '--policy', process.env.WESEP_CONTINUOUS_POLICY!];
+    if (process.env.WESEP_CONTINUOUS_TRUST) args.push('--trust', process.env.WESEP_CONTINUOUS_TRUST);
+    const reports = [];
+    for (const dest of ['real-one', 'real-two']) {
+      const result = cli('build-corpus', [...args, '--private-out', join(dir, dest)]);
+      assert.equal(result.status, 0, 'real frozen completion required, not draft: ' + result.stderr);
+      const frozen = JSON.parse(await readFile(join(dir, dest, 'manifest.json'), 'utf8'));
+      assert.equal(frozen.contentSha256, sha(canonicalJson(frozen.content))); reports.push(frozen.contentSha256);
+    }
+    assert.equal(reports[0], reports[1]);
+  });
+});
+
+test('policy-and-privacy', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'corpus-privacy-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const { input } = await fixture(dir);
+  await t.test('pending review permits private draft only, never scoring or sufficiency', async () => {
+    const pending = join(root, 'tools/experiments/continuous/quality-policy.proposal.json');
+    const args = buildArgs(dir, 'pending'); args[3] = pending;
+    const result = cli('build-corpus', args); rejected(result, 'policy-not-locked');
+    assert.equal(JSON.parse(result.stdout).status, 'draft');
+    const frozen = JSON.parse(await readFile(join(dir, 'pending/manifest.json'), 'utf8'));
+    assert.equal(typeof frozen.contentSha256, 'string');
+    rejected(cli('audit-corpus', ['--manifest', join(dir, 'pending/manifest.json'), '--policy', pending]), 'policy-not-locked');
+  });
+  await t.test('public allowlist rejects private payload injection and prototype keys', async () => {
+    const { assertPublicCorpusAudit } = await load('audit-corpus');
+    const report = JSON.parse(cli('build-corpus', buildArgs(dir, 'clean')).stdout);
+    assertPublicCorpusAudit(report);
+    for (const field of ['path', 'transcript', 'embedding', 'labels', 'constructor', '__proto__']) {
+      assert.throws(() => assertPublicCorpusAudit(JSON.parse(JSON.stringify(report).replace(/}$/, `,"${field}":"PRIVATE_SENTINEL"}`))));
+    }
+    assert.doesNotMatch(JSON.stringify(report), /isolated-owner|other-a|r1-natural|PRIVATE_SENTINEL/);
+  });
+  await t.test('output paths cannot alias private inputs or enter tracked repository', async () => {
+    const before = await readFile(join(dir, 'input.json'));
+    rejected(cli('build-corpus', [...buildArgs(dir, 'alias'), '--out', join(dir, 'input.json')]), 'corpus-output-alias');
+    await symlink(join(dir, 'input.json'), join(dir, 'alias.json'));
+    rejected(cli('build-corpus', [...buildArgs(dir, 'alias2'), '--out', join(dir, 'alias.json')]), 'corpus-output-alias');
+    assert.deepEqual(await readFile(join(dir, 'input.json')), before);
+    const args = buildArgs(dir); args[7] = join(root, 'evidence/continuous/private-forbidden');
+    rejected(cli('build-corpus', args), 'corpus-private-output-in-repo');
+  });
+  await t.test('plain protocol manifests preserve unknown labels as draft, never invent reliable truth', async () => {
+    await json(join(dir, 'input.json'), input.manifest);
+    rejected(cli('build-corpus', buildArgs(dir, 'plain')), 'corpus-labels-unreliable');
+    const frozen = JSON.parse(await readFile(join(dir, 'plain/manifest.json'), 'utf8'));
+    assert.ok(frozen.content.labels.every((label: any) => label.reliable === false));
+  });
+  await t.test('actual changed-content privacy scan plus discriminating injection control', async () => {
+    const { checkRepositoryDelta } = await load('audit-corpus');
+    const scan = await checkRepositoryDelta(root);
+    assert.ok(scan.checkedFiles > 0, 'actual task delta must be evaluated, not empty');
+    assert.equal(scan.ok, true, JSON.stringify(scan));
+    assert.equal((await checkRepositoryDelta(root, [{ path: 'src/private.ts', bytes: 'safe' }])).ok, false);
+    assert.equal((await checkRepositoryDelta(root, [{ path: 'evidence/continuous/leak.json', bytes: '{"records":[{"path":"/private/audio.wav"}]}' }])).ok, false);
+    assert.equal((await checkRepositoryDelta(root, [{ path: 'evidence/continuous/leak.wav', bytes: 'RIFF' }])).ok, false);
+  });
+});
