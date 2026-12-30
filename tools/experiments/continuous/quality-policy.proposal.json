@@ -1,0 +1,39 @@
+{
+  "schema": "wesep-continuous/quality-policy@1",
+  "status": "pending_review",
+  "contract": {
+    "version": "continuous-quality-v1",
+    "metricsVersion": "continuous-metrics@1",
+    "tuningSplit": "calibration",
+    "testAccess": "after-approved-lock-only",
+    "budgets": {
+      "maxFalseKeepSecondsPerNonTargetMinute": null,
+      "maxFalseKeepEventsPerListeningHour": null,
+      "minTargetRecall": null,
+      "maxOnsetCutSeconds": null,
+      "maxOffsetCutSeconds": null,
+      "maxLatencySeconds": null,
+      "maxUnknownRate": null,
+      "maxRejectionRate": null,
+      "minSiSdriDb": null,
+      "minRetention": null,
+      "maxLeakage": null,
+      "mergeGapSeconds": null
+    },
+    "sufficiency": {
+      "minimumSessionCount": null,
+      "minimumListeningHours": null,
+      "minimumNonTargetMinutes": null,
+      "minimumTargetSeconds": null,
+      "minimumEvents": null,
+      "confidenceLevel": null,
+      "minimumClusters": null,
+      "requiredScenarios": [
+        "natural",
+        "synthetic"
+      ],
+      "intervalMethod": "pending_review"
+    }
+  },
+  "lock": null
+}
