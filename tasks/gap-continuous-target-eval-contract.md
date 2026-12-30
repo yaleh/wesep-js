@@ -49,6 +49,7 @@ depends_on: []
 - tools/experiments/continuous/validate-manifest.mjs (new)
 - tools/experiments/continuous/metrics.mjs (new)
 - tools/experiments/continuous/quality-policy.schema.json (new)
+- tools/experiments/continuous/quality-policy.proposal.json (new)
 - tools/experiments/continuous/check-policy-lock.mjs (new)
 - docs/experiments/continuous-target-filtering.md (new)
 - test/continuous-eval-contract.test.ts (new)
