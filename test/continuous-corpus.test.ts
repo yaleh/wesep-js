@@ -158,6 +158,35 @@ test('corpus-negative-controls', async (t) => {
       }
     } finally { await rm(isolated, { recursive: true, force: true }); }
   });
+  await t.test('synthetic ancestry stays synthetic through gain descendants', async () => {
+    const v=structuredClone(input), parent=v.manifest.records[2], row=structuredClone(parent);
+    row.id+='-relabeled';row.parents=[parent.id];row.transform='gain';row.scenario='natural';
+    v.manifest.records.push(row);v.labels.push({...structuredClone(v.labels[2]),recordId:row.id});
+    await json(join(dir,'input.json'),v);
+    rejected(cli('build-corpus',buildArgs(dir,'transitive-synthetic')),'corpus-synthetic-lineage');
+    await json(join(dir,'input.json'),input);
+  });
+  await t.test('multi-source mixtures join independent raw sessions into one cluster', async () => {
+    const isolated=await mkdtemp(join(tmpdir(),'corpus-clusters-'));
+    try {
+      const {input:v}=await fixture(isolated,{minimumClusters:2});
+      for(const split of ['calibration','test']) {
+        const parent=v.manifest.records.find((r:any)=>r.split===split&&r.role==='raw')!;
+        const row=structuredClone(parent);row.id+='-second';row.path=row.id+'.bin';row.sha256=sha(row.id);
+        row.originalSessionIds=[row.id];row.ancestorRecordingIds=[row.id];
+        await writeFile(join(isolated,row.path),row.id);v.manifest.records.push(row);
+        const label=v.labels.find((l:any)=>l.recordId===parent.id)!;v.labels.push({...structuredClone(label),recordId:row.id});
+        const mix=v.manifest.records.find((r:any)=>r.split===split&&r.scenario==='synthetic')!;
+        mix.parents.push(row.id);mix.originalSessionIds.push(row.id);mix.ancestorRecordingIds.push(row.id);
+      }
+      v.declaredSessionCount=5;await json(join(isolated,'input.json'),v);
+      const result=cli('build-corpus',buildArgs(isolated));rejected(result,'corpus-insufficient-evidence');
+      for(const split of ['calibration','test']) {
+        assert.equal(JSON.parse(result.stdout).support.bySplit[split].natural.clusters,2);
+        assert.equal(JSON.parse(result.stdout).support.bySplit[split].synthetic.clusters,1);
+      }
+    } finally {await rm(isolated,{recursive:true,force:true});}
+  });
   await t.test('startup, malformed input and missing assets refuse with sanitized causes', async () => {
     await writeFile(join(dir, 'input.json'), '{'); rejected(cli('build-corpus', buildArgs(dir, 'broken')), 'corpus-input');
     await json(join(dir, 'input.json'), input); await rm(join(dir, 'r1-natural.bin'));

@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { validateManifest, validateShape, sha256, fail } from './validate-manifest.mjs';
 import { canonicalJson, policyDigest, checkPolicyLock } from './check-policy-lock.mjs';
 import { mergeIntervals } from './metrics.mjs';
+import { assertPublicPilotReport } from './pilot-contract.mjs';
 
 export const SCENES = ['silence', 'environment', 'P0', 'P1', 'P2', 'P3', 'P4', 'return'];
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -76,6 +77,14 @@ function checkLabels(content) {
   // The protocol requires inclusion; corpus independence additionally requires exact
   // ancestry closure. A synthetic window cannot invent an extra original session.
   for (const row of manifest.records) if (row.role !== 'raw') {
+    const pending = [...row.parents], visited = new Set();
+    while (pending.length) {
+      const parent = byId.get(pending.pop());
+      if (visited.has(parent.id)) continue;
+      visited.add(parent.id);
+      if (row.scenario === 'natural' && parent.scenario === 'synthetic') fail('corpus-synthetic-lineage');
+      pending.push(...parent.parents);
+    }
     for (const field of ['originalSessionIds', 'ancestorRecordingIds']) {
       const inherited = [...new Set(row.parents.flatMap(id => byId.get(id)[field]))].sort();
       if (canonicalJson([...row[field]].sort()) !== canonicalJson(inherited)) fail('corpus-session-lineage');
@@ -161,7 +170,9 @@ function stratum(rows, labels, byId) {
     events += mergeIntervals(w.target).length;
   }
   for (const w of sceneWindows.values()) for (const s of SCENES) matrix[s] += seconds(w[s]);
-  const independent = clusterCount([...originals.values()]);
+  // Mixtures connect their source sessions into one dependence component; counting
+  // only raw rows would discard precisely those edges and inflate independence.
+  const independent = clusterCount([...originals.values(), ...eligible]);
   return { records: rows.length, originalSessions: independent, clusters: independent,
     listeningSeconds, targetSeconds, nonTargetSeconds, events, scenes: matrix };
 }
@@ -208,7 +219,7 @@ export async function evaluateContent(content, { baseDir, policyPath, trustPath 
     cause: !reliable ? 'corpus-labels-unreliable' : policyCause ?? (unique.length ? 'corpus-insufficient-evidence' : null),
     exitCode: unique.length ? 1 : 0 };
 }
-const PUBLIC_CAUSES = ['corpus-input', 'corpus-labels', 'corpus-labels-unreliable', 'corpus-session-count', 'corpus-session-lineage', 'corpus-oracle-reference',
+const PUBLIC_CAUSES = ['corpus-synthetic-lineage', 'corpus-input', 'corpus-labels', 'corpus-labels-unreliable', 'corpus-session-count', 'corpus-session-lineage', 'corpus-oracle-reference',
   'corpus-content-drift', 'corpus-policy-drift', 'corpus-private-files', 'corpus-private-output-in-repo', 'corpus-output-alias',
   'corpus-output', 'corpus-private-output-exists', 'corpus-arguments', 'corpus-scene-missing', 'corpus-scenario-missing',
   'corpus-support-insufficient', 'corpus-insufficient-evidence', 'manifest-shape', 'manifest-range', 'manifest-role',
@@ -223,6 +234,7 @@ export function failureAudit(cause) {
     gaps: [PUBLIC_CAUSES.includes(cause) ? cause : 'corpus-input'], cause: PUBLIC_CAUSES.includes(cause) ? cause : 'corpus-input', exitCode: 1 };
 }
 export function assertPublicCorpusAudit(value) {
+  if (value?.schema === 'wesep-continuous/pilot-audit@1') return assertPublicPilotReport(value);
   const n = { type: 'number', minimum: 0 }, bool = { type: 'boolean' };
   const object = properties => ({ type: 'object', properties, required: Object.keys(properties), additionalProperties: false });
   const stratumSchema = object({ records: n, originalSessions: n, clusters: n, listeningSeconds: n,
@@ -268,13 +280,19 @@ export async function checkRepositoryDelta(root, injected) {
   for (const { path, bytes } of files) {
     if (path.startsWith('tasks/')) continue; // Provider-owned task body is not a public evidence artifact.
     if (!['tools/experiments/continuous/build-corpus.mjs', 'tools/experiments/continuous/audit-corpus.mjs',
-      'test/continuous-corpus.test.ts', 'evidence/continuous/corpus-audit.json'].includes(path)) ok = false;
+      'tools/experiments/continuous/pilot-contract.mjs', 'tools/experiments/continuous/pilot-metrics.mjs',
+      'tools/experiments/continuous/prepare-pilot.mjs', 'docs/experiments/continuous-pilot.md',
+      'test/continuous-pilot.test.ts', 'test/continuous-corpus.test.ts', 'evidence/continuous/corpus-audit.json'].includes(path)) ok = false;
     if (/\.(?:wav|mp3|m4a|aac|opus|aiff|flac|ogg|webm|mp4|npy|npz|onnx|bin)$/i.test(path)) ok = false;
     if (path.startsWith('evidence/')) { try { assertPublicCorpusAudit(JSON.parse(bytes)); } catch { ok = false; } }
   }
   return { ok, evaluated: true, checkedFiles: files.length };
 }
 export async function main(args = process.argv.slice(2)) {
+  if (args.includes('--profile') || args.some(a => a.startsWith('--profile='))) {
+    const { pilotMain } = await import('./pilot-contract.mjs');
+    return pilotMain('audit', args, assertPublicCorpusAudit);
+  }
   let out, result;
   try {
     let v;
