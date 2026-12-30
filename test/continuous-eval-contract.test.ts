@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, readFile, writeFile, rm, mkdir, readdir } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve, relative } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
@@ -89,6 +89,23 @@ test('manifest-negative-controls', async (t) => {
     const v: any = structuredClone(good);
     v.records[2].role = 'derived'; v.records[2].transform = 'crop'; v.records[2].parents = ['r1'];
     refused(await run(v), 'manifest-ancestry');
+  });
+  await t.test('output alias guards preserve private manifest and asset bytes', async () => {
+    await json(path, good);
+    const before = await readFile(path);
+    refused(cli('validate-manifest', ['--manifest', path, '--out', path]), 'manifest-output-alias');
+    assert.deepEqual(await readFile(path), before);
+    const alias = join(dir, 'alias.json'); await symlink(path, alias);
+    refused(cli('validate-manifest', ['--manifest', path, '--out', alias]), 'manifest-output-alias');
+    assert.deepEqual(await readFile(path), before);
+    const assetPath = join(dir, good.records[0]!.path), assetBefore = await readFile(assetPath);
+    refused(cli('validate-manifest', ['--manifest', path, '--out', assetPath]), 'manifest-output-alias');
+    assert.deepEqual(await readFile(assetPath), assetBefore);
+  });
+  await t.test('missing asset fails without echoing private path', async () => {
+    const v = structuredClone(good); v.records[1]!.path = 'missing-private-asset.bin';
+    const result = await run(v); refused(result, 'manifest-asset-unreadable');
+    assert.doesNotMatch(result.stdout + result.stderr, /missing-private-asset/);
   });
   await t.test('malformed JSON, missing input and absent schema fail closed', async () => {
     await writeFile(path, '{'); refused(cli('validate-manifest', ['--manifest', path]), 'manifest-unreadable');
@@ -177,6 +194,9 @@ test('policy-positive-negative', async (t) => {
     ['forged signature', 'policy-approval-invalid', (_p, a) => { a.signature = Buffer.alloc(64).toString('base64'); }],
     ['threshold drift', 'policy-content-drift', p => { p.contract.budgets.maxUnknownRate = 0.25; }],
     ['lock version mismatch', 'policy-version-mismatch', p => { p.lock.version = 'future'; }],
+    ['locked but incomplete budget', 'policy-budget-incomplete', p => { p.contract.budgets.maxUnknownRate = null; p.lock.policySha256 = policyDigest(p.contract); }],
+    ['boolean budget is not numeric', 'policy-shape', p => { p.contract.budgets.maxUnknownRate = true; }],
+    ['changed content plus rehashed lock still needs reapproval', 'policy-approval-invalid', p => { p.contract.budgets.maxUnknownRate = 0.25; p.lock.policySha256 = policyDigest(p.contract); }],
     ['test-set tuning', 'policy-test-tuning', () => {}, ['--operation', 'tune', '--split', 'test']],
     ['test read before retuning calibration', 'policy-test-tuning', () => {}, ['--operation', 'tune', '--test-access-record', join(dir, 'test-access.json')]],
     ['locked calibration tuning', 'policy-locked-tuning', () => {}, ['--operation', 'tune', '--split', 'calibration']],

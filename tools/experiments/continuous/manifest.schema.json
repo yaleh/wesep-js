@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private continuous-target evaluation manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "records"],
+  "properties": {
+    "schema": { "const": "wesep-continuous/manifest@1" },
+    "records": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "role", "split", "scenario", "path", "sha256", "sampleRate", "totalSamples", "range", "ancestorRecordingIds", "originalSessionIds", "parents", "transform", "targetId", "speakerIds", "identityConfirmed", "enrollmentSourceIds", "independentSourceIds", "annotations"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "role": { "enum": ["raw", "derived", "processed"] },
+          "split": { "enum": ["enrollment", "calibration", "test"] },
+          "scenario": { "enum": ["natural", "synthetic"] },
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "sampleRate": { "type": "integer", "minimum": 1 },
+          "totalSamples": { "type": "integer", "minimum": 1 },
+          "range": {
+            "type": "object", "additionalProperties": false, "required": ["start", "end"],
+            "properties": { "start": { "type": "integer", "minimum": 0 }, "end": { "type": "integer", "minimum": 1 } }
+          },
+          "ancestorRecordingIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "originalSessionIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "parents": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "transform": { "type": ["string", "null"], "minLength": 1 },
+          "targetId": { "type": "string", "minLength": 1 },
+          "speakerIds": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "identityConfirmed": { "type": "boolean" },
+          "enrollmentSourceIds": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "independentSourceIds": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+          "annotations": {
+            "type": "object", "additionalProperties": false, "required": ["target", "nonTarget"],
+            "properties": {
+              "target": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 } } },
+              "nonTarget": { "type": "array", "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": 0 } } }
+            }
+          }
+        }
+      }
+    }
+  }
+}
