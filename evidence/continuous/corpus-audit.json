@@ -140,8 +140,8 @@
   "gaps": [
     "corpus-labels-unreliable",
     "policy-not-locked",
-    "corpus-scene-missing",
-    "corpus-scenario-missing"
+    "corpus-scenario-missing",
+    "corpus-scene-missing"
   ],
   "cause": "corpus-labels-unreliable",
   "exitCode": 1

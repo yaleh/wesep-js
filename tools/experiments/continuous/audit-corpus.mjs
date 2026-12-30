@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Offline identity/support audit. No decoder, candidate, tuning or scoring path.
 import { readFile, writeFile, realpath, stat } from 'node:fs/promises';
-import { resolve, dirname, relative, isAbsolute } from 'node:path';
+import { resolve, dirname, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
@@ -27,7 +27,7 @@ export async function resolvedPath(path) {
     return resolve(await resolvedPath(parent), relative(parent, resolve(path)));
   }
 }
-const inside = (path, root) => { const r = relative(root, path); return r === '' || (!r.startsWith('..') && !isAbsolute(r)); };
+const inside = (path, root) => { const r = relative(root, path); return r === '' || (r !== '..' && !r.startsWith('..' + sep) && !isAbsolute(r)); };
 export async function protectOutputs({ privateOut, out, inputs }) {
   const paths = await Promise.all(inputs.filter(Boolean).map(p => resolvedPath(p)));
   const privatePath = privateOut && await resolvedPath(privateOut);
@@ -73,6 +73,14 @@ function checkLabels(content) {
   const sessions = new Set(manifest.records.flatMap(r => r.originalSessionIds));
   if (!Number.isSafeInteger(declaredSessionCount) || declaredSessionCount !== sessions.size) fail('corpus-session-count');
   const byId = new Map(manifest.records.map(r => [r.id, r]));
+  // The protocol requires inclusion; corpus independence additionally requires exact
+  // ancestry closure. A synthetic window cannot invent an extra original session.
+  for (const row of manifest.records) if (row.role !== 'raw') {
+    for (const field of ['originalSessionIds', 'ancestorRecordingIds']) {
+      const inherited = [...new Set(row.parents.flatMap(id => byId.get(id)[field]))].sort();
+      if (canonicalJson([...row[field]].sort()) !== canonicalJson(inherited)) fail('corpus-session-lineage');
+    }
+  }
   if (!Array.isArray(labels) || labels.length !== byId.size) fail('corpus-labels');
   const seen = new Set();
   for (const label of labels) {
@@ -107,7 +115,8 @@ function clusterCount(rows) {
   // Co-occurring sessions in synthetic mixes form connected clusters, not independent trials.
   const groups = [];
   for (const row of rows) {
-    const group = new Set(row.originalSessionIds);
+    const group = new Set([...row.originalSessionIds.map(s => 'session:' + s),
+      ...row.ancestorRecordingIds.map(s => 'ancestor:' + s), 'sha:' + row.sha256]);
     for (let i = groups.length - 1; i >= 0; i--) if ([...groups[i]].some(s => group.has(s))) {
       for (const s of groups[i]) group.add(s); groups.splice(i, 1);
     }
@@ -115,28 +124,46 @@ function clusterCount(rows) {
   }
   return groups.length;
 }
-function stratum(rows, labels) {
-  const windows = new Map(), matrix = Object.fromEntries(SCENES.map(s => [s, 0]));
-  for (const row of rows) {
-    const label = labels.get(row.id);
-    // Uncertain/unverified labels contribute no eligible duration/coverage.
-    if (!label.reliable || label.language !== 'zh' || label.uncertain.length) continue;
+function stratum(rows, labels, byId) {
+  const reliable = r => { const l = labels.get(r.id); return l.reliable && l.language === 'zh' && !l.uncertain.length; };
+  const eligible = rows.filter(reliable), originals = new Map(), seen = new Set();
+  function collect(row) {
+    if (seen.has(row.id)) return;
+    seen.add(row.id);
+    if (row.role === 'raw') { if (reliable(row)) originals.set(row.id, row); }
+    else if (row.role === 'derived') for (const id of row.parents) collect(byId.get(id));
+  }
+  eligible.forEach(collect);
+  // Support floors use the available verified ORIGINAL source windows, never
+  // transformed playback duration. A gain/resample/repetition creates no evidence.
+  // Exact transform-used subranges cannot be inferred from protocol@1; these are
+  // source-pool support readings, not a claim of sample-accurate mix provenance.
+  const windows = new Map(), sceneWindows = new Map();
+  const matrix = Object.fromEntries(SCENES.map(s => [s, 0]));
+  for (const row of originals.values()) {
     const start = row.range.start / row.sampleRate;
-    const w = windows.get(row.sha256) ?? { listening: [], target: [], nonTarget: [], scenes: Object.fromEntries(SCENES.map(s => [s, []])) };
+    const w = windows.get(row.sha256) ?? { listening: [], target: [], nonTarget: [] };
     w.listening.push([start, row.range.end / row.sampleRate]);
     for (const k of ['target', 'nonTarget']) w[k].push(...row.annotations[k].map(([a, b]) => [a + start, b + start]));
-    for (const s of label.scenes) w.scenes[s.kind].push(s.range.map(t => t + start));
     windows.set(row.sha256, w);
+  }
+  // Scene labels describe the actual scenario family separately from its source
+  // pool. They require owner verification and do not increase independent support.
+  for (const row of eligible) {
+    const start = row.range.start / row.sampleRate;
+    const w = sceneWindows.get(row.sha256) ?? Object.fromEntries(SCENES.map(s => [s, []]));
+    for (const s of labels.get(row.id).scenes) w[s.kind].push(s.range.map(t => t + start));
+    sceneWindows.set(row.sha256, w);
   }
   let listeningSeconds = 0, targetSeconds = 0, nonTargetSeconds = 0, events = 0;
   for (const w of windows.values()) {
     listeningSeconds += seconds(w.listening); targetSeconds += seconds(w.target); nonTargetSeconds += seconds(w.nonTarget);
     events += mergeIntervals(w.target).length;
-    for (const s of SCENES) matrix[s] += seconds(w.scenes[s]);
   }
-  const eligible = rows.filter(r => { const l = labels.get(r.id); return l.reliable && l.language === 'zh' && !l.uncertain.length; });
-  return { records: rows.length, originalSessions: new Set(eligible.flatMap(r => r.originalSessionIds)).size,
-    clusters: clusterCount(eligible), listeningSeconds, targetSeconds, nonTargetSeconds, events, scenes: matrix };
+  for (const w of sceneWindows.values()) for (const s of SCENES) matrix[s] += seconds(w[s]);
+  const independent = clusterCount([...originals.values()]);
+  return { records: rows.length, originalSessions: independent, clusters: independent,
+    listeningSeconds, targetSeconds, nonTargetSeconds, events, scenes: matrix };
 }
 export async function evaluateContent(content, { baseDir, policyPath, trustPath }) {
   keys(content, ['manifest', 'labels', 'oracleReferences', 'declaredSessionCount', 'policySha256'], 'corpus-input');
@@ -148,7 +175,8 @@ export async function evaluateContent(content, { baseDir, policyPath, trustPath 
   for (const split of ['enrollment', 'calibration', 'test']) {
     support.bySplit[split] = {};
     for (const family of ['natural', 'synthetic']) support.bySplit[split][family] = stratum(
-      content.manifest.records.filter(r => r.split === split && r.scenario === family && r.role !== 'processed'), labels);
+      content.manifest.records.filter(r => r.split === split && r.scenario === family && r.role !== 'processed'), labels,
+      new Map(content.manifest.records.map(r => [r.id, r])));
   }
   const policy = await readJson(policyPath, 'policy-unreadable');
   if (content.policySha256 !== policyDigest(policy.contract)) fail('corpus-policy-drift');
@@ -161,8 +189,10 @@ export async function evaluateContent(content, { baseDir, policyPath, trustPath 
   // Floors apply to each evaluation split and scenario family, never pooled with enrollment.
   for (const split of ['calibration', 'test']) {
     const strata = support.bySplit[split];
-    if (SCENES.some(s => !Object.values(strata).some(v => v.scenes[s] > 0))) gaps.push('corpus-scene-missing');
-    for (const family of ['natural', 'synthetic']) if (!strata[family].records) gaps.push('corpus-scenario-missing');
+    for (const family of ['natural', 'synthetic']) {
+      if (!strata[family].records) gaps.push('corpus-scenario-missing');
+      if (SCENES.some(s => !(strata[family].scenes[s] > 0))) gaps.push('corpus-scene-missing');
+    }
     if (admitted) for (const family of policy.contract.sufficiency.requiredScenarios) {
       const v = strata[family], p = policy.contract.sufficiency;
       if (v.originalSessions < p.minimumSessionCount || v.clusters < p.minimumClusters ||
@@ -178,7 +208,7 @@ export async function evaluateContent(content, { baseDir, policyPath, trustPath 
     cause: !reliable ? 'corpus-labels-unreliable' : policyCause ?? (unique.length ? 'corpus-insufficient-evidence' : null),
     exitCode: unique.length ? 1 : 0 };
 }
-const PUBLIC_CAUSES = ['corpus-input', 'corpus-labels', 'corpus-labels-unreliable', 'corpus-session-count', 'corpus-oracle-reference',
+const PUBLIC_CAUSES = ['corpus-input', 'corpus-labels', 'corpus-labels-unreliable', 'corpus-session-count', 'corpus-session-lineage', 'corpus-oracle-reference',
   'corpus-content-drift', 'corpus-policy-drift', 'corpus-private-files', 'corpus-private-output-in-repo', 'corpus-output-alias',
   'corpus-output', 'corpus-private-output-exists', 'corpus-arguments', 'corpus-scene-missing', 'corpus-scenario-missing',
   'corpus-support-insufficient', 'corpus-insufficient-evidence', 'manifest-shape', 'manifest-range', 'manifest-role',
@@ -227,17 +257,22 @@ export async function auditCorpus({ manifestPath, policyPath, trustPath }) {
 }
 export async function checkRepositoryDelta(root, injected) {
   const run = args => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+  const branch = run(['branch', '--show-current']).trim();
+  if (!injected && branch !== 'task/gap-continuous-target-frozen-corpus') {
+    return { ok: true, evaluated: false, checkedFiles: 0, reason: 'not-owner-task-branch' };
+  }
   const base = run(['merge-base', 'HEAD', 'develop']).trim();
   const paths = [...new Set((run(['diff', '--name-only', '-z', base]) + run(['ls-files', '--others', '--exclude-standard', '-z'])).split('\0').filter(Boolean))];
   const files = injected ?? await Promise.all(paths.map(async path => ({ path, bytes: await readFile(resolve(root, path), 'utf8').catch(() => '') })));
   let ok = true;
   for (const { path, bytes } of files) {
     if (path.startsWith('tasks/')) continue; // Provider-owned task body is not a public evidence artifact.
-    if (!['tools/experiments/continuous/', 'test/continuous-corpus.test.ts', 'evidence/continuous/corpus-audit.json'].some(p => path === p || (p.endsWith('/') && path.startsWith(p)))) ok = false;
-    if (/\.(?:wav|mp3|flac|ogg|webm|mp4|npy|npz|onnx|bin)$/i.test(path)) ok = false;
+    if (!['tools/experiments/continuous/build-corpus.mjs', 'tools/experiments/continuous/audit-corpus.mjs',
+      'test/continuous-corpus.test.ts', 'evidence/continuous/corpus-audit.json'].includes(path)) ok = false;
+    if (/\.(?:wav|mp3|m4a|aac|opus|aiff|flac|ogg|webm|mp4|npy|npz|onnx|bin)$/i.test(path)) ok = false;
     if (path.startsWith('evidence/')) { try { assertPublicCorpusAudit(JSON.parse(bytes)); } catch { ok = false; } }
   }
-  return { ok, checkedFiles: files.length };
+  return { ok, evaluated: true, checkedFiles: files.length };
 }
 export async function main(args = process.argv.slice(2)) {
   let out, result;

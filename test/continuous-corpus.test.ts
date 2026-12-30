@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, readFile, writeFile, rm, mkdir, symlink } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash, generateKeyPairSync, sign } from 'node:crypto';
@@ -16,14 +16,14 @@ const scenes = ['silence', 'environment', 'P0', 'P1', 'P2', 'P3', 'P4', 'return'
 function cli(name: string, args: string[]) {
   return spawnSync(process.execPath, [tool(name), ...args], { cwd: root, encoding: 'utf8' });
 }
-async function fixture(dir: string) {
+async function fixture(dir: string, sufficiency: Record<string, number> = {}) {
   const { canonicalJson, policyDigest } = await load('check-policy-lock');
   const policy = JSON.parse(await readFile(join(root, 'tools/experiments/continuous/quality-policy.proposal.json'), 'utf8'));
   policy.status = 'locked';
   for (const key of Object.keys(policy.contract.budgets)) policy.contract.budgets[key] = 0.5;
   Object.assign(policy.contract.sufficiency, { minimumSessionCount: 1, minimumListeningHours: 0.001,
     minimumNonTargetMinutes: 0.01, minimumTargetSeconds: 1, minimumEvents: 1, minimumClusters: 1,
-    confidenceLevel: 0.95, intervalMethod: 'session-cluster-bootstrap' });
+    confidenceLevel: 0.95, intervalMethod: 'session-cluster-bootstrap', ...sufficiency });
   const digest = policyDigest(policy.contract);
   policy.lock = { version: policy.contract.version, policySha256: digest, approval: 'approval.json' };
   // Isolated fixture authority only, never an approval for real assets.
@@ -93,12 +93,16 @@ test('corpus-negative-controls', async (t) => {
     ['test-session reference', 'manifest-split-leakage', v => { v.manifest.records[0].originalSessionIds = ['s2']; }],
     ['shared ancestor', 'manifest-split-leakage', v => { for (const i of [3, 4]) v.manifest.records[i].ancestorRecordingIds = ['a1', 'a2']; }],
     ['synthetic windows cannot inflate sessions', 'corpus-session-count', v => { v.declaredSessionCount = 5; }],
+    ['derived source cannot invent original sessions', 'corpus-session-lineage', v => {
+      v.manifest.records[2].originalSessionIds.push('invented-session'); v.declaredSessionCount = 4;
+    }],
     ['oracle mixed into actual enrollment', 'corpus-oracle-reference', v => { v.oracleReferences = [{ recordId: 'r2-natural', referenceId: 'r0-natural' }]; }],
     ['identity unconfirmed', 'manifest-identity', v => { v.manifest.records[1].identityConfirmed = false; }],
     ['unreliable labels', 'corpus-labels-unreliable', v => { v.labels[1].reliable = false; }],
     ['uncertain labels excluded', 'corpus-labels-unreliable', v => { v.labels[1].uncertain = [[1, 2]]; }],
     ['label provenance absent', 'corpus-labels', v => { v.labels[1].provenance = ''; }],
     ['scene matrix missing', 'corpus-insufficient-evidence', v => { v.labels[3].scenes = []; v.labels[4].scenes = []; }],
+    ['synthetic scenes cannot replace natural scene coverage', 'corpus-insufficient-evidence', v => { v.labels[1].scenes = []; v.labels[3].scenes = []; }],
   ];
   for (const [name, cause, mutate] of mutations) await t.test(name, async () => {
     const value = structuredClone(input); mutate(value); await json(join(dir, 'input.json'), value);
@@ -116,6 +120,43 @@ test('corpus-negative-controls', async (t) => {
     const frozen = JSON.parse(await readFile(path, 'utf8'));
     frozen.content.labels[1].reliable = false; await json(join(dir, 'tampered.json'), frozen);
     rejected(cli('audit-corpus', ['--manifest', join(dir, 'tampered.json'), '--policy', join(dir, 'policy.json'), '--trust', join(dir, 'trust.json')]), 'corpus-content-drift');
+  });
+  await t.test('duplicate raw bytes and renamed sessions cannot satisfy independent support', async () => {
+    const isolated = await mkdtemp(join(tmpdir(), 'corpus-duplicate-'));
+    try {
+      const { input: v } = await fixture(isolated, { minimumSessionCount: 2, minimumClusters: 2 });
+      rejected(cli('build-corpus', buildArgs(isolated, 'baseline')), 'corpus-insufficient-evidence');
+      for (const i of [1, 2, 3, 4]) {
+        const row = structuredClone(v.manifest.records[i]);
+        row.id += '-duplicate'; row.originalSessionIds = ['duplicate-session-' + row.split];
+        if (row.parents.length) row.parents = row.parents.map((id: string) => id + '-duplicate');
+        v.manifest.records.push(row);
+        v.labels.push({ ...structuredClone(v.labels[i]), recordId: row.id });
+      }
+      v.declaredSessionCount = 5; await json(join(isolated, 'input.json'), v);
+      rejected(cli('build-corpus', buildArgs(isolated, 'duplicated')), 'corpus-insufficient-evidence');
+    } finally { await rm(isolated, { recursive: true, force: true }); }
+  });
+  await t.test('gain variants do not multiply original listening, labels or events', async () => {
+    const isolated = await mkdtemp(join(tmpdir(), 'corpus-gain-'));
+    try {
+      const { input: v } = await fixture(isolated, { minimumListeningHours: 15 / 3600, minimumTargetSeconds: 3,
+        minimumNonTargetMinutes: 3 / 60, minimumEvents: 2 });
+      rejected(cli('build-corpus', buildArgs(isolated, 'baseline')), 'corpus-insufficient-evidence');
+      for (const i of [1, 2, 3, 4]) {
+        const parent = v.manifest.records[i], row = structuredClone(parent);
+        row.id += '-gain'; row.role = 'derived'; row.parents = [parent.id]; row.transform = 'gain';
+        row.path = row.id + '.bin'; row.sha256 = sha(row.id); await writeFile(join(isolated, row.path), row.id);
+        v.manifest.records.push(row); v.labels.push({ ...structuredClone(v.labels[i]), recordId: row.id });
+      }
+      await json(join(isolated, 'input.json'), v);
+      const result = cli('build-corpus', buildArgs(isolated, 'variants'));
+      rejected(result, 'corpus-insufficient-evidence');
+      for (const split of ['calibration', 'test']) for (const family of ['natural', 'synthetic']) {
+        const s = JSON.parse(result.stdout).support.bySplit[split][family];
+        assert.equal(s.listeningSeconds, 10); assert.equal(s.targetSeconds, 2); assert.equal(s.events, 1);
+      }
+    } finally { await rm(isolated, { recursive: true, force: true }); }
   });
   await t.test('startup, malformed input and missing assets refuse with sanitized causes', async () => {
     await writeFile(join(dir, 'input.json'), '{'); rejected(cli('build-corpus', buildArgs(dir, 'broken')), 'corpus-input');
@@ -184,6 +225,8 @@ test('policy-and-privacy', async (t) => {
     assert.deepEqual(await readFile(join(dir, 'input.json')), before);
     const args = buildArgs(dir); args[7] = join(root, 'evidence/continuous/private-forbidden');
     rejected(cli('build-corpus', args), 'corpus-private-output-in-repo');
+    args[7] = join(root, '..private-forbidden');
+    rejected(cli('build-corpus', args), 'corpus-private-output-in-repo');
   });
   await t.test('plain protocol manifests preserve unknown labels as draft, never invent reliable truth', async () => {
     await json(join(dir, 'input.json'), input.manifest);
@@ -192,12 +235,16 @@ test('policy-and-privacy', async (t) => {
     assert.ok(frozen.content.labels.every((label: any) => label.reliable === false));
   });
   await t.test('actual changed-content privacy scan plus discriminating injection control', async () => {
-    const { checkRepositoryDelta } = await load('audit-corpus');
+    const { checkRepositoryDelta, assertPublicCorpusAudit } = await load('audit-corpus');
+    assertPublicCorpusAudit(JSON.parse(await readFile(join(root, 'evidence/continuous/corpus-audit.json'), 'utf8')));
     const scan = await checkRepositoryDelta(root);
-    assert.ok(scan.checkedFiles > 0, 'actual task delta must be evaluated, not empty');
+    if (scan.evaluated) assert.ok(scan.checkedFiles > 0, 'actual task delta must be evaluated, not empty');
+    else { assert.equal(scan.reason, 'not-owner-task-branch'); t.diagnostic('delta scope not applicable to another branch; committed audit privacy still checked'); }
     assert.equal(scan.ok, true, JSON.stringify(scan));
     assert.equal((await checkRepositoryDelta(root, [{ path: 'src/private.ts', bytes: 'safe' }])).ok, false);
     assert.equal((await checkRepositoryDelta(root, [{ path: 'evidence/continuous/leak.json', bytes: '{"records":[{"path":"/private/audio.wav"}]}' }])).ok, false);
     assert.equal((await checkRepositoryDelta(root, [{ path: 'evidence/continuous/leak.wav', bytes: 'RIFF' }])).ok, false);
+    assert.equal((await checkRepositoryDelta(root, [{ path: 'tools/experiments/continuous/private-input.json', bytes: JSON.stringify(input) }])).ok, false);
+    assert.equal((await checkRepositoryDelta(root, [{ path: 'tools/experiments/continuous/private.m4a', bytes: 'MEDIA' }])).ok, false);
   });
 });

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Metadata freeze only. Existing media are hashed, never copied, decoded or scored.
-import { mkdir, writeFile, readFile, stat, rm } from 'node:fs/promises';
+import { mkdir, writeFile, rm } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
@@ -8,6 +8,21 @@ import { canonicalJson, policyDigest } from './check-policy-lock.mjs';
 import { sha256, fail } from './validate-manifest.mjs';
 import { readJson, normalizeInput, protectOutputs, inputPaths, evaluateContent, failureAudit, emitAudit } from './audit-corpus.mjs';
 
+/**
+ * --manifest: private corpus-input@1 {manifest: protocol manifest@1, labels,
+ * declaredSessionCount, oracleReferences:[{recordId,referenceId}]}. Each label has
+ * recordId, language (zh|unknown), reliable, nonempty owner provenance, uncertain
+ * intervals and scenes:[{kind: silence|environment|P0..P4|return, range:[a,b]}].
+ * Ranges are seconds relative to the protocol record. Scene/identity assertions
+ * require authorized human/source provenance; this metadata tool cannot hear or
+ * authenticate them. Coarse placement labels must remain unreliable.
+ * Plain protocol manifests become drafts with explicitly unknown labels.
+ * --private-out: NEW directory outside the repository, mode 0700; no media copied.
+ * --policy/--trust: existing contract and independently provisioned trust registry.
+ * --out: closed public aggregate only. Exit 1 includes drafts: NOT completion.
+ * The stable digest binds manifest, labels, oracle declarations and policy content;
+ * timestamps and output directories never enter it. Approval is always rechecked.
+ */
 export async function buildCorpus({ manifestPath, policyPath, trustPath, privateOut, out }) {
   const input = await readJson(manifestPath);
   await protectOutputs({ privateOut, out, inputs: await inputPaths(manifestPath, input, policyPath, trustPath) });
