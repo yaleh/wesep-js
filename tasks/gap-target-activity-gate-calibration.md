@@ -1,7 +1,7 @@
 ---
 id: gap-target-activity-gate-calibration
 title: 中文目标活动门的离线校准与误收召回验证
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -32,12 +32,12 @@ depends_on:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/target-activity-gates.test.ts` 退出 0；记录专用测试实现前具名断言红和实现后绿，覆盖窗口/迟滞/hangover/多参考/有限缓存、unknown、中文适配以及独立标签，不只复用既有全套。
+- [x] `node --import tsx --test test/target-activity-gates.test.ts` 退出 0；记录专用测试实现前具名断言红和实现后绿，覆盖窗口/迟滞/hangover/多参考/有限缓存、unknown、中文适配以及独立标签，不只复用既有全套。
 - [ ] `node --import tsx --test --test-name-pattern='admission-negative-controls' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行；实际 runner 的 pilot 正控接受有效固定批准与 frozen-pilot/assumptionBased 标签，不因旧 pending_review、粗标签、小样本或缺自然 overlap/environment 拒绝全部运行；错 approval/contract/selection/策略/模型 SHA、任意自签 registry/假 human 签名、真实缺身份、已知 ancestor/hash 跨 split、缺任一必需模型/许可、伪造 production 充分性在评分前非零并输出稳定 CAUSE。legacy strict 未批准/不足仍拒绝且 signed legacy 正负控不回归，不能用 env 绕过。
 - [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json` 退出 0；对上游实际 frozen-pilot 输入与本地 VAD/SV/diarization 三臂完整执行，不静默跳过，以新版 pilot-metrics 输出批准预算逐项点估计/判定、场景/最差组、实际支持量、适用 CI/局限及 severe wrong-person 个案。experimentStatus=complete 仅表示实际运行/报告完备，pilotDecision 可 no_go；不要求 production go/统计总体充分性。仅 fixture、缺臂、整体未执行或报告缺失不满足本项。
 - [ ] `node --import tsx --test --test-name-pattern='calibration-test-isolation|pilot-p95-and-budget' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行，核对上述真实收据：只在 calibration 调参，event/label/metric 约定及策略冻结早于 heldout，一次最终 heldout 评估绑定同一锁；source3 primary/source4 预指定 sensitivity、source1 calibration、source2 与 B/C5/6 整组 heldout。看 heldout 调参/选 reference、同一 SV 冒充唯一身份真值、未锁访问和 p95 冒充 legacy 累计/均值均被非零拒绝；不引入额外 unknown 或 SI-SDRi hard gate。
 - [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json --rebuild` 退出 0；从上述真实私有分数/冻结收据重建相同稳定指标/结论摘要，无新推理、无第二次 heldout 评分；缺失/篡改分数、scope/selection/锁身份漂移非零拒绝，不能只比含时间戳报告或 fixture。
-- [ ] `node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；对实际新增/变更内容审计及泄露注入负控均通过，仓内仅脱敏聚合，无逐帧分数/音频/embedding/逐字转录，无网络调用或生产 gate/src/npm 接口变更。
+- [x] `node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；对实际新增/变更内容审计及泄露注入负控均通过，仓内仅脱敏聚合，无逐帧分数/音频/embedding/逐字转录，无网络调用或生产 gate/src/npm 接口变更。
 
 ## DoD
 
@@ -100,3 +100,51 @@ AC5 原文：`node tools/experiments/continuous/run-activity-gates.mjs --manifes
 3. 优先消费冻结 material inventory 及其可复现派生规则，复用已验证来源、分组与身份依据，不重新要求人提供已经存在的已授权数据。补齐元数据或复杂场景构造时保留上游 lineage，不另造无关 inventory。本地必需模型/权重/版本/许可缺资产与数据、标签、身份或覆盖缺口分别描述，不把缺模型笼统写成缺素材；可选 target-VAD 不可用仍按原契约单列，不据合成改变中文适配结论。
 4. 默认不新采集、不联网取得更多媒体、不上传、不付费，不自动批准预算，不提前评分；原预算批准锁、模型身份/许可、可靠独立真值、充分性、祖先隔离与冻结 split 门不放宽。只在 calibration 调参与冻结策略、一次最终 test 及 --rebuild 边界均保持原文语义。媒体、私有 manifest、标签及其他既有私有数据仍留仓外，仓内只存允许的脱敏审计。
 5. 仍有不可推导事实或不可满足覆盖时，逐项提交机器可复核缺口：已搜索会话/路径清单、现有 source 数量及 SHA、已尝试的转换/构造与规则、为何不成立及具体差多少；区分缺事实、缺资产、覆盖不足和审批未完成。不接受笼统“素材不足”，不允许伪造或降低原验收；任一原 required AC 未满足仍保持未完成。
+
+## Evidence — 2026-12-31 partial implementation and refusal
+
+本节记录本轮执行者及独立审计提供的已完成证据；此次 Provider ABI 操作只同步任务正文、勾选有证据的 AC1/AC6 并停泊 needs-human，不重新运行测试、推理、评分或 gates。以上活动及 superseded 契约全文、Touches、依赖与范围保持原样；活动六条 AC 的定义不改，仅 AC1 和 AC6 勾选，AC2/AC3/AC4/AC5 保持未勾。历史段落中“本次仅改正文/六条未勾”等是对应先前编辑动作的原文记录，本节记载本次独立更新，不据此改写合同或历史。
+
+### Implementation boundary and dedicated red/green
+
+- 隔离分支 `task/gap-target-activity-gate-calibration`；部分实现提交 `b769535`、`c92964e`。新增 `tools/experiments/continuous/activity-policy.mjs` 只实现纯单元策略机制；`tools/experiments/continuous/run-activity-gates.mjs` 只接入上游 corpus admission 和 fail-closed model admission。真实 inference adapters、calibration、heldout aggregation、rebuild 尚未实现或完成，不是只待打开一个开关。
+- AC1 红先行：模块存在前，具名测试 `window-hysteresis-hangover-multireference-cache: activity policy exists` exit 1，断言 `short-window gate must implement hysteresis and hangover`。实现后用实际环境运行 `node --import tsx --test test/target-activity-gates.test.ts` exit 0，21 pass / 0 fail / 0 skip。覆盖窗口、hysteresis、hangover、多 reference、bounded cache、unknown、中文模型语言拒绝以及独立 ownership labels。
+- 独立审计复跑专用测试 21/21，通过后仍发现 hangover overrun。主执行者复现新的具名 coarse-window 断言红：actual `[0,1]`，expected `[0,0.7]`；修复 clipping 后再跑 21/21 green。随后 reviewer 对 `c92964e` 直接检查 `tools/experiments/continuous/activity-policy.mjs:67` 及 `test/target-activity-gates.test.ts:27–28`，独立复跑 window-hysteresis filter，exit 0，1 pass / 0 fail，并共同确认 hangover 修复。该审计没有认证完整推理或实验完成，不主张任何实际模型质量。
+- 精确 filter 命令 `node --import tsx --test --test-name-pattern='admission-negative-controls' test/target-activity-gates.test.ts` exit 0，16 pass / 0 skip；`node --import tsx --test --test-name-pattern='calibration-test-isolation|pilot-p95-and-budget' test/target-activity-gates.test.ts` exit 0，3 pass / 0 skip；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` exit 0，1 pass。前两组绿色只证明单元机制/拒绝，不是所需的成功评分或真实评估收据；AC2 与 AC4 仍未满足，不能因 filter exit 0 勾选。
+- AC6：实际四文件 committed delta 经审计，且 leak-injection negatives 通过；生产 src/npm 接口未改、无网络调用，公开报告不含 raw media、逐帧分数、embeddings、transcripts 或私有 paths。独立审计确认隐私/范围，不将隐私通过当成模型质量通过。
+
+### Literal runner outcomes and actual environment
+
+本轮实际环境绑定如下；models manifest 和 private-out 是准入输入/未来私有输出位置，不是已完成结果。
+
+- `WESEP_APPROVED_PILOT_SPEC=/home/yale/.local/share/wesep-continuous-private/source-policy-review-a6auxzbt/approved-pilot-spec.json`，沿用以上现行批准契约路径与摘要。
+- `WESEP_CONTINUOUS_MANIFEST=/home/yale/.local/share/wesep-continuous-private/exploratory-pilot-final-20261231-cc4901/manifest.json`，为实际上游 frozen-pilot manifest。
+- `WESEP_CONTINUOUS_MODELS=/home/yale/.local/share/wesep-continuous-private/activity-gate-calibration-20261231/models.json`。
+- `WESEP_PRIVATE_RESULTS=/home/yale/.local/share/wesep-continuous-private/activity-gate-calibration-20261231`。
+
+AC3 的原文 pilot runner 命令 `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json` 实际 exit 1，`CAUSE=activity-model-license-missing`。收据为 `corpusAdmitted=true`、`admitted=false`、`scoringStarted=false`、`finalHeldoutEvaluations=0`、`executedArms=[]`、`experimentStatus=not_evaluable`、`pilotDecision=not_evaluated`、`deploymentGo=false`。`evidence/continuous/activity-gate-evaluation.json` 仅为 refusal receipt，不是实验完成证据，也不是质量 no_go。
+
+AC5 原文同命令加 `--rebuild` 实际 exit 1，`CAUSE=activity-rebuild-missing`；无 scoring fallback，没有真实 scores 或 policy lock 产出。随后重跑原始不带 `--rebuild` 的命令，将 canonical public report 恢复为缺模型权重许可的拒绝收据。AC3/AC5 均不满足；没有真实三臂评分、校准/冻结锁、一次最终 heldout 或可重建的评分结果。
+
+### Byte-pinned local candidates and license provenance blocker
+
+- VAD candidate `/data/home/yale/work/voice-vad-engines/silero/silero_vad.onnx`，整文件 SHA-256 `1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3`，size `2327524` bytes。
+- SV/diarization candidate `/data/home/yale/work/personal-vad-validation/models/speaker-campplus/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx`，整文件 SHA-256 `53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b`，size `28281165` bytes。嵌入 metadata 为 Chinese-English、16kHz、192-D、3d-speaker、`iic/speech_campplus_sv_zh_en_16k-common_advanced`；本地模型名/hash 还见 `/data/home/yale/work/personal-vad-validation/scripts/finalize.py` 与 `/data/home/yale/work/personal-vad-validation/results/pvad-20261224-104717/manifest.json`。
+- 已建立 byte-pinned local versions；immutable upstream/conversion revision 未记录。两个权重均未发现将授权与这些精确字节关联的 authoritative local model-weight license/model card。
+- `/data/home/yale/work/voice-vad-engines/venv/lib/python3.12/site-packages/sherpa_onnx-1.13.8.dist-info/licenses/LICENSE` 为 runtime Apache-2.0，整文件 SHA-256 `cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30`；这是 runtime license，不是任何模型权重的授权证明。
+- 只读资产调查覆盖定点 `voice-vad-engines`、`personal-vad-validation` 模型/adapter/results manifests、相关 `~/.local/share/wesep-*` provenance，以及对应 ModelScope/HF cache 名称；ModelScope 目录不存在，未找到相关 HF model cache。未下载、上传、新采集、付费或执行推理；未用 Personal VAD 替代中文不匹配问题。硬阻碍明确为模型权重 license provenance 缺失，不是泛泛样本不足，也不重复索要六项身份确认。
+
+### Verification and integration limits
+
+- 已报告的 `verify-run` exit 0 但 classification=`not-evaluated`、reason=`no-scoped-command-declared`，没有实际 verifier test；`verify-rerun` exit 0 但 state=`not-evaluated`、reason=`verify-state-missing`。没有运行 full suite，不能把这两次 exit 0 当完整验证通过。
+- 当时 merge develop 已 up to date，检查时 `HEAD..develop=0`；这是当时读数，不是本次 ABI 写入后的祖先/同步保证。
+- `registry --check` exit 1：known-sample `supervisor-bus-identity.sh` missing；pristine store 同样基线，非 quay-shaped root 没有 plugin/scripts universe。`--scan` 为 0 refs / 26 carriers / universe 0；`--check-delta` exit 3、not-evaluated，不是 pass。
+- anti-drift 对已提交四个实际文件检查，均在五条 declared Touches 内，exit 0；主执行者将于本次任务同步后另行重跑。此次 ABI 操作不声称已执行该后续复验。
+
+## Dark-axis
+
+该轴仍暗,理由:本轮只验证离线策略单元与准入拒绝，未运行架构测量；模型权重许可缺失使三臂评分与真实 heldout 尚未执行。
+
+## Needs-Human
+
+- 阻碍原因：Selected local Silero and CAM++ weight-specific license provenance is absent; provide authoritative local license/model-card evidence associating a grant with the exact byte identities (and upstream/conversion revision if available), or authorize a separately scoped acquisition. Current no-network/no-download boundary is unchanged. No approval or identity re-confirmation is requested. After evidence is supplied, executor must implement and verify actual inference/calibration/once-only-heldout/rebuild pipeline; do not simply reset ready and tick boxes. Do not claim quality no_go or complete for this refusal. Required AC2–AC5 remain unmet.
