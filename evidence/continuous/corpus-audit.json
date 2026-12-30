@@ -1,0 +1,109 @@
+{
+  "schema": "wesep-continuous/pilot-audit@1",
+  "version": "continuous-exploratory-pilot-v1",
+  "profile": "exploratory-pilot",
+  "status": "frozen-pilot",
+  "pilotReady": true,
+  "productionReady": false,
+  "labelsReliable": false,
+  "corpusSufficient": false,
+  "scoringStarted": false,
+  "candidateScoringStarted": false,
+  "sourceBoundary": "stored-event",
+  "sourceProcessing": "unverified",
+  "labelPrecisionSeconds": 0.02,
+  "contentSha256": "742fd4c6c2f6e123cb9774b2ea8faee42a9276a42b248d34b1a6e95026c3e29f",
+  "bindings": {
+    "content": "742fd4c6c2f6e123cb9774b2ea8faee42a9276a42b248d34b1a6e95026c3e29f",
+    "manifest": "fe8de7c18db259f939d9b48d343e2ffda1ffd0d7693dcc44252db5a4c7d5484d",
+    "labels": "792c82883ccbc9fb03908165281dce3693c36e39534c6b42ff82c3cbd35cd4a8",
+    "recipe": "0f3ec2648c8f5259034840773e5d85dd68387c272da0af8ba3f7c6d7eb365b03",
+    "selection": "dfb9038742673d5f043d558f0aa175d241f05752b3c8c528107f9d81f0166b8f",
+    "sourceGroup": "2e5739646f2f238014413a474baa97ee0c4daf90e45f3c77687e3bca142fc4f4",
+    "approval": "41e0aa1dbc3300b0d3ef0a32899969b6ea645a8ca5bb47a7fd5367db1fdb9be0",
+    "contract": "afb48e189155034cb525555446d0c621d89c7c90f1e283f31d1a6d9aada6d9d4"
+  },
+  "support": {
+    "sourceCount": 7,
+    "knownSourceComponents": 6,
+    "sourceSeconds": 70.8,
+    "playbackSeconds": 254.66000000000003,
+    "splitCounts": {
+      "enrollment": 2,
+      "calibration": 3,
+      "heldout": 13
+    },
+    "sceneCounts": {
+      "silence": {
+        "natural": 0,
+        "synthetic": 2
+      },
+      "environment": {
+        "natural": 0,
+        "synthetic": 0
+      },
+      "P0": {
+        "natural": 5,
+        "synthetic": 0
+      },
+      "P1": {
+        "natural": 2,
+        "synthetic": 0
+      },
+      "P2": {
+        "natural": 1,
+        "synthetic": 1
+      },
+      "P3": {
+        "natural": 0,
+        "synthetic": 4
+      },
+      "P4": {
+        "natural": 0,
+        "synthetic": 1
+      },
+      "return": {
+        "natural": 0,
+        "synthetic": 2
+      }
+    },
+    "bySplit": {
+      "enrollment": {
+        "sourceSeconds": 16.12,
+        "naturalPlaybackSeconds": 16.12,
+        "syntheticPlaybackSeconds": 0,
+        "targetToolActivePlaybackSeconds": 10.040000000000001,
+        "nonTargetToolActivePlaybackSeconds": 0,
+        "unknownPlaybackSeconds": 0
+      },
+      "calibration": {
+        "sourceSeconds": 30.78,
+        "naturalPlaybackSeconds": 30.78,
+        "syntheticPlaybackSeconds": 86.56,
+        "targetToolActivePlaybackSeconds": 10.61999999999998,
+        "nonTargetToolActivePlaybackSeconds": 0,
+        "unknownPlaybackSeconds": 0
+      },
+      "heldout": {
+        "sourceSeconds": 23.9,
+        "naturalPlaybackSeconds": 36.4,
+        "syntheticPlaybackSeconds": 84.8,
+        "targetToolActivePlaybackSeconds": 36.74000000000001,
+        "nonTargetToolActivePlaybackSeconds": 20.060000000000002,
+        "unknownPlaybackSeconds": 1.5
+      }
+    },
+    "fixedHeldout": true,
+    "untouchedBlindtest": false
+  },
+  "limitations": [
+    "natural-environment-unverified",
+    "natural-overlap-unverified",
+    "coarse-tool-assisted-activity-not-frame-truth",
+    "small-source-support-no-population-inference",
+    "no-calibration-interferer-or-overlap-support",
+    "auxiliary-dataset-identity-distinctness-is-explicit-assumption",
+    "prior-source-processing-unverified"
+  ],
+  "exitCode": 0
+}
