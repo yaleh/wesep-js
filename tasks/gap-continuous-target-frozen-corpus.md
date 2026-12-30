@@ -30,9 +30,9 @@ depends_on:
 
 - [x] `node --import tsx --test test/continuous-corpus.test.ts` 退出 0；记录同一专用测试实现前的命名断言失败及实现后通过，覆盖原会话划分、场景矩阵、可靠/不确定标签与确定性冻结，而非仅既有套件绿。
 - [x] `node --import tsx --test --test-name-pattern='corpus-negative-controls' test/continuous-corpus.test.ts` 退出 0 且命名子测实际执行；错误 SHA、test 同会话参考、跨 split 共享祖先、合成窗口虚增会话、oracle 参考混入实际注册成绩、无身份确认或可靠标签均被实际 CLI 非零拒绝并有稳定 CAUSE，正控通过。
-- [ ] `node tools/experiments/continuous/prepare-pilot.mjs --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --private-out "$WESEP_PRIVATE_CORPUS"` 及 `node tools/experiments/continuous/build-corpus.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --private-out "$WESEP_PRIVATE_CORPUS" --out evidence/continuous/corpus-audit.json` 均在实际本地输入上退出 0；生成仓外 frozen-pilot manifest/labels/recipe/digest 与仓内脱敏审计，selection、split、source/label provenance 和批准契约一致，pilotReady=true，非 production 充分性。`node --import tsx --test test/continuous-corpus.test.ts test/continuous-pilot.test.ts` 退出 0；原 AC1/2/6 回归及新 profile 的具名红→绿有独立收据，新项不得沿用旧勾选证据或以 fixture/draft 代替实际冻结。
-- [ ] `node tools/experiments/continuous/audit-corpus.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_PRIVATE_CORPUS/manifest.json" --out evidence/continuous/corpus-audit.json` 退出 0，重算实际字节、approval/contract/selection/labels/source-group/recipe 绑定及跨 split 闭包，覆盖批准的可构造 pilot 场景并单列自然缺项；`node --import tsx --test --test-name-pattern='pilot-approval-and-scope|signed-legacy-controls|pilot-metric-controls' test/continuous-pilot.test.ts` 退出 0 且各具名子测实际执行，无相关 skip。有效固定批准正控通过；错 digest、任意 caller 自签 registry、伪造 human 签名/production claim、缺身份事实、错误来源、label scope 失实、已知 ancestor/hash 泄漏在实际 CLI 评分前非零拒绝且有稳定 CAUSE；signed legacy 正负控不回归，p95 不冒充旧累计/均值。
-- [ ] `node --import tsx --test --test-name-pattern='two-freezes-same-digest' test/continuous-pilot.test.ts` 退出 0 且真实输入子测实际执行、无 skip；用上述实际批准 selection、标签/recipe 和 source-group 到两个不同仓外目录各执行一次 approved-profile build/audit，四次均 exit 0 且均 frozen-pilot、pilotReady=true，独立重算 manifest/labels/recipe/approval/contract/source-group 的稳定内容身份一致。时间/路径/资源读数不参与稳定 digest；命令、退出码及摘要入收据。相同 draft hash、预置 fixture 或两次失败不满足本项。
+- [x] `node tools/experiments/continuous/prepare-pilot.mjs --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --private-out "$WESEP_PRIVATE_CORPUS"` 及 `node tools/experiments/continuous/build-corpus.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --private-out "$WESEP_PRIVATE_CORPUS" --out evidence/continuous/corpus-audit.json` 均在实际本地输入上退出 0；生成仓外 frozen-pilot manifest/labels/recipe/digest 与仓内脱敏审计，selection、split、source/label provenance 和批准契约一致，pilotReady=true，非 production 充分性。`node --import tsx --test test/continuous-corpus.test.ts test/continuous-pilot.test.ts` 退出 0；原 AC1/2/6 回归及新 profile 的具名红→绿有独立收据，新项不得沿用旧勾选证据或以 fixture/draft 代替实际冻结。
+- [x] `node tools/experiments/continuous/audit-corpus.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_PRIVATE_CORPUS/manifest.json" --out evidence/continuous/corpus-audit.json` 退出 0，重算实际字节、approval/contract/selection/labels/source-group/recipe 绑定及跨 split 闭包，覆盖批准的可构造 pilot 场景并单列自然缺项；`node --import tsx --test --test-name-pattern='pilot-approval-and-scope|signed-legacy-controls|pilot-metric-controls' test/continuous-pilot.test.ts` 退出 0 且各具名子测实际执行，无相关 skip。有效固定批准正控通过；错 digest、任意 caller 自签 registry、伪造 human 签名/production claim、缺身份事实、错误来源、label scope 失实、已知 ancestor/hash 泄漏在实际 CLI 评分前非零拒绝且有稳定 CAUSE；signed legacy 正负控不回归，p95 不冒充旧累计/均值。
+- [x] `node --import tsx --test --test-name-pattern='two-freezes-same-digest' test/continuous-pilot.test.ts` 退出 0 且真实输入子测实际执行、无 skip；用上述实际批准 selection、标签/recipe 和 source-group 到两个不同仓外目录各执行一次 approved-profile build/audit，四次均 exit 0 且均 frozen-pilot、pilotReady=true，独立重算 manifest/labels/recipe/approval/contract/source-group 的稳定内容身份一致。时间/路径/资源读数不参与稳定 digest；命令、退出码及摘要入收据。相同 draft hash、预置 fixture 或两次失败不满足本项。
 - [x] `node --import tsx --test --test-name-pattern='policy-and-privacy' test/continuous-corpus.test.ts` 退出 0；未批准 policy 不得放行评分/充分性声明，数据整理可继续；对真实新增/变更内容的泄露检查与注入负控通过，无音频、embedding、逐字转录或私有 manifest/标签入库，生产/src/npm 接口保持不变。
 
 ## DoD
@@ -192,3 +192,44 @@ fresh-context 独立审查发现并复验已修复的五项具体问题：`..pri
 - 未落地原因：AC 未全勾（checked 3/6，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：f04aca2a-151b-4119-b73e-a570dce61a8a
+
+## Pilot Execution Evidence — 2026-12-31
+
+本节记录 coordinator 转交的 implementation worker 与 fresh-context independent reviewer 实际执行报告；本 ABI 写入者未自行运行测试、prepare/build/audit、git 工程门或 SHA 重算。基于这些新 pilot 执行报告，仅将当前活动 AC3、AC4、AC5 从未勾改为已勾；原 AC1/2/6 勾选不变，六项 AC 原文、Proposal、Plan、DoD、Touches、依赖及全部历史段落保留。历史 strict draft/拒绝/needs-human 文字仍是当时审计，不改写成成功；本次 status 保持 ready，不执行 done、lifecycle 或 goal 操作，不声称 full suite、fan-in、落地或部署。
+
+### Implementation, authority and red-first receipts
+
+- coordinator 报告实现已提交 955a7d6，前置 red-first commit ce792ac，仅涉及声明的 9 个实现/测试/文档/证据路径。复用工作树 /data/home/yale/work/wesep-js-worktrees/gap-continuous-target-frozen-corpus。
+- ce792ac 实现前具名断言 `fixed exact approved pilot authority must exist` 实际 exit 1，0 pass / 1 fail / 0 skip；私有 red log SHA-256=7fda7fac22ce9dc0a210de58dc18f7127a23b6337fe5abf7e752323e053dca2f。这是新增 profile 的独立红先行收据，不沿用旧 AC 勾选。
+- coordinator 报告固定批准文件完整 SHA-256=41e0aa1dbc3300b0d3ef0a32899969b6ea645a8ca5bb47a7fd5367db1fdb9be0 与 Python canonical contract SHA-256=afb48e189155034cb525555446d0c621d89c7c90f1e283f31d1a6d9aada6d9d4 均已实际核验。批准输入仍是上述 fixed approval，不接受 caller registry 或伪 human signature，不改变 legacy canonical policy、metrics 或 API。
+- docs/experiments/continuous-pilot.md 保存脱敏 contract/API/run record，不复制私有 manifest、labels 或媒体。
+
+### Actual approved prepare, build, audit and independent freezes
+
+- coordinator 报告最终真实 `prepare-pilot.mjs`、带 `--profile exploratory-pilot` 及 `--out evidence/continuous/corpus-audit.json` 的 approved build、带同一 canonical `--out` 的 approved audit 均实际 exit 0。不是 fixture、draft 或仅比较失败产物。
+- 最终仓外私有根 /home/yale/.local/share/wesep-continuous-private/exploratory-pilot-final-20261231-cc4901；input.json、manifest.json、labels.json、recipe.json、selection.json、source-group.json、approval.json、contract.json、digest.sha256 及 audio 均保留该根。该根 receipts/execution.json 的报告整文件 SHA-256=84a4f80ecb368eda11b0137f1adf0d580789fd17c27801d60df2e78603debeb0。
+- 双次独立冻结收据以 coordinator 报告的 `pilot-two-freezes-ISmcGm/receipt.json` 标识保留；该标识未在本次消息中给出绝对父目录，本 ABI 写入者不推断其路径。收据保存两个不同仓外目录的独立 prepare/build/audit sequences，全部六次 exit 0；两次 content identity 与 detached component-file hashes 一致，覆盖 manifest/labels/recipe/approval/contract/source-group 绑定。时间、路径及资源读数不参与 stable identity。
+- 报告稳定 content identity=742fd4c6c2f6e123cb9774b2ea8faee42a9276a42b248d34b1a6e95026c3e29f；仓内 evidence/continuous/corpus-audit.json 整文件 SHA-256=222056f35810023f40714e301ff4262f7cf1f8f5b8eddc0e9d1bdc7eccd790a9。
+- 最终结果 status=frozen-pilot、pilotReady=true、labelsReliable=false、corpusSufficient=false、productionReady=false、scoringStarted=false。pilot 输入冻结不等于 production 充分性、模型质量通过或 untouched blindtest；未通过置 production true 迁就旧门。
+
+### Final exact-command regression and profile controls
+
+- 当前 AC3 的 combined actual-env 命令 `node --import tsx --test test/continuous-corpus.test.ts test/continuous-pilot.test.ts`：exit 0，49 pass / 0 fail / 1 skip。唯一 skip 是旧 legacy strict real-input 子测，不是新 pilot，也不用于 AC5。
+- 原 AC1 exact command：exit 0，29 pass / 0 fail / 1 skip；原 AC2 exact command：exit 0，21 pass / 0 skip；原 AC6 exact command：exit 0，6 pass / 0 skip。以上为新实现后的实际 rerun，不是旧历史读数沿用。
+- 当前 AC4 exact pattern `pilot-approval-and-scope|signed-legacy-controls|pilot-metric-controls`：exit 0，19 pass / 0 skip；具名批准/scope、signed legacy 正负控及版本化 pilot metric 控制均实际执行。
+- 当前 AC5 exact pattern `two-freezes-same-digest`：exit 0，1 pass / 0 skip；真实 prepare/build/audit 两遍全部 exit 0，独立内容身份一致。
+- fresh-context independent reviewer 报告最终完整 pilot test file：20 pass / 0 fail / 0 skip。实际 exercised rendered-byte tamper、source/identity/split/label/production claim、forged approval/caller registry、output symlink/hardlink/parent-link 拒绝且 victim bytes 不变、prepare schema refusal 及有效正控。reviewer 发现的 legacy synthetic lineage 与 mixture dependency overcount 已在允许的 audit 文件修复并补测试；legacy canonical policy/metrics/API 未改。
+
+### Support, assumptions and limitations
+
+- 7 selected source regions / 6 known components / 70.8 source seconds / 254.66 playback seconds / 18 records；known components 不是 independent sessions，重复构造不增加独立支持量。split/family/tool-active/unknown support 分开记录。
+- calibration 没有 interferer/overlap；environment 与 natural-overlap 仍 unverified。标签为明确披露的 coarse energy+ownership 方法，辅助 dataset 的 distinct identity assumptions 单列，不冒充新人工逐帧真值。
+- 使用本轮 fixed heldout，不称 production 或 untouched blindtest；上述覆盖缺项与小样本局限保留，不冒充自然支持或生产统计充分性。
+
+### Engineering checks and non-claims
+
+- coordinator 报告 typecheck exit 0、diff --check clean；此前工作树 clean、merge develop at 4dcbd95 无冲突、setup passed。此前 anti-drift OK 为 4 actual files / 10 globs 的当时读数；实现提交及本次 ABI 后仍须由 worker 复跑，不能当最终 post-ABI anti-drift。
+- dark-axis check exit 0，DISCLAIMed，报告 line 163；既有 ADR 暗轴免责声明仍有效，不宣称完成架构测量。
+- `--verify-run` exit 0 但 classification=not-evaluated、reason=no-scoped-command-declared；`--verify-rerun` not-evaluated、reason=verify-state-missing。不是 scoped pass，不写或宣称 green cache。
+- registry `--check` exit 1，known-sample missing；同 baseline snapshot 亦 exit 1。`--scan` 为 0 references / 25 carriers / universe 0，按非适用 canary 披露，不声称 registry --check pass，不修补插件以造绿。
+- 本节不声称完整 suite、fan-in、done、部署或任何候选/heldout 评分完成。状态保留 ready，供后续正常工程流程处理。
