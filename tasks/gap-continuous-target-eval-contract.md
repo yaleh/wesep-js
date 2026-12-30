@@ -35,7 +35,7 @@ depends_on: []
 - [x] `node --import tsx --test --test-name-pattern='manifest-negative-controls' test/continuous-eval-contract.test.ts` 退出 0，且命名子测实际执行；错误 role、错误 SHA、enrollment/calibration/test 共享祖先录音均令被测校验器非零退出并返回稳定 CAUSE，合法 fixture 正控通过。
 - [x] `node --import tsx --test --test-name-pattern='metrics-contract' test/continuous-eval-contract.test.ts` 退出 0；确定性断言覆盖两种错放率的分母、事件合并、召回、开尾切断、延迟、unknown/拒绝率、独立源指标，无目标 SI-SDRi 严格为 null，noOp 不被当通用拒绝。
 - [x] `node --import tsx --test --test-name-pattern='policy-positive-negative' test/continuous-eval-contract.test.ts` 退出 0；隔离 fixture 的合法锁正控通过，未批准锁、伪造审批、阈值漂移、锁版本不符及 test 调参均被实际 CLI 以非零码和稳定 CAUSE 拒绝，未进入评分或读取测试音频。
-- [ ] `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_CONTINUOUS_MANIFEST" --out evidence/continuous/protocol-audit.json` 在现有已授权本地真实元数据上实际调用；结构/身份有效时退出 0，审计明确区分 metadataValid 与 corpusSufficient，记录支持量/场景缺口且不要求本任务语料已经充分。没有可用真实元数据或校验失败时保留该项未勾并 park，不拿 fixture 冒充真实调用。
+- [x] `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_CONTINUOUS_MANIFEST" --out evidence/continuous/protocol-audit.json` 在现有已授权本地真实元数据上实际调用；结构/身份有效时退出 0，审计明确区分 metadataValid 与 corpusSufficient，记录支持量/场景缺口且不要求本任务语料已经充分。没有可用真实元数据或校验失败时保留该项未勾并 park，不拿 fixture 冒充真实调用。
 - [x] `node tools/experiments/continuous/check-policy-lock.mjs --policy "$WESEP_CONTINUOUS_POLICY"` 对实际 pending_review 提案非零退出并输出 `CAUSE=policy-not-locked`；专用 policy-positive-negative 测试证明只在真实审批绑定完整时才准入。文档与 protocol-audit 明示 pending_review、尚未评分，拒绝不被写成预算已批准。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/continuous-eval-contract.test.ts` 退出 0，检查实际新增/变更内容不触及生产应用/src/npm 接口，不将音频、embedding、逐字转录或私有 manifest 写入仓库，包含泄露注入负控。
 
@@ -110,3 +110,25 @@ driver --verify-run / --verify-rerun 实际进程均退出 0，但分别为 not-
 另已构造 9 个 synthetic draft 场景、共 820s：目标/非目标带长静音、B→C 切换/返回、SNR -5/0/5/10 overlap、300s 长缺席后目标返回、双 source 非目标 overlap 草稿。parent ranges、gains 与文件 SHA 均在私有 derived-scenes.json，SHA-256 为 a89c8751371ffd0192671c7c49b9ee25493a41d46a257bd99cefce6e4c472ee7；全部 scoringEligible=false，不因重复扩展增加独立会话，不能自动证明自然 overlap 或精确活动标签，也不是冻结达标证据。
 
 主会话报告专项测试 45/45、无 skip，npm run typecheck exit 0；实际 policy-not-locked 仍 exit 1，为正确拒绝。文档 docs/experiments/continuous-target-filtering.md 与 evidence/continuous/protocol-audit.json 已提交本任务分支 faf6a65，仅这两文件发生变更，anti-drift OK；尚未落 develop，不声称已合并。未进行模型推理、候选/测试评分、上传、付费或新采集。
+
+## Worker and independent AC5 verification — 2026-12-31
+
+本节记录协调者提供的主 worker 实际执行读数及新 general-purpose agent 的独立 AC5 复核结果；本 ABI 记录者未重新运行这些命令、重算 SHA 或独立检查 git tree。本次只将原 AC5 的 checkbox 从未勾改为已勾并追加本节，保留全部既有正文、历史 Needs-Human/Blocker、原 AC/DoD 措辞、Touches、依赖及 ready 状态，不执行 done 或任何生命周期转换，不改其他任务。
+
+执行与版本来源：owner worktree 为 /data/home/yale/work/wesep-js-worktrees/gap-continuous-target-eval-contract。主 worker 在 clean code HEAD 57e59a8d1bff4dc926e4c5678e91236ac703f695 实际执行下列七项标准。其后仅为 merge commit 补充 Co-Authored-By attribution 而 amend，当前 HEAD 为 bcb127356978e57f6a15375534abbad2741ece0b；协调者通过 git rev-parse 核对两者 tree 均为 927fe93cc9906836398f83bea9bd3b983fadb8ee，无内容变化、未重做实现。测试归属于前者及相同 tree，不宣称直接在 amended commit 重跑。
+
+1. AC1 原专用命令 `node --import tsx --test test/continuous-eval-contract.test.ts`：exit 0，45/45，无 skip；红先行沿用上文 4ff79f4 的真实命名断言失败证据，不以本轮全绿替代。
+2. AC2 原 manifest-negative-controls 命令：exit 0，18/18，命名子测实际执行，无 skip，含合法 fixture 正控与 role/SHA/祖先隔离拒绝负控。
+3. AC3 原 metrics-contract 命令：exit 0，5/5，无 skip，原指标及无目标/noOp 契约不变。
+4. AC4 原 policy-positive-negative 命令：exit 0，16/16，无 skip，隔离 fixture 正控和原 policy/approval/drift/test 调参拒绝负控通过，不据 fixture 声称实际审批。
+5. AC5 原验收命令原文不变：`node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_CONTINUOUS_MANIFEST" --out evidence/continuous/protocol-audit.json`。主 worker 实际以现有私有 recovery manifest 为输入执行，--out 使用同一 owner worktree 下 evidence/continuous/protocol-audit.json 的绝对路径 /data/home/yale/work/wesep-js-worktrees/gap-continuous-target-eval-contract/evidence/continuous/protocol-audit.json，exit 0。输入为 /home/yale/.local/share/wesep-continuous-private/ac5-reuse-20261231-s8n_k77e/continuous-ac5-manifest.json，整文件 SHA-256 a0a3fbbe98fc94c310804dc159731978d04b8c8a16cd1c9d7676b4affa54ba9a；审计 SHA-256 3f030018802d235408f0fae3267b21f559271bad899cbf22c254c5f7c591d768，与此前两次成功调用一致。实际 metadataValid=true、assetBytesHashed=true、corpusSufficient=false、policyStatus=pending_review、scoringStarted=false、testAudioRead=false；支持量为 1 enrollment / 3s / 1 source-event group，0 calibration / 0 test，明确保留语料及场景支持缺口，不把元数据有效性写成语料充分。
+6. AC6 原实际 pending_review proposal 的 check-policy-lock CLI：exit 1，`CAUSE=policy-not-locked`，为原 AC 要求的真实拒绝；AC4 专用测试读数见上，不是预算批准。文档及审计继续明示未评分。
+7. AC7 `npm run typecheck`：exit 0；原 scope-and-privacy 命令 exit 0，5/5，无 skip，owner scope paths=9，原范围/隐私及泄露注入负控不变。
+
+独立 AC5 复核：协调者报告新 general-purpose agent 在同一 owner worktree 独立运行 validator，以同一私有 manifest 为输入且不传 --out，exit 0、stderr 为空；stdout 为 844 bytes，与工作树及已提交公开审计逐字节相同，SHA-256 同为 3f030018802d235408f0fae3267b21f559271bad899cbf22c254c5f7c591d768。该独立运行不冒充主 worker 带 --out 的原 AC5 调用；原调用的写出证据由主 worker 单独实际执行并取得相同 SHA 支撑。
+
+独立 agent 重新哈希私有 manifest，得到 a0a3fbbe98fc94c310804dc159731978d04b8c8a16cd1c9d7676b4affa54ba9a；源 WAV 整文件 SHA-256 为 f5deaad910f24be8caefd74578c99fab2f6044a766757b82d90a11cc37e202f5，WAV header 为 16kHz、mono、PCM16、252800 frames，使用范围 [192000,240000) 为 3s。独立 agent 直接核对已 pin 的历史用户附件与说话人澄清，确认是真实源而非 fixture 或 processed 输出；未独立重现较早 alignment mapping，因此沿用历史粗说话人 region 标签的边界，不声称 sample-accurate VAD、精确语音真值或语料充分，也不虚增独立会话。
+
+历史阻碍更新：上述主 worker 的原 AC5 带 --out 实际调用与独立复核已消除此前真实元数据调用失败的 AC5/DoD 阻碍；旧 Execution Evidence、Needs-Human、Blocker 及上一节“AC5 仍未勾”等文字原样保留为历史，不再作为当前缺失真实元数据证据的结论。按未修改的原定义，协议工具的 DoD 现已具备实际运行、身份/字节摘要、fixture 正负控、红先行、类型及隐私/范围证据；这是协议工具交付的 DoD，不是预算批准、冻结语料达标或候选效果结论。本任务仍为 ready，本次不标 done，不声称已合并或完成 fan-in。
+
+辅助检查如实保留：verify-run 为 not-evaluated / no-scoped-command-declared；verify-rerun 为 not-evaluated / verify-state-missing，均不是验证通过。registry --check exit 1，缺少 known-sample carrier；协调者亦在 clean main checkout、HEAD=develop=1e89a9a 上只读复现同一错误，不新增 fake carrier、waiver 或绿色缓存。--scan 为 0 refs / 24 carriers / universe=0，不算通过。anti-drift exit 0，9 paths / 10 Touches。dark-axis checker 在既有声明 line 61 给出 DISCLAIM、exit 0；上文行首“该轴仍暗,理由:本任务只验证离线评测协议和准入拒绝，未测结构或领域暗轴。”保持原样，不据本轮工具验证声称测亮暗轴。未进行模型推理、候选/测试集评分、上传、付费或新采集。
