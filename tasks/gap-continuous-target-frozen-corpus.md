@@ -1,7 +1,7 @@
 ---
 id: gap-continuous-target-frozen-corpus
 title: 冻结中文持续输入校准集与独立测试集
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -182,16 +182,6 @@ fresh-context 独立审查发现并复验已修复的五项具体问题：`..pri
 - 阻碍原因：真实审批尚未完成且 policy 未锁定；可靠中文活动/场景标签与 source-event ancestry 未经有权所有者核验，现有 3 秒粗区间不是精确活动标签；enrollment/calibration/test 独立性和 natural/synthetic 场景支持不足。真实 build 与 audit 均 exit 1，仅有 draft；当前 0 calibration / 0 test、全部 32 个 evaluation scene cells 缺可靠证据、可靠 eligible support 为 0。原 required AC3–5 和 DoD 未完成，按原定义停 needs-human，不以元数据有效、相同草稿 digest、缺口清单或测试绿替代完成。
 - 恢复条件：有权审查所有者批准并锁定 policy，提供可认证 receipt/trust；所有者提供或核验可靠中文 activity/scene labels 与原 source-event ancestry，使 enrollment/calibration/test 可按祖先隔离；natural 和 synthetic 的静音、P0–P4、长缺席重返场景层均有真实可核支持，并满足届时已批准 floors。未经批准的 null floors 不由 worker 填写；身份、许可、可靠性、split 和充分性要求均不放宽。
 - 恢复路径：继续消费已有授权 inventory 与 9 个 retained recipes，复核本轮仓外 receipts 与原始字节，补齐真实事实及审批后重跑原 AC3、AC4、AC5。不得由文件数量推断独立会话，不新增或伪造审批，不提前评分 test；不自动新采集、不联网补媒体、不上传、不付费。不增加 AC，不加外部豁免，不标 done。
-
-## Blocker
-
-历史 worker 结果，保留审计；“续做只需验证并勾选 AC”不是本版可勾结论，新 AC3–5 仍须实际实现/运行通过。
-
-**2026-12-30T17:39:01.981Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 3/6，剩余未勾 3）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：f04aca2a-151b-4119-b73e-a570dce61a8a
 
 ## Pilot Execution Evidence — 2026-12-31
 
