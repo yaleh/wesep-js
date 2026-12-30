@@ -30,12 +30,12 @@ depends_on:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/continuous-corpus.test.ts` 退出 0；记录同一专用测试实现前的命名断言失败及实现后通过，覆盖原会话划分、场景矩阵、可靠/不确定标签与确定性冻结，而非仅既有套件绿。
-- [ ] `node --import tsx --test --test-name-pattern='corpus-negative-controls' test/continuous-corpus.test.ts` 退出 0 且命名子测实际执行；错误 SHA、test 同会话参考、跨 split 共享祖先、合成窗口虚增会话、oracle 参考混入实际注册成绩、无身份确认或可靠标签均被实际 CLI 非零拒绝并有稳定 CAUSE，正控通过。
+- [x] `node --import tsx --test test/continuous-corpus.test.ts` 退出 0；记录同一专用测试实现前的命名断言失败及实现后通过，覆盖原会话划分、场景矩阵、可靠/不确定标签与确定性冻结，而非仅既有套件绿。
+- [x] `node --import tsx --test --test-name-pattern='corpus-negative-controls' test/continuous-corpus.test.ts` 退出 0 且命名子测实际执行；错误 SHA、test 同会话参考、跨 split 共享祖先、合成窗口虚增会话、oracle 参考混入实际注册成绩、无身份确认或可靠标签均被实际 CLI 非零拒绝并有稳定 CAUSE，正控通过。
 - [ ] `node tools/experiments/continuous/build-corpus.mjs --manifest "$WESEP_CONTINUOUS_MANIFEST" --policy "$WESEP_CONTINUOUS_POLICY" --private-out "$WESEP_PRIVATE_CORPUS" --out evidence/continuous/corpus-audit.json` 在现有授权本地数据上实际调用；完成态退出 0，生成仓外私有冻结 manifest/标签/digest，仓内仅脱敏聚合。draft 或缺口报告不能满足此冻结完成项。
 - [ ] `node tools/experiments/continuous/audit-corpus.mjs --manifest "$WESEP_PRIVATE_CORPUS/manifest.json" --policy "$WESEP_CONTINUOUS_POLICY" --out evidence/continuous/corpus-audit.json` 退出 0；复算锁定 policy 与实际数据，静音及 P0–P4、长缺席重返覆盖、时长、身份及原会话数达到已批准充分性规范，natural/synthetic 分开且无 split 泄漏。未批准规范或不足必须非零，留该项未勾并 park，禁止把缺口清单当达标。
 - [ ] `node --import tsx --test --test-name-pattern='two-freezes-same-digest' test/continuous-corpus.test.ts` 退出 0；子测对上述真实授权输入调用 build 两次到不同仓外目录并复算相同冻结 digest，不只比较预置 fixture 或时间戳，复跑命令及摘要写入审计。
-- [ ] `node --import tsx --test --test-name-pattern='policy-and-privacy' test/continuous-corpus.test.ts` 退出 0；未批准 policy 不得放行评分/充分性声明，数据整理可继续；对真实新增/变更内容的泄露检查与注入负控通过，无音频、embedding、逐字转录或私有 manifest/标签入库，生产/src/npm 接口保持不变。
+- [x] `node --import tsx --test --test-name-pattern='policy-and-privacy' test/continuous-corpus.test.ts` 退出 0；未批准 policy 不得放行评分/充分性声明，数据整理可继续；对真实新增/变更内容的泄露检查与注入负控通过，无音频、embedding、逐字转录或私有 manifest/标签入库，生产/src/npm 接口保持不变。
 
 ## DoD
 
@@ -76,3 +76,48 @@ build 与 audit 在真实授权本地数据上实际运行，仓外冻结 manife
 协议原 AC5 已在不改 validator/schema/AC5 的前提下实际验证真实小子集：私有 continuous-ac5-manifest.json SHA-256 为 a0a3fbbe98fc94c310804dc159731978d04b8c8a16cd1c9d7676b4affa54ba9a，仅含原始用户附件 [192000,240000) 目标标注区间，依据既有 B/C region mapping；3s 粗说话人区间不是 sample-accurate VAD。single real enrollment、1 个已知 source-event group、0 calibration/0 test。主会话在 /data/home/yale/work/wesep-js-worktrees/gap-continuous-target-eval-contract 按原 AC5 命令连跑两次均 exit 0，审计字节一致，SHA-256 为 3f030018802d235408f0fae3267b21f559271bad899cbf22c254c5f7c591d768；metadataValid=true、assetBytesHashed=true、corpusSufficient=false、policyStatus=pending_review、scoringStarted=false、testAudioRead=false。命令/exit/hash 位于私有 receipts/ac5-command-runs.json，旧失败审计保存在 receipts/previous-protocol-audit.json。元数据有效不能替代本任务冻结、独立 test 或统计充分性验收。
 
 主会话报告专项测试 45/45、无 skip，npm run typecheck exit 0，实际 policy-not-locked 仍 exit 1，为正确拒绝；任务分支 faf6a65 已提交 docs/experiments/continuous-target-filtering.md 与 evidence/continuous/protocol-audit.json，anti-drift OK，尚未落 develop。本任务冻结数据集、独立 test、可靠精确标签及统计充分性尚未通过；预算仍未批准，禁止候选/测试评分，不将 9 个草稿当冻结达标，不移除或降低原要求。未进行模型推理、评分、上传、付费或新采集，本任务保持未完成。
+
+## Evidence
+
+2026-12-31。本节按 coordinator 转交的 implementation worker 实际执行结果记录；本 ABI 记录者未独立重跑测试、构建、审计、git 命令或 SHA 重算。仅将原 AC1、AC2、AC6 勾选；原 AC3、AC4、AC5 保持未勾，原 AC/DoD 文字、Touches 和依赖不变，不新增验收项或外部豁免，不代表预算批准、冻结充分、落地或 done。
+
+### 实现与 red-first
+
+- 工作树 /data/home/yale/work/wesep-js-worktrees/gap-continuous-target-frozen-corpus，分支 task/gap-continuous-target-frozen-corpus。
+- red-first commit 9e94afa：`node --import tsx --test --test-name-pattern='corpus-contract:' test/continuous-corpus.test.ts` exit 1，0 pass / 1 fail；命名断言 `versioned deterministic corpus builder must exist` 实现前失败。implementation commits a1b35b4、5c364d5。
+- AC1 原完整文件命令在未设置真实数据 env 时 exit 0，27 pass / 0 fail / 1 explicit skip；跳过项为 `real-authorized-input-two-freezes`，该 skip 不作为 AC5 通过。专用测试覆盖原会话划分、场景矩阵、标签可靠性与确定性冻结；不是仅以既有套件绿代替。
+- AC2 原命令 exit 0，19/19 pass、0 skip；真实 CLI 负控覆盖 SHA、参考与 split/祖先泄漏、合成会话虚增、oracle、身份与标签，并验证稳定 CAUSE 与正控。
+- AC6 原命令 exit 0，6/6 pass、0 skip；涵盖未批准 policy 的 fail-closed、真实变更隐私检查与注入负控。`npm run typecheck` exit 0；上游 continuous-eval-contract 专用文件 44 pass / 0 fail / 1 owner-only scope skip。未运行完整项目 suite。
+
+### 独立复核后修复的边界
+
+fresh-context 独立审查发现并复验已修复的五项具体问题：`..private` 仓库 containment、duplicate-raw/session inflation、gain variant support inflation、natural matrix 被 synthetic 掩盖、tools 下允许私有 JSON/m4a。精确 parent-ancestry closure 也拒绝虚构 synthetic sessions。支持量下限使用去重且核验的原始 source windows，不按变换后播放时长计数；连通的 sessions、ancestors、相同字节哈希合并独立支持量。每个 evaluation split 分别检查 natural/synthetic 场景矩阵。source-pool support 不声称是 sample-accurate 的 transformation-used provenance；标签真值仍需有权所有者证据，不以模型断言代替。
+
+### 真实已授权素材复用与限制
+
+- 已主动复用并本地重算 560/560 个索引资产与全部 9 个 synthetic scene WAV 的整文件 SHA 和 WAV 头。原 inventory digest a42cac7091878b044ed9b8399f189e6ba85b6a76ab5d0743c828f4f2af0a04d7；保留的精确 recipes digest a89c8751371ffd0192671c7c49b9ee25493a41d46a257bd99cefce6e4c472ee7；本轮 private inventory recheck digest c4a7b05c7bd1fa0f9e459627c78850257ec2e16d86b83353220506daed9a2ab9。
+- 9 个 draft playback scenes 共 820s，不增加独立原会话。既有 multireference 中文 references 明确来自同录音，与 target passage 的原会话独立性尚未建立。无新增采集、联网、上传、模型推理或评分。
+- 实际以真实 synthetic scene 和原 enrollment ancestry 尝试转换，不是只提交旧 schema 校验失败；exit 1，CAUSE=manifest-split-leakage。其余 9 项 recipes 保留仓外，不把 processed 改称 raw，不声称精确 VAD 或独立 enrollment。
+- 当前可接受元数据子集为 1 enrollment / 1 known source-event / 3 coarse target seconds / 0 calibration / 0 test；可靠 eligible support 为 0。calibration/test × natural/synthetic 的每个场景矩阵均为 0/8 verified scene categories，合计 32 个 evaluation scene cells 均缺可靠证据。充分性 floors 未批准且为 null，不能编造数值短缺量。
+
+### 原 AC3–5 的真实执行：拒绝而非完成
+
+- 真实既有输入 manifest 整文件 SHA 为 a0a3fbbe98fc94c310804dc159731978d04b8c8a16cd1c9d7676b4affa54ba9a。
+- 原 AC3 命令设置真实 env 路径后实际执行 exit 1，CAUSE=corpus-labels-unreliable；生成的是仓外 PRIVATE DRAFT manifest/labels/digest，不是完成冻结。原 AC4 命令实际执行 exit 1，同一 CAUSE。
+- 已提交脱敏审计 evidence/continuous/corpus-audit.json 的 worker 报告 SHA 为 9b56a9595da39c77f8e5e3e4ff6190bd3d148fa601cbd8462ef2f347144f9c2d；status=draft、metadataValid=true、labelsReliable=false、corpusSufficient=false、policyStatus=not_admitted、scoringStarted=false、testAudioRead=false。gaps 为 corpus-labels-unreliable、policy-not-locked、corpus-scenario-missing、corpus-scene-missing。
+- 原 AC5 命令带真实 env 实际调用 build 两次到不同仓外目录，复算 canonical content hashes 均为 1847244b2955b41d71a027217e2fa38f312de4c01c5d477f58b90915433e9192；两次 build 均 exit 1，criterion 命令 exit 1（0 pass / 2 fail / 0 skip），命名断言 `real frozen completion required; equal draft digests do not satisfy AC5`。两份耐久 private draft manifest 字节比较 cmp exit 0。相同 draft identity 不等于 AC5 完成，因此该项保持未勾。
+- 私有素材与 receipts 在仓外保留于 /home/yale/.local/share/wesep-continuous-private/frozen-corpus-worker-brzbbnn6，是既有授权 recovery root 的 sibling。input.json、one/ 与 two/ drafts、inventory-recheck.json、existing-scene-recipes.json、prepare-local-corpus.py、actual-final-build.txt、actual-final-audit.txt、actual-two-freezes.txt 可供本地恢复；本任务正文与仓内 evidence 不嵌入私有 manifest、标签或音频内容。
+
+### 工程门读数及适用性
+
+- worker-driver `--verify-run` 后台进程 exit 0，但 classification=not-evaluated、reason=no-scoped-command-declared、mustFix=[]；`--verify-rerun` exit 0，state=not-evaluated、reason=verify-state-missing、fellBackToScopedGate=true。两者都不是 scoped pass，未写 green cache。
+- worker 已执行 `git merge --no-edit develop`，报告当前 up to date。registry `--check` exit 1，known-sample supervisor-bus-identity.sh missing；pristine `git archive develop` 同样 exit 1。此仓无 Quay plugin/scripts universe；`--scan` 为 0 refs / 25 carriers / universe 0，仍有 known-sample 0 hits warning。不声称 registry pass，不修补插件或伪造 carrier。
+- task ABI 导入前 anti-drift hard gate exit 0：4 个实际文件均在 5 个 Touches 内。parent 仍需在最终导入后复核；本次不声称最终 fan-in、部署或全套 suite 通过。
+
+该轴仍暗,理由:本任务只验证离线语料、隐私与充分性门，未执行可复现的架构暗轴测量。
+
+## Needs-Human
+
+- 阻碍原因：真实审批尚未完成且 policy 未锁定；可靠中文活动/场景标签与 source-event ancestry 未经有权所有者核验，现有 3 秒粗区间不是精确活动标签；enrollment/calibration/test 独立性和 natural/synthetic 场景支持不足。真实 build 与 audit 均 exit 1，仅有 draft；当前 0 calibration / 0 test、全部 32 个 evaluation scene cells 缺可靠证据、可靠 eligible support 为 0。原 required AC3–5 和 DoD 未完成，按原定义停 needs-human，不以元数据有效、相同草稿 digest、缺口清单或测试绿替代完成。
+- 恢复条件：有权审查所有者批准并锁定 policy，提供可认证 receipt/trust；所有者提供或核验可靠中文 activity/scene labels 与原 source-event ancestry，使 enrollment/calibration/test 可按祖先隔离；natural 和 synthetic 的静音、P0–P4、长缺席重返场景层均有真实可核支持，并满足届时已批准 floors。未经批准的 null floors 不由 worker 填写；身份、许可、可靠性、split 和充分性要求均不放宽。
+- 恢复路径：继续消费已有授权 inventory 与 9 个 retained recipes，复核本轮仓外 receipts 与原始字节，补齐真实事实及审批后重跑原 AC3、AC4、AC5。不得由文件数量推断独立会话，不新增或伪造审批，不提前评分 test；不自动新采集、不联网补媒体、不上传、不付费。不增加 AC，不加外部豁免，不标 done。
