@@ -31,13 +31,13 @@ depends_on: []
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/continuous-eval-contract.test.ts` 退出 0；证据记录同一专用测试在实现前的命名断言失败与实现后通过，覆盖 raw/derived/processed、采样区间、祖先录音、身份和注册来源，而不是只记录旧套件绿。
-- [ ] `node --import tsx --test --test-name-pattern='manifest-negative-controls' test/continuous-eval-contract.test.ts` 退出 0，且命名子测实际执行；错误 role、错误 SHA、enrollment/calibration/test 共享祖先录音均令被测校验器非零退出并返回稳定 CAUSE，合法 fixture 正控通过。
-- [ ] `node --import tsx --test --test-name-pattern='metrics-contract' test/continuous-eval-contract.test.ts` 退出 0；确定性断言覆盖两种错放率的分母、事件合并、召回、开尾切断、延迟、unknown/拒绝率、独立源指标，无目标 SI-SDRi 严格为 null，noOp 不被当通用拒绝。
-- [ ] `node --import tsx --test --test-name-pattern='policy-positive-negative' test/continuous-eval-contract.test.ts` 退出 0；隔离 fixture 的合法锁正控通过，未批准锁、伪造审批、阈值漂移、锁版本不符及 test 调参均被实际 CLI 以非零码和稳定 CAUSE 拒绝，未进入评分或读取测试音频。
+- [x] `node --import tsx --test test/continuous-eval-contract.test.ts` 退出 0；证据记录同一专用测试在实现前的命名断言失败与实现后通过，覆盖 raw/derived/processed、采样区间、祖先录音、身份和注册来源，而不是只记录旧套件绿。
+- [x] `node --import tsx --test --test-name-pattern='manifest-negative-controls' test/continuous-eval-contract.test.ts` 退出 0，且命名子测实际执行；错误 role、错误 SHA、enrollment/calibration/test 共享祖先录音均令被测校验器非零退出并返回稳定 CAUSE，合法 fixture 正控通过。
+- [x] `node --import tsx --test --test-name-pattern='metrics-contract' test/continuous-eval-contract.test.ts` 退出 0；确定性断言覆盖两种错放率的分母、事件合并、召回、开尾切断、延迟、unknown/拒绝率、独立源指标，无目标 SI-SDRi 严格为 null，noOp 不被当通用拒绝。
+- [x] `node --import tsx --test --test-name-pattern='policy-positive-negative' test/continuous-eval-contract.test.ts` 退出 0；隔离 fixture 的合法锁正控通过，未批准锁、伪造审批、阈值漂移、锁版本不符及 test 调参均被实际 CLI 以非零码和稳定 CAUSE 拒绝，未进入评分或读取测试音频。
 - [ ] `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_CONTINUOUS_MANIFEST" --out evidence/continuous/protocol-audit.json` 在现有已授权本地真实元数据上实际调用；结构/身份有效时退出 0，审计明确区分 metadataValid 与 corpusSufficient，记录支持量/场景缺口且不要求本任务语料已经充分。没有可用真实元数据或校验失败时保留该项未勾并 park，不拿 fixture 冒充真实调用。
-- [ ] `node tools/experiments/continuous/check-policy-lock.mjs --policy "$WESEP_CONTINUOUS_POLICY"` 对实际 pending_review 提案非零退出并输出 `CAUSE=policy-not-locked`；专用 policy-positive-negative 测试证明只在真实审批绑定完整时才准入。文档与 protocol-audit 明示 pending_review、尚未评分，拒绝不被写成预算已批准。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/continuous-eval-contract.test.ts` 退出 0，检查实际新增/变更内容不触及生产应用/src/npm 接口，不将音频、embedding、逐字转录或私有 manifest 写入仓库，包含泄露注入负控。
+- [x] `node tools/experiments/continuous/check-policy-lock.mjs --policy "$WESEP_CONTINUOUS_POLICY"` 对实际 pending_review 提案非零退出并输出 `CAUSE=policy-not-locked`；专用 policy-positive-negative 测试证明只在真实审批绑定完整时才准入。文档与 protocol-audit 明示 pending_review、尚未评分，拒绝不被写成预算已批准。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/continuous-eval-contract.test.ts` 退出 0，检查实际新增/变更内容不触及生产应用/src/npm 接口，不将音频、embedding、逐字转录或私有 manifest 写入仓库，包含泄露注入负控。
 
 ## DoD
 
@@ -59,3 +59,20 @@ depends_on: []
 ## Execution Boundary
 
 本次仅立案，所有 AC 保持未勾，不运行实现、实验或晋升。未来执行若缺数据、身份确认、审批或本地资产，必须报告具体缺口，不伪造证据、不放宽验收；预算审批前只允许协议工具验证及元数据整理。
+
+## Execution Evidence
+
+以下记录来自协调者提供的执行及独立复核结果；本次 ABI 写回未重新运行测试。红先行提交 4ff79f4：专用测试实际退出 1，0 pass / 20 fail，含命名 versioned-schema 断言失败。最终独立复核提交 a2f9cb44f68045d67cf00dfe940324f0a3d697e2：完整专用测试 45/45；manifest-negative-controls 18/18、metrics-contract 5/5、policy-positive-negative 16/16、scope-and-privacy 5/5，各退出 0、无 skip/fail；npm run typecheck 退出 0。owner scope evaluated=true，覆盖 9 paths。独立审计发现的 inherited-property schema hole 与 future-task delta freezing 均已修复并复验；文档提交 e6339a7 记录证据。
+
+真实本地源 /home/yale/.local/share/claudecodeui/voice-tse-round1/manifest.json，legacy schema voice-tse-round1/manifest@1；整文件 SHA-256 为 e89dff7e648908c69140dbea68e3eeebd2955151d717417a2ed0ac2a0b603b54。实际严格校验退出 1，CAUSE=manifest-shape。已提交 evidence/continuous/protocol-audit.json 记录 metadataValid=false、corpusSufficient=false、support=null、assetBytesHashed=false；不声称已验证音频字节或语料充分。AC5 保持原文未勾，DoD 未完成。现有真实元数据缺少兼容的 roles、ranges、original-session 与 recording ancestry、target 与 enrollment 确认及 split mapping；不新增采集、不虚构 provenance，也不用 fixture 替代真实输入。
+
+实际 pending_review 的 tools/experiments/continuous/quality-policy.proposal.json 经 check-policy-lock CLI 调用退出 1，CAUSE=policy-not-locked，满足 AC6 的拒绝要求，但不是预算审批。未进行任何 candidate、test 或 calibration scoring。
+
+driver --verify-run / --verify-rerun 实际进程均退出 0，但分别为 not-evaluated（no-scoped-command-declared / verify-state-missing），不是验证通过；registry --check 在任务分支及 pristine develop 均退出 1，缺少 known-sample carrier，--scan universe=0 也不算通过。写回前 anti-drift 实际退出 0（9 paths / 10 Touches）。未运行 full suite、fan-in 或写绿色缓存；代码与文档提交均在自有任务分支，不声称已合并或 done。
+
+该轴仍暗,理由:本任务只验证离线评测协议和准入拒绝，未测结构或领域暗轴。
+
+## Needs-Human
+
+- 阻碍原因：AC5 需要元数据所有者提供或确认兼容的现有授权真实元数据，补足角色、采样区间、原会话与录音祖先、目标与注册身份确认及 split 映射；当前 legacy 元数据不兼容，不能通过虚构 provenance 满足。预算审批不是本次停车阻碍。
+- 恢复条件：所有者提供或确认上述现有真实元数据后，实际重跑原 AC5 的严格校验并取得所需有效性证据，再复核 DoD；不扩大语料或放宽验收。
