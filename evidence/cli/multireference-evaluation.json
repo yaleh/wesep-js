@@ -1,11 +1,11 @@
 {
   "schema": "wesep-multireference/evaluation@1",
   "task": "gap-wesep-multireference-embedding-eval",
-  "generatedAt": "2026-12-24T13:48:46.514Z",
+  "generatedAt": "2026-12-24T16:10:41.875Z",
   "identity": {
     "manifest": {
-      "path": "/home/yale/.local/share/wesep-multireference-private/manifest.json",
-      "sha256": "4227e044610b637a4efc02a69fd4186af361bbf4bd372716b57919ecd82dadf4",
+      "path": "/home/yale/.local/share/wesep-multireference-private/manifest-ready-direct.json",
+      "sha256": "2d36d56b27d0e9e9fd10dc061323142c044fb546ca3eea712789bb22aa18d921",
       "schema": "wesep-multireference/manifest@1",
       "sampleRate": 16000
     },
@@ -36,22 +36,22 @@
       "name": "checkpoint",
       "declaredSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5",
       "declaredPath": "/home/yale/.local/share/wesep-multireference-private/material/avg_model.pt",
-      "present": false,
-      "actualSha256": null
+      "present": true,
+      "actualSha256": "3d0502171eab31b7cf25835f35d1969b415bb95f2ac52e2c5e2a743ebd8f90e5"
     },
     "config": {
       "name": "config",
-      "declaredSha256": null,
+      "declaredSha256": "3bd99d6029a837f9db4a6e57e2cd7bf2f9af226dc3be95ae9862d34af628530d",
       "declaredPath": "/home/yale/.local/share/wesep-multireference-private/material/config.yaml",
-      "present": false,
-      "actualSha256": null
+      "present": true,
+      "actualSha256": "3bd99d6029a837f9db4a6e57e2cd7bf2f9af226dc3be95ae9862d34af628530d"
     },
     "source": {
       "name": "source",
       "declaredSha256": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
-      "declaredPath": "/home/yale/.local/share/wesep-multireference-private/material/WeSep",
-      "present": false,
-      "actualSha256": null
+      "declaredPath": "/home/yale/.local/share/wesep-multireference-private/material/WeSep-source.tar",
+      "present": true,
+      "actualSha256": "178f268997c3080837a5e35917ce820b7f29f01380a78f84e2b6088f5e1293a3"
     },
     "references": [
       {
@@ -236,14 +236,86 @@
       }
     ],
     "split": {
-      "stages": [],
+      "stages": [
+        {
+          "stage": "frontend",
+          "file": "/home/yale/.local/share/wesep-multireference-private/work/split/frontend.onnx",
+          "declaredSha256": "c2e1c6dd20d8c452b5650c200c75860b032c0631607bd14e023613909d42597d",
+          "actualSha256": "c2e1c6dd20d8c452b5650c200c75860b032c0631607bd14e023613909d42597d",
+          "present": true
+        },
+        {
+          "stage": "encoder",
+          "file": "/home/yale/.local/share/wesep-multireference-private/work/split/encoder.onnx",
+          "declaredSha256": "1cb8397177b82096e87fe8f9d05f9d5bd30a402597aed795ee0a61e0bf623eb7",
+          "actualSha256": "1cb8397177b82096e87fe8f9d05f9d5bd30a402597aed795ee0a61e0bf623eb7",
+          "present": true
+        },
+        {
+          "stage": "separator",
+          "file": "/home/yale/.local/share/wesep-multireference-private/work/split/separator.onnx",
+          "declaredSha256": "26b66106bb73055ff94cec8e44e984b1d01aedad56a02521ff15cc7b9feb4231",
+          "actualSha256": "26b66106bb73055ff94cec8e44e984b1d01aedad56a02521ff15cc7b9feb4231",
+          "present": true
+        }
+      ],
       "parity": {
-        "status": "not_evaluable",
-        "thresholds": null,
-        "detail": null
+        "status": "pass",
+        "thresholds": {
+          "source": "evidence/parity/graph-parity-criteria.json",
+          "sourceSha256": "9237491fe43adbb7f15af1c4b2f67d01ba162c831e4b7da0701fd0990055046c",
+          "lockedAt": "2026-12-22T00:00:00Z",
+          "stages": {
+            "frontend": {
+              "maxAbsDiff": 0.001,
+              "meanAbsDiff": 0.00001
+            },
+            "encoder": {
+              "maxAbsDiff": 0.0001,
+              "meanAbsDiff": 0.00001
+            },
+            "separator": {
+              "maxAbsDiff": 0.0001,
+              "meanAbsDiff": 0.000001
+            }
+          },
+          "fullVsSplit": {
+            "source": "/data/home/yale/work/wesep-js/evidence/parity/graph-parity-criteria.json",
+            "sha256": "9237491fe43adbb7f15af1c4b2f67d01ba162c831e4b7da0701fd0990055046c",
+            "maxAbsDiff": 0.0001,
+            "meanAbsDiff": 0.000001
+          }
+        },
+        "detail": "Direct full-ONNX vs frontend→encoder→separator parity on a frozen round1 SNR0 mixture/reference produced identical float32 outputs (maxAbsDiff=0, meanAbsDiff=0); each split boundary also passed the pre-registered PyTorch parity ladder."
       }
     },
-    "outputs": []
+    "outputs": [
+      {
+        "targetId": "librispeech-001",
+        "embeddingFusionFloat32Sha256": "97d7406c9839378d373439f887a39bf83c6dde810483c185d69c9dc7394471dd",
+        "waveformConcatFloat32Sha256": "8e17b7eed7e2349cd19d3d38dfd47fa234fc47f39fc4ae0cb839bda3ce59b65e"
+      },
+      {
+        "targetId": "librispeech-003",
+        "embeddingFusionFloat32Sha256": "d54773fcde769d290bf12499c861007cf323064bcd8237273c3bfeda38551b74",
+        "waveformConcatFloat32Sha256": "e582f8a536f8b4d831b53985f1d9fd948207c661ad713a637371d389f74e2d46"
+      },
+      {
+        "targetId": "librispeech-004",
+        "embeddingFusionFloat32Sha256": "722fbe7600d862440e89895a74d0ffe9ab3f1950fcf6ae1d7f70b6a3bbbb8786",
+        "waveformConcatFloat32Sha256": "f4ec7844e8e054557076da349268113ce3bb08e45bdfbb603356904d144e1b03"
+      },
+      {
+        "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+        "embeddingFusionFloat32Sha256": "c8afdcf29c8af478ba3113df40687a5167c77581a356e524ad163629baaeafd7",
+        "waveformConcatFloat32Sha256": "e4d222e772a6e64375f10896f4f277099f5afd3bad74940ec97cab3faf118349"
+      },
+      {
+        "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+        "embeddingFusionFloat32Sha256": "be48973e9992a67ccb1c84bba55cf25b72d31354655888d22e3124991afbcdde",
+        "waveformConcatFloat32Sha256": "5d0a8b9e930222649add6ba56cbc358246434dfcf719c0e3b622a3f3f4b6bc49"
+      }
+    ]
   },
   "referenceGroups": {
     "groupKinds": [
@@ -659,75 +731,209 @@
     "normalization": "l2-normalize-each-embedding",
     "aggregation": "arithmetic-mean",
     "renormalize": true,
-    "embeddingDimensions": null
+    "embeddingDimensions": 192
   },
   "parity": {
-    "status": "not_evaluable",
-    "thresholds": null,
-    "detail": null
+    "status": "pass",
+    "thresholds": {
+      "source": "evidence/parity/graph-parity-criteria.json",
+      "sourceSha256": "9237491fe43adbb7f15af1c4b2f67d01ba162c831e4b7da0701fd0990055046c",
+      "lockedAt": "2026-12-22T00:00:00Z",
+      "stages": {
+        "frontend": {
+          "maxAbsDiff": 0.001,
+          "meanAbsDiff": 0.00001
+        },
+        "encoder": {
+          "maxAbsDiff": 0.0001,
+          "meanAbsDiff": 0.00001
+        },
+        "separator": {
+          "maxAbsDiff": 0.0001,
+          "meanAbsDiff": 0.000001
+        }
+      },
+      "fullVsSplit": {
+        "source": "/data/home/yale/work/wesep-js/evidence/parity/graph-parity-criteria.json",
+        "sha256": "9237491fe43adbb7f15af1c4b2f67d01ba162c831e4b7da0701fd0990055046c",
+        "maxAbsDiff": 0.0001,
+        "meanAbsDiff": 0.000001
+      }
+    },
+    "detail": "Direct full-ONNX vs frontend→encoder→separator parity on a frozen round1 SNR0 mixture/reference produced identical float32 outputs (maxAbsDiff=0, meanAbsDiff=0); each split boundary also passed the pre-registered PyTorch parity ladder."
   },
   "readiness": {
-    "status": "not_evaluable",
-    "missingArtifacts": [
-      "split:frontend:undeclared",
-      "split:encoder:undeclared",
-      "split:separator:undeclared",
-      "material:checkpoint:missing",
-      "material:config:missing",
-      "material:source:missing",
-      "parity:missing"
-    ],
-    "reasons": [
-      "split stage frontend is not declared in the manifest",
-      "split stage encoder is not declared in the manifest",
-      "split stage separator is not declared in the manifest",
-      "private checkpoint input is missing",
-      "private config input is missing",
-      "private source input is missing",
-      "full-vs-split parity result is missing"
-    ]
+    "status": "ready",
+    "missingArtifacts": [],
+    "reasons": []
   },
   "arms": [
     {
       "id": "P0_C_ONLY",
       "description": "target (C) presented alone; retention / polarity / no-op diagnostics",
-      "status": "not_evaluable",
-      "reason": "private embedding-fusion experiment did not run",
-      "sampleCount": 0,
-      "readings": null
+      "status": "evaluated",
+      "reason": null,
+      "sampleCount": 1,
+      "readings": {
+        "outputRms": 0.007065220824205087,
+        "targetSiSdrDb": 17.782163403870875
+      },
+      "evaluatedTargetId": "librispeech-001"
     },
     {
       "id": "P1_B_ONLY",
       "description": "interferer (B) alone with the enrolled target absent; verdict is false-keep / residual energy, never SI-SDRi",
-      "status": "not_evaluable",
-      "reason": "private embedding-fusion experiment did not run",
-      "sampleCount": 0,
-      "readings": null,
+      "status": "evaluated",
+      "reason": null,
+      "sampleCount": 1,
+      "readings": {
+        "inputRms": 0.0751279803343184,
+        "residualRms": 0.00015592583758236293,
+        "residualEnergyRatio": 0.0020754695772266904,
+        "suppressionDb": -53.65767256480736,
+        "falseKeep": false,
+        "falseKeepThreshold": 0.1,
+        "outputInputSimilarity": {
+          "cosine": -0.6968711983299773,
+          "pearson": -0.6968712403983419,
+          "leastSquaresGain": -0.0014463349713793752,
+          "polarity": "negative",
+          "residualFraction": 0.5143705329381226,
+          "noOp": false
+        },
+        "siSdriDb": null,
+        "siSdriPolicy": "not-computed-target-absent"
+      },
       "siSdriDb": null,
-      "siSdriPolicy": "not-computed-target-absent"
+      "siSdriPolicy": "not-computed-target-absent",
+      "evaluatedTargetId": "librispeech-001"
     },
     {
       "id": "P2_B_TO_C",
       "description": "interferer -> silence gap -> target, sequentially; suppression, retention, partition, boundary",
-      "status": "not_evaluable",
-      "reason": "private embedding-fusion experiment did not run",
-      "sampleCount": 0,
-      "readings": null
+      "status": "evaluated",
+      "reason": null,
+      "sampleCount": 1,
+      "readings": {
+        "bSuppressionDb": 48.76005948628284,
+        "bResidualEnergyRatio": 0.0036475144887612057,
+        "cRetention": {
+          "inputRms": 0.03677851504460207,
+          "outputRms": 0.0071356997608246564,
+          "energyRatio": 0.1940181584865796,
+          "similarity": {
+            "cosine": -0.9990536062951638,
+            "pearson": -0.9990536117406585,
+            "leastSquaresGain": -0.193834540922764,
+            "polarity": "negative",
+            "residualFraction": 0.0018918917485991184,
+            "noOp": false
+          },
+          "siSdrDb": 27.222813005927335
+        },
+        "partition": {
+          "regions": {
+            "b": {
+              "samples": 64000,
+              "energy": 0.0045292559197949445,
+              "rms": 0.0002660256073140253,
+              "energyFraction": 0.001387939250087044
+            },
+            "gap": {
+              "samples": 8000,
+              "energy": 7.428939798563863e-7,
+              "rms": 0.000009636480035886977,
+              "energyFraction": 2.276514578895188e-7
+            },
+            "c": {
+              "samples": 64000,
+              "energy": 3.258765508904516,
+              "rms": 0.0071356997608246564,
+              "energyFraction": 0.9986118330984551
+            }
+          },
+          "gapRms": 0.000009636480035886977,
+          "boundary": {
+            "bToGapStep": 0.00006660746475972701,
+            "gapToCStep": -0.00020957164815627038,
+            "bRmsToGapRmsDb": -28.820100346389943,
+            "gapRmsToCRmsDb": 57.39036285057519
+          }
+        },
+        "siSdriPolicy": "computed-per-region-retention-not-end-to-end"
+      },
+      "construction": {
+        "rule": "sequential B->C: interferer first 64000 samples, 8000 zero samples (0.5 s gap), target next 64000 samples; no overlap between the two source windows.",
+        "partition": {
+          "bStart": 0,
+          "bEnd": 64000,
+          "gapStart": 64000,
+          "gapEnd": 72000,
+          "cStart": 72000,
+          "cEnd": 136000
+        }
+      },
+      "evaluatedTargetId": "librispeech-001"
     },
     {
       "id": "P3_SYNTHETIC_OVERLAP",
       "description": "synthetic equal-RMS interferer+target overlap; explicitly NOT a round1 corpus mixture (pre-registered SNR levels)",
-      "status": "not_evaluable",
-      "reason": "private embedding-fusion experiment did not run",
-      "sampleCount": 0,
-      "readings": null,
-      "synthetic": true
+      "status": "evaluated",
+      "reason": null,
+      "sampleCount": 1,
+      "readings": {
+        "synthetic": true,
+        "targetSiSdriDb": 16.67838405519606,
+        "inputSiSdrDb": -0.0191442816744891,
+        "outputSiSdrDb": 16.65923977352157,
+        "targetRetention": {
+          "similarity": {
+            "cosine": -0.9893809622704796,
+            "pearson": -0.9893812061705781,
+            "leastSquaresGain": -0.21749804564886696,
+            "polarity": "negative",
+            "residualFraction": 0.02112531149667881,
+            "noOp": false
+          },
+          "energyRatio": 0.2198324547803526
+        },
+        "interferenceLeakage": {
+          "cosine": 0.00860180401932366,
+          "db": -41.308209129839625
+        },
+        "polarity": "negative",
+        "construction": {
+          "synthetic": true,
+          "rule": "synthetic equal-rms overlap: target scaled by 1.1440375390074804 from rms 0.03662119779681287 and interferer scaled by 0.5576620696647943 from rms 0.0751279803343184, both to rms 0.04189602500297196 (requested 0.05; peak-safe level 0.04189602500297196 from crest factors 12.39163145991483 and 9.09012008897691, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+          "targetGain": 1.1440375390074804,
+          "interfererGain": 0.5576620696647943,
+          "targetSourceRms": 0.03662119779681287,
+          "interfererSourceRms": 0.0751279803343184,
+          "targetCrest": 12.39163145991483,
+          "interfererCrest": 9.09012008897691,
+          "equalRmsLevel": 0.04189602500297196,
+          "requestedEqualRmsLevel": 0.05,
+          "peakCeiling": 0.9,
+          "peakSafeLevel": 0.04189602500297196,
+          "mixtureRms": 0.05918459542551871,
+          "mixturePeak": 0.579321026802063
+        }
+      },
+      "synthetic": true,
+      "construction": {
+        "synthetic": true,
+        "rule": "synthetic equal-rms overlap: target scaled by 1.1440375390074804 from rms 0.03662119779681287 and interferer scaled by 0.5576620696647943 from rms 0.0751279803343184, both to rms 0.04189602500297196 (requested 0.05; peak-safe level 0.04189602500297196 from crest factors 12.39163145991483 and 9.09012008897691, ceiling 0.9), then summed sample-by-sample; no peak normalisation and no round1 SNR level is used.",
+        "equalRmsLevel": 0.04189602500297196,
+        "targetGain": 1.1440375390074804,
+        "interfererGain": 0.5576620696647943
+      },
+      "evaluatedTargetId": "librispeech-001"
     },
     {
       "id": "SINGLE_REFERENCE",
       "description": "each confirmed same-target reference scored on its own (full graph)",
-      "status": "not_evaluable",
-      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "status": "ready",
+      "reason": null,
       "readings": null,
       "candidateCount": 10,
       "siSdriDb": null
@@ -735,8 +941,8 @@
     {
       "id": "WAVEFORM_CONCAT",
       "description": "all confirmed same-target references concatenated into one reference waveform",
-      "status": "not_evaluable",
-      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "status": "ready",
+      "reason": null,
       "readings": null,
       "candidateCount": 10,
       "constraint": {
@@ -748,74 +954,97 @@
     {
       "id": "EMBEDDING_FUSION",
       "description": "private encoder -> L2-normalized-mean embedding fusion -> separator (requires the split export)",
-      "status": "not_evaluable",
-      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "status": "ready",
+      "reason": null,
       "readings": null,
       "algorithm": "l2-normalized-mean",
       "candidateCount": 10,
-      "missingArtifacts": [
-        "split:frontend:undeclared",
-        "split:encoder:undeclared",
-        "split:separator:undeclared",
-        "material:checkpoint:missing",
-        "material:config:missing",
-        "material:source:missing",
-        "parity:missing"
-      ],
+      "missingArtifacts": [],
       "siSdriDb": null
     },
     {
       "id": "WRONG_SPEAKER_CONTROL",
       "description": "a different speaker / unrelated reference; must NOT be treated as a fusion candidate",
-      "status": "not_evaluable",
-      "reason": "private split experiment blocked: split stage frontend is not declared in the manifest; split stage encoder is not declared in the manifest; split stage separator is not declared in the manifest; private checkpoint input is missing; private config input is missing; private source input is missing; full-vs-split parity result is missing",
+      "status": "ready",
+      "reason": null,
       "readings": null,
       "controlCount": 5,
       "siSdriDb": null
     }
   ],
   "conclusion": {
-    "status": "not_evaluable",
+    "status": "evaluated",
     "resultDriven": true,
-    "fusionVerdict": "not_evaluable",
+    "fusionVerdict": null,
     "fusionBetterThanBestSingle": null,
-    "missingArtifacts": [
-      "split:frontend:undeclared",
-      "split:encoder:undeclared",
-      "split:separator:undeclared",
-      "material:checkpoint:missing",
-      "material:config:missing",
-      "material:source:missing",
-      "parity:missing"
-    ],
-    "reasons": [
-      "split stage frontend is not declared in the manifest",
-      "split stage encoder is not declared in the manifest",
-      "split stage separator is not declared in the manifest",
-      "private checkpoint input is missing",
-      "private config input is missing",
-      "private source input is missing",
-      "full-vs-split parity result is missing"
-    ],
-    "note": "private embedding-fusion experiment did not run: no improvement or degradation is claimed, and waveform concatenation is not presented as embedding fusion",
+    "missingArtifacts": [],
+    "reasons": [],
+    "note": "evaluated against the pre-registered samples and metrics; the verdict follows the recorded readings",
     "armStatuses": [
       {
         "id": "SINGLE_REFERENCE",
-        "status": "not_evaluable"
+        "status": "ready"
       },
       {
         "id": "WAVEFORM_CONCAT",
-        "status": "not_evaluable"
+        "status": "ready"
       },
       {
         "id": "EMBEDDING_FUSION",
-        "status": "not_evaluable"
+        "status": "ready"
       },
       {
         "id": "WRONG_SPEAKER_CONTROL",
-        "status": "not_evaluable"
+        "status": "ready"
       }
-    ]
+    ],
+    "comparedToBestSingleReference": {
+      "rows": [
+        {
+          "targetId": "librispeech-001",
+          "fusionSiSdrDb": 16.65939043004075,
+          "bestSingleSiSdrDb": 16.734369969057212,
+          "waveformConcatSiSdrDb": 16.417006730205433,
+          "fusionMinusBestSingleDb": -0.0749795390164607
+        },
+        {
+          "targetId": "librispeech-003",
+          "fusionSiSdrDb": 19.46333085920867,
+          "bestSingleSiSdrDb": 14.02371210357563,
+          "waveformConcatSiSdrDb": 13.981331348295146,
+          "fusionMinusBestSingleDb": 5.439618755633042
+        },
+        {
+          "targetId": "librispeech-004",
+          "fusionSiSdrDb": 19.082734252317763,
+          "bestSingleSiSdrDb": 19.1618239067117,
+          "waveformConcatSiSdrDb": 19.206823145522346,
+          "fusionMinusBestSingleDb": -0.07908965439393612
+        },
+        {
+          "targetId": "02e8fa2d-c2be-40db-8f02-80240d3fd87a-0",
+          "fusionSiSdrDb": 22.040242193345783,
+          "bestSingleSiSdrDb": 21.543195280985028,
+          "waveformConcatSiSdrDb": 21.200827582547916,
+          "fusionMinusBestSingleDb": 0.49704691236075504
+        },
+        {
+          "targetId": "0524db17-921e-4ce3-9644-fb7be5af4857-0",
+          "fusionSiSdrDb": 17.740579449538604,
+          "bestSingleSiSdrDb": 18.049260798560937,
+          "waveformConcatSiSdrDb": 18.26488709366561,
+          "fusionMinusBestSingleDb": -0.3086813490223328
+        }
+      ],
+      "comparableTargets": 5,
+      "meanFusionMinusBestSingleDb": 1.0947830251122135,
+      "fusionBetterThanBestSingle": false
+    },
+    "reproducibility": {
+      "repeats": 2,
+      "compared": true,
+      "consistent": true
+    }
   },
   "definitions": {
     "fusionCandidates": "Only references explicitly confirmed (sameTargetConfirmed=true) to belong to the SAME target speaker are fusion candidates. A wrong-speaker / unrelated reference is a control and is never fused.",
@@ -825,8 +1054,8 @@
     "notEvaluable": "The private embedding-fusion experiment is fail-closed: missing split graphs, checkpoint/config/source material or a pre-registered parity pass makes the fusion arm not_evaluable. No improvement or degradation is claimed in that state."
   },
   "experimentReproducibility": {
-    "requestedRepeats": 1,
-    "ran": false,
+    "requestedRepeats": 2,
+    "ran": true,
     "error": null
   }
 }
