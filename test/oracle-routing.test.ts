@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runner = join(root, 'tools/experiments/continuous/run-oracle-routing.mjs');
 const load = (): Promise<any> => import(runner);
@@ -12,6 +13,7 @@ const configured = !!(process.env.WESEP_APPROVED_PILOT_SPEC && process.env.WESEP
 const options = () => ({ profile: 'exploratory-pilot', specPath: process.env.WESEP_APPROVED_PILOT_SPEC,
   manifestPath: process.env.WESEP_CONTINUOUS_MANIFEST, modelDir: process.env.WESEP_MODEL_DIR });
 const cause = (name: string) => (e: any) => e.causeCode === name;
+const childEnv = { ...process.env }; delete childEnv.NODE_TEST_CONTEXT;
 const label = { target: [[0, .02], [.04, .06]], nonTarget: [[.02, .06]], unknown: [], reliableFrameTruth: false,
   assumptionBased: true, activityProvenance: { version: 'pilot-energy-ownership@1', precisionSeconds: .02 }, identityProvenance: 'fixed-selection-ownership' };
 const tone = (n = 1280) => Float32Array.from({ length: n }, (_, i) => .1 * Math.sin(i * .1));
@@ -51,7 +53,7 @@ test('admission-negative-controls', async t => {
     await assert.rejects(m.admit({}), cause('oracle-profile-required'));
   });
   await t.test('signed legacy policy positive and negative controls remain executable', () => {
-    const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', '--test-name-pattern=policy-positive-negative', 'test/continuous-eval-contract.test.ts'], { cwd: root, encoding: 'utf8' });
+    const r = spawnSync(process.execPath, ['--import', 'tsx', '--test', '--test-reporter=tap', '--test-name-pattern=policy-positive-negative', 'test/continuous-eval-contract.test.ts'], { cwd: root, encoding: 'utf8', env: childEnv });
     assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /# pass 16/); assert.match(r.stdout, /# skipped 0/);
   });
   await t.test('actual approved frozen pilot and model, with truthful coarse labels', { skip: !configured }, async () => {
@@ -85,12 +87,17 @@ test('admission-negative-controls', async t => {
     for (const name of ['metadata.json','sha256sums','LICENSE','THIRD_PARTY_NOTICES']) await copyFile(join(process.env.WESEP_MODEL_DIR!, name), join(model, name));
     await writeFile(join(model, 'model.onnx'), 'invalid model bytes');
     await assert.rejects(m.admit({ ...options(), modelDir: model }), cause('oracle-model-integrity'));
+    await copyFile(join(process.env.WESEP_MODEL_DIR!, 'model.onnx'), join(model, 'model.onnx'));
     await rm(join(model, 'LICENSE'));
-    await assert.rejects(m.admit({ ...options(), modelDir: model }), (e: any) => /^oracle-model-/.test(e.causeCode));
+    await assert.rejects(m.admit({ ...options(), modelDir: model }), cause('oracle-model-integrity'));
+    const fakeLicense = 'invented license'; await writeFile(join(model, 'LICENSE'), fakeLicense);
+    const sums = await readFile(join(model, 'sha256sums'), 'utf8');
+    await writeFile(join(model, 'sha256sums'), sums.replace(/^[a-f0-9]{64}(?=  LICENSE$)/m, createHash('sha256').update(fakeLicense).digest('hex')));
+    await assert.rejects(m.admit({ ...options(), modelDir: model }), cause('oracle-model-license'));
   });
 });
 
-test('identity-boundary-source-controls', async () => {
+test('identity-boundary-source-controls', async t => {
   const m = await load(), input = tone();
   for (const bad of [{ ...label, target: [[.001, .02]] }, { ...label, target: [[0, 10]] },
     { ...label, reliableFrameTruth: true }, { ...label, identityProvenance: 'predicted-by-evaluated-sv' }])
@@ -103,6 +110,32 @@ test('identity-boundary-source-controls', async () => {
   assert.equal(absent.source.siSdriDb, null);
   assert.throws(() => m.assertReferenceRoles({ primary: 'source-6', sensitivity: 'source-4' }), cause('oracle-reference-role'));
   assert.deepEqual(m.assertReferenceRoles({ primary: 'source-3', sensitivity: 'source-4' }), { sameRecordingOracleUsed: false, actualEnrollmentOnly: true });
+  if (configured && process.env.WESEP_ORACLE_VERIFY_AUDIO_DIR) await t.test('actual stored output frame, identity and sample invariants', async () => {
+    const a = await m.admit(options());
+    const privateDir = process.env.WESEP_ORACLE_VERIFY_AUDIO_DIR!;
+    const receipt = JSON.parse(await readFile(join(privateDir, 'receipt.json'), 'utf8'));
+    const report = JSON.parse(await readFile(join(root, 'evidence/continuous/oracle-routing-evaluation.json'), 'utf8'));
+    assert.equal(receipt.stableSha256, report.stableSha256);
+    const records = a.frozen.content.manifest.filter((r: any) => r.split !== 'enrollment').sort((x: any, y: any) => (x.split === 'calibration' ? 0 : 1) - (y.split === 'calibration' ? 0 : 1));
+    assert.equal(receipt.outputs.length, records.length * 2 * 3 * 2);
+    const { decodePcm16 } = await import(join(root, 'tools/experiments/continuous/pilot-contract.mjs'));
+    for (const output of receipt.outputs) {
+      const bytes = await readFile(join(privateDir, output.name));
+      assert.equal(createHash('sha256').update(bytes).digest('hex'), output.outputSha256);
+      const r = records[output.recordOrdinal], input = Float32Array.from(decodePcm16(await readFile(join(a.frozen.locations.assetRoot, r.asset))));
+      assert.equal(bytes.length, input.length * 4);
+      if (r.family === 'natural') for (const metric of ['siSdriDb','retention','leakage']) assert.equal(output.source[metric], null);
+      const truth = a.frozen.content.labels.find((v: any) => v.recordId === r.id);
+      if (!truth.target.length) assert.equal(output.source.siSdriDb, null);
+      if (output.arm === 'overlap-only-wesep') {
+        const masks = m.routingMasks(input, truth);
+        for (let i = 0; i < input.length; i++) {
+          if (masks.solo[i]) assert.equal(bytes.readFloatLE(4 * i), input[i]);
+          if (!masks.target[i]) assert.equal(bytes.readFloatLE(4 * i), 0);
+        }
+      }
+    }
+  });
 });
 
 test('pilot-p95-and-budget', async () => {
@@ -115,6 +148,17 @@ test('pilot-p95-and-budget', async () => {
   assert.equal(d.items.length, 7); assert.equal(d.decision, 'pilot_go');
   assert.equal(m.budgetDecision({ ...row, targetDurationRecallP3: .5 }).decision, 'no_go');
   assert.equal(m.budgetDecision(row).decision, 'not_evaluable');
+  if (configured && process.env.WESEP_ORACLE_VERIFY_AUDIO_DIR) {
+    const receipt = JSON.parse(await readFile(join(process.env.WESEP_ORACLE_VERIFY_AUDIO_DIR, 'receipt.json'), 'utf8'));
+    const report = JSON.parse(await readFile(join(root, 'evidence/continuous/oracle-routing-evaluation.json'), 'utf8'));
+    const { quantileNearestRank } = await import(join(root, 'tools/experiments/continuous/pilot-metrics.mjs'));
+    for (const group of report.groups.filter((g: any) => g.scene === 'all')) {
+      const records = receipt.outputs.filter((v: any) => v.repeat === 0 && v.arm === group.arm && v.referenceRole === group.referenceRole && v.split === group.split);
+      assert.equal(group.summary.p95OnsetCutSeconds, quantileNearestRank(records.flatMap((r: any) => r.onsetCuts)));
+      assert.equal(group.summary.p95OffsetCutSeconds, quantileNearestRank(records.flatMap((r: any) => r.offsetCuts)));
+      assert.deepEqual(m.budgetDecision(group.summary), group.budget);
+    }
+  }
 });
 
 test('real-run-reproducibility', { skip: !configured || !process.env.WESEP_ORACLE_REAL_RUN, timeout: 1_800_000 }, async () => {
@@ -124,7 +168,9 @@ test('real-run-reproducibility', { skip: !configured || !process.env.WESEP_ORACL
   const result = await m.runExperiment({ ...options(), audioDir });
   assert.equal(result.report.experimentStatus, 'complete'); assert.equal(result.report.reproducibility.allArmsIdentical, true);
   assert.equal(result.report.reproducibility.baselineDoubleRun, true);
-  assert.equal(result.report.outputs.length, 90); assert.equal(result.report.groups.length > 0, true);
+  const admitted = await m.admit(options());
+  const evaluatedRecords = admitted.frozen.content.manifest.filter((r: any) => r.split !== 'enrollment').length;
+  assert.equal(result.report.outputs.length, evaluatedRecords * 2 * 3); assert.equal(result.report.groups.length > 0, true);
   m.assertPublicReport(result.report);
   const committed = JSON.parse(await readFile(join(root, 'evidence/continuous/oracle-routing-evaluation.json'), 'utf8'));
   assert.equal(result.report.stableSha256, committed.stableSha256, 'actual fresh inference must match recorded stable evidence');
