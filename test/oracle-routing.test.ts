@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { mkdtemp, readFile, writeFile, rm, copyFile, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -43,6 +43,19 @@ test('three-arms-fixed-timeline', async () => {
   assert.equal(calls, 3);
   await assert.rejects(m.routeRecord({ input, label, arm: m.ARMS[0], infer: async () => { throw Error('private model failure'); } }), cause('oracle-model-inference'));
   await assert.rejects(m.routeRecord({ input, label, arm: m.ARMS[0], infer: async () => [NaN] }), cause('oracle-model-output'));
+});
+
+test('executed-block-duty-not-mask-coverage', async () => {
+  const m = await load(), input = tone(32000), truth = { ...label, target: [[0,.02]], nonTarget: [] };
+  const infer = async (v: Float32Array) => Float32Array.from(v, n => n * .5);
+  for (const arm of m.ARMS.slice(0,2)) {
+    const result = await m.routeRecord({ input, label: truth, arm, infer });
+    assert.equal(result.modelCalls, 1); assert.equal(result.validModelSamples, 32000);
+    const row = m.scoreRecord({ input, label: truth, result, scene: 'P0', family: 'natural', stems: null });
+    const summary = m.summarizeRows([row]); assert.equal(summary.tseDutyCycle, 1);
+    assert.equal(summary.routedSampleFraction, arm === 'target-gate-wesep' ? .01 : 1);
+  }
+  assert.doesNotMatch(await readFile(runner, 'utf8'), /extractor\.dispose\s*\(/, 'do not invent an unsupported cleanup API');
 });
 
 test('admission-negative-controls', async t => {
@@ -182,6 +195,10 @@ test('scope-and-privacy', async () => {
   assert.equal((await m.checkScope(root, [{ path: 'src/forbidden.ts', bytes: 'x' }])).ok, false);
   assert.equal((await m.checkScope(root, [{ path: 'evidence/continuous/leak.wav', bytes: 'RIFF' }])).ok, false);
   assert.equal((await m.checkScope(root, [{ path: 'evidence/continuous/oracle-routing-evaluation.json', bytes: '{"labels":[[1,2]],"embedding":[1]}' }])).ok, false);
+  const common = spawnSync('git', ['-C',root,'rev-parse','--path-format=absolute','--git-common-dir'], { encoding:'utf8' });
+  assert.equal(common.status,0);
+  await assert.rejects(m.privateDestination(join(dirname(common.stdout.trim()),'evidence','private-forbidden-run')), cause('oracle-private-output-in-repo'));
+  await assert.rejects(m.privateDestination(join(root,'evidence','private-forbidden-run')), cause('oracle-private-output-in-repo'));
   const source = await readFile(runner, 'utf8'); assert.doesNotMatch(source, /fetch\(|https\.request|http\.request/);
   const raw = await readFile(join(root, 'evidence/continuous/oracle-routing-evaluation.json'), 'utf8').catch(() => '');
   if (raw) {
@@ -189,5 +206,14 @@ test('scope-and-privacy', async () => {
     assert.match(report.scope, /not a deployable detector/);
     assert.throws(() => m.assertPublicReport({ ...report, embedding: [1, 2] }));
     assert.throws(() => m.assertPublicReport({ ...report, outputs: [{ ...report.outputs[0], transcript: 'PRIVATE_SENTINEL' }] }));
+    const { canonicalJson } = await import(join(root, 'tools/experiments/continuous/check-policy-lock.mjs'));
+    const digest = (v: any) => createHash('sha256').update(canonicalJson(v)).digest('hex');
+    for (const key of ['selection','scope','decisionScope','ciReason']) {
+      const bad = structuredClone(report);
+      (key === 'selection' ? bad.lock : bad)[key] = { labels: [[1,2]], transcript: 'PRIVATE_SENTINEL' };
+      bad.lockSha256 = digest(bad.lock); const { stableSha256: _, ...body } = bad; bad.stableSha256 = digest(body);
+      assert.throws(() => m.assertPublicReport(bad), cause('oracle-public-payload'));
+      assert.equal((await m.checkScope(root, [{ path:'evidence/continuous/oracle-routing-evaluation.json', bytes:JSON.stringify(bad) }])).ok,false);
+    }
   }
 });

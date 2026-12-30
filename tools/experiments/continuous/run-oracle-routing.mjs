@@ -11,8 +11,11 @@ import { canonicalJson } from './check-policy-lock.mjs';
 import { sha256, fail } from './validate-manifest.mjs';
 import { evaluatePilotMetrics, quantileNearestRank, PILOT_METRIC_CONVENTIONS } from './pilot-metrics.mjs';
 import { sourceMetrics, mergeIntervals } from './metrics.mjs';
-import { loadModelPackage } from '../../../src/model.ts';
-import { WeSepExtractor } from '../../../src/extractor.ts';
+import { register } from 'tsx/esm/api';
+// The task's bare-node CLI also works on Node 22 without native TS stripping.
+register();
+const { loadModelPackage } = await import('../../../src/model.ts');
+const { WeSepExtractor } = await import('../../../src/extractor.ts');
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const SELF = fileURLToPath(import.meta.url);
@@ -32,6 +35,7 @@ export const LOCK = Object.freeze({ version: 'oracle-routing-pilot@1', sampleRat
   mergeGapSeconds: .2, quantile: 'nearest-rank-ceil(.95*n)', repetitions: 2,
   masking: 'sample-domain; fixed 2s context blocks, right zero padding trimmed to valid frames; no concatenation',
   routing: 'baseline=energy-VAD; target-gate=oracle-target; overlap-only=oracle-target-and-nonTarget, solo=exact-input',
+  duty: 'tseDutyCycle=valid timeline context frames actually sent to model/listening frames; routedSampleFraction=output mask/listening frames; tseContextSeconds additionally includes right padding',
   unknown: 'oracle arms emit zero outside target support; report unknown separately',
   reference: 'primary3 and prespecified sensitivity4; first min(length,10s), never same-source oracle enrollment',
   failure: 'abort whole experiment; no mixture fallback',
@@ -130,7 +134,7 @@ export function routingMasks(input, label) {
 export async function routeRecord({ input, label, arm, infer }) {
   if (!ARMS.includes(arm)) err('arm');
   const masks = routingMasks(input, label), selected = arm === ARMS[0] ? masks.vad : arm === ARMS[1] ? masks.target : masks.overlap;
-  const output = new Float32Array(input.length); let modelCalls = 0, contextSamples = 0;
+  const output = new Float32Array(input.length); let modelCalls = 0, contextSamples = 0, validModelSamples = 0;
   for (let start = 0; start < input.length; start += LOCK.blockSamples) {
     const end = Math.min(start + LOCK.blockSamples, input.length);
     if (!selected.subarray(start, end).some(Boolean)) continue;
@@ -138,14 +142,14 @@ export async function routeRecord({ input, label, arm, infer }) {
     let value;
     try { value = await infer(block); } catch { err('model-inference'); }
     if (!(value instanceof Float32Array) || value.length !== block.length || !value.every(Number.isFinite)) err('model-output');
-    modelCalls++; contextSamples += block.length;
+    modelCalls++; contextSamples += block.length; validModelSamples += end - start;
     for (let i = start; i < end; i++) if (selected[i]) output[i] = value[i - start];
   }
   if (arm === ARMS[2]) for (let i = 0; i < input.length; i++) if (masks.solo[i]) output[i] = input[i];
-  const soloExact = arm !== ARMS[2] || output.every((v, i) => !masks.solo[i] || Object.is(v, input[i]));
-  const nonTargetZero = arm === ARMS[0] || output.every((v, i) => masks.target[i] || v === 0);
-  if (!soloExact || !nonTargetZero || output.length !== input.length) err('timeline-invariant');
-  return { output, modelCalls, modelSamples: count(selected), contextSamples,
+  const soloExact = output.every((v, i) => !masks.solo[i] || Object.is(v, input[i]));
+  const nonTargetZero = output.every((v, i) => masks.target[i] || v === 0);
+  if ((arm === ARMS[2] && !soloExact) || (arm !== ARMS[0] && !nonTargetZero) || output.length !== input.length) err('timeline-invariant');
+  return { output, modelCalls, modelSamples: count(selected), contextSamples, validModelSamples,
     invariants: { sameFrames: true, soloExact, nonTargetZero, noFallback: true }, masks };
 }
 
@@ -175,7 +179,7 @@ export function scoreRecord({ input, label, result, scene, family, stems }) {
       targetPresent: target.length > 0, independentSources: true }), reason: target.length ? 'synthetic-recipe-stems-only' : 'target-absent-SI-SDRi-null' };
   return { metrics, source, soloDistortionNmse: signal > 0 ? error / signal : null, soloSignalEnergy: signal, soloErrorEnergy: error,
     onsetCuts: samples.map(s => s.onset), offsetCuts: samples.map(s => s.offset), missedTargetSegments: samples.filter(s => s.missed).length,
-    wrongPerson, modelSamples: result.modelSamples, modelCalls: result.modelCalls, contextSamples: result.contextSamples,
+    wrongPerson, modelSamples: result.modelSamples, modelCalls: result.modelCalls, contextSamples: result.contextSamples, validModelSamples: result.validModelSamples,
     returnLatencySeconds: null, returnMissed: false };
 }
 export function summarizeRows(rows) {
@@ -193,7 +197,8 @@ export function summarizeRows(rows) {
     unknownSeconds: sum('unknownSeconds'), unknownRate: ratio(sum('unknownSeconds'), listening),
     falseKeepEvents: events, falseKeepSeconds: sum('falseKeepSeconds'), nonTargetExclusiveActiveSeconds: sum('nonTargetExclusiveActiveSeconds'),
     targetSeconds: sum('targetSeconds'), listeningSeconds: listening, recordCount: rows.length,
-    tseDutyCycle: ratio(rows.reduce((n, r) => n + r.modelSamples, 0), listening * 16000),
+    tseDutyCycle: ratio(rows.reduce((n, r) => n + (r.validModelSamples ?? 0), 0), listening * 16000),
+    routedSampleFraction: ratio(rows.reduce((n, r) => n + r.modelSamples, 0), listening * 16000),
     tseContextSeconds: rows.reduce((n, r) => n + (r.contextSamples ?? 0), 0) / 16000,
     modelCalls: rows.reduce((n, r) => n + (r.modelCalls ?? 0), 0), soloDistortionNmse: ratio(error, signal),
     applicableSiSdriMeanDb: sourceValues.length ? sourceValues.reduce((a, b) => a + b, 0) / sourceValues.length : null,
@@ -224,10 +229,13 @@ function syntheticStems(recipe, content, sources, headroom) {
   }
   return { target, interferer };
 }
-async function privateDestination(path) {
+export async function privateDestination(path) {
   if (typeof path !== 'string') err('private-output');
   const absolute = resolve(path), actual = resolve(await realpath(dirname(absolute)), relative(dirname(absolute), absolute));
-  if (inside(actual, await realpath(ROOT))) err('private-output-in-repo');
+  // Protect every linked checkout, including the primary store checkout, not just this worker.
+  const registered = execFileSync('git', ['-C', ROOT, 'worktree', 'list', '--porcelain', '-z'], { encoding: 'utf8' })
+    .split('\0').filter(s => s.startsWith('worktree ')).map(s => s.slice(9));
+  for (const checkout of registered) if (inside(actual, await realpath(checkout))) err('private-output-in-repo');
   if (await lstat(absolute).catch(e => { if (e.code !== 'ENOENT') throw e; return null; })) err('private-output-exists');
   return absolute;
 }
@@ -251,7 +259,9 @@ export async function runExperiment(options) {
   if (info.modelSha256 !== MODEL.onnx || info.threads !== 1) err('model-identity');
   const records = frozen.content.manifest.filter(r => r.split !== 'enrollment').sort((a, b) => (a.split === 'calibration' ? 0 : 1) - (b.split === 'calibration' ? 0 : 1));
   const runs = [], receipts = [], startedAt = new Date().toISOString(), started = performance.now();
-  try {
+  // WeSepExtractor/NodeRuntime expose no disposal API. This local process owns
+  // the cached ONNX session; do not invent a cleanup call that masks failures.
+  {
     for (let repeat = 0; repeat < LOCK.repetitions; repeat++) {
       const rows = [], outputs = [], severe = [];
       for (const reference of references) for (let record = 0; record < records.length; record++) {
@@ -301,7 +311,7 @@ export async function runExperiment(options) {
       runs.push({ outputs, groups, severe });
       process.stderr.write(`oracle-run-complete repeat=${repeat + 1} outputs=${outputs.length}\n`);
     }
-  } finally { await extractor.dispose(); }
+  }
   if (!isDeepStrictEqual(runs[0], runs[1])) err('reproducibility');
   if (!isDeepStrictEqual(implementation, await implementationBindings())) err('implementation-drift');
   // Re-audit input/source identities after inference, too; never certify a mid-run mutation.
@@ -311,7 +321,10 @@ export async function runExperiment(options) {
   const primaryHybrid = groups.find(g => g.referenceRole === 'primary' && g.arm === ARMS[2] && g.split === 'heldout' && g.scene === 'all');
   const heldout = groups.filter(g => g.split === 'heldout' && g.scene === 'all');
   const worstGroups = [];
-  for (const reference of references) for (const arm of ARMS) for (const [metric, direction] of [['targetDurationRecall','min'],['soloDistortionNmse','max'],['falseKeepSecondsPerNonTargetActiveMinute','max']]) {
+  for (const reference of references) for (const arm of ARMS) for (const [metric, direction] of [['targetDurationRecall','min'],['targetDurationRecallP0','min'],['targetDurationRecallP3','min'],
+    ['soloDistortionNmse','max'],['applicableSiSdriMeanDb','min'],['falseKeepSecondsPerNonTargetActiveMinute','max'],
+    ['falseKeepEventsPerListeningHour','max'],['p95OnsetCutSeconds','max'],['p95OffsetCutSeconds','max'],
+    ['p95OfflineOnsetLatencySeconds','max'],['p95ReturnLatencySeconds','max'],['tseDutyCycle','max']]) {
     const candidates = groups.filter(g => g.referenceRole === reference.role && g.arm === arm && g.split === 'heldout' && g.scene !== 'all' && g.summary[metric] !== null);
     candidates.sort((a,b) => direction === 'min' ? a.summary[metric] - b.summary[metric] : b.summary[metric] - a.summary[metric]);
     worstGroups.push({ referenceRole: reference.role, arm, metric, direction, scene: candidates[0]?.scene ?? null, family: candidates[0]?.family ?? null, value: candidates[0]?.summary[metric] ?? null });
@@ -354,7 +367,7 @@ export async function runExperiment(options) {
 // Closed public tree: every nested value has a declared shape; no private label/event timelines.
 const number = 'number', string = 'string', boolean = 'boolean', nullableNumber = ['nullable', number];
 const summaryShape = Object.fromEntries(['falseKeepSecondsPerNonTargetActiveMinute','falseKeepEventsPerListeningHour','targetDurationRecall','targetDurationRecallP0','targetDurationRecallP3',
-  'p95OnsetCutSeconds','p95OffsetCutSeconds','unknownRate','tseDutyCycle','soloDistortionNmse','applicableSiSdriMeanDb','p95OfflineOnsetLatencySeconds','p95ReturnLatencySeconds','ci'].map(k => [k, nullableNumber]));
+  'p95OnsetCutSeconds','p95OffsetCutSeconds','unknownRate','tseDutyCycle','routedSampleFraction','soloDistortionNmse','applicableSiSdriMeanDb','p95OfflineOnsetLatencySeconds','p95ReturnLatencySeconds','ci'].map(k => [k, nullableNumber]));
 for (const k of ['onsetCutSamples','offsetCutSamples','missedTargetSegments','unknownSeconds','falseKeepEvents','falseKeepSeconds','nonTargetExclusiveActiveSeconds','targetSeconds','listeningSeconds','recordCount',
   'tseContextSeconds','modelCalls','applicableSourceMetricRecords','severeWrongPersonEvents','returnMissedRecords']) summaryShape[k] = number;
 summaryShape.ciReason = string;
@@ -374,6 +387,8 @@ export function assertPublicReport(v) {
   const top = ['schema','profile','experimentStatus','pilotDecision','decisionScope','productionGo','inferentialStatus','scope','lock','lockSha256','modelRuntime','vad','referencePolicy','support','limitations',
     'reproducibility','outputs','groups','worstGroups','gains','severeWrongPersonCases','ci','ciReason','stableSha256'];
   if (!v || Object.keys(v).sort().join('|') !== top.sort().join('|') || v.schema !== 'wesep-continuous/oracle-routing-evaluation@1' || v.productionGo !== false || v.experimentStatus !== 'complete') err('public-payload');
+  for (const key of ['schema','profile','experimentStatus','pilotDecision','decisionScope','inferentialStatus','scope','lockSha256','ciReason','stableSha256']) shape(v[key], string);
+  shape(v.lock?.selection, string);
   // Upstream report validator owns the nested support schema; all other variable trees are closed below.
   if (v.profile !== PROFILE || v.lock.approvalSha256 !== APPROVAL_SHA256 || v.lock.contractSha256 !== CONTRACT_SHA256 ||
       !isDeepStrictEqual(v.lock.conventions, LOCK) || !isDeepStrictEqual(v.lock.labelConventions, LABEL_CONVENTIONS) || !isDeepStrictEqual(v.lock.metrics, PILOT_METRIC_CONVENTIONS)) err('public-payload');
