@@ -1,0 +1,148 @@
+{
+  "schema": "wesep-continuous/corpus-audit@1",
+  "status": "draft",
+  "metadataValid": true,
+  "labelsReliable": false,
+  "corpusSufficient": false,
+  "scoringStarted": false,
+  "testAudioRead": false,
+  "assetBytesHashed": true,
+  "policyStatus": "not_admitted",
+  "contentSha256": "1847244b2955b41d71a027217e2fa38f312de4c01c5d477f58b90915433e9192",
+  "policySha256": "667bf213957b17dc91892c528d4747353505f498abe53fcb6ca603b73c965e59",
+  "support": {
+    "records": 1,
+    "originalSessions": 1,
+    "ancestorRecordings": 1,
+    "bySplit": {
+      "enrollment": {
+        "natural": {
+          "records": 1,
+          "originalSessions": 0,
+          "clusters": 0,
+          "listeningSeconds": 0,
+          "targetSeconds": 0,
+          "nonTargetSeconds": 0,
+          "events": 0,
+          "scenes": {
+            "silence": 0,
+            "environment": 0,
+            "P0": 0,
+            "P1": 0,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "return": 0
+          }
+        },
+        "synthetic": {
+          "records": 0,
+          "originalSessions": 0,
+          "clusters": 0,
+          "listeningSeconds": 0,
+          "targetSeconds": 0,
+          "nonTargetSeconds": 0,
+          "events": 0,
+          "scenes": {
+            "silence": 0,
+            "environment": 0,
+            "P0": 0,
+            "P1": 0,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "return": 0
+          }
+        }
+      },
+      "calibration": {
+        "natural": {
+          "records": 0,
+          "originalSessions": 0,
+          "clusters": 0,
+          "listeningSeconds": 0,
+          "targetSeconds": 0,
+          "nonTargetSeconds": 0,
+          "events": 0,
+          "scenes": {
+            "silence": 0,
+            "environment": 0,
+            "P0": 0,
+            "P1": 0,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "return": 0
+          }
+        },
+        "synthetic": {
+          "records": 0,
+          "originalSessions": 0,
+          "clusters": 0,
+          "listeningSeconds": 0,
+          "targetSeconds": 0,
+          "nonTargetSeconds": 0,
+          "events": 0,
+          "scenes": {
+            "silence": 0,
+            "environment": 0,
+            "P0": 0,
+            "P1": 0,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "return": 0
+          }
+        }
+      },
+      "test": {
+        "natural": {
+          "records": 0,
+          "originalSessions": 0,
+          "clusters": 0,
+          "listeningSeconds": 0,
+          "targetSeconds": 0,
+          "nonTargetSeconds": 0,
+          "events": 0,
+          "scenes": {
+            "silence": 0,
+            "environment": 0,
+            "P0": 0,
+            "P1": 0,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "return": 0
+          }
+        },
+        "synthetic": {
+          "records": 0,
+          "originalSessions": 0,
+          "clusters": 0,
+          "listeningSeconds": 0,
+          "targetSeconds": 0,
+          "nonTargetSeconds": 0,
+          "events": 0,
+          "scenes": {
+            "silence": 0,
+            "environment": 0,
+            "P0": 0,
+            "P1": 0,
+            "P2": 0,
+            "P3": 0,
+            "P4": 0,
+            "return": 0
+          }
+        }
+      }
+    }
+  },
+  "gaps": [
+    "corpus-labels-unreliable",
+    "policy-not-locked",
+    "corpus-scene-missing",
+    "corpus-scenario-missing"
+  ],
+  "cause": "corpus-labels-unreliable",
+  "exitCode": 1
+}

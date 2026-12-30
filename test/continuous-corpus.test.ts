@@ -91,7 +91,7 @@ test('corpus-negative-controls', async (t) => {
   const mutations: [string, string, (v: any) => void][] = [
     ['wrong SHA', 'manifest-sha-mismatch', v => { v.manifest.records[1].sha256 = '0'.repeat(64); }],
     ['test-session reference', 'manifest-split-leakage', v => { v.manifest.records[0].originalSessionIds = ['s2']; }],
-    ['shared ancestor', 'manifest-split-leakage', v => { v.manifest.records[3].ancestorRecordingIds = ['a1']; }],
+    ['shared ancestor', 'manifest-split-leakage', v => { for (const i of [3, 4]) v.manifest.records[i].ancestorRecordingIds = ['a1', 'a2']; }],
     ['synthetic windows cannot inflate sessions', 'corpus-session-count', v => { v.declaredSessionCount = 5; }],
     ['oracle mixed into actual enrollment', 'corpus-oracle-reference', v => { v.oracleReferences = [{ recordId: 'r2-natural', referenceId: 'r0-natural' }]; }],
     ['identity unconfirmed', 'manifest-identity', v => { v.manifest.records[1].identityConfirmed = false; }],
@@ -141,14 +141,16 @@ test('two-freezes-same-digest: fixture deterministic content and explicit real-i
       'real authorized corpus input and policy required; fixture parity alone does not satisfy AC5');
     const args = ['--manifest', process.env.WESEP_CONTINUOUS_MANIFEST!, '--policy', process.env.WESEP_CONTINUOUS_POLICY!];
     if (process.env.WESEP_CONTINUOUS_TRUST) args.push('--trust', process.env.WESEP_CONTINUOUS_TRUST);
-    const reports = [];
+    const reports = [], exits = [];
     for (const dest of ['real-one', 'real-two']) {
       const result = cli('build-corpus', [...args, '--private-out', join(dir, dest)]);
-      assert.equal(result.status, 0, 'real frozen completion required, not draft: ' + result.stderr);
+      exits.push(result.status);
       const frozen = JSON.parse(await readFile(join(dir, dest, 'manifest.json'), 'utf8'));
       assert.equal(frozen.contentSha256, sha(canonicalJson(frozen.content))); reports.push(frozen.contentSha256);
     }
     assert.equal(reports[0], reports[1]);
+    t.diagnostic(`real content digests equal=${reports[0] === reports[1]}; build exits=${exits.join(',')}; digest=${reports[0]}`);
+    assert.deepEqual(exits, [0, 0], 'real frozen completion required; equal draft digests do not satisfy AC5');
   });
 });
 
