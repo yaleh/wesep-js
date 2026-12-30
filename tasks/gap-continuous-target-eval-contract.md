@@ -76,3 +76,11 @@ driver --verify-run / --verify-rerun 实际进程均退出 0，但分别为 not-
 
 - 阻碍原因：AC5 需要元数据所有者提供或确认兼容的现有授权真实元数据，补足角色、采样区间、原会话与录音祖先、目标与注册身份确认及 split 映射；当前 legacy 元数据不兼容，不能通过虚构 provenance 满足。预算审批不是本次停车阻碍。
 - 恢复条件：所有者提供或确认上述现有真实元数据后，实际重跑原 AC5 的严格校验并取得所需有效性证据，再复核 DoD；不扩大语料或放宽验收。
+
+## Blocker
+
+**2026-12-30T15:00:40.349Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 6/7，剩余未勾 1）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：92274c24-a3bc-42cf-938e-411b7cb0b598
