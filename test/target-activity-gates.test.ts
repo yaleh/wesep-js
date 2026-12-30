@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -24,6 +24,8 @@ test('window-hysteresis-hangover-multireference-cache: activity policy exists', 
   const result = gateWindows(windows, { threshold: .5, hysteresis: .05, hangoverSeconds: .1 }, .5);
   assert.deepEqual(result.kept, [[0, .3], [.4, .5]]);
   assert.deepEqual(result.unknown, [[.3, .4]]);
+  const coarse = gateWindows([{ start: 0, end: .5, vad: true, score: .8 }, { start: .5, end: 1, vad: true, score: .1 }], { threshold: .5, hysteresis: 0, hangoverSeconds: .2 }, 1);
+  assert.deepEqual(coarse.kept, [[0, .7]], 'hangover clips at its deadline even inside a longer window');
   assert.equal(referenceScore([0, 1], [[1, 0], [0, 1]]), 1);
   assert.equal(referenceScore([0, 0], [[1, 0]]), null);
   assert.throws(() => gateWindows([{ ...windows[0], score: NaN }], { threshold: .5, hysteresis: 0, hangoverSeconds: 0 }, 1));

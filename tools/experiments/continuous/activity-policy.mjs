@@ -64,7 +64,7 @@ export function gateWindows(windows, { threshold, hysteresis, hangoverSeconds },
     const accept = w.vad && w.score !== null && w.score >= threshold - (active ? hysteresis : 0);
     if (accept) lastKeep = w.end;
     active = accept || (active && w.start + 1e-9 < lastKeep + hangoverSeconds);
-    if (active) kept.push([w.start, Math.min(w.end, durationSeconds)]);
+    if (active) kept.push([w.start, Math.min(w.end, durationSeconds, accept ? w.end : lastKeep + hangoverSeconds)]);
   }
   return { kept: mergeIntervals(kept), unknown: mergeIntervals(unknown) };
 }
