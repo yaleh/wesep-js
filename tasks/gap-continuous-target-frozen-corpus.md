@@ -1,7 +1,7 @@
 ---
 id: gap-continuous-target-frozen-corpus
 title: 冻结中文持续输入校准集与独立测试集
-status: needs-human
+status: todo
 labels:
   - gap
 parent: null
