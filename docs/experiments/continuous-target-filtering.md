@@ -145,6 +145,19 @@ The worker does not run the project's full suite or fan-in; those belong to the 
 
 A fresh-context audit found two genuine gaps after the first 43-test green run: inherited property names bypassed the closed-schema lookup, and the one-task checkout-delta restriction would incorrectly constrain unrelated future tasks. Both were corrected rather than treating green tests as proof of completeness. The newly added inherited-name leakage control was actually run before the schema fix: exit **1**, `Missing expected exception` at `leakage injection rejected, allowlist cannot launder private payloads` (1 passed / 2 failed including parent). After own-property lookup and owner-branch scope discrimination, `scope-and-privacy` passes **5/5**, zero skips, `scope evaluated=true`, and typechecking exits 0. The separate alias hardening also preserves malformed private input through symlink/hardlink output attempts.
 
+Final bounded independent verification at code commit `a2f9cb44f68045d67cf00dfe940324f0a3d697e2` confirmed both reported findings resolved and re-ran every criterion command:
+
+| Command / named subset | Passed / executed (parent tests included) | Exit |
+| --- | --- | --- |
+| Dedicated contract file | 45 / 45 | 0 |
+| `manifest-negative-controls` | 18 / 18 | 0 |
+| `metrics-contract` | 5 / 5 | 0 |
+| `policy-positive-negative` | 16 / 16 | 0 |
+| `scope-and-privacy` | 5 / 5 | 0 |
+| `npm run typecheck` | successful | 0 |
+
+All final test runs had zero failures and zero skips; owner scope was evaluated against 9 paths. These readings establish AC1–4 and AC7, not AC5. The actual pending-policy refusal establishes AC6; no actual approval is claimed.
+
 ### Driver and pre-merge readings
 
 Required iterative worker commands were launched in the background and their outputs read:
@@ -152,6 +165,6 @@ Required iterative worker commands were launched in the background and their out
 - `worker-driver.js --verify-run --task gap-continuous-target-eval-contract --worktree "$WT" --root "$ROOT"`: process exit 0, **classification=not-evaluated**, `reason=no-scoped-command-declared`, `exitCode=null`, `mustFix=[]`. This is not a scoped-test pass.
 - `worker-driver.js --verify-rerun --task gap-continuous-target-eval-contract --worktree "$WT" --root "$ROOT"`: process exit 0, **state=not-evaluated**, `reason=verify-state-missing`, `fellBackToScopedGate=true`, `exitCode=null`. No executable scoped gate was declared; no suite was run as a substitute.
 - `registry-bare-filename-scan.js --check --root "$WT"`: exit **1**, `RED: known-sample supervisor-bus-identity.sh not found by scan (carrier plugin/scripts/quay-deliver.ts drifted or scanner broken)`. A pristine `git archive develop` extracted into an ignored worktree-local directory produced the **same exit 1 and message**. The repository has no Quay `plugin/scripts` universe. `--scan` process exit 0 reports `0 script(s)` in `24 carrier(s)`, **universe 0**, followed by its known-sample warning. Neither read is claimed as a passing registry gate; do not add fake Quay carrier files or patch the installed plugin to make it green.
-- `anti-drift-touches-check.js --task gap-continuous-target-eval-contract --worktree "$WT" --merge-target develop`: exit **0**, `9 actual file(s), all within declared Touches (10 glob(s))` before task evidence write-back. Re-run after the task ABI write to include the task record itself.
+- `anti-drift-touches-check.js --task gap-continuous-target-eval-contract --worktree "$WT" --merge-target develop`: exit **0**, `9 actual file(s), all within declared Touches (10 glob(s))` before task evidence write-back. Re-run after the task ABI write to verify the propagated Touches/body on the final candidate; the task file may remain outside the counted delta if its ABI commit is already on develop.
 
 The registry mismatch follows the existing cross-project lesson for non-Quay repositories; it is distinct from the actual AC5 metadata blocker. No green scoped-gate cache is written for either not-evaluated or red readings.
