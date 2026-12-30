@@ -1,7 +1,7 @@
 ---
 id: gap-oracle-overlap-routing-eval
 title: Oracle活动与重叠标签下的分流可达收益评估
-status: todo
+status: ready
 labels:
   - gap
 parent: null
