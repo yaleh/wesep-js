@@ -30,7 +30,7 @@ export function validateShape(value, schema, cause = 'manifest-shape') {
   if (type === 'object') {
     if ((schema.required ?? []).some(key => !Object.hasOwn(value, key))) fail(cause);
     for (const [key, entry] of Object.entries(value)) {
-      if (schema.properties?.[key]) validateShape(entry, schema.properties[key], cause);
+      if (schema.properties && Object.hasOwn(schema.properties, key)) validateShape(entry, schema.properties[key], cause);
       else if (schema.additionalProperties === false) fail(cause);
     }
   }

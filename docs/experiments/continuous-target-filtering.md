@@ -138,8 +138,12 @@ npm run typecheck
 ```
 
 Failure-boundary review: startup/missing files and malformed JSON are exercised; assets are read/rehashed per invocation, with an unreadable asset producing a stable refusal. There is no connection, live model session or long-running network operation in these tools, so mid-session connection failure is not applicable.
-The privacy/scope test checks the actual committed + uncommitted + untracked task delta, rejects a media extension and production/package path, and uses a closed aggregate audit allowlist with nested private-payload injection negatives. It is not a general PII detector for arbitrary prose; manually keep documentation and receipts sanitized as well.
+On the exact owner branch `task/gap-continuous-target-eval-contract`, the privacy/scope test checks the actual committed + uncommitted + untracked task delta and rejects production/package/media paths; Git failures are asserted, not silently treated as empty deltas. Other branches explicitly report this one-task delta check as not-applicable so future legitimate work is not frozen. Intrinsic aggregate-audit/privacy checks run on every branch. Discriminating controls prove owner production writes fail, a valid owner tool path passes, and unrelated future branches are not constrained. The closed aggregate audit allowlist rejects nested private payloads and inherited-name keys (`constructor`, `toString`, `__proto__`) using own-property lookup. It is not a general PII detector for arbitrary prose; manually keep documentation and receipts sanitized as well.
 The worker does not run the project's full suite or fan-in; those belong to the worker-driver.
+
+### Independent audit corrections
+
+A fresh-context audit found two genuine gaps after the first 43-test green run: inherited property names bypassed the closed-schema lookup, and the one-task checkout-delta restriction would incorrectly constrain unrelated future tasks. Both were corrected rather than treating green tests as proof of completeness. The newly added inherited-name leakage control was actually run before the schema fix: exit **1**, `Missing expected exception` at `leakage injection rejected, allowlist cannot launder private payloads` (1 passed / 2 failed including parent). After own-property lookup and owner-branch scope discrimination, `scope-and-privacy` passes **5/5**, zero skips, `scope evaluated=true`, and typechecking exits 0. The separate alias hardening also preserves malformed private input through symlink/hardlink output attempts.
 
 ### Driver and pre-merge readings
 

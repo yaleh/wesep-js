@@ -229,25 +229,48 @@ test('scope-and-privacy', async (t) => {
   const { assertPublicAudit } = await load('validate-manifest');
   await t.test('leakage injection rejected, allowlist cannot launder private payloads', () => {
     for (const payload of [{ audio: [0, 1] }, { embedding: [1, 2] }, { transcript: 'private words' },
-      { source: { path: '/private/recording.wav' } }, { unknown: 'private' }, { records: [] }]) {
+      { source: { path: '/private/recording.wav' } }, { unknown: 'private' }, { records: [] },
+      { constructor: { transcript: 'hidden' } }, { toString: { embedding: [1, 2] } },
+      JSON.parse('{"__proto__":{"audio":[1,2]}}')]) {
       assert.throws(() => assertPublicAudit(payload));
     }
     assert.throws(() => assertPublicAudit({ metadataValid: true, corpusSufficient: false, support: { raw: { transcript: 'hidden' } } }));
   });
-  await t.test('actual task delta stays in declared offline scope with no private artifacts', async () => {
-    const git = (...args: string[]) => spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
-    const paths = new Set([...git('diff', '--name-only', 'develop...HEAD').stdout.split('\n'),
-      ...git('diff', '--name-only', 'HEAD').stdout.split('\n'),
-      ...git('ls-files', '--others', '--exclude-standard').stdout.split('\n')].filter(Boolean));
+  const owner = 'task/gap-continuous-target-eval-contract';
+  function checkScope(branch: string, paths: Iterable<string>) {
+    if (branch !== owner) return false;
     for (const path of paths) {
       assert.match(path, /^(tools\/experiments\/continuous\/(?:manifest\.schema\.json|validate-manifest\.mjs|metrics\.mjs|quality-policy\.(?:schema|proposal)\.json|check-policy-lock\.mjs)|docs\/experiments\/continuous-target-filtering\.md|test\/continuous-eval-contract\.test\.ts|evidence\/continuous\/protocol-audit\.json|tasks\/gap-continuous-target-eval-contract\.md)$/);
       assert.doesNotMatch(path, /\.(wav|mp3|flac|onnx|npy|npz)$/i);
     }
-    const auditPath = join(root, 'evidence/continuous/protocol-audit.json');
-    const audit = await readFile(auditPath, 'utf8').catch(() => null);
-    if (audit !== null) assertPublicAudit(JSON.parse(audit));
-    // Production API and package surfaces are deliberately absent from this allowlist.
-    assert.equal(paths.has('src/index.ts'), false);
-    assert.equal(paths.has('package.json'), false);
+    return true;
+  }
+  await t.test('scope guard rejects owner production writes without freezing future tasks', () => {
+    assert.throws(() => checkScope(owner, ['src/index.ts']));
+    assert.throws(() => checkScope(owner, ['package.json']));
+    assert.equal(checkScope(owner, ['tools/experiments/continuous/metrics.mjs']), true);
+    assert.equal(checkScope('task/unrelated-future-work', ['src/index.ts']), false);
+  });
+  await t.test('actual owner-task delta stays in declared offline scope with no private artifacts', async (context) => {
+    const git = (...args: string[]) => {
+      const result = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+      assert.equal(result.status, 0, result.stderr || result.error?.message);
+      return result.stdout.trim();
+    };
+    const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
+    if (branch !== owner) {
+      context.diagnostic(`scope evaluated=false branch=${branch}; task-delta audit belongs only to ${owner}`);
+      context.skip('not-applicable: another task may legitimately modify production files');
+      return;
+    }
+    const paths = new Set([...git('diff', '--name-only', 'develop...HEAD').split('\n'),
+      ...git('diff', '--name-only', 'HEAD').split('\n'),
+      ...git('ls-files', '--others', '--exclude-standard').split('\n')].filter(Boolean));
+    assert.equal(checkScope(branch, paths), true);
+    context.diagnostic(`scope evaluated=true branch=${branch} paths=${paths.size}`);
+  });
+  await t.test('committed aggregate audit remains public on every branch', async () => {
+    const audit = JSON.parse(await readFile(join(root, 'evidence/continuous/protocol-audit.json'), 'utf8'));
+    assertPublicAudit(audit);
   });
 });
