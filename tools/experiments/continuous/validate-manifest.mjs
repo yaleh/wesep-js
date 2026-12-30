@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Local metadata/byte-identity audit only. Never decodes audio or scores candidates.
-import { readFile, writeFile, mkdir, realpath } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, realpath, stat } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -147,6 +147,13 @@ export function assertPublicAudit(value) {
 async function outputPath(path) {
   try { return await realpath(path); } catch { return resolve(await realpath(dirname(path)), path.split('/').at(-1)); }
 }
+async function aliases(left, right) {
+  const a = await outputPath(resolve(left)).catch(() => resolve(left));
+  const b = await realpath(right).catch(() => resolve(right));
+  if (a === b) return true;
+  const [sa, sb] = await Promise.all([stat(left).catch(() => null), stat(right).catch(() => null)]);
+  return sa !== null && sb !== null && sa.dev === sb.dev && sa.ino === sb.ino;
+}
 export async function main(args = process.argv.slice(2)) {
   let options, manifestPath, manifestBytes, out;
   let result = { schema: 'wesep-continuous/protocol-audit@1', metadataValid: false, corpusSufficient: false,
@@ -158,16 +165,15 @@ export async function main(args = process.argv.slice(2)) {
     if (!options.manifest) fail('manifest-unreadable');
     manifestPath = resolve(options.manifest); out = options.out;
     // Never overwrite an input, including through symlinks. Parent creation comes later.
-    if (out && resolve(out) === manifestPath) { out = undefined; fail('manifest-output-alias'); }
+    if (out && await aliases(out, manifestPath)) { out = undefined; fail('manifest-output-alias'); }
     try { manifestBytes = await readFile(manifestPath); } catch { fail('manifest-unreadable'); }
     result.manifestSha256 = sha256(manifestBytes);
     let manifest;
     try { manifest = JSON.parse(manifestBytes.toString('utf8')); } catch { fail('manifest-unreadable'); }
     if (out) {
       // Resolve existing destinations and parents; an absent output parent cannot alias an input.
-      const destination = await outputPath(resolve(out)).catch(() => resolve(out));
-      const inputs = [manifestPath, ...(Array.isArray(manifest?.records) ? manifest.records.filter(r => typeof r?.path === 'string').map(r => resolve(dirname(manifestPath), r.path)) : [])];
-      for (const input of inputs) if (destination === await realpath(input).catch(() => resolve(input))) { out = undefined; fail('manifest-output-alias'); }
+      const inputs = Array.isArray(manifest?.records) ? manifest.records.filter(r => typeof r?.path === 'string').map(r => resolve(dirname(manifestPath), r.path)) : [];
+      for (const input of inputs) if (await aliases(out, input)) { out = undefined; fail('manifest-output-alias'); }
     }
     result = { ...result, ...await validateManifest(manifest, { baseDir: dirname(manifestPath) }), assetBytesHashed: true, exitCode: 0 };
   } catch (error) {

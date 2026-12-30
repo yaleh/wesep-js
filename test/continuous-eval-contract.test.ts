@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, readFile, writeFile, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm, symlink, link } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -101,6 +101,12 @@ test('manifest-negative-controls', async (t) => {
     const assetPath = join(dir, good.records[0]!.path), assetBefore = await readFile(assetPath);
     refused(cli('validate-manifest', ['--manifest', path, '--out', assetPath]), 'manifest-output-alias');
     assert.deepEqual(await readFile(assetPath), assetBefore);
+    const hardAlias = join(dir, 'hard-alias.json'); await link(path, hardAlias);
+    refused(cli('validate-manifest', ['--manifest', path, '--out', hardAlias]), 'manifest-output-alias');
+    assert.deepEqual(await readFile(path), before);
+    await writeFile(path, '{');
+    refused(cli('validate-manifest', ['--manifest', path, '--out', alias]), 'manifest-output-alias');
+    assert.equal(await readFile(path, 'utf8'), '{', 'malformed private input must not be overwritten via a symlink');
   });
   await t.test('missing asset fails without echoing private path', async () => {
     const v = structuredClone(good); v.records[1]!.path = 'missing-private-asset.bin';
