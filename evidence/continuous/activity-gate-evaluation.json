@@ -1,0 +1,47 @@
+{
+  "schema": "wesep-continuous/activity-gate-evaluation@1",
+  "profile": "exploratory-pilot",
+  "experimentStatus": "not_evaluable",
+  "pilotDecision": "not_evaluated",
+  "inferentialStatus": "not_evaluated",
+  "deploymentGo": false,
+  "admitted": false,
+  "corpusAdmitted": true,
+  "scoringStarted": false,
+  "finalHeldoutEvaluations": 0,
+  "requiredArms": [
+    "vad-all",
+    "sv",
+    "diarization"
+  ],
+  "executedArms": [],
+  "cause": "activity-model-license-missing",
+  "assets": {
+    "vad": {
+      "id": "silero-vad-local-onnx",
+      "version": "sha256:1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+      "sha256": "1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3",
+      "languages": [
+        "language-independent-vad"
+      ],
+      "licenseStatus": "missing-local-weight-license-evidence"
+    },
+    "sv": {
+      "id": "3dspeaker-campplus-zh-en-16k-common-advanced",
+      "version": "sha256:53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+      "sha256": "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b",
+      "languages": [
+        "zh",
+        "en"
+      ],
+      "licenseStatus": "missing-local-weight-license-evidence"
+    }
+  },
+  "limitations": [
+    "model-weight-license-evidence-missing",
+    "no-inference-no-calibration-no-heldout-evaluation",
+    "runtime-license-is-not-model-license",
+    "not-a-quality-result-or-completed-experiment"
+  ],
+  "exitCode": 1
+}
