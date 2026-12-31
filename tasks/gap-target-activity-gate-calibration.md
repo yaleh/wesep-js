@@ -54,6 +54,7 @@ goal_ac: AC-017
 - tools/experiments/continuous/check-activity-gates.mjs (new)
 - test/target-activity-gates.test.ts (new)
 - evidence/continuous/activity-gate-evaluation.json (new)
+- docs/experiments/target-activity-gate-calibration.md (new)
 - tasks/gap-target-activity-gate-calibration.md
 
 ## Approved Pilot Consumer Contract — continuous-exploratory-pilot-v1
