@@ -37,10 +37,10 @@ goal_ac: AC-017
 ## Acceptance Criteria
 
 - [x] `node --import tsx --test test/target-activity-gates.test.ts` 退出 0；记录专用测试实现前具名断言红和实现后绿，覆盖窗口/迟滞/hangover/多参考/有限缓存、unknown、中文适配以及独立标签，不只复用既有全套。
-- [ ] `node --import tsx --test --test-name-pattern='admission-negative-controls' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行；实际 runner 的 pilot 正控接受有效固定批准与 frozen-pilot/assumptionBased 标签，不因旧 pending_review、粗标签、小样本或缺自然 overlap/environment 拒绝全部运行。错 approval/contract/selection/策略/模型 SHA、任意自签 registry/假 human 签名、真实缺身份、已知 ancestor/hash 跨 split、伪造 production 充分性在受影响评分前非零并输出稳定 CAUSE；模型/许可缺失拒绝 affected arm，独立可跑臂继续，最终整体非零且不得 complete。核对正确 CAM++ 身份、权重许可不被 runtime 许可冒充，禁止硬编码 missing stub；legacy strict 正负控不回归，不用 env 绕过。子测实际调用新 checker，以真实三臂结果正控与缺臂/拒绝收据负控验证非恒拒绝、非只字段存在。
-- [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json` 退出 0；对上游实际 frozen-pilot 输入与本地 VAD-all/SV/真实 speaker clustering+target match 三臂完整执行，不静默跳过，以新版 pilot-metrics 输出批准预算逐项点估计/判定、场景/最差组、实际支持量、适用 CI/局限及 severe wrong-person 个案。experimentStatus=complete 仅表示实际运行/报告完备，pilotDecision 可 no_go；不要求 production go/统计总体充分性。仅 fixture、缺臂、整体未执行或报告缺失不满足本项；随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` 必须 exit 0，实质绑定三臂真实预测/聚类身份匹配、收据/文件hash及实际完整分组指标，不接受 only-refusal。
-- [ ] `node --import tsx --test --test-name-pattern='calibration-test-isolation|pilot-p95-and-budget' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行，核对上述真实收据：只在 calibration 调参，event/label/metric 约定及策略冻结早于 heldout，一次最终 heldout 评估绑定同一锁；source3 primary/source4 预指定 sensitivity、source1 calibration、source2 与 B/C5/6 整组 heldout。看 heldout 调参/选 reference、同一 SV 冒充唯一身份真值、未锁访问和 p95 冒充 legacy 累计/均值均被非零拒绝；不引入额外 unknown 或 SI-SDRi hard gate。测试实际调用 checker，锁/时间顺序/聚类及指标篡改负控非零拒绝，真实锁正控通过。
-- [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json --rebuild` 退出 0；从上述真实私有分数/冻结收据重建相同稳定指标/结论摘要，无新推理、无第二次 heldout 评分；缺失/篡改分数、scope/selection/锁身份漂移非零拒绝，不能只比含时间戳报告或 fixture。重建后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` exit 0，并核验缓存重建而非重新运行。
+- [x] `node --import tsx --test --test-name-pattern='admission-negative-controls' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行；实际 runner 的 pilot 正控接受有效固定批准与 frozen-pilot/assumptionBased 标签，不因旧 pending_review、粗标签、小样本或缺自然 overlap/environment 拒绝全部运行。错 approval/contract/selection/策略/模型 SHA、任意自签 registry/假 human 签名、真实缺身份、已知 ancestor/hash 跨 split、伪造 production 充分性在受影响评分前非零并输出稳定 CAUSE；模型/许可缺失拒绝 affected arm，独立可跑臂继续，最终整体非零且不得 complete。核对正确 CAM++ 身份、权重许可不被 runtime 许可冒充，禁止硬编码 missing stub；legacy strict 正负控不回归，不用 env 绕过。子测实际调用新 checker，以真实三臂结果正控与缺臂/拒绝收据负控验证非恒拒绝、非只字段存在。
+- [x] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json` 退出 0；对上游实际 frozen-pilot 输入与本地 VAD-all/SV/真实 speaker clustering+target match 三臂完整执行，不静默跳过，以新版 pilot-metrics 输出批准预算逐项点估计/判定、场景/最差组、实际支持量、适用 CI/局限及 severe wrong-person 个案。experimentStatus=complete 仅表示实际运行/报告完备，pilotDecision 可 no_go；不要求 production go/统计总体充分性。仅 fixture、缺臂、整体未执行或报告缺失不满足本项；随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` 必须 exit 0，实质绑定三臂真实预测/聚类身份匹配、收据/文件hash及实际完整分组指标，不接受 only-refusal。
+- [x] `node --import tsx --test --test-name-pattern='calibration-test-isolation|pilot-p95-and-budget' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行，核对上述真实收据：只在 calibration 调参，event/label/metric 约定及策略冻结早于 heldout，一次最终 heldout 评估绑定同一锁；source3 primary/source4 预指定 sensitivity、source1 calibration、source2 与 B/C5/6 整组 heldout。看 heldout 调参/选 reference、同一 SV 冒充唯一身份真值、未锁访问和 p95 冒充 legacy 累计/均值均被非零拒绝；不引入额外 unknown 或 SI-SDRi hard gate。测试实际调用 checker，锁/时间顺序/聚类及指标篡改负控非零拒绝，真实锁正控通过。
+- [x] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json --rebuild` 退出 0；从上述真实私有分数/冻结收据重建相同稳定指标/结论摘要，无新推理、无第二次 heldout 评分；缺失/篡改分数、scope/selection/锁身份漂移非零拒绝，不能只比含时间戳报告或 fixture。重建后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` exit 0，并核验缓存重建而非重新运行。
 - [x] `node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；对实际新增/变更内容审计及泄露注入负控均通过，仓内仅脱敏聚合，无逐帧分数/音频/embedding/逐字转录，无音频上传、未经授权网络调用或生产 gate/src/npm 接口变更；官方定点资源获取遵守 Execution Boundary。本项原 tick 仅记录历史范围验证，不认证本轮新实现，须复跑。
 
 ## DoD
@@ -153,7 +153,7 @@ AC5 原文同命令加 `--rebuild` 实际 exit 1，`CAUSE=activity-rebuild-missi
 
 ## Dark-axis
 
-该轴仍暗,理由:本轮只验证离线策略单元与准入拒绝，未运行架构测量；模型权重许可缺失使三臂评分与真实 heldout 尚未执行。
+该轴仍暗,理由:本轮完整三臂离线实验与缓存复算已验证，未运行架构测量；实验complete/no_go不构成生产可靠性或架构轴读数。
 
 ## Needs-Human
 
@@ -304,3 +304,149 @@ Current blocker is experimental-protocol adjudication, NOT missing CAM++ license
 ## ApprovalChangeLog
 
 - 2026-12-31 / two-access-heldout-protocol：用户以选择项形式明确批准「新根三臂重跑 + 披露两次访问」（见上节），并同时决定候选任务暂缓。本轮只经 ABI 追加该裁定，不改 Proposal/Plan/六条 AC/DoD/Touches、不改 AC-017 与依赖、不勾 AC、不 done；随后由主会话另行 recover 重发。此前 Needs-Human 要求的「历史共同锁顺序」由本裁定替换为可执行的两次访问口径；其余阻碍（SV/diarization 未执行、checker/rebuild 未通过）仍然成立。
+
+## Evidence — 2026-12-31 final three-arm T2 execution, rebuild and independent audit
+
+本节记录协调者提供的实际执行、测试与新独立审计证据；ABI记录者读取了当前任务与已提交文档，仅同步正文及有证据的AC2–AC5勾选，保留AC1/AC6勾选。未自行重跑推理、测试、rebuild、审计或full suite。本次不改status（保持ready）、goal_ac=AC-017、depends_on、AC/DoD措辞或Touches，不执行生命周期转换。以上所有历史停车、拒绝、partial结果和阶段测试原文保留；历史common-lock停车已由two-access Human Decision替代，本节不新增needs-human阻碍，也不把原失败追认成成功。
+
+### Artifact bindings and execution boundary
+
+- 继续使用worktree `/data/home/yale/work/wesep-js-worktrees/gap-target-activity-gate-calibration`。协调者报告提交 `a1f4044` 包含本轮test/report/docs，文档为 `docs/experiments/target-activity-gate-calibration.md`；其Touches声明由 `7f59d4b` 添加并已同步合并。此处不宣称本次ABI提交已进入worktree或已经fan-in。
+- canonical公开 `evidence/continuous/activity-gate-evaluation.json` 整文件SHA-256=`aec327cab678a0962b4c530c214cc39f273aef90634420bdcaf934d229638e44`；执行及cache-rebuild的相同stable SHA-256=`d6837578cc6668ae0eeb55fba8bb806e9b8fbf7bd0e3d126d111338a6962d532`。稳定指标与易变执行模式/计时分层，不把整文件与stable摘要混为同一摘要。
+- T2新私有根及 `WESEP_PRIVATE_RESULTS`：`/data/home/yale/.local/share/wesep-continuous-private/activity-gate-three-arm-20261231-44f4d19`，目录0700、文件0600。所有私有音频、embedding、逐帧分数、标签、输入路径索引与推理收据留仓外。
+- `WESEP_APPROVED_PILOT_SPEC=/data/home/yale/.local/share/wesep-continuous-private/source-policy-review-a6auxzbt/approved-pilot-spec.json`；`WESEP_CONTINUOUS_MANIFEST=/data/home/yale/.local/share/wesep-continuous-private/exploratory-pilot-final-20261231-cc4901/manifest.json`；`WESEP_CONTINUOUS_MODELS=/data/home/yale/.local/share/wesep-continuous-private/activity-gate-engineering-20261231-b464ff/models.json`。既有exact approval与模型身份继续绑定，CAM++按已批准publisher标准准入并保留no-standalone-license-file caveat，不冒充独立授权函或独立weights LICENSE。
+- 在任何canonical覆盖之前，原始T1公开报告已完整复制到T2根 `T1-public-report-9a89fc1ba0edc19de632fb1e2d04b7c7f61350045bafe15cd440f116e0fa3029.json`，0600，字节SHA匹配文件名。`T1-readonly-snapshot.json` 绑定历史根 `/data/home/yale/.local/share/wesep-continuous-private/activity-gate-engineering-20261231-b464ff` 内六个原始partial工件（两份inference、invocation、lock、reservation、scored result），独立审计复核六份hash未变。
+- 真实required arms=`vad-all/sv/diarization`全部执行；整体experimentStatus=complete，各臂与整体pilotDecision=no_go，inferentialStatus=insufficient_evidence，deploymentGo=false。完整运行与质量失败分别记录，不能从complete推出生产可靠性。
+
+### Per-AC evidence
+
+- AC1：保留原始策略模块及hangover具名红绿历史。本轮T2前新增具名 `actual complete three-arm checker positive is not a refusal-only test` 在T1上真实exit1、activity-report-incomplete；T2完成后完整 `node --import tsx --test test/target-activity-gates.test.ts` exit0、49/49 pass、0 skip，`npm run typecheck` exit0。
+- AC2：真实环境exact admission-negative-controls filter exit0、37/37 pass、0 skip。实际corpus+model admission正控通过；publisher license controls与legacy严格拒绝保留；新测试实际调用checker，完整三臂正控通过，缺臂、only-refusal、missing cache负控非零拒绝。旧T1 continuation仍拒绝并保持partial工件不变，不用env绕过准入。
+- AC3：以上真实环境下字面AC3 pilot runner exit0；紧随其后的实际checker exit0（execution模式），不是fixture/only-refusal或仅字段存在。真实heldout13 records、56 clusters、567 assigned activity bins、22 target-matched clusters，经新独立审计复核。报告包含批准预算、分场景、最差组、实际支持量、适用CI局限与逐例severe wrong-person events；预算失败如实no_go。
+- AC4：字面calibration-test-isolation|pilot-p95-and-budget filter exit0、19/19 pass、0 skip；真实三臂锁正控通过。复制真实cache并重新绑定hash后，semantic lock、chronology、clustering、score、reference与public metric篡改均被拒绝，不仅测试未更新hash的表面完整性。只在calibration选策略，source1 calibration/source3 primary/source4 sensitivity及heldout组保持既定划分；不增加unknown或SI-SDRi hard gate。评估顺序按已批准T1+T2裁定，不声称lifetime-once。
+- AC5：字面AC5 `--rebuild` exit0，之后checker exit0（cache-rebuild模式），stable SHA与execution一致。全部七份冻结T2工件字节未变，无新inference、无heldout重评分。真实cache-only rebuild与missing/corrupt scores、scope/selection/锁漂移负控通过。独立审计另行实际执行CLI rebuild（不带--out）exit0。
+- AC6：字面scope-and-privacy filter exit0、3/3 pass、0 skip；闭集公开schema与泄露注入负控、所有git-linked worktree输出排除仍通过。新独立文档复核未见material privacy finding；无cloud/network/audio upload/production/src/npm变更。此次Evidence内私有定位属于任务执行绑定，不将原始逐帧产物或私有输入路径索引放入公开JSON/文档。
+
+### Disclosed T1/T2 chronology and calibration-only policy
+
+历史有两次heldout访问：T1=baseline-only/L1，T2=授权新根full-three-arm/L2。T2的finalHeldoutEvaluations=1仅为T2内计数，不是lifetime计数；不声称untouched blindtest、历史单一共同锁或T1已有SV锁。
+
+- L1 canonical-object digest=`38857a1d763787812a081b077eba9ff8744c59945a02d030e4d4e05efd22cd84`，原VAD策略window0.5/threshold0/hysteresis0/hangover0，无selected SV payload。
+- L2 canonical-object digest=`11f2344997a8e5885d8eebaaf481bd1a99ac891dd3f8491d7011b1a23f2a89c9`，calibration选择window1.5/threshold0.3/hysteresis0.05/hangover0.2。VAD本身仍threshold0/hysteresis0/hangover0、同一固定detector，不用SV窗口扩展VAD bins。window元数据从0.5到1.5仅使offline availability/return-delay约定增加1s，不是实测流式延迟或为对账强行调参。
+- 本地sherpa-onnx1.13.8、CPU、1 inference thread；calibration3 records（VADcalls3668/SVcalls2255），heldout13 records（VADcalls3794/SVcalls567），embedding cache limit128、recorded hits0。真实192-D normalized embeddings、per-record greedy cosine centroids threshold0.65、enrollment target match；不是overlap detector。
+
+| Boundary | Recorded value |
+| --- | --- |
+| admitted | 1798710562005 |
+| calibrationFinishedNs | 1798710588436100062 |
+| locked | 1798710589309 |
+| heldoutReserved | 1798710589316 |
+| heldoutStartedNs | 1798710589400461334 |
+| heldoutFinishedNs | 1798710599803958371 |
+| scored | 1798710599962 |
+
+上述wall边界单位ms，model边界单位ns。calibration完成早于L2写盘，L2与reservation早于T2首次heldout模型调用。checker从实际私有工件重算selection、identity match、clustering、scores与报告并校验顺序。独立审计指出闭集JSON单独不表达lifetime上下文，此处与已提交文档明确两次访问，正是Human Decision要求的分层披露，不扩展JSON schema。
+
+### Approved budget table and limitations
+
+以下表格从已读取的 `docs/experiments/target-activity-gate-calibration.md` 复用；新独立follow-up已核对全部21个预算数值单元。rates为playback分母，不是独立source小时或总体保证。
+
+| Metric | Approved limit | VAD-all | SV | Diarization |
+| --- | --- | --- | --- | --- |
+| falseKeepSecondsPerNonTargetActiveMinute | ≤ 0.5 | 42.825278810408825 (fail) | 19.405204460966527 (fail) | 21.933085501858717 (fail) |
+| falseKeepEventsPerListeningHour | ≤ 6 | 534.6534653465347 (fail) | 297.029702970297 (fail) | 297.029702970297 (fail) |
+| targetDurationRecall | ≥ 0.9 | 0.9934676102340775 (pass) | 0.958628198149157 (pass) | 0.9384866630375618 (pass) |
+| targetDurationRecallP0 | ≥ 0.95 | 1 (pass) | 1 (pass) | 1 (pass) |
+| targetDurationRecallP3 | ≥ 0.85 | 1 (pass) | 0.8615702479338858 (pass) | 0.7851239669421491 (fail) |
+| p95OnsetCutSeconds | ≤ 0.25 | 0 (pass) | 0.06000000000000005 (pass) | 0.08000000000000007 (pass) |
+| p95OffsetCutSeconds | ≤ 0.3 | 0 (pass) | 0.2799999999999998 (pass) | 0.3799999999999999 (fail) |
+| Severe wrong-person events | individually retained | 18 | 10 | 10 |
+
+Actual heldout listening support=121.2s、target-active=36.74s、exclusive non-target-active=16.14s。frozen corpus7 sources、6 known source components、70.8 source seconds；enrollment/calibration/heldout record counts=2/3/13，重复与synthetic playback不增加独立支持。natural environment/overlap缺证据仍unverified。JSON保留natural/synthetic strata、SNR -5/0/5/10、worst groups、primary/sensitivity、rejection/return/unknown与severe个案。CI=null并有too-few-independent-components原因，粗工具辅助energy/ownership标签不是人工逐帧真值；source processing/辅助身份distinctness假设继续披露。SI-SDRi=null，不将活动保留冒充clean extraction。
+
+### Full 73-row T1–T2 baseline reconciliation
+
+以下从已读取文档逐值复用。retained intervals及所有metric/support/denominator读数完全相同，无非确定性指标漂移，也没有为强行一致而改参。只有offline availability与return-delay元数据因calibration选出的window约定增加1s；null保持null，units/conventions不变，event identifiers与severe labels匹配。新独立follow-up核对全部73行，无material numeric finding。
+
+| Numeric field | T1 | T2 | T2 − T1 |
+| --- | --- | --- | --- |
+| metrics.conventions.mergeGapSeconds | 0.2 | 0.2 | 0 |
+| metrics.conventions.quantile.p | 0.95 | 0.95 | 0 |
+| metrics.p95OnsetCutSeconds | 0 | 0 | 0 |
+| metrics.p95OffsetCutSeconds | 0 | 0 | 0 |
+| metrics.targetDurationRecall | 0.9934676102340775 | 0.9934676102340775 | 0 |
+| metrics.targetDurationRecallP0 | 1 | 1 | 0 |
+| metrics.targetDurationRecallP3 | 1 | 1 | 0 |
+| metrics.falseKeepSecondsPerNonTargetActiveMinute | 42.825278810408825 | 42.825278810408825 | 0 |
+| metrics.falseKeepEventsPerListeningHour | 534.6534653465347 | 534.6534653465347 | 0 |
+| metrics.unknownSeconds | 1.5 | 1.5 | 0 |
+| metrics.unknownRate | 0.012376237623762375 | 0.012376237623762375 | 0 |
+| metrics.wrongPersonEvents.0.falseKeepSeconds | 1.299999999999999 | 1.299999999999999 | 0 |
+| metrics.wrongPersonEvents.1.falseKeepSeconds | 0.3000000000000007 | 0.3000000000000007 | 0 |
+| metrics.wrongPersonEvents.2.falseKeepSeconds | 2.4200000000000004 | 2.4200000000000004 | 0 |
+| metrics.wrongPersonEvents.3.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |
+| metrics.wrongPersonEvents.4.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |
+| metrics.wrongPersonEvents.5.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |
+| metrics.wrongPersonEvents.6.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |
+| metrics.wrongPersonEvents.7.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |
+| metrics.wrongPersonEvents.8.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |
+| metrics.wrongPersonEvents.9.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |
+| metrics.wrongPersonEvents.10.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |
+| metrics.wrongPersonEvents.11.falseKeepSeconds | 2.56 | 2.56 | 0 |
+| metrics.wrongPersonEvents.12.falseKeepSeconds | 0.3800000000000001 | 0.3800000000000001 | 0 |
+| metrics.wrongPersonEvents.13.falseKeepSeconds | 1.379999999999999 | 1.379999999999999 | 0 |
+| metrics.wrongPersonEvents.14.falseKeepSeconds | 0.34000000000000075 | 0.34000000000000075 | 0 |
+| metrics.wrongPersonEvents.15.falseKeepSeconds | 0.5200000000000014 | 0.5200000000000014 | 0 |
+| metrics.wrongPersonEvents.16.falseKeepSeconds | 1.299999999999999 | 1.299999999999999 | 0 |
+| metrics.wrongPersonEvents.17.falseKeepSeconds | 0.3000000000000007 | 0.3000000000000007 | 0 |
+| metrics.counts.onsetCutSamples | 44 | 44 | 0 |
+| metrics.counts.offsetCutSamples | 44 | 44 | 0 |
+| metrics.counts.falseKeepEvents | 18 | 18 | 0 |
+| metrics.counts.wrongPersonEvents | 18 | 18 | 0 |
+| metrics.support.listeningSeconds | 121.2 | 121.2 | 0 |
+| metrics.support.targetSeconds | 36.74000000000004 | 36.74000000000004 | 0 |
+| metrics.support.targetKeptSeconds | 36.50000000000004 | 36.50000000000004 | 0 |
+| metrics.support.p0TargetSeconds | 9.019999999999996 | 9.019999999999996 | 0 |
+| metrics.support.p0TargetKeptSeconds | 9.019999999999996 | 9.019999999999996 | 0 |
+| metrics.support.p3TargetSeconds | 9.679999999999978 | 9.679999999999978 | 0 |
+| metrics.support.p3TargetKeptSeconds | 9.679999999999978 | 9.679999999999978 | 0 |
+| metrics.support.nonTargetActiveSeconds | 20.059999999999985 | 20.059999999999985 | 0 |
+| metrics.support.targetNonTargetOverlapSeconds | 3.9199999999999307 | 3.9199999999999307 | 0 |
+| metrics.support.nonTargetExclusiveActiveSeconds | 16.140000000000054 | 16.140000000000054 | 0 |
+| metrics.support.keptSeconds | 56.69999999999998 | 56.69999999999998 | 0 |
+| metrics.support.falseKeepSeconds | 11.520000000000012 | 11.520000000000012 | 0 |
+| metrics.support.unknownSeconds | 1.5 | 1.5 | 0 |
+| metrics.denominators.p95OnsetCutSeconds | 44 | 44 | 0 |
+| metrics.denominators.p95OffsetCutSeconds | 44 | 44 | 0 |
+| metrics.denominators.targetDurationRecall | 36.74000000000004 | 36.74000000000004 | 0 |
+| metrics.denominators.targetDurationRecallP0 | 9.019999999999996 | 9.019999999999996 | 0 |
+| metrics.denominators.targetDurationRecallP3 | 9.679999999999978 | 9.679999999999978 | 0 |
+| metrics.denominators.falseKeepNonTargetActiveMinutes | 0.2690000000000009 | 0.2690000000000009 | 0 |
+| metrics.denominators.falseKeepListeningHours | 0.033666666666666664 | 0.033666666666666664 | 0 |
+| metrics.denominators.unknownRateSeconds | 121.2 | 121.2 | 0 |
+| budgetReadings.0.limit | 0.5 | 0.5 | 0 |
+| budgetReadings.0.value | 42.825278810408825 | 42.825278810408825 | 0 |
+| budgetReadings.1.limit | 6 | 6 | 0 |
+| budgetReadings.1.value | 534.6534653465347 | 534.6534653465347 | 0 |
+| budgetReadings.2.limit | 0.9 | 0.9 | 0 |
+| budgetReadings.2.value | 0.9934676102340775 | 0.9934676102340775 | 0 |
+| budgetReadings.3.limit | 0.95 | 0.95 | 0 |
+| budgetReadings.3.value | 1 | 1 | 0 |
+| budgetReadings.4.limit | 0.85 | 0.85 | 0 |
+| budgetReadings.4.value | 1 | 1 | 0 |
+| budgetReadings.5.limit | 0.25 | 0.25 | 0 |
+| budgetReadings.5.value | 0 | 0 | 0 |
+| budgetReadings.6.limit | 0.3 | 0.3 | 0 |
+| budgetReadings.6.value | 0 | 0 | 0 |
+| rejectionRate | 0.5321782178217823 | 0.5321782178217823 | 0 |
+| returnSupport | 1 | 1 | 0 |
+| returnMisses | 0 | 0 | 0 |
+| returnDelaySeconds.0 | 0.5 | 1.5 | 1 |
+| offlineAvailabilityDelaySeconds | 0.5 | 1.5 | 1 |
+
+### Fresh independent audit and integration limits
+
+- 新独立审计实际执行checker exit0、CLI rebuild exit0（无--out）、20个scoped real-cache tests green；复核全部七份T2 hash、六份T1原始hash、13 records/56 clusters/567 assigned activity bins/22 target-matched clusters、chronology及permissions。该审计不是独立重跑49条完整测试或full suite，不能扩大认证范围。
+- 独立follow-up复核文档全部21个预算cells与73行T1/T2 reconciliation，无material numeric/privacy findings。JSON单独缺lifetime上下文的问题按批准closed JSON + explicit docs/task Evidence解决，不扩schema、不隐瞒T1。
+- verification-run/rerun分别no-scoped-command-declared/verify-state-missing、not-evaluated，不作pass。registry required --check exit1，非quay-shaped root缺known sample；--scan refs0/universe0，--check-delta exit3 not-evaluated，均不冒充绿色。
+- post-commit anti-drift exit0：六个实际实现/测试/report/docs文件在七条Touches内。worker未运行full suite/fan-in；无cloud/network/audio upload/production/src/npm变更。本次ABI同步后协调者将另行merge/anti-drift复跑，此处不预先声称该后续复验已完成。
