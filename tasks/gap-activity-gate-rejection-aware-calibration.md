@@ -70,4 +70,8 @@ typecheck passed；scope-and-privacy filter passed。
 
 ## Blocker
 
-AC2–AC5 被缺失的人工确认且字节固定的 `WESEP_REJECTION_SPEC`，以及当前不可用的私有 `WESEP_REJECTION_RECIPE` / `WESEP_PILOT_V2_MANIFEST` 阻塞。AC3 的人工权威要求保持原样：该行只能由人 yale 写入（待外部）。
+**2026-12-31T11:31:19.059Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：1e3490e7-31ad-4a1d-9278-14539930ff41
