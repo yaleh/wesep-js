@@ -32,11 +32,11 @@ T2 三臂与真实级联的既有读数把瓶颈指得很明确，但它们都�
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/cascade-offline-diagnosis.test.ts` 退出 0；具名子测实际执行：缺文件/篡改 overlap 状态/伪造 placement/把暴露 heldout 当作 calibration 四类负控均非零拒绝，真实缓存正控通过。
-- [ ] `node tools/experiments/cascade/diagnose-offline.mjs --all --private-out "$WESEP_CASCADE_PRIVATE" --out evidence/cascade/cascade-offline-diagnosis.json` 退出 0，四个子测量全部实际执行（不得 skip），公开件含 overlap 触发率与 P3 帧级 recall/precision、B0/B1/B2 嵌入漂移中位数与差值、τ 扫描的完整帕累托表、三类窗口 cos 分布与簇纯度分布。
-- [ ] `node tools/experiments/cascade/check-offline-diagnosis.mjs --report evidence/cascade/cascade-offline-diagnosis.json --private "$WESEP_CASCADE_PRIVATE"` 退出 0；checker 从私有产物**重算**至少 overlap 触发率与一段 SV 曲线的若干点，拒绝只回读公开件里的数字，并对篡改负控非零。
-- [ ] 报告给出三项显式判定与阈值：重叠检测器 recall 是否 <0.5、嵌入漂移中位差是否 >0.15、是否存在 τ 使 severe ≤2 且 recall 损失 ≤3 个点；结论必须落到 "go-L1 / go-L2 / go-both / 都不足以解释" 四选一，并给出支撑数字。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-offline-diagnosis.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/逐字稿/私有路径索引，未执行新 TSE 推理。
+- [x] `node --import tsx --test test/cascade-offline-diagnosis.test.ts` 退出 0；具名子测实际执行：缺文件/篡改 overlap 状态/伪造 placement/把暴露 heldout 当作 calibration 四类负控均非零拒绝，真实缓存正控通过。
+- [x] `node tools/experiments/cascade/diagnose-offline.mjs --all --private-out "$WESEP_CASCADE_PRIVATE" --out evidence/cascade/cascade-offline-diagnosis.json` 退出 0，四个子测量全部实际执行（不得 skip），公开件含 overlap 触发率与 P3 帧级 recall/precision、B0/B1/B2 嵌入漂移中位数与差值、τ 扫描的完整帕累托表、三类窗口 cos 分布与簇纯度分布。
+- [x] `node tools/experiments/cascade/check-offline-diagnosis.mjs --report evidence/cascade/cascade-offline-diagnosis.json --private "$WESEP_CASCADE_PRIVATE"` 退出 0；checker 从私有产物**重算**至少 overlap 触发率与一段 SV 曲线的若干点，拒绝只回读公开件里的数字，并对篡改负控非零。
+- [x] 报告给出三项显式判定与阈值：重叠检测器 recall 是否 <0.5、嵌入漂移中位差是否 >0.15、是否存在 τ 使 severe ≤2 且 recall 损失 ≤3 个点；结论必须落到 "go-L1 / go-L2 / go-both / 都不足以解释" 四选一，并给出支撑数字。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-offline-diagnosis.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/逐字稿/私有路径索引，未执行新 TSE 推理。
 
 ## DoD
 
@@ -50,3 +50,27 @@ T2 三臂与真实级联的既有读数把瓶颈指得很明确，但它们都�
 - evidence/cascade/cascade-offline-diagnosis.json (new)
 - docs/experiments/cascade-offline-diagnosis.md (new)
 - tasks/gap-cascade-offline-diagnosis.md
+
+## Evidence
+
+证据来源：以下为主 worker 已实际执行并由请求方提供的验证结果，本次仅通过 Provider ABI 记录，不重跑测试或 suite。实现提交为任务分支 `730c9d9`，文档提交 `969c8d0`。原有 Proposal / Plan / 五条 AC / DoD / Touches 文本保持不变，仅勾选五条 AC 并追加记录；任务保持 ready，不据此声明 done。独立源码审计仍 pending，未声称通过。
+
+- AC1：`node --import tsx --test test/cascade-offline-diagnosis.test.ts` exit 0，实际执行 8 tests，8 pass / 0 fail / 0 skipped，67.369 s。具名 missing-cache、altered-valid-overlap-argmax、forged-placement-redirect、exposed-heldout-calibration-refusal 四类负控均非零拒绝，真实冻结缓存正控通过。
+- AC2：`node tools/experiments/cascade/diagnose-offline.mjs --all --private-out "$WESEP_CASCADE_PRIVATE" --out evidence/cascade/cascade-offline-diagnosis.json` exit 0；overlap / drift / sv-gate / contamination 四项全部实际执行，包含完整曲线与分布。重复 rebuild 与已提交公开报告逐字节一致。
+- AC3：`node tools/experiments/cascade/check-offline-diagnosis.mjs --report evidence/cascade/cascade-offline-diagnosis.json --private "$WESEP_CASCADE_PRIVATE"`（bare node）exit 0；从私有冻结缓存及派生 readings 重算 overlap recall=0 与全部 56 个 B2 曲线点，不是只回读公开数字。公开 overlap trigger 篡改与 SV curve-point 篡改两类负控分别 exit 1，均为 `CAUSE=cascade-offline-report-drift`。
+- AC4：公开报告实际判定 `go-both`，仅为暴露诊断，不授权锁定 τ，不声称 heldout 泛化结果。四条 P3 按 native frame centers 得 TP=0 / FP=0 / FN=712 / TN=468，recall=0 <0.5，precision=null。calibration P0 原始输入 cosine median=0.336438853889862，B0=0.3220493324496926、B1=0.3203230488632762、B2=0.34368987845507876；input-minus-output median differences 分别为 0.014389521440169417 / 0.016115805026585772 / -0.007251024565216757，均 ≤0.15，不支持“大于 0.15 的嵌入漂移”解释。B2 τ=0.30–0.37 存在 severe≤2 且 recall 零损失的点，满足 recall 损失≤3 个点；baseline recall=0.9156232988568314、severe=11、false-keep=5.24 s / 8 events；τ=0.30 时 severe=2、false-keep=0.54 s / 2 events。三类 contamination（solo-target / solo-nonTarget / overlap）n=297 / 147 / 112，cos medians=0.4954911855280123 / 0.28675910687753814 / 0.44483684943691826；恰好 22 个目标簇，purity min=0、median=1。heldout 已暴露；曲线只用于诊断，不从中锁定 τ。
+- AC5：`npm run typecheck` exit 0；另行精确执行 `node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-offline-diagnosis.test.ts` exit 0，1 test / 0 skipped。已提交的 5 个实现交付文件全部在原 6 项 Touches 内；未新增音频、embedding vectors、window scores、transcripts 或 private indexes 到仓库。实际为 214 个 CPU 单线程 CAM++ jobs，新增 TSE calls=0。
+
+复现与隐私：`WESEP_CASCADE_PRIVATE` 指向既有 `defaultPrivateOut` 冻结源；派生 readings 使用其 sibling，后缀为 `-offline-diagnosis-v1`，目录 0700 / 文件 0600，公开报告以完整文件 SHA 绑定。按 AC2 的精确命令从同一冻结源重建公开件，再按 AC3 的 bare-node 命令从私有源与 readings 重算校验；已执行的重复 rebuild 与 committed report 字节一致。此处仅使用环境变量名，不披露私有绝对路径。
+
+验证边界与非绿色结果（均按主 worker 实际结果记录，不作为豁免）：
+- `--verify-run`：`not-evaluated`，`no-scoped-command-declared`，`mustFix=[]`。
+- `--verify-rerun`：`not-evaluated`，`verify-state-missing`，使用 scoped fallback；不声称该命令绿色。
+- Registry `--check`：未改动 primary 与 task 两侧均 exit 1，原因均为缺少 Quay carrier `plugin/scripts/quay-deliver.ts`；不是绿色。
+- Registry `--scan`：0 refs / 30 carriers，universe=0。
+- Registry `--check-delta develop`：exit 3，`not-evaluated`，不是绿色；未引入 waiver。
+- Anti-drift：已提交 5 files 全部位于 6 Touches 内，exit 0。
+- 未运行 full suite；full suite 与 fan-in 由 driver 负责。独立源码审计待完成，本记录不把它计作已通过。
+
+## ADR-007
+该轴仍暗,理由:本任务完成离线行为诊断,未运行专门的 L_D/L_G 架构度量,不把行为分数冒充架构读数。
