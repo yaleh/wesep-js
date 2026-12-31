@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, rm, copyFile, unlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -15,6 +15,9 @@ const real = Boolean(process.env.WESEP_APPROVED_PILOT_SPEC && process.env.WESEP_
 const policyUrl = new URL('../tools/experiments/continuous/activity-policy.mjs', import.meta.url);
 const policy = () => import(policyUrl.href);
 const checkerUrl = new URL('../tools/experiments/continuous/check-activity-gates.mjs', import.meta.url);
+const publicReportPath = fileURLToPath(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url));
+const historicalReportPath = () => process.env.WESEP_ACTIVITY_T1_REPORT || publicReportPath;
+const historicalResults = () => process.env.WESEP_ACTIVITY_T1_RESULTS || process.env.WESEP_PRIVATE_RESULTS!;
 
 test('admission-negative-controls: substantive checker exists and refuses refusal-only reports', async () => {
   const source = await readFile(checkerUrl, 'utf8').catch(() => '');
@@ -25,6 +28,15 @@ test('admission-negative-controls: substantive checker exists and refuses refusa
     const path = join(dir, 'refusal.json'); await writeFile(path, JSON.stringify((await runner()).refusalReport('activity-model')));
     await assert.rejects(() => checkActivityGates({ reportPath: path }), /CAUSE=activity-report-incomplete/);
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('admission-negative-controls: actual complete three-arm checker positive is not a refusal-only test', { skip: !process.env.WESEP_ACTIVITY_COMPLETE }, async () => {
+  const { checkActivityGates } = await import(checkerUrl.href);
+  const result = await checkActivityGates({ reportPath: publicReportPath, privateOut: process.env.WESEP_PRIVATE_RESULTS });
+  assert.equal(result.ok, true);
+  assert.equal(result.experimentStatus, 'complete');
+  assert.deepEqual(result.executedArms, ['vad-all', 'sv', 'diarization']);
+  assert.equal(result.finalHeldoutEvaluations, 1, 'one T2 evaluation, not one lifetime heldout access');
 });
 
 test('window-hysteresis-hangover-multireference-cache: activity policy exists', async () => {
@@ -120,14 +132,14 @@ test('admission-negative-controls: actual pilot runner admits approved frozen in
 
 test('admission-negative-controls: exact publisher declaration standard admits CAM++ without inventing a standalone license', { skip: !real || !process.env.WESEP_PRIVATE_RESULTS }, async t => {
   const { inspectModels, completeReport, refusalReport } = await runner();
-  const historicalReport = JSON.parse(await readFile(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url), 'utf8'));
+  const historicalReport = JSON.parse(await readFile(historicalReportPath(), 'utf8'));
   assert.equal(historicalReport.licenseEvidenceStandards.sv.reason, 'no-standalone-license-file');
   assert.equal(refusalReport('activity-model').licenseEvidenceStandards.sv.reason, 'no-standalone-license-file');
   const disclosure = completeReport({ invocation: { budgets: { maxFalseKeepSecondsPerNonTargetActiveMinute: .5, maxFalseKeepEventsPerListeningHour: 6, minTargetDurationRecallOverall: .9, minTargetOnlyP0DurationRecall: .95, minOverlapP3DurationRecall: .85, maxOnsetCutP95Seconds: .25, maxOffsetCutP95Seconds: .3 } }, scores: { primary: [], sensitivity: [] }, receipt: {}, lock: {}, hashes: {} });
   assert.equal(disclosure.licenseEvidenceStandards.sv.reason, 'no-standalone-license-file', 'complete reports must disclose the same evidence caveat without asserting a standalone grant');
   const dir = await mkdtemp(join(tmpdir(), 'activity-publisher-')); t.after(() => rm(dir, { recursive: true, force: true }));
   const registry = JSON.parse(await readFile(process.env.WESEP_CONTINUOUS_MODELS!, 'utf8'));
-  const evidence = join(process.env.WESEP_PRIVATE_RESULTS!, 'provenance');
+  const evidence = join(historicalResults(), 'provenance');
   registry.sv.license = {
     status: 'verified', scope: 'model-weights', spdx: 'Apache-2.0',
     evidenceKind: 'publisher-model-declaration+upstream-license+exact-conversion',
@@ -203,7 +215,15 @@ test('scope-and-privacy: unknown nested keys cannot carry private label interval
   const { assertPublicReport } = await runner();
   const report = JSON.parse(await readFile(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url), 'utf8'));
   assertPublicReport(report);
-  for (const location of [
+  const locations = report.experimentStatus === 'complete' ? [
+    (v: any) => v.stable,
+    (v: any) => v.stable.result,
+    (v: any) => v.stable.result.overall['vad-all'].metrics,
+    (v: any) => v.stable.result.overall['vad-all'].metrics.support,
+    (v: any) => v.stable.result.overall['vad-all'].metrics.wrongPersonEvents[0],
+    (v: any) => v.stable.support.bySplit.heldout,
+    (v: any) => v.assets.sv,
+  ] : [
     (v: any) => v.partial,
     (v: any) => v.partial.result,
     (v: any) => v.partial.result.overall['vad-all'].metrics,
@@ -211,7 +231,8 @@ test('scope-and-privacy: unknown nested keys cannot carry private label interval
     (v: any) => v.partial.result.overall['vad-all'].metrics.wrongPersonEvents[0],
     (v: any) => v.partial.support.bySplit.heldout,
     (v: any) => v.assets.sv,
-  ]) {
+  ];
+  for (const location of locations) {
     const bad = structuredClone(report);
     location(bad).labels = [{ target: [[0, 1]], nonTarget: [[1, 2]], unknown: [] }];
     assert.throws(() => assertPublicReport(bad), /CAUSE=activity-public-payload/, 'closed nested schema rejects arbitrary label-bearing keys');
@@ -220,15 +241,16 @@ test('scope-and-privacy: unknown nested keys cannot carry private label interval
 
 test('calibration-test-isolation|pilot-p95-and-budget: partial baseline is not complete three-arm evaluation', { skip: !real || !process.env.WESEP_PRIVATE_RESULTS }, async () => {
   const { checkActivityGates } = await import(checkerUrl.href);
-  const reportPath = fileURLToPath(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url));
+  const reportPath = historicalReportPath();
+  const privateOut = historicalResults();
   const report = JSON.parse(await readFile(reportPath, 'utf8'));
   assert.equal(report.experimentStatus, 'not_evaluable'); assert.equal(report.finalHeldoutEvaluations, 0);
   assert.deepEqual(report.executedArms, ['vad-all']); assert.equal(report.deploymentGo, false);
   assert.equal(report.partial.requiredExperimentComplete, false);
   assert.equal(report.partial.baselineHeldoutEvaluations, 1); assert.equal(report.partial.svCalls, 0);
-  await assert.rejects(() => checkActivityGates({ reportPath, privateOut: process.env.WESEP_PRIVATE_RESULTS }), /CAUSE=activity-report-incomplete/);
-  const files = ['partial-invocation.json', 'partial-vad-lock.json', 'partial-heldout-reservation.json', 'partial-heldout-inference.json', 'partial-vad-result.json'];
-  const before = await Promise.all(files.map(name => readFile(join(process.env.WESEP_PRIVATE_RESULTS!, name), 'utf8')));
+  await assert.rejects(() => checkActivityGates({ reportPath, privateOut }), /CAUSE=activity-report-incomplete/);
+  const files = ['partial-invocation.json', 'partial-vad-lock.json', 'partial-heldout-reservation.json', 'partial-calibration-inference.json', 'partial-heldout-inference.json', 'partial-vad-result.json'];
+  const before = await Promise.all(files.map(name => readFile(join(privateOut, name), 'utf8')));
   const originalLock = JSON.parse(before[1]!);
   const { assertLock, digest } = await policy();
   assert.deepEqual(originalLock.policy, { windowSeconds: .5, threshold: 0, hysteresis: 0, hangoverSeconds: 0 });
@@ -236,10 +258,73 @@ test('calibration-test-isolation|pilot-p95-and-budget: partial baseline is not c
   assert.equal(originalLock.calibrationSha256, undefined, 'full calibration inference was not bound before baseline heldout');
   assert.equal(JSON.parse(before[2]!).lockSha256, digest(originalLock));
   assert.throws(() => assertLock(originalLock, originalLock.bindings), /CAUSE=activity-lock-drift/);
-  const result = cli([...realArgs(), '--private-out', process.env.WESEP_PRIVATE_RESULTS!]);
+  const result = cli([...realArgs(), '--private-out', privateOut]);
   assert.equal(result.status, 1); assert.match(result.stderr, /CAUSE=activity-continuation-lock-incomplete/, 'do not retrospectively turn a baseline-only lock into the common three-arm strategy');
-  assert.deepEqual(await Promise.all(files.map(name => readFile(join(process.env.WESEP_PRIVATE_RESULTS!, name), 'utf8'))), before, 'refusal preserves the lock, reservations and original heldout evidence byte for byte');
-  // AC2–AC5 remain unfulfilled: neither license admission nor this refusal completes the three-arm run.
+  assert.deepEqual(await Promise.all(files.map(name => readFile(join(privateOut, name), 'utf8'))), before, 'refusal preserves the lock, reservations and original heldout evidence byte for byte');
+  // T1 remains partial even after the separately authorized new-root T2 run.
+});
+
+test('admission-negative-controls|calibration-test-isolation|pilot-p95-and-budget: actual T2 artifacts reject rebound tampering', { skip: !process.env.WESEP_ACTIVITY_COMPLETE }, async t => {
+  const { checkActivityGates } = await import(checkerUrl.href);
+  const { ARTIFACTS, artifactHashes } = await runner();
+  const { digest } = await policy();
+  const { sha256 } = await import(new URL('../tools/experiments/continuous/validate-manifest.mjs', import.meta.url).href);
+  const dir = await mkdtemp(join(tmpdir(), 'activity-t2-tamper-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const baseline = JSON.parse(await readFile(publicReportPath, 'utf8'));
+  assert.equal(baseline.experimentStatus, 'complete', 'negative controls require a real admitted three-arm positive');
+  const read = async (name: string) => JSON.parse(await readFile(join(dir, name), 'utf8'));
+  const put = async (name: string, value: any) => writeFile(join(dir, name), JSON.stringify(value) + '\n', { mode: 0o600 });
+  const reset = async () => {
+    for (const name of ARTIFACTS) await copyFile(join(process.env.WESEP_PRIVATE_RESULTS!, name), join(dir, name));
+    return structuredClone(baseline);
+  };
+  const verify = async (report: any) => { await put('report.json', report); return checkActivityGates({ reportPath: join(dir, 'report.json'), privateOut: dir }); };
+  await t.test('real-three-arm-positive', async () => assert.equal((await verify(await reset())).ok, true));
+  for (const [name, mutate] of [
+    ['missing-arm', (r: any) => { r.executedArms.pop(); }],
+    ['refusal-only', (r: any) => { r.experimentStatus = 'not_evaluable'; }],
+  ] as const) await t.test(name, async () => { const r = await reset(); mutate(r); await assert.rejects(() => verify(r), /CAUSE=activity-report-incomplete/); });
+  await t.test('missing-cache', async () => { const r = await reset(); await unlink(join(dir, 'heldout-inference.json')); await assert.rejects(() => verify(r), /CAUSE=activity-cache-permissions/); });
+  for (const [name, file, mutate, cause] of [
+    ['strategy-lock', 'policy-lock.json', (v: any) => { v.payload.policy.threshold += .01; }, 'activity-lock-drift'],
+    ['heldout-before-lock', 'evaluation-receipt.json', (v: any) => { v.chronology.heldoutStartedNs = '1'; }, 'activity-evaluation-order'],
+    ['fake-clustering', 'heldout-scores.json', (v: any) => { for (const row of v.primary) row.arms.diarization.clustering.clusters = []; }, 'activity-scores-drift'],
+    ['score-metric', 'heldout-scores.json', (v: any) => { v.primary[0].arms.sv.metrics.p95OnsetCutSeconds += .01; }, 'activity-scores-drift'],
+    ['reference-selection', 'heldout-inference.json', (v: any) => { v.references.primaryId = 'source-4'; }, 'activity-reference'],
+  ] as const) await t.test(name, async () => {
+    const r = await reset(), value = await read(file); mutate(value); await put(file, value);
+    // Rebind hashes (and receipt hashes) so rejection must come from semantics,
+    // not merely the first file-integrity comparison.
+    if (file === 'heldout-scores.json' || file === 'heldout-inference.json') {
+      const receipt = await read('evaluation-receipt.json');
+      receipt[file === 'heldout-scores.json' ? 'scoresSha256' : 'heldoutInferenceSha256'] = sha256(await readFile(join(dir, file)));
+      await put('evaluation-receipt.json', receipt);
+    }
+    r.artifactHashes = await artifactHashes(dir);
+    await assert.rejects(() => verify(r), new RegExp('CAUSE=' + cause));
+  });
+  await t.test('public-metric-with-rehashed-stable-body', async () => {
+    const r = await reset(); r.stable.result.overall.sv.metrics.p95OnsetCutSeconds += .01; r.stableSha256 = digest(r.stable);
+    await assert.rejects(() => verify(r), /CAUSE=activity-report-drift/);
+  });
+});
+
+test('calibration-test-isolation|pilot-p95-and-budget: actual T2 rebuild is cache-only and rejects missing or corrupt scores', { skip: !process.env.WESEP_ACTIVITY_COMPLETE }, async t => {
+  const { rebuild, ARTIFACTS, artifactHashes } = await runner();
+  const { checkActivityGates } = await import(checkerUrl.href);
+  const options = { specPath: process.env.WESEP_APPROVED_PILOT_SPEC, manifestPath: process.env.WESEP_CONTINUOUS_MANIFEST, modelsPath: process.env.WESEP_CONTINUOUS_MODELS, privateOut: process.env.WESEP_PRIVATE_RESULTS };
+  const before = await artifactHashes(options.privateOut);
+  const rebuilt = await rebuild(options), report = JSON.parse(await readFile(publicReportPath, 'utf8'));
+  assert.equal(rebuilt.execution.mode, 'cache-rebuild');
+  assert.deepEqual(rebuilt.stable, report.stable); assert.equal(rebuilt.stableSha256, report.stableSha256);
+  assert.deepEqual(await artifactHashes(options.privateOut), before, 'rebuild cannot alter invocation, inference, scores, locks or reservations');
+  assert.equal((await checkActivityGates({ reportPath: publicReportPath, privateOut: options.privateOut })).ok, true);
+  const dir = await mkdtemp(join(tmpdir(), 'activity-t2-rebuild-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const reset = async () => { for (const name of ARTIFACTS) await copyFile(join(options.privateOut!, name), join(dir, name)); };
+  await t.test('missing-scores-no-inference-fallback', async () => { await reset(); await unlink(join(dir, 'heldout-scores.json')); await assert.rejects(() => rebuild({ ...options, privateOut: dir }), /CAUSE=activity-rebuild-missing/); });
+  await t.test('tampered-scores-no-inference-fallback', async () => { await reset(); await writeFile(join(dir, 'heldout-scores.json'), '{}\n', { mode: 0o600 }); await assert.rejects(() => rebuild({ ...options, privateOut: dir }), /CAUSE=activity-rebuild-drift/); });
+  await t.test('strategy-scope-drift', async () => { await reset(); const path = join(dir, 'wrong-strategy.json'); await writeFile(path, '{}\n', { mode: 0o600 }); await assert.rejects(() => rebuild({ ...options, privateOut: dir, strategyPath: path }), /CAUSE=activity-lock-drift/); });
+  assert.deepEqual(await artifactHashes(options.privateOut), before);
 });
 
 test('admission-negative-controls: runtime startup failure is bounded and does not fabricate outputs', async () => {
@@ -264,7 +349,10 @@ test('scope-and-privacy: strict public schema rejects raw payload injection and 
   let report: any; try { report = JSON.parse(await readFile(reportPath, 'utf8')); } catch { return assert.fail('actual aggregate report must exist'); }
   assertPublicReport(report);
   for (const patch of [{ frameScores: [1] }, { audio: 'raw' }, { embedding: [1] }, { transcript: 'private' }, { privatePath: '/private' }]) assert.throws(() => assertPublicReport({ ...report, ...patch }));
-  assert.throws(() => assertPublicReport({ ...report, limitations: [...report.limitations, '/private/secret'] }));
+  const bad = structuredClone(report);
+  if (bad.experimentStatus === 'complete') bad.stable.limitations.push('/private/secret');
+  else bad.limitations.push('/private/secret');
+  assert.throws(() => assertPublicReport(bad), /CAUSE=activity-public-payload/);
   // Public grant URLs are provenance data, not network calls; inference stays offline.
   for (const file of [policyUrl, runnerUrl, checkerUrl]) assert.doesNotMatch(await readFile(file, 'utf8'), /\bfetch\s*\(|\bdownload\s*\(|\bsocket\s*\(|\b(?:curl|wget)\s/);
   const changed = spawnSync('git', ['diff', '--name-only', 'develop...HEAD'], { cwd: root, encoding: 'utf8' });
