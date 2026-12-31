@@ -1,9 +1,16 @@
 ---
 id: GOAL-007
 title: 候选 TSE 与真实级联实测：以音频输出和同素材结果决定下一步
-status: draft
+status: active
 kind: goal
 origin: 用户于本会话2026-12-31批准优先候选TSE与真实级联，明确要求创建并激活goal和tasks；沿用已确认六样本、探索性pilot预算和冻结素材，不重新铺设数据审核。
+activatedAt: 2026-12-31T03:08:50.800Z
+statusLog:
+  - at: 2026-12-31T03:08:50.800Z
+    from: draft
+    to: active
+    actor: goal-cli
+    reason: ""
 ---
 ## 背景
 
