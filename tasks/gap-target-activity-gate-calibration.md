@@ -1,7 +1,7 @@
 ---
 id: gap-target-activity-gate-calibration
 title: 中文目标活动门的离线校准与误收召回验证
-status: ready
+status: done
 labels:
   - gap
 parent: null
