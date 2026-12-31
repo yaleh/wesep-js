@@ -1,0 +1,194 @@
+{
+  "schema": "pit-probe@1",
+  "status": "complete",
+  "policy": {
+    "schema": "pit-selection@1",
+    "sampleRate": 16000,
+    "blockSamples": 32000,
+    "threshold": 0.35,
+    "selection": "campp-cosine",
+    "tie": "lowest-track-index",
+    "reference": "source-3-full-frozen-enrollment",
+    "padding": "right-zero-pad-to-2s-then-trim; no-output-fitted-shift",
+    "emittedRms": 0.01,
+    "normalization": "raw-learned-graph; no-upstream-per-track-RMS-renormalization",
+    "decision": "all-four-effective AND (mean-SI-SDRi>=exact-WeSep+3dB OR (severe=0 AND recall>=WeSep))",
+    "inference": "one-separation-pass-per-mixture; no-tuning-no-retries-no-model-substitution",
+    "threads": 1
+  },
+  "model": {
+    "id": "alibabasglab/MossFormer2_SS_16K",
+    "revision": "407cb030cd66340918ebb6c8cc63b18f8592cdbe",
+    "weightSha256": "00a3a48bda492db1e829b85dd443f8f43a43039a3e90f1a24962ea9caf14a11a",
+    "codeRevision": "6b3774dc79c46ae8bed2a4fa5f706f0ac8c75c61",
+    "codeLicense": "Apache-2.0",
+    "weightsLicense": "Apache-2.0 publisher declaration explicitly for model weights; no standalone weight LICENSE",
+    "licenseSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+  },
+  "bindings": {
+    "lockSha256": "7950a362567cee18d3fa8ca969eeb26d0f0f02bcef3b2a95508cbe5cedd0e544",
+    "manifestSha256": "bfc16ce6865062b77d552ccbb7e9315f74474c16623e7018b4ac4c4b5c963139",
+    "placementSha256": "711460eb5e2fd39069cd6c0f744659ad3df002a7c2dc842bcd71c299dc41ceb5",
+    "receiptSha256": "17a166bcbc860c9ce7700d32f18cc200f1fcf2177471d257cfcec93f4ae18089"
+  },
+  "rows": [
+    {
+      "id": "overlap-snr--5",
+      "snrDb": -5,
+      "inputSha256": "f7ac5d410fa7ac5ecc27abe6b2bb67aa1b012e1e5ec4540053da4a31f89f19f8",
+      "trackSiSdriDb": [
+        10.256009153765483,
+        -6.061220598051401
+      ],
+      "selected": {
+        "siSdriDb": 10.256009153765483,
+        "severe": 2,
+        "recall": 1,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.42,
+        "rms": 2.2533744349645524,
+        "effective": true
+      },
+      "baseline": {
+        "siSdriDb": 3.9864668841317763,
+        "severe": 0,
+        "recall": 0.5454545454545455,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.32,
+        "rms": 0.009526209806717204,
+        "effective": false
+      },
+      "selections": [
+        0,
+        0,
+        null
+      ],
+      "seconds": 48.12346784025431,
+      "rtf": 9.624693568050862
+    },
+    {
+      "id": "overlap-snr-0",
+      "snrDb": 0,
+      "inputSha256": "bc4deadc382f725cf695fe6e73e70a2ac642909f8704ce11e68384e6d28ed57f",
+      "trackSiSdriDb": [
+        5.491791946526301,
+        -9.303999731312677
+      ],
+      "selected": {
+        "siSdriDb": 5.491791946526301,
+        "severe": 2,
+        "recall": 0.9917355371900827,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.4,
+        "rms": 3.78865314606821,
+        "effective": true
+      },
+      "baseline": {
+        "siSdriDb": 4.333707608453154,
+        "severe": 0,
+        "recall": 0.6611570247933884,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.6,
+        "rms": 0.012501394410119153,
+        "effective": true
+      },
+      "selections": [
+        0,
+        0,
+        null
+      ],
+      "seconds": 46.28669431805611,
+      "rtf": 9.25733886361122
+    },
+    {
+      "id": "overlap-snr-5",
+      "snrDb": 5,
+      "inputSha256": "0cf825680b958b4758ba5713c268e5aef24a90a90bb8ce1d0ea2927e8714d963",
+      "trackSiSdriDb": [
+        0.3120521927556883,
+        -12.961059896893564
+      ],
+      "selected": {
+        "siSdriDb": 0.3120521927556883,
+        "severe": 1,
+        "recall": 0.9834710743801652,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.38,
+        "rms": 5.989444221192123,
+        "effective": true
+      },
+      "baseline": {
+        "siSdriDb": 4.738586521634904,
+        "severe": 1,
+        "recall": 0.7272727272727274,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.7600000000000002,
+        "rms": 0.017788873488764487,
+        "effective": true
+      },
+      "selections": [
+        0,
+        0,
+        null
+      ],
+      "seconds": 46.36703622993082,
+      "rtf": 9.273407245986164
+    },
+    {
+      "id": "overlap-snr-10",
+      "snrDb": 10,
+      "inputSha256": "4ad0684c5d4cb5d5396880c0fa5a279763f622c407ef2fa5fdf5198f66b30d02",
+      "trackSiSdriDb": [
+        -4.611327080108374,
+        -17.527986405786926
+      ],
+      "selected": {
+        "siSdriDb": -4.611327080108374,
+        "severe": 1,
+        "recall": 1,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.42,
+        "rms": 8.562120886687413,
+        "effective": true
+      },
+      "baseline": {
+        "siSdriDb": 4.049841863330638,
+        "severe": 0,
+        "recall": 0.7438016528925622,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.8000000000000003,
+        "rms": 0.024896428306149118,
+        "effective": true
+      },
+      "selections": [
+        0,
+        0,
+        null
+      ],
+      "seconds": 49.15262359706685,
+      "rtf": 9.83052471941337
+    }
+  ],
+  "summary": {
+    "siSdriMeanDb": 2.862131553234775,
+    "severe": 6,
+    "recall": 0.9938016528925622,
+    "effectiveRecords": 4
+  },
+  "baseline": {
+    "siSdriMeanDb": 4.277150719387619,
+    "severe": 1,
+    "recall": 0.6694214876033059,
+    "effectiveRecords": 3
+  },
+  "decision": "no-go",
+  "productionGo": false,
+  "limitations": [
+    "four-correlated-exposed-synthetic-mixtures-only; not-a-blind-test",
+    "ordinal-track-concatenations-may-swap-speakers-between-2s-blocks",
+    "severe-and-recall-are-original-energy-ownership-proxies-not-human-listening",
+    "silence-is-not-effective-output; all-four-records-required",
+    "no-natural-heldout-inference-no-cascade-no-streaming-claim-no-population-CI",
+    "existing-CAM++-publisher-declaration-standard-local-research-only"
+  ]
+}
