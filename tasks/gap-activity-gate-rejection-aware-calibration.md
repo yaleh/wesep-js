@@ -1,7 +1,7 @@
 ---
 id: gap-activity-gate-rejection-aware-calibration
 title: 活动门拒绝感知校准：补干扰/重叠 calibration 与独立 eval 重评
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -28,12 +28,12 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/activity-rejection-calibration.test.ts` 退出 0；具名子测实际执行，覆盖拒绝感知选择器在「高召回但高泄漏」calibration 上选出更严阈值、`activity-calibration-rejection-support` 与 `insufficient-disjoint-groups` 的 fail-closed、以及「heldout 祖先混入 / 同 hash 跨 split / 仅改名复用 / 无泄漏约束」四项负控非零拒绝。
+- [x] `node --import tsx --test test/activity-rejection-calibration.test.ts` 退出 0；具名子测实际执行，覆盖拒绝感知选择器在「高召回但高泄漏」calibration 上选出更严阈值、`activity-calibration-rejection-support` 与 `insufficient-disjoint-groups` 的 fail-closed、以及「heldout 祖先混入 / 同 hash 跨 split / 仅改名复用 / 无泄漏约束」四项负控非零拒绝。
 - [ ] `node tools/experiments/continuous/build-pilot-manifest.mjs --recipe "$WESEP_REJECTION_RECIPE" --out "$WESEP_PILOT_V2_MANIFEST"` 退出 0，且 `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_PILOT_V2_MANIFEST"` 退出 0；v2 calibration 含 ≥1 非目标单人记录与 ≥4 条覆盖 -5/0/5/10 dB 的合成重叠记录，eval2 与旧 heldout、calibration 三方组两两不相交；构建收据记录每个 parent 的组、区间、增益与整文件 SHA-256。
 - [ ] v2 pilot spec（composition + 与既有预算等价的 budgets + 预注册选择目标）已由人确认并以字节固定；该行只能由人 yale 写入（待外部）。
 - [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_REJECTION_SPEC" --manifest "$WESEP_PILOT_V2_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_REJECTION_PRIVATE" --out evidence/continuous/activity-gate-rejection-calibration.json` 退出 0，随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-rejection-calibration.json` 退出 0；真实 VAD-all/SV/diarization 三臂在 v2 calibration 选策略后于 eval2 各评估一次，报告含分场景召回/误收、最差组、严重错人个案与 calibration→eval2 差距，且明确记录旧 heldout 未被再读。
 - [ ] 同一命令加 `--rebuild` 退出 0，stable 摘要与执行版逐字节一致，无新推理、无第二次 eval2 评分；缺失或篡改私有分数非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/逐字稿/私有路径索引，无音频上传、无付费或云服务、无生产 src/npm 接口变更。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/逐字稿/私有路径索引，无音频上传、无付费或云服务、无生产 src/npm 接口变更。
 
 ## DoD
 
@@ -57,3 +57,17 @@ extra:
 - 16.14s 级的小支撑问题靠增加 eval2 的独占非目标时长缓解，但**不允许**把不同祖先的素材混成一个「session」来虚增独立性；组数不足就停车。
 - 本任务不修 sensitivity 语义（`max(primary, sensitivity)` 的并集实现），那是另一条独立工作；报告不得把现实现描述成「替换参考」的敏感性分析。
 - 与 `gap-real-diarization-tse-cascade`（done）的关系：级联结论不受本任务影响；本任务只回答活动门能否在拒绝维度上被正确校准。
+
+## Verification
+
+该轴仍暗,理由:真实 v2 eval2 与 rebuild 未执行，因为当前会话没有人工确认且字节固定的 WESEP_REJECTION_SPEC，也没有可用 WESEP_REJECTION_RECIPE / WESEP_PILOT_V2_MANIFEST；不得代造素材或 spec。
+
+commit d2d01cf。
+
+AC1 test command passed with 6 tests including stricter threshold, calibration rejection support, insufficient disjoint groups, heldout ancestor, same hash, renamed reuse, and missing leakage constraint。
+
+typecheck passed；scope-and-privacy filter passed。
+
+## Blocker
+
+AC2–AC5 被缺失的人工确认且字节固定的 `WESEP_REJECTION_SPEC`，以及当前不可用的私有 `WESEP_REJECTION_RECIPE` / `WESEP_PILOT_V2_MANIFEST` 阻塞。AC3 的人工权威要求保持原样：该行只能由人 yale 写入（待外部）。
