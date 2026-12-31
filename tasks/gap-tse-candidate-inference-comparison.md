@@ -90,3 +90,11 @@ Laura官方source `838ff81ac5dce44809918968f5727a172b48f7d3`，weights revision 
 ## Needs-Human
 
 2026-12-31 停泊原因：已批准的必需Laura silence/return单元在官方模型EOS路径不产生可合成codec，8项无有效音频，且任务明文禁止把空输出或not_evaluable作为完成。需要负责人裁定：提供可覆盖这些单元的明确官方checkpoint/预注册推理修复；或另行授权并预注册EOS/空输出的处理契约与测试，再独立执行。不得由执行者改seed抽到成功、伪造零WAV、弱化原AC/DoD或消费heldout挑winner。建议保留本轮完整失败与88条真输出作为基线，后续以明确的模型/推理修复任务承载，不自动重派同一未变模型。
+
+## Blocker
+
+**2026-12-31T05:22:36.429Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：90ba68ba-6adc-428c-89a4-e32b9bafb46b
