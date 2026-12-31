@@ -45,5 +45,10 @@ extra:
 - tools/experiments/pit/adapters/mossformer.py (new)
 - test/pit-probe.test.ts (new)
 - evidence/pit/pit-probe.json (new)
+- evidence/pit/read-derivation.json (new)
 - docs/experiments/pit-probe.md (new)
 - tasks/gap-pit-separation-selection-probe.md
+
+## Audit note
+
+Independent audit found provenance-hardening gaps; original successful inference lock/raw outputs remain immutable, terminal-only read-derivation evidence binds exact old producer source hashes to full current reader dependency closure; no separation rerun.
