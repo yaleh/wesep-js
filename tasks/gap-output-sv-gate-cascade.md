@@ -300,3 +300,12 @@ Coordinator-relayed worker measurements, not this agent's command rerun or indep
 - 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：fccd8537-a84d-4efd-94ee-5148446274d6
+
+## Needs-Human
+
+**执行 2026-12-31T22:00:41.442Z — 连续修满重试上限仍不合格（标 needs-human）**
+
+- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
+- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：458c2dbd-5545-4f89-bd7f-9acf704b778f
