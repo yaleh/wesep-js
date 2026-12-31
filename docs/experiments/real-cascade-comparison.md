@@ -31,7 +31,34 @@ All source/canonical outputs are mono 16 kHz on the original sample axis, with e
 
 ## Results and verification
 
-Results are populated only from the completed real cache. Experiment completeness is separate from point-estimate budget success and from production suitability. Natural environment and natural overlap remain unverified; synthetic SNR −5/0/5/10 dB, P4, return, silence and the original natural solo/alternation records retain their approved scope. Unknown DSP, coarse energy/ownership labels, nonindependent repeated playback and tiny source support prevent population claims. CIs remain null. Natural source-dependent metrics are null without independent clean stems; target-absent SI-SDRi remains null. Severe wrong-person energy/ownership proxy events are retained individually rather than hidden in averages.
+**Real experiment: complete. Primary heldout decision: `no_go` for B0, B1 and B2. Production: not authorized.** The run produced 96 canonical float WAVs and 96 separately gain-adjusted listening WAVs across 3 calibration and 13 heldout records, all three arms and both prescribed reference roles. The same-cache rebuild preserves stable SHA `35c8a7e92c0f1df33f511ff6629cfd8f7f05dcda59e5546e10b8978b0e5b19f8`.
+
+Primary heldout readings (rounded here; exact values and every reference/scene/SNR/source-group are in JSON):
+
+| Metric | Approved budget | B0 VAD → WeSep | B1 SV → WeSep | B2 diarization + overlap |
+| --- | --- | --- | --- | --- |
+| False-keep seconds / exclusive non-target-active minute | ≤ 0.5 | 12.639405 fail | 8.401487 fail | 19.479554 fail |
+| False-keep events / playback listening hour | ≤ 6 | 445.544554 fail | 326.732673 fail | 237.623762 fail |
+| Overall target-duration recall | ≥ 0.90 | 0.722373 fail | 0.717474 fail | 0.915623 pass |
+| Target-only P0 recall | ≥ 0.95 | 0.753880 fail | 0.753880 fail | 0.971175 pass |
+| Overlap P3 recall | ≥ 0.85 | 0.665289 fail | 0.644628 fail | 0.774793 fail |
+| Onset-cut p95, seconds | ≤ 0.25 | 0.10 pass | 0.10 pass | 0.10 pass |
+| Offset-cut p95, seconds | ≤ 0.30 | 0.18 pass | 0.34 fail | 0.38 fail |
+| Severe wrong-person proxy cases, individually retained | no averaging-away | 15 | 11 | 11 |
+| TSE context duty cycle | diagnostic | 0.727723 | 0.603960 | 0.049505 |
+| TSE calls | diagnostic | 49 | 38 | 3 |
+| True-solo output NMSE | diagnostic | 1.392199 | 1.391909 | 0.109300 |
+| Applicable synthetic-stem mean SI-SDRi, dB | diagnostic | −8.983355 | −9.437064 | −8.934982 |
+| Applicable output/target energy ratio | diagnostic, not recall | 0.045594 | 0.044789 | 1.631392 |
+| Applicable interferer projection leakage | diagnostic | 0.317397 | 0.193256 | 0.320045 |
+
+B2 reduces TSE work and true-solo distortion, but it does **not** establish acceptable target filtering: its false-keep seconds rate is worse than B0/B1, overlap recall and offset p95 fail, and severe wrong-person outputs remain. The sample-domain severe-case list can conservatively split a boundary case that the approved interval-level event counter merges; consequently B2 has 11 listed severe proxy spans versus 8 budget-counted false-keep events. Both are exposed, not equated or averaged away.
+
+Heldout support is 121.2 playback seconds, 36.74 target-active seconds and 16.14 exclusive non-target-active seconds—not independent source hours. The admitted corpus has 7 sources, 6 known components and 70.8 source seconds. Independent segmentation made 14 calibration and 18 heldout model calls under ONNX Runtime 1.31.0 CPU. Its heldout native output contains 64,395 predicted-overlap samples (about 4.025 s) and 11,960 unknown-edge samples before target gating. Primary B2 actually routes overlap to WeSep in 3 calls, preserves **677,110 predicted-target-solo samples exactly**, and rejects **610 target-gated unknown samples**; the checker rederives each sample from real contexts, passthrough or zero.
+
+The execution receipt records one phase-local final heldout evaluation and 463.631 s from invocation start to receipt finish, with WeSep ONNX Runtime Node 1.20.1 at one thread. Timing is separate from stable scored data. The private listing and canonical/listening WAVs are accessible and permission-checked; no human-listening claim is made.
+
+Experiment completeness is separate from point-estimate budget success and from production suitability. Natural environment and natural overlap remain unverified; synthetic SNR −5/0/5/10 dB, P4, return, silence and the original natural solo/alternation records retain their approved scope. Unknown DSP, coarse energy/ownership labels, nonindependent repeated playback and tiny source support prevent population claims. CIs remain null. Natural source-dependent metrics are null without independent clean stems; target-absent SI-SDRi remains null. Severe wrong-person energy/ownership proxy events are retained individually rather than hidden in averages. Available-stem diagnostics are published per output and in applicable-record means: `retention` is output energy / clean target energy (not the activity recall metric), `leakage` is the squared normalized projection onto the clean interferer, and SI-SDRi is computed only where the frozen synthetic recipe supplies independent stems. Legal passthrough/noOp is diagnostic, not a generic failure. Each fixed P3 SNR stratum also has its own budget readings.
 
 Reproduce with the original approved spec, manifest, and private run root recorded in task Evidence:
 
@@ -43,3 +70,11 @@ npm run typecheck
 ```
 
 The worker runs only these dedicated checks and the requested iterative verification. The worker driver owns the full suite and mechanical fan-in.
+
+### Preflight review and verification classification
+
+An independent read-only code review verified the four detector/routing/WAV unit tests and found report/rebuild integrity gaps. Before any cascade heldout reservation, these were fixed: actual fixed-capacity unknown storage; cached-report reassembly from bound already-scored rows rather than trusting its self-digest; declared primitive public leaf types (including nested privacy negatives); transitive scoring/extraction source hashes; public available-stem retention/leakage diagnostics and individual SNR strata; and the admitted/recorded interpreter fallback. Partial calibration-only attempts were retained privately and never reserved or inferred cascade heldout.
+
+The requested worker-driver `--verify-run` returned **not-evaluated**, reason `no-scoped-command-declared`, with `mustFix=[]`. `--verify-rerun` returned **not-evaluated**, `verify-state-missing`, after attempting the same scoped-gate fallback. These are not test passes; dedicated AC commands provide the substantive verification, while the driver later owns full-suite validation.
+
+The requested registry `--check` returns exit 1 because its known-sample carrier `plugin/scripts/quay-deliver.ts` does not exist in this non-Quay-shaped consumer repository. `--scan` reports zero bare-script references and universe 0; `--check-delta develop` returns exit 3, **not-evaluated**, `no plugin/scripts universe`. This is an inapplicable scanner self-test, not a passing gate and not a task-created bare filename reference. No fake plugin carrier or waiver was added to make it green.
