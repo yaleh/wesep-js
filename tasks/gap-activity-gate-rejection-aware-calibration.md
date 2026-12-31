@@ -30,7 +30,7 @@ extra:
 
 - [x] `node --import tsx --test test/activity-rejection-calibration.test.ts` 退出 0；具名子测实际执行，覆盖拒绝感知选择器在「高召回但高泄漏」calibration 上选出更严阈值、`activity-calibration-rejection-support` 与 `insufficient-disjoint-groups` 的 fail-closed、以及「heldout 祖先混入 / 同 hash 跨 split / 仅改名复用 / 无泄漏约束」四项负控非零拒绝。
 - [ ] `node tools/experiments/continuous/build-pilot-manifest.mjs --recipe "$WESEP_REJECTION_RECIPE" --out "$WESEP_PILOT_V2_MANIFEST"` 退出 0，且 `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_PILOT_V2_MANIFEST"` 退出 0；v2 calibration 含 ≥1 非目标单人记录与 ≥4 条覆盖 -5/0/5/10 dB 的合成重叠记录，eval2 与旧 heldout、calibration 三方组两两不相交；构建收据记录每个 parent 的组、区间、增益与整文件 SHA-256。
-- [ ] v2 spec 的字节已由人 yale 确认并与 recipe 一起固定：`spec-v2.json` SHA-256 `ae5ec6ed…32aeca`、`recipe.json` SHA-256 `551dbacb…b41ec1`，且确认时间早于任何 eval2 评分；执行者只需核验该确认事实与两个 SHA，不得改写 status/approval、不得代签；该行由人工事实写入（待外部）
+- [ ] v3 spec 的字节已由人 yale 确认并与 recipe 一起固定：`spec-v3.json` SHA-256 `37bcb6ef…af65271`、`recipe-v3.json` SHA-256 `b05fe65e…f47b6fc8`，且确认时间早于任何 eval2 评分；执行者只需核验该确认事实与两个 SHA，不得改写 status/approval、不得代签；该行由人工事实写入（待外部）
 - [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_REJECTION_SPEC" --manifest "$WESEP_PILOT_V2_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_REJECTION_PRIVATE" --out evidence/continuous/activity-gate-rejection-calibration.json` 退出 0，随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-rejection-calibration.json` 退出 0；真实 VAD-all/SV/diarization 三臂在 v2 calibration 选策略后于 eval2 各评估一次，报告含分场景召回/误收、最差组、严重错人个案与 calibration→eval2 差距，且明确记录旧 heldout 未被再读。
 - [ ] 同一命令加 `--rebuild` 退出 0，stable 摘要与执行版逐字节一致，无新推理、无第二次 eval2 评分；缺失或篡改私有分数非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/逐字稿/私有路径索引，无音频上传、无付费或云服务、无生产 src/npm 接口变更。
@@ -168,3 +168,12 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - `spec-v3.pending.json` SHA-256 = `c0c2c7a9844d5dd0df89a2d3f10dfd31c8b3d339bed2bc120c0f0d8d0374cb43`
 
 `spec-v2.json`（`ae5ec6ed…`）与 `recipe.json`（`551dbacb…`）**作废**，仅留作历史；执行者不得再使用。`spec-v3.pending.json` 维持 `pending_human_confirmation`，需人重新确认字节后才能置 `human_confirmed` 并重发本任务。
+
+## Human Confirmation — v3 spec (2026-12-31)
+
+用户在被问及「v3 的修订是否确认」时明确选择「确认 v3（推荐）」。此前 v2 的确认（`ae5ec6ed…`）因 extent 与 P3 两项真实缺陷作废，不构成本轮授权。
+
+- `spec-v3.json`：`status=human_confirmed`，`approval.messageText` 原文「确认 v3（推荐）」，attestation 明示为助手记录的活动会话选择、非人类加密签名。
+- 确认后整文件 SHA-256 = `37bcb6ef25ce516340b8d7c07dd2a3afd618f3efcf142e2282244230faf65271`。
+- `contractSha256` = `a22240ae5fdaa9d5aea1c2d32d6568cc068c024c4399820c15b5f939c6321ed8`；`recipeSha256` = `b05fe65e9740916668e9ac664ac7b6129a66878e95ec4800020ec0daf47b6fc8`（与 `recipe-v3.json` 整文件一致）。
+- 执行者自本条起必须使用 `spec-v3.json` + `recipe-v3.json`；`recipe.json`、`spec-v2.json`、`spec-v2.pending.json`、`spec-v3.pending.json` 全部作废，仅作历史，不得读取或改写。
