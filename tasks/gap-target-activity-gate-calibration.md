@@ -1,7 +1,7 @@
 ---
 id: gap-target-activity-gate-calibration
 title: 中文目标活动门的离线校准与误收召回验证
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -167,3 +167,64 @@ AC5 原文同命令加 `--rebuild` 实际 exit 1，`CAUSE=activity-rebuild-missi
 - 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：c9df1a77-299c-4f2f-ba76-a3a306df0fd0
+
+## Evidence — 2026-12-31 engineering continuation and partial baseline execution
+
+本节为 append-only 续做记录，来源为协调者提供的执行结果与独立初审反馈；本次 ABI 记录者未重新运行测试、推理或审计。完整保留以上活动及历史正文，不改变 Proposal/Plan/六条 AC/DoD/Touches 定义或任何勾选，不改 AC-017 与依赖。AC1/AC6 历史两勾保持，AC2–AC5 未勾；本次按协调者明确请求将 ready 停泊 needs-human，不 done。下列当前进展更新历史 refusal 的执行范围，不把历史拒绝改写为成功。
+
+### Commits and post-fix scoped verification
+
+- 续用 worktree `/data/home/yale/work/wesep-js-worktrees/gap-target-activity-gate-calibration`，分支 `task/gap-target-activity-gate-calibration`；worktree 已重新 provision 并干净合并 develop，分支含 merge `4d7518c`。这不是对后续 develop 漂移或本次 ABI 提交祖先关系的保证。
+- `npm run typecheck` 初次因 `test/target-activity-gates.test.ts:117` 的 literal `.mjs` import 报 TS7016；以 URL-based dynamic import 最小修复，提交 `209e7ec`。
+- 提交 `3289ced` 包含五个已声明文件的 runner/policy/checker/test/public aggregate 实现；后续审计修复提交 `173dbf2`。不把这些代码提交或测试绿色等同于三臂实验完成。
+- `173dbf2` 后真实输入环境下 `npm run typecheck` exit 0；`node --import tsx --test test/target-activity-gates.test.ts` exit 0，26/26 pass、0 skip。
+- `node --import tsx --test --test-name-pattern='admission-negative-controls' test/target-activity-gates.test.ts` exit 0，18/18 pass、0 skip。
+- `node --import tsx --test --test-name-pattern='calibration-test-isolation|pilot-p95-and-budget' test/target-activity-gates.test.ts` exit 0，4/4 pass、0 skip。
+- `node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` exit 0，3/3 pass、0 skip。新增覆盖包括 bounded runtime-startup failure control、privateDirectory 拒绝每个 git-linked worktree root，以及下文两项审计缺陷的回归。
+- 上述为最新 scoped 复跑；早期 21/22/24 tests 及 admission17/calibration3/privacy1 是阶段读数，不冒充最终计数。AC1/AC6 新复跑证据追加于此，不新增 tick；过滤测试 exit 0 不足以补齐 AC2/AC4 所需真实三臂正控。
+
+### Official provenance investigation and precise affected-arm admission
+
+- Silero 本地 `/data/home/yale/work/voice-vad-engines/silero/silero_vad.onnx`，SHA-256 `1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3`，与官方 v6.2 revision `bfdc0193023f121ea5b3cc7b176dbed570a68a59` 的直接 ONNX 字节一致。原始 MIT LICENSE 已核验，整文件 SHA-256 `2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b`。不再沿用历史 Silero 许可缺失 stub 阻止独立 VAD 臂运行。
+- 正确 CAM++ 为 Plan 指定的 `/data/home/yale/work/claudecodeui/models/speaker/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx`，SHA-256 `aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2`；相同字节在 converter HF immutable revision `0743f301363dec56491a490f6d6cbc9d67f9a3bf` 可定位，introduction revision `8be2a75c9ed7a590538b268e46fbb65e1aa9d208`。历史 `53cab...` 仍仅作错误诊断历史，不作运行模型。
+- ModelScope 原始 revision `8f015938038d619e4e94227f320c6c78e5321315` 的 card/API 有 Apache 声明，但调查未取得绑定该 weights 的原始 grant 文本：所查 `LICENSE` / `License.txt` 返回 404，API `LicenseLink` / `LicenseName` 为空。runtime/code grant 不代替 weights grant；声明与字节 provenance 已记录，不伪称已取得原始权重授权，也不将未确认扩大成权重被明确禁止的法律结论。
+- 96 个 provenance 文件与 SHA 索引已复制到仓外私有位置，目录0700/文件0600；独立初审核验了96个 provenance hashes。私有 calibration/heldout/result SHA 检查与公开 partial report 绑定的 hashes 相符，相关文件0600。公开实际报告未发现音频、embedding 或 labels；私有原始/逐帧数据与路径索引不入仓。
+
+### Actual environment and real partial execution
+
+本轮执行使用下列路径；这是本轮运行定位，不改写上文批准摘要，不在未核验时将历史 `/home/yale/...` 拼写与本轮 `/data/home/yale/...` 静默等同。
+
+- `WESEP_APPROVED_PILOT_SPEC=/data/home/yale/.local/share/wesep-continuous-private/source-policy-review-a6auxzbt/approved-pilot-spec.json`
+- `WESEP_CONTINUOUS_MANIFEST=/data/home/yale/.local/share/wesep-continuous-private/exploratory-pilot-final-20261231-cc4901/manifest.json`
+- `WESEP_CONTINUOUS_MODELS=/data/home/yale/.local/share/wesep-continuous-private/activity-gate-engineering-20261231-b464ff/models.json`
+- `WESEP_PRIVATE_RESULTS=/data/home/yale/.local/share/wesep-continuous-private/activity-gate-engineering-20261231-b464ff`
+
+- 使用本地 CPU、sherpa-onnx1.13.8、1 thread。实际 VAD baseline 顺序为 calibration3 records（VADcalls3668、SVcalls0）→固定 lock/reservation→fixed heldout13 records 一次（VADcalls3794、SVcalls0）。独立初审确认真实 inference/calibration/heldout chronology，并重算全部13条 baseline scores/summaries。
+- 正确 CAM++ 权重 grant 尚未确认，SV 与 diarization 被 affected-arm 拒绝，`CAUSE=activity-model-license-missing`；独立可运行 VAD 臂并未被整体拒绝。当前公开报告 schema@2，`executedArms=["vad-all"]`、整体 `experimentStatus=not_evaluable`、`pilotDecision=not_evaluated`、`deploymentGo=false`。
+- 完整三臂口径 `finalHeldoutEvaluations=0`；局部 baseline 口径 `baselineHeldoutEvaluations=1`，SVcalls0。完整口径为0不表示从未访问 heldout，续做须保留 baseline 锁和访问历史，不重置计数、不看 heldout 调参、不无记录重跑已执行的 baseline heldout。
+- baseline 聚合：target duration recall `0.9934676102340775`；falseKeepSecondsPerNonTargetActiveMinute `42.825278810408825`；false keep events/listeningHour `534.6534653465347`；exclusiveNonTargetSupport `16.14s`；listening support `121.2s`。baseline 局部决定为 no_go，误收时长/事件点估计超批准预算。局部 no_go 不等于完整三臂实验 complete/no_go，不由 overall recall 推断未在本节列出的分层预算通过，也不作总体或 production 可靠性声明。
+
+### Independent initial audit, reproduced defects and cache-only correction
+
+- 独立初审除上述 provenance/chronology/13条重算外，还确认实际 checker 对 incomplete 报告 exit 1；同时发现两项真实问题：severe-case inclusive-boundary 算法不一致导致21 cases对18 events，以及 nested public schema 可接受 labels 注入。不能因实际公开报告未泄露就抹去注入缺陷。
+- 两项均以具名测试复现红（2/2失败），随后用一致 endpoint-addition arithmetic 与 recursive closed nested schemas 修复，最终修复提交 `173dbf2`，上述26/18/4/3 scoped 复跑全绿且无 skip。
+- severe cases 从21更正为18，来自已有不可变 cached inference 的派生纠正，main metrics 与 kept intervals 不变。无新 inference/heldout call，无调参或 reference 变更。
+- 原始 private score bytes 保留，原 SHA-256 `8c7cd48848992f7792db0552d0dee7b3dc65c473a59bf5516bf4ce6ea6865386`；更正 score SHA-256 `c34809d7813d9cb6c03ac1042e17b2d2d38dedcc30b1d33922e2313585b30df0`。`derived-event-correction.json` 绑定 historical/current producer hashes 及不变 inference/lock。原始 invocation code hash 故意保留历史身份，不声称始终与当前代码相同。
+- 截至本次写入，独立 narrow post-fix follow-up 仍在运行，尚无通过结论。本节记录执行者复现/修复/复跑与已收到的初审事实，不冒充最终独立复核通过。
+
+### Checker, rebuild and integration limitations
+
+- 新 checker 已有实质实现；实际 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` exit 1，`CAUSE=activity-report-incomplete`。缺 SV grant 下真实三臂正控尚不能执行，不将正确拒绝当成完整验收通过。
+- 实际 pilot runner 加 `--rebuild` exit 1，`CAUSE=activity-rebuild-missing`；无 fallback/new inference，未覆盖 canonical partial-baseline report。上文 cache-only event correction 不等于本条 required successful rebuild 通过。完整 calibration/SV/真实 clustering+target match/成功 rebuild 路径仍未实际验证，AC2–AC5 保持未勾。
+- 最终迭代 `verify-run` 与 `verify-rerun` 均 exit 0，但分别 classification/state=`not-evaluated`，reason=`no-scoped-command-declared` / `verify-state-missing`；不是 pass。`registry --check` exit1 为非 quay-shaped baseline 的 known-sample missing，`--check-delta` exit3、not-evaluated，不作绿色证据。
+- anti-drift exit0，五个实际实现/测试/公开聚合文件均在 declared Touches 内。未运行 full suite 或 fan-in，不声称代码已落地或全套验证完成。本次 ABI 同步不执行新的实验、不请求云runtime、不部署、不改生产src/npm接口。
+
+### Dark-axis continuation
+
+该轴仍暗,理由:本轮已实际运行独立 VAD baseline 并做局部收据/指标核验，但未运行架构测量；SV与diarization仍因精确CAM++权重grant未确认而未执行，完整三臂实验未完成。上文旧暗轴说明保留为历史执行范围。
+
+## Needs-Human
+
+本节为本轮最新阻碍记录，替代历史“只需验证并勾选”作为续做依据；活动契约及所有AC定义/勾选保持不变。此次仅经 Provider ABI 追加证据并按 expectedStatus=ready 停泊 needs-human，不 done，不自动重派或绕过许可。
+
+- 阻碍原因：已完成定点官方 provenance 调查并实际执行独立 VAD baseline，不能再以旧 missing-license stub、历史禁网文字或泛泛数据不足停车。当前精确缺口是 CAM++ 权重 `aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2` 的权威原始 weights grant 仍未取得；immutable binary provenance 与 ModelScope card/API Apache 声明不代替该原文。需取得能关联精确权重/转换链的权威授权文本，或由有权方明确具备可核验授权且满足原中文SV/真实diarization契约的有效模型路径，不以风险接受、权限绕过、伪审批或放宽AC替代。独立VAD baseline仅为局部no_go，完整required三臂仍not_evaluable/not_evaluated、deploymentGo=false；许可补齐后仍须实际完成并验证SV、真实speaker clustering+target match、校准锁顺序、剩余required heldout、checker真实三臂正控和缓存rebuild。baseline已访问heldout一次，必须保留既有锁、私有分数及访问历史，不重置、不看heldout调参。AC2–AC5未满足，AC1/AC6历史两勾保持；最终独立post-fix follow-up尚未返回，不能声称通过。无需重复索要六项身份或同一pilot批准，不能只reset ready后勾选。
