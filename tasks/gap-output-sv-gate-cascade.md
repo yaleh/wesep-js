@@ -97,25 +97,12 @@ depends_on:
 - 上游 fresh ABI 读取为 needs-human，正文 AC1/AC3/AC6 已勾、AC2/AC4/AC5 未勾，3/6；task_check 为 `gate=none`、`ok=false`、`soft stop; human action required`。Missing admitted calibration producer 与 upstream admission 范围裁定仍阻断真实执行，原有恢复条件保持不变。
 - 本次写前权威 status 从 develop 读为 `ready`，而既有 Needs-Human 正文声称已 parked；这是 read/write propagation discrepancy，不能靠重复 AC retries 解决。本次请求以 `expectedStatus=ready` 写入 `needs-human`，是否实际权威停泊须以写后 task_get/task_check 为准，不以写响应成功代替确认。
 
+### Continuation recheck — 2027-01-01 worker
+主 worker 在复用 worktree `gap-output-sv-gate-cascade`、HEAD `2459cd91f2c21325578f0a1ef7055b5c6c21a60c` 后重新实跑。fresh standalone AC1 `node --import tsx --test test/real-cascade-output-sv.test.ts` exit0，22/22 pass，455.661894ms；`npm run typecheck` exit0；精确 privacy 选择 exit0，2/2 pass，235.565213ms。AC2和AC4的原 literal 命令均exit1、CAUSE=cascade-v2-arguments，四个变量WESEP_TAU_FILE/WESEP_PILOT_MANIFEST/WESEP_APPROVED_PILOT_SPEC/WESEP_PRIVATE_CASCADE_V2均unset；AC3 checker exit1、CAUSE=cascade-checker-input。主worker直接调用 assertCalibrationProducerAvailable exit1、CAUSE=cascade-v2-calibration-producer-unavailable。v1 canonical整文件SHA pre/post同为964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d。verify-run/rerun exit0但NOT-EVALUATED no-scoped-command-declared / verify-state-missing；registry check exit1因known sample absent；scan0refs/32carriers/universe0；delta exit3 NOT-EVALUATED；anti-drift10 actual files / 11 Touches exit0。无真实calibration/inference/tau lock/v2 report/quality verdict/upload/paid service/full suite/fan-in。AC2-4继续未勾。
+主worker本轮提交 fresh reading 的文档为 task branch commit `aec002d6046275dd4c37438c44e41b5bf6373584`，文件 docs/experiments/real-cascade-v2.md，已检查 diff --check，merge develop (d290aa3) up-to-date，anti-drift pass。
+
 ## Needs-Human
 
 - 阻碍原因：上游 `gap-activity-gate-rejection-aware-calibration` 仍为 needs-human（3/6），缺少已渲染并通过准入的 calibration。owner 必须授权窄范围、按版本分派的 upstream v3 admission 扩展并保留 legacy contract，且提供 independently verified calibration-only producer/bridge，证明 recipe labels、完整 target denominators、canonical cascade output 以及 window-to-model bindings 的来源与绑定。在这些准入与生产者依赖解决前，本任务不能取得真实配对复评与质量读数；仅补齐缺失 env 配置不能修复 `cascade-v2-calibration-producer-unavailable` guard。
 - 恢复条件：上游版本化准入范围裁定解决、rendered/admitted calibration 可用，且独立核验的 calibration-only producer/bridge 能证明 recipe labels、完整目标分母（complete target denominators）、canonical cascade output 与 window-to-model bindings 后，再恢复本任务真实执行。仅提供 self-authored tau/calibration 文件不足；不得用 heldout 调参、编造 v2 report、把单元测试或负向拒绝当作真实校准/正向执行证据，或弱化 AC/DoD。
 - 停泊语义：本次 status=needs-human 是真实 upstream admission/producer dependency，不是 done，不添加 pass-external、不改变 AC ticks 或验收要求。旧 driver-owned exited-not-landed Blocker 模板已被本次明确的人工裁定与生产者恢复条件取代，不再作为当前停车理由。
-
-## Blocker
-
-**2026-12-31T17:21:39.424Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：457bb743-4769-4773-8d66-88ba2e3824fe
-
-## Needs-Human
-
-**执行 2026-12-31T17:21:39.478Z — 连续修满重试上限仍不合格（标 needs-human）**
-
-- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
-- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：457bb743-4769-4773-8d66-88ba2e3824fe
