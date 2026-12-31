@@ -45,7 +45,7 @@ node tools/experiments/check-goal-007-evidence.mjs --candidate-report evidence/c
 
 ## AC
 - [ ] `node /home/yale/.claude/plugins/cache/quay/quay/0.39.0/scripts/dist/task-schema-check.js tasks/gap-goal-007-evidence-sufficiency-proposal.md` exit 0；任务为 proposal 形状，保留逐字退出条件、唯一候选 AC 的裸命令及非空 expect。
-- [ ] 已解析安装 CLI 的 `task check gap-goal-007-evidence-sufficiency-proposal --json` 返回 missing=[]；未勾选项与待裁定状态不得解释为实验通过或 goal 达成。
+- [ ] 用已安装 ready-pool-check 的 detectShape 与 artifactsComplete 对本任务正文作只读检查：shape=proposal，所需 Proposal、AC、DoD 三节均完整且 missing=[]；不要求当前状态的 CLI task check 提供 missing 字段，未勾选项与待裁定状态不得解释为实验通过或 goal 达成。
 - [ ] 经 task_get 读回本任务 status=needs-human、extra.manualExecution=true，且无 goal_ac 绑定；当前变更面只能是本任务记录，未新增 criterion/test/实验输出或改写 goals 文件。
 
 ## DoD
