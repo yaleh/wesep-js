@@ -104,7 +104,42 @@ Calibration control preregistered before repair: `source-window-source-1` prefix
 
 Full-context fixed paired diagnostic exactly: WeSep+USEF × `source-window-source-1` (P0 natural calibration), `constructed-B-then-C` (P2 exposed heldout), `overlap-snr-0` (P3 exposed heldout), primary ref3 only (six model×input pairs). One full input per model call; for USEF, deterministic right pad to256 samples for native STFT, then trim only the documented rightpad. Pair with cached2s outputs for the same complete input/reference; no baseline inference or re-score. No GT/crosscorr/timewarp fitting. Diagnostics are non-selection: no diagnostic selection or winner.
 
+### v3 execution results — required coverage still incomplete (2026-12-31)
+
+Recorded from the current worker/coordinator's verified final execution report; this ABI recording agent did not rerun inference or tests. Task-branch code commits: `95a4263`, `2ddecd3`, `5cfc3c7`, `23756f9`, `f7a291a`; evidence commit: `b2318f5`. The authorized v3 software contract repair and paired diagnostics ARE implemented and executed. Required valid full coverage remains incomplete; no AC text/tick or completion requirement is changed by this evidence update.
+
+Bounded full `--resume --only-failed` exited 1. Exactly eight repair cells were exclusively claimed and attempted once each, yielding zero valid repairs: four `native-empty` and four `partial-native-empty`. No WAV was produced for any of the eight failed cells. Both primary and sensitivity `digital-silence-calibration` and `digital-silence-heldout` cells generated 0 samples, with notAttempted/unattempted=0. Return-cell readings:
+
+| Cell | Generated samples | Not attempted samples | Wall seconds |
+| --- | ---: | ---: | ---: |
+| primary return-source-1 | 271360 | 504960 | 862.1776276528835 |
+| sensitivity return-source-1 | 146560 | 504960 | 872.7084263577126 |
+| primary return-source-2 | 1280 | 316800 | 8.652551349718124 |
+| sensitivity return-source-2 | 6400 | 316800 | 37.889083398040384 |
+
+All repairs used original seed1234/top25/beam1 and original weights/config. No forced sound, mixture/zero fallback, seed search, or successful-cell reruns. Original 88 raw/listening/run/cache/score-intent chains and original eight error receipts are byte/hash preserved, including original raw mtimes. Core valid coverage remains WeSep32/32, USEF32/32, Laura24/32 = 88/96; selection=null, no winner, sameVersionFullCoverage=false. Legacy and repair versions are not represented as one same-version complete 96.
+
+Calibration controls comprised four actual calls: original versus guard on source1 prefix160000 and silence80000, complete primary ref3 reference. Waveform AND codec were `torch.equal`, with saved binary hash equality; immediate EOS shape [1,0] was observed. `controls.raw.json` SHA256: `fab292075da24c045312f3432f1ff75748e2a054e9caef137dca476e57dc474e`. The initial control validator rejected physical path aliases `/home` versus `/data`; only the realpath reader was fixed. `pre-control-lock.json`, the exclusive claim and version link were retained, and the same raw controls were adopted without re-inference.
+
+`--stage diagnostic --diagnostic full-context` exited 0, producing six of six real paired outputs and a private listening index. Exact preregistered set: WeSep+USEF × P0 `source-window-source-1`, P2 `constructed-B-then-C`, P3 `overlap-snr-0`, primary ref3 only, one continuous call versus frozen2s cached outputs for the same complete inputs/references. P2/P3 are exposed-heldout, non-selection diagnostics; full-context differences are not backbone-only attribution or streaming evidence. USEF used 64/128/128 right-padding samples respectively and trimmed only those documented pads. P3 full-context SI-SDRi: WeSep 10.783980337722673 dB; USEF -10.393460280351464 dB. These are diagnostic readings only, not a winner selection. No GT/crosscorr/timewarp fitting or baseline inference/re-score.
+
+Final independent partial audit `node tools/experiments/candidates/check-tse-comparison.mjs --report evidence/candidates/tse-comparison.json --audit-incremental` exited 0, returning evidenceValid=true, complete=false, baselineRuns=88, repairs=8, validRepairs=0, diagnosticPairs=6. The default complete checker exited 1, `comparison-required-complete-real-runs`; the passing partial-evidence audit does not satisfy the complete-result AC.
+
+Final Node scoped tests with real descriptor+report+locator: 24 tests, 23 passed, 1 failed, 0 skipped, exit 1. The failed full real-result positive control is `comparison-required-complete-real-runs`, actually executed, not skipped. Required Python unittest: 19 passed, exit 0. Exact AC regex filtered Node tests: 12 tests, 11 passed, 1 failed, 0 skipped, exit 1, with the same complete-positive failure. Partial real-ledger positive control and seven tamper negatives passed: version, metrics, heldout-selection, mixed96, retry-expansion, fake-valid, hash. `npm run typecheck` exited 0; privacy tests actually passed. New private media=0 and production src changes=0. The repository's two existing tracked WAVs are pre-existing synthetic test/fixtures, not new private outputs from this task. AC1/3/4/5 remain unchecked; existing AC2/6 ticks stay historical and unchanged.
+
+Final public JSON SHA256: `d4d02be20e8862abe61d1cf168ee81579a608852e6905e58b09c703b26ac84fc`. Final public MD SHA256: `5b716ad24a395f80840a4e8a68ce1fe62e21eca1c848b0170fe4129dbe51eb50`. Final full `--resume --only-failed --rebuild` exited 1 (incomplete); public JSON/MD bytes were exactly stable and baseline88 plus eight original receipts unchanged, without inference or rescore. Presentation SI-SDRi field access was corrected from `score.siSdriDb` to `score.source.siSdriDb` using a separate terminal-only, read-only `derivation-lock.json`. Sealed inference lock and scores were untouched; derivation inferenceAllowed=false. This derivation-only correction was independently reviewed.
+
+Final `--verify-run` exited 0 but classification=not-evaluated, reason=no-scoped-command-declared. `--verify-rerun` exited 0 but state=not-evaluated, reason=verify-state-missing. Neither is a test pass. Registry check exited 1 because the non-quay repository lacks the known-sample carrier; scan reported refs=0, carriers=27, universe=0, not pass. Anti-drift found nine actual files within ten Touches; merge develop had no conflict. No full suite or fan-in workflow was run.
+
+Actual execution cgroup: memory.max=27917287424, memory.high=max, cpu.max=`max 100000`. Two single-thread Laura children had sampled RSS 2121884+2436852 kB; this was not a controlled benchmark. Independent fresh-context audit passed ten fake-contract tests plus thirteen in-memory producer/checker controls. Final added derivation four-call read-only review found no issue; that narrow audit is not represented as independently establishing the actual real-run counts. The existing ADR007 dark-axis declaration remains unchanged.
+
 ## Needs-Human
+
+当前最终阻塞（2026-12-31，v3 execution 后）：v3软件输出契约修复与预声明的full-context配对诊断已经实现并实际执行，不再等待此前的工程授权。八个必需Laura单元在有界一次修复后仍为native-empty/partial-native-empty，无有效WAV；有效full覆盖仍为88/96，原AC1/3/4/5未满足，AC2/6两勾保持原样。本轮证据正文写回后，以独立status-only CAS停泊needs-human，不申请done；下列历史ready/recover/待授权措辞不是当前状态依据。
+
+- 阻碍原因：已授权的软件修复执行完毕后，必需有效full覆盖仍缺八个Laura单元（88/96）；这是模型输出行为与现行完成契约之间的未决裁定，不是缺资源、未运行或等待旧授权。负责人须决定模型/checkpoint/推理行为层面的补救，或明确另行批准未来AC契约重写；执行者不得自行放宽覆盖、把native-empty计作有效输出、换seed重抽、重复成功推理或消费heldout挑winner。当前default完整checker仍以comparison-required-complete-real-runs拒绝，partial evidenceValid=true不等于complete=true。
+
+### 历史叙述（v3执行前，保留原文；不代表当前状态）
 
 当前仍needs-human，主会话另行recover，本轮不恢复。candidate-incremental-repair-v3已授权本任务内软件修复与预声明小量full-context诊断；不再等待另立修复任务/同一EOS契约重复授权。先独立decode/unit与calibration silent/voiced、voiced guard parity，再有界补失败8；native-empty如实记录，不强迫有声、不填零/mixture冒成功，仍无法满足原有效full覆盖则AC1/3/4/5保持未满足并给精确receipt，不自降门或挑seed/heldout winner。旧输出/失败与下方驱动记录均保留历史。
 
