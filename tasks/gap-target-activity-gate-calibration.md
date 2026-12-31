@@ -10,6 +10,7 @@ extra:
   schema: execution
 depends_on:
   - gap-continuous-target-frozen-corpus
+goal_ac: AC-017
 ---
 ## Proposal
 
@@ -28,25 +29,29 @@ depends_on:
 1. 先写 test/target-activity-gates.test.ts 的具名红先行，再扩展 activity-policy 与 runner 的 pilot adapter；复用上游 pilot-contract/pilot-metrics，保留 legacy 严格默认和准入正负控。
 2. 在评分前校验 exact approval digest、contract/frozen-pilot/selection/labels/recipe/source-group 绑定、已知祖先隔离、本地三臂模型 SHA/语言/许可。消费已有六项确认和上游工具辅助标签，不重复索要身份或逐帧人工审核，不把未知 DSP 当停车点。
 3. 预先固定 event-merge、自动标注和 p95/事件分母约定；仅 calibration 选择策略并锁定，heldout 访问前再校验锁，写一次最终评估收据。按批准场景分层报告误收时长/事件、duration recall、onset/offset p95、延迟/重返、unknown/拒绝率、最差 source-group 与支持量/可适用 CI。
-4. 实际跑完三臂，把分数与推理收据留仓外，稳定指标绑定输入/标签/recipe/approval/模型/策略 SHA，易变资源读数在外层。--rebuild 仅重建聚合。必要资产硬缺口给精确路径、搜索范围、缺文件/版本/许可和命名 CAUSE，不联网补资产；小样本/缺自然场景仅限制相应声明。
+4. 实际跑完三臂，把分数与推理收据留仓外，稳定指标绑定输入/标签/recipe/approval/模型/策略 SHA，易变资源读数在外层。--rebuild 仅重建聚合。必要资产硬缺口给精确路径、搜索范围、缺文件/版本/许可和命名 CAUSE，先主动核对既有资产及官方公开许可，不以硬编码 missing 代替调查；小样本/缺自然场景仅限制相应声明。
+5. 复用本地 model/card/包及现有 license audit，代码/runtime 与 weights 许可分别核对并记录原文来源、SHA及 upstream/conversion revision。CAM++ 正确候选为 `/data/home/yale/work/claudecodeui/models/speaker/3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx`，SHA-256 `aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2`、28281164B；下文 `53cab...` 是历史错误诊断件，不能继续当运行模型。VAD 选择本地实际可用模型，主动核验其精确权重许可；runtime Apache-2.0 不代替 weights 许可。
+6. 实现真正 VAD-all、SV、diarization 三臂 inference→calibration→lock→一次 final fixed heldout→rebuild。diarization 必须产生真实 speaker cluster 并做注册身份匹配，不能把单阈值窗叫完整 diarization；实际 overlap detector 与最终 TSE 路由由独立级联任务承担。某臂硬阻碍不停止其他独立臂，但缺必需臂仍不能完成；许可文书补齐不等于推理/评分完成。
+7. 新增实质 checker `tools/experiments/continuous/check-activity-gates.mjs`，绑定三臂真实预测/分数、原始推理收据与私有文件hash、模型身份、锁顺序及完整场景指标；拒绝 only-refusal/空臂/not_evaluable、假聚类、指标篡改与缺失缓存，真结果正控通过。公开JSON/MD仅脱敏聚合，音频/embedding/逐字稿/逐帧数据与路径索引留仓外0700目录/0600文件；原始float/WAV与gain试听版分开，稳定metrics与timing分层。
 
 ## Acceptance Criteria
 
 - [x] `node --import tsx --test test/target-activity-gates.test.ts` 退出 0；记录专用测试实现前具名断言红和实现后绿，覆盖窗口/迟滞/hangover/多参考/有限缓存、unknown、中文适配以及独立标签，不只复用既有全套。
-- [ ] `node --import tsx --test --test-name-pattern='admission-negative-controls' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行；实际 runner 的 pilot 正控接受有效固定批准与 frozen-pilot/assumptionBased 标签，不因旧 pending_review、粗标签、小样本或缺自然 overlap/environment 拒绝全部运行；错 approval/contract/selection/策略/模型 SHA、任意自签 registry/假 human 签名、真实缺身份、已知 ancestor/hash 跨 split、缺任一必需模型/许可、伪造 production 充分性在评分前非零并输出稳定 CAUSE。legacy strict 未批准/不足仍拒绝且 signed legacy 正负控不回归，不能用 env 绕过。
-- [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json` 退出 0；对上游实际 frozen-pilot 输入与本地 VAD/SV/diarization 三臂完整执行，不静默跳过，以新版 pilot-metrics 输出批准预算逐项点估计/判定、场景/最差组、实际支持量、适用 CI/局限及 severe wrong-person 个案。experimentStatus=complete 仅表示实际运行/报告完备，pilotDecision 可 no_go；不要求 production go/统计总体充分性。仅 fixture、缺臂、整体未执行或报告缺失不满足本项。
-- [ ] `node --import tsx --test --test-name-pattern='calibration-test-isolation|pilot-p95-and-budget' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行，核对上述真实收据：只在 calibration 调参，event/label/metric 约定及策略冻结早于 heldout，一次最终 heldout 评估绑定同一锁；source3 primary/source4 预指定 sensitivity、source1 calibration、source2 与 B/C5/6 整组 heldout。看 heldout 调参/选 reference、同一 SV 冒充唯一身份真值、未锁访问和 p95 冒充 legacy 累计/均值均被非零拒绝；不引入额外 unknown 或 SI-SDRi hard gate。
-- [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json --rebuild` 退出 0；从上述真实私有分数/冻结收据重建相同稳定指标/结论摘要，无新推理、无第二次 heldout 评分；缺失/篡改分数、scope/selection/锁身份漂移非零拒绝，不能只比含时间戳报告或 fixture。
+- [ ] `node --import tsx --test --test-name-pattern='admission-negative-controls' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行；实际 runner 的 pilot 正控接受有效固定批准与 frozen-pilot/assumptionBased 标签，不因旧 pending_review、粗标签、小样本或缺自然 overlap/environment 拒绝全部运行；错 approval/contract/selection/策略/模型 SHA、任意自签 registry/假 human 签名、真实缺身份、已知 ancestor/hash 跨 split、缺任一必需模型/许可、伪造 production 充分性在评分前非零并输出稳定 CAUSE。legacy strict 未批准/不足仍拒绝且 signed legacy 正负控不回归，不能用 env 绕过；子测还须实际调用新 checker，以真实三臂结果正控与缺臂/拒绝收据负控验证其非恒拒绝、非只字段存在。
+- [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json` 退出 0；对上游实际 frozen-pilot 输入与本地 VAD/SV/diarization 三臂完整执行，不静默跳过，以新版 pilot-metrics 输出批准预算逐项点估计/判定、场景/最差组、实际支持量、适用 CI/局限及 severe wrong-person 个案。experimentStatus=complete 仅表示实际运行/报告完备，pilotDecision 可 no_go；不要求 production go/统计总体充分性。仅 fixture、缺臂、整体未执行或报告缺失不满足本项；随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` 必须 exit 0，实质绑定三臂真实预测/聚类身份匹配、收据/文件hash及实际完整分组指标，不接受 only-refusal。
+- [ ] `node --import tsx --test --test-name-pattern='calibration-test-isolation|pilot-p95-and-budget' test/target-activity-gates.test.ts` 退出 0 且具名子测实际执行，核对上述真实收据：只在 calibration 调参，event/label/metric 约定及策略冻结早于 heldout，一次最终 heldout 评估绑定同一锁；source3 primary/source4 预指定 sensitivity、source1 calibration、source2 与 B/C5/6 整组 heldout。看 heldout 调参/选 reference、同一 SV 冒充唯一身份真值、未锁访问和 p95 冒充 legacy 累计/均值均被非零拒绝；不引入额外 unknown 或 SI-SDRi hard gate。测试实际调用 checker，锁/时间顺序/聚类及指标篡改负控非零拒绝，真实锁正控通过。
+- [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --out evidence/continuous/activity-gate-evaluation.json --rebuild` 退出 0；从上述真实私有分数/冻结收据重建相同稳定指标/结论摘要，无新推理、无第二次 heldout 评分；缺失/篡改分数、scope/selection/锁身份漂移非零拒绝，不能只比含时间戳报告或 fixture。重建后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` exit 0，并核验缓存重建而非重新运行。
 - [x] `node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；对实际新增/变更内容审计及泄露注入负控均通过，仓内仅脱敏聚合，无逐帧分数/音频/embedding/逐字转录，无网络调用或生产 gate/src/npm 接口变更。
 
 ## DoD
 
-在实际已批准 frozen-pilot 输入上真实跑完本地 baseline/SV/diarization 三臂，校准→锁定→一次最终 fixed heldout 的顺序和身份有可复核收据；专用红先行、准入/隔离/p95 负控及 legacy 回归通过，--rebuild 不重新评分即可还原稳定读数。完整记录批准预算的实际达成/失败，允许 pilotDecision=no_go；严重错人个案不能平均抹平。experiment completion 与 pilot quality、总体推断及 deployment 决策分别输出，production go 不在批准范围。粗标签/未知 DSP/少独立样本和缺自然 overlap/environment 须披露且不能冒充可靠逐帧真值或全域可靠性，但不再构成已批准机制实验的全面停车条件。缺必需臂/模型/许可/真正身份事实、资产或锁不符仍不完成并给具体收据，不用缺口清单冒充运行。所有私有原始/逐帧产物留仓外，不部署生产、不改公共 API/npm。
+在实际已批准 frozen-pilot 输入上真实跑完本地 baseline/SV/diarization 三臂，校准→锁定→一次最终 fixed heldout 的顺序和身份有可复核收据；专用红先行、准入/隔离/p95 负控及 legacy 回归通过，--rebuild 不重新评分即可还原稳定读数。完整记录批准预算的实际达成/失败，允许 pilotDecision=no_go；严重错人个案不能平均抹平。experiment completion 与 pilot quality、总体推断及 deployment 决策分别输出，production go 不在批准范围。粗标签/未知 DSP/少独立样本和缺自然 overlap/environment 须披露且不能冒充可靠逐帧真值或全域可靠性，但不再构成已批准机制实验的全面停车条件。缺必需臂/模型/许可/真正身份事实、资产或锁不符仍不完成并给具体收据，不用缺口清单冒充运行。所有私有原始/逐帧产物留仓外，不部署生产、不改公共 API/npm。新 checker 必须验证真实三臂而非仅许可文书，完整实跑 NoGo 可完成，not_evaluable/空输出/只拒绝不可完成。
 
 ## Touches
 
 - tools/experiments/continuous/run-activity-gates.mjs (new)
 - tools/experiments/continuous/activity-policy.mjs (new)
+- tools/experiments/continuous/check-activity-gates.mjs (new)
 - test/target-activity-gates.test.ts (new)
 - evidence/continuous/activity-gate-evaluation.json (new)
 - tasks/gap-target-activity-gate-calibration.md
@@ -65,7 +70,9 @@ WESEP_CONTINUOUS_MANIFEST 必须定位上游本轮已冻结 manifest，而非旧
 
 ## Execution Boundary
 
-直接用户确认已批准探索性 pilot 的假设、预算与覆盖；原“本次仅立案/预算未批准”只属于以下历史，不能作为后续 worker 全面拒跑理由。当前 ABI 编辑动作仅改正文，不勾选、不改 status、不恢复、不晋升、不启动执行；主会话另行恢复调度后，worker 按本版 pilot 契约实现并实际运行，无需重复请求六项身份/同一 pilot 批准。任务仍依赖冻结任务，不能越过未完成依赖抢跑；heldout 不用于调参。只用现有本地数据/权重，不新采集、不联网下载、不上传、不付费，不生产部署，不新建任务5–6/goal。真实模型/许可/身份事实硬缺口出具体 receipt，不用已接受研究假设停车。
+直接用户确认已批准探索性 pilot 的假设、预算与覆盖；原“本次仅立案/预算未批准”只属于以下历史，不能作为后续 worker 全面拒跑理由。当前 ABI 编辑动作仅改正文与顶层 goal_ac=AC-017，不勾选、不改 status、不恢复、不晋升、不启动执行；主会话另行处理恢复调度，worker 按本版 pilot 契约实现并实际运行，无需重复请求六项身份/同一 pilot 批准。任务仍依赖冻结任务，不能越过未完成依赖抢跑；heldout 不用于调参。
+
+2026-12-31 本轮明确更新资源边界：先复用本地模型/card/包与许可审计，必要允许从官方公开来源获取模型、代码、许可证/文档，不向外发送私人信息；每个下载放独立新空目录，自写scripts另目录，Python -I。推理默认本地离线，不上传音频、不新采媒体、不付费服务/算力、不申请云runtime、不训练、不部署生产、不改src/npm流式。AC6已有tick仅代表历史已验证内容，不认证本轮新增checker或资源获取已通过；新增实现必须复跑相应隐私/范围正负控。下文旧 no-network/no-download 限制仅保留历史，不再阻止上述定点官方资源核验；不放宽权重许可本身，缺必需许可/模型/真实执行仍不能完成。
 
 ## ApprovalChangeLog
 
@@ -147,7 +154,9 @@ AC5 原文同命令加 `--rebuild` 实际 exit 1，`CAUSE=activity-rebuild-missi
 
 ## Needs-Human
 
-- 阻碍原因：Selected local Silero and CAM++ weight-specific license provenance is absent; provide authoritative local license/model-card evidence associating a grant with the exact byte identities (and upstream/conversion revision if available), or authorize a separately scoped acquisition. Current no-network/no-download boundary is unchanged. No approval or identity re-confirmation is requested. After evidence is supplied, executor must implement and verify actual inference/calibration/once-only-heldout/rebuild pipeline; do not simply reset ready and tick boxes. Do not claim quality no_go or complete for this refusal. Required AC2–AC5 remain unmet.
+本节原停车理由保留作历史；当前本轮已允许 Plan/Execution Boundary 所列官方公开资源核验，不再要求人重复提供既有模型/card或重复批准六项身份。仍需真实实现和执行三臂/校准/锁定/一次heldout/rebuild，当前 status 保持 needs-human，恢复仅由主会话另行处理。原收据是拒绝而非实验质量失败，AC2–AC5仍未满足。
+
+- 历史阻碍原因：Selected local Silero and CAM++ weight-specific license provenance is absent; provide authoritative local license/model-card evidence associating a grant with the exact byte identities (and upstream/conversion revision if available), or authorize a separately scoped acquisition. Current no-network/no-download boundary is unchanged. No approval or identity re-confirmation is requested. After evidence is supplied, executor must implement and verify actual inference/calibration/once-only-heldout/rebuild pipeline; do not simply reset ready and tick boxes. Do not claim quality no_go or complete for this refusal. Required AC2–AC5 remain unmet.
 
 ## Blocker
 
