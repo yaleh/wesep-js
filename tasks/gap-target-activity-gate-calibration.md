@@ -228,3 +228,15 @@ AC5 原文同命令加 `--rebuild` 实际 exit 1，`CAUSE=activity-rebuild-missi
 本节为本轮最新阻碍记录，替代历史“只需验证并勾选”作为续做依据；活动契约及所有AC定义/勾选保持不变。此次仅经 Provider ABI 追加证据并按 expectedStatus=ready 停泊 needs-human，不 done，不自动重派或绕过许可。
 
 - 阻碍原因：已完成定点官方 provenance 调查并实际执行独立 VAD baseline，不能再以旧 missing-license stub、历史禁网文字或泛泛数据不足停车。当前精确缺口是 CAM++ 权重 `aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2` 的权威原始 weights grant 仍未取得；immutable binary provenance 与 ModelScope card/API Apache 声明不代替该原文。需取得能关联精确权重/转换链的权威授权文本，或由有权方明确具备可核验授权且满足原中文SV/真实diarization契约的有效模型路径，不以风险接受、权限绕过、伪审批或放宽AC替代。独立VAD baseline仅为局部no_go，完整required三臂仍not_evaluable/not_evaluated、deploymentGo=false；许可补齐后仍须实际完成并验证SV、真实speaker clustering+target match、校准锁顺序、剩余required heldout、checker真实三臂正控和缓存rebuild。baseline已访问heldout一次，必须保留既有锁、私有分数及访问历史，不重置、不看heldout调参。AC2–AC5未满足，AC1/AC6历史两勾保持；最终独立post-fix follow-up尚未返回，不能声称通过。无需重复索要六项身份或同一pilot批准，不能只reset ready后勾选。
+
+## Evidence — final independent narrow follow-up and exact private bindings
+
+协调者已提供本轮最终独立 narrow follow-up 结果：两项初审问题均已修复，follow-up 范围内无剩余 material finding。此追加更新上文“follow-up pending”历史句，不扩展为完整实验或full-suite通过，也不改status、契约或AC勾选；实现仍为 `173dbf2`，无额外实现变更。
+
+- Reviewer 验证18 severe cases=18 events；closed nested schema 接受实际报告，并在全部399个object locations拒绝label-key注入。独立从cached inference重算更正后的13条scores及summaries；correction receipt绑定original/corrected score与producer hashes，calibration/heldout inference hashes及lock不变，kept intervals深度相等。移除wrongPersonEvents及其count字段后，原/更正score文档深度相等。targeted4 tests green；checker仍exit1、`CAUSE=activity-report-incomplete`。Reviewer未运行新inference/downloads/task writes/full suite。本次ABI记录者只同步已提供的审计结论。
+- 私有根 `/data/home/yale/.local/share/wesep-continuous-private/activity-gate-engineering-20261231-b464ff` 下 `provenance-index.json` SHA-256=`9f6b2bffe5d0815d20c8a29d1294b735f77d24df7a60b7c1f575ca3b952a5c4a`（96文件hash+0600已复核），`models.json` SHA-256=`05e3bf743d7af4f2ae8681dc11ed0128e7624ceb7fd6dc408d7fda9413c5f137`；correction receipt SHA-256=`7f21ddc5566f7240253f80dc178b9958b5b3b8b0692d6bc087d10175ed6c18ee`。
+- 仅approved spec这一对路径别名已证明同一realpath：`/home/yale/.local/share/wesep-continuous-private/source-policy-review-a6auxzbt/approved-pilot-spec.json` 与 `/data/home/yale/.local/share/wesep-continuous-private/source-policy-review-a6auxzbt/approved-pilot-spec.json`，两者整文件SHA-256均为`41e0aa1dbc3300b0d3ef0a32899969b6ea645a8ca5bb47a7fd5367db1fdb9be0`。不作其他alias路径的概括性声明。协调者最后检查worktree HEAD=`173dbf2`、clean、无unmerged paths，develop `a4a34dd`为ancestor；这是ABI写入前的最后检查，不证明本次任务提交已进入该分支。
+
+## Needs-Human
+
+- 阻碍原因：最终独立narrow follow-up已确认两项修复，审计pending不再是当前阻碍；仍缺正确CAM++ `aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2` 精确weights的权威原始grant，需取得该授权或明确符合原契约且可核验授权的有效模型路径，不绕过许可、不弱化AC。baseline已访问heldout一次，保留锁和访问历史；完整三臂与成功rebuild仍未验证、整体not_evaluable，AC2–AC5保持未勾，status保持needs-human，其他契约与两项历史tick不变。
