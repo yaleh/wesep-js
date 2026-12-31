@@ -52,3 +52,7 @@ depends_on:
 - evidence/cascade/real-cascade-v2.json (new)
 - docs/experiments/real-cascade-v2.md (new)
 - tasks/gap-output-sv-gate-cascade.md
+- tools/experiments/cascade/output-sv-v2.mjs (new)
+- tools/experiments/cascade/read-derivation.mjs
+- evidence/cascade/activity-root-reader-derivation.json
+- test/real-cascade.test.ts
