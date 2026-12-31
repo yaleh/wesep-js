@@ -19,7 +19,7 @@ const { WeSepExtractor } = await import('../../../src/extractor.ts');
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/real-cascade-evaluation.json';
 export const ARMS = Object.freeze(['B0','B1','B2']);
-export const defaultPrivateOut = () => process.env.WESEP_PRIVATE_CASCADE_RUN || resolve(homedir(), '.local/share/wesep-cascade-private/wesep-baseline-20261231-v2');
+export const defaultPrivateOut = () => process.env.WESEP_PRIVATE_CASCADE_RUN || resolve(homedir(), '.local/share/wesep-cascade-private/wesep-baseline-20261231-v3');
 export const json = async p => JSON.parse(await readFile(p, 'utf8'));
 export const bytes = x => Buffer.from(x.buffer, x.byteOffset, x.byteLength);
 export const put = (dir, name, v) => writeFile(resolve(dir, name), JSON.stringify(v) + '\n', { mode: 0o600, flag: 'wx' });

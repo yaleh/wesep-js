@@ -126,8 +126,24 @@ export async function routeAudio(input, routes, infer) {
     blocks.push({ start, validSamples: end - start, samples: output }); contextSamples += block.length; validModelSamples += end - start;
     for (let j = start; j < end; j++) if (routes.codes[j] === 2) { audio[j] = output[j - start]; routedSamples++; }
   }
-  for (let i = 0; i < input.length; i++) if (routes.codes[i] === 1) audio[i] = input[i];
-  return { audio, blocks, modelCalls: blocks.length, contextSamples, validModelSamples, routedSamples };
+  // A fixed-capacity ring is the only pending-unknown audio storage. At capacity
+  // the oldest unresolved sample is discarded; at a resolved boundary/end all
+  // remaining samples are discarded. Unknown audio is never replayed/emitted.
+  const pending = new Float32Array(CONVENTIONS.unknownBufferSamples);
+  let pendingSize = 0, cursor = 0, maxBufferedSamples = 0, unknownRejectedSamples = 0;
+  for (let i = 0; i < input.length; i++) {
+    if (routes.codes[i] === 3) {
+      pending[cursor] = input[i]; cursor = (cursor + 1) % pending.length;
+      pendingSize = Math.min(pendingSize + 1, pending.length);
+      maxBufferedSamples = Math.max(maxBufferedSamples, pendingSize); unknownRejectedSamples++;
+    } else {
+      if (pendingSize) { pending.fill(0); pendingSize = 0; cursor = 0; }
+      if (routes.codes[i] === 1) audio[i] = input[i];
+    }
+  }
+  pending.fill(0);
+  if (maxBufferedSamples !== routes.maxBufferedSamples || unknownRejectedSamples !== routes.unknownRejectedSamples) fail('unknown-buffer');
+  return { audio, blocks, modelCalls: blocks.length, contextSamples, validModelSamples, routedSamples, maxBufferedSamples, unknownRejectedSamples };
 }
 export function wavBytes(x, gain = null) {
   const pcm = gain !== null, width = pcm ? 2 : 4, b = Buffer.alloc(44 + x.length * width);

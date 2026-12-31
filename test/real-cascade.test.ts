@@ -12,7 +12,8 @@ const checker = () => import(new URL('../tools/experiments/cascade/check-real-ca
 const reportPath = resolve(root, 'evidence/cascade/real-cascade-evaluation.json');
 
 test('real-detector-adapter: powerset overlap uses actual seven-class predictions, not a scalar SV score', async () => {
-  const { decodeOverlap, SEGMENTATION } = await detectors();
+  const { decodeOverlap, SEGMENTATION, inferOverlap } = await detectors();
+  assert.throws(() => inferOverlap({ python: '/nonexistent-cascade-python', model: 'absent', records: [], split: 'calibration' }), /CAUSE=cascade-detector-startup/);
   const frames = Array.from({ length: 589 }, () => [-20, -20, -20, -20, 0, -20, -20]);
   const prediction = { detector: SEGMENTATION.id, modelSha256: SEGMENTATION.sha256, inputSha256: 'a'.repeat(64), frames: 160000,
     chunks: [{ start: 0, validSamples: 160000, logits: frames }] };
@@ -47,6 +48,11 @@ test('timeline-pass-through|unknown-rejection: exact solo, silent other, bounded
   assert.equal(result.audio.slice(1280).every((v: number) => v === 0), true);
   assert.ok(routes.maxBufferedSamples <= CONVENTIONS.unknownBufferSamples);
   assert.equal(routes.unknownRejectedSamples, 320);
+  const unknownInput = new Float32Array(48000).fill(.2);
+  const unknownRoutes = makeRoutes({ frames: 48000, arm: 'B2', gates: { diarization: { kept: [], unknown: [[0, 3]] } }, overlap: { states: new Uint8Array(48000).fill(3) } });
+  const rejected = await routeAudio(unknownInput, unknownRoutes, async () => { throw Error('unknown must not infer'); });
+  assert.equal(rejected.maxBufferedSamples, 24000); assert.equal(rejected.unknownRejectedSamples, 48000); assert.equal(rejected.audio.every((v: number) => v === 0), true);
+  await assert.rejects(() => routeAudio(unknownInput, { ...unknownRoutes, maxBufferedSamples: 48000 }, async () => unknownInput), /CAUSE=cascade-unknown-buffer/);
   const solo = await routeAudio(input, makeRoutes({ frames: input.length, arm: 'B2', gates: { diarization: { kept: [[0, .1]], unknown: [] } }, overlap: { states: new Uint8Array(1600).fill(1) } }), async () => { throw Error('must not infer solo'); });
   assert.deepEqual(solo.audio, input); assert.equal(solo.modelCalls, 0);
   await assert.rejects(() => routeAudio(input, routes, async () => { throw Error('startup'); }), /CAUSE=cascade-tse-inference/);
