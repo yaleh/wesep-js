@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-offline-diagnosis
 title: 级联离线诊断：重叠触发率、嵌入漂移、输出侧SV上限与重叠污染
-status: ready
+status: done
 labels:
   - gap
 parent: null
