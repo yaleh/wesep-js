@@ -5,7 +5,7 @@ import { readFile, mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 // @ts-expect-error research MJS is deliberately outside the library TS API
-import { selectTrack, validateScope, requireEffective, decision, assertPublic, privatePath, negativeControl } from '../tools/experiments/pit/run-pit-probe.mjs';
+import { selectTrack, validateScope, requireEffective, decision, assertPublic, privatePath, negativeControl, run } from '../tools/experiments/pit/run-pit-probe.mjs';
 const root = resolve(import.meta.dirname, '..');
 const runner = resolve(root, 'tools/experiments/pit/run-pit-probe.mjs');
 
@@ -61,6 +61,9 @@ test('absent/malformed CLI input fails closed without creating private outputs',
     assert.equal(r.status, 1);
     assert.match(r.stderr, /CAUSE=pit-/);
     const { access } = await import('node:fs/promises');
+    await assert.rejects(() => access(output));
+    await assert.rejects(() => run({ inputs: resolve(dir, 'missing'), placement: resolve(dir, 'missing'),
+      privateOut: output, modelsPath: resolve(dir, 'missing') }), /ENOENT/);
     await assert.rejects(() => access(output));
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
