@@ -135,3 +135,14 @@ depends_on:
 - 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：b70c57e2-55cc-4a79-8d1a-3385939fa4e6
+
+### Continuation recheck — 2027-01-01 parent worker at c6b3b767
+
+以下为 parent worker 转述的 fresh measurements；本代理未重新运行这些命令或审计。复用 worktree，HEAD `c6b3b7673d785843bdfa0b5b6b8b3cc4eb7a79b3`；docs commit `3e72d62`；provision exit 0，develop `d290aa3` 已合并。
+
+- 精确 standalone AC1 `node --import tsx --test test/real-cascade-output-sv.test.ts` exit 0，22/22 pass，451.041540 ms；`npm run typecheck` exit 0；精确 scope-and-privacy 选择 exit 0，2/2 pass，224.884366 ms。
+- Literal AC2 与 AC4 各 exit 1，`CAUSE=cascade-v2-arguments`；`WESEP_TAU_FILE`、`WESEP_PILOT_MANIFEST`、`WESEP_APPROVED_PILOT_SPEC`、`WESEP_PRIVATE_CASCADE_V2` 四项均 unset。AC3 checker exit 1，`CAUSE=cascade-checker-input`，v2 report 不存在。AC2/AC3/AC4 保持未勾。
+- Direct `assertCalibrationProducerAvailable` 返回 `CAUSE=cascade-v2-calibration-producer-unavailable`；`readTau` / `lockTau` 继续强制该 guard。补齐环境变量或自行写 tau/calibration 文件不能恢复执行。
+- Canonical v1 `evidence/cascade/real-cascade-evaluation.json` 整文件 SHA-256 pre/post 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`。
+- verify-run/rerun process exit 0，但分别为 NOT-EVALUATED `no-scoped-command-declared` / `verify-state-missing`；registry check exit 1（known sample 缺失）；scan 为 0 refs / 32 carriers / universe 0；delta exit 3、NOT-EVALUATED；anti-drift 10 actual files / 11 Touches pass。
+- 无新 calibration、inference、tau lock、v2 report、no_go 质量结论、上传、付费服务、full suite 或 fan-in。此前的重试上限模板不是当前停车诊断；当前 genuine blocker 是尚未裁定的 upstream v3 admission 范围与缺少 independently verified calibration-only producer/bridge，恢复条件见上方 Needs-Human。
