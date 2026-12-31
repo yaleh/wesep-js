@@ -163,13 +163,19 @@ including during read-only CAM++ verification. The certifying checker cannot ski
 embedding recomputation. Privacy discovery includes nonignored untracked paths,
 with an untracked media fixture proving detection. No successful separation was
 rerun to obtain these fixes, no original provenance was rewritten, and no public
-score was altered.
+score was altered. A follow-up audit additionally demonstrated an in-memory
+receipt substitution through the migration exception; the checker now requires
+the consumed receipt hash itself to equal the sealed terminal receipt identity,
+not merely the repository report's identity. A real-private-root negative control
+rejects a caller-supplied replacement hash before any metric certification.
 
 ## Verification record
 
 - Red-first: the newly written named tests exited 1 with `ERR_MODULE_NOT_FOUND`
   for the not-yet-implemented PIT runner before implementation.
-- Focused tests: 9/9 passed; `scope-and-privacy` alone: 1/1 passed after the
+- Focused tests: initially 9/9, finally 10/10 passed including terminal receipt
+  substitution rejection with the real private root; `scope-and-privacy` alone:
+  1/1 passed after the
   implementation/evidence were committed. `npm run typecheck`: exit 0.
 - Real private-artifact checker: exit 0, `records=4`, `separationReruns=0`, with
   CAM++ re-extracted from raw private tracks/ref3. Public choice tamper:

@@ -23,6 +23,7 @@ export async function check(report, privateRoot) {
     same(derivation.reader, current, 'reader-identity');
     const tracked = JSON.parse(await readFile(resolve(ROOT, 'evidence/pit/pit-probe.json'), 'utf8'));
     if (derivation.sourceReceiptSha256 !== tracked.bindings.receiptSha256 ||
+        derivation.sourceReceiptSha256 !== report.bindings.receiptSha256 ||
         derivation.sourceLockSha256 !== tracked.bindings.lockSha256) fail('terminal-source');
   }
   const acquisition = JSON.parse(await pinned(lock.acquisition, lock.acquisitionSha256));

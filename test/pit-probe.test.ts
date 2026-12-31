@@ -52,6 +52,18 @@ test('go/no-go requires all four effective records; silence cannot win on severe
   assert.equal(decision({ siSdriMeanDb: 8, severe: 0, recall: .9, effectiveRecords: 3 }, base), 'no-go');
 });
 
+test('terminal migration binds consumed receipt before accepting recomputed metrics', async () => {
+  const code = await readFile(resolve(root, 'tools/experiments/pit/check-pit-probe.mjs'), 'utf8');
+  // The reviewed exception must certify only its exact terminal receipt, not any caller-rehashed receipt.
+  assert.match(code, /derivation\.sourceReceiptSha256 !== report\.bindings\.receiptSha256/);
+  // @ts-expect-error experimental module intentionally has no declaration
+  const { check } = await import('../tools/experiments/pit/check-pit-probe.mjs');
+  const report = JSON.parse(await readFile(resolve(root, 'evidence/pit/pit-probe.json'), 'utf8'));
+  report.bindings.receiptSha256 = '0'.repeat(64);
+  const privateRoot = process.env.WESEP_PIT_PRIVATE;
+  if (privateRoot) await assert.rejects(() => check(report, privateRoot), /pit-terminal-source/);
+});
+
 test('absent/malformed CLI input fails closed without creating private outputs', async () => {
   const dir = await mkdtemp(resolve(tmpdir(), 'pit-absent-'));
   try {
