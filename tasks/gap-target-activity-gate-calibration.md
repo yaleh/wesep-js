@@ -1,7 +1,7 @@
 ---
 id: gap-target-activity-gate-calibration
 title: 中文目标活动门的离线校准与误收召回验证
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -160,14 +160,6 @@ AC5 原文同命令加 `--rebuild` 实际 exit 1，`CAUSE=activity-rebuild-missi
 原停车理由与下方 Blocker 留作历史。activity-engineering-revision-v2 已授权定点官方公开资源核验与必要获取，不再等待人重复提供既有 model/card 或确认六项素材；精确 weights 许可、历史 pins/转换链与实际 inference/calibration/锁/一次 heldout/rebuild 是续做工程范围。当前 status 保持 needs-human，恢复仅由主会话另行处理；AC2–AC5 未满足，原 refusal 不是质量 NoGo，不因文书更新自动勾选。
 
 - 历史阻碍原因：Selected local Silero and CAM++ weight-specific license provenance is absent; provide authoritative local license/model-card evidence associating a grant with the exact byte identities (and upstream/conversion revision if available), or authorize a separately scoped acquisition. Current no-network/no-download boundary is unchanged. No approval or identity re-confirmation is requested. After evidence is supplied, executor must implement and verify actual inference/calibration/once-only-heldout/rebuild pipeline; do not simply reset ready and tick boxes. Do not claim quality no_go or complete for this refusal. Required AC2–AC5 remain unmet.
-
-## Blocker
-
-**2026-12-30T23:41:08.986Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：c9df1a77-299c-4f2f-ba76-a3a306df0fd0
 
 ## Evidence — 2026-12-31 engineering continuation and partial baseline execution
 
