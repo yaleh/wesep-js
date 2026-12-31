@@ -2,8 +2,11 @@ import { createHash } from 'node:crypto';
 import { lstat, mkdir, readFile, realpath, writeFile, rename, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { dirname, resolve, isAbsolute, relative } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const schema = 'wesep-activity-evidence-root@1';
+const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const artifactNames = ['invocation.json', 'calibration-inference.json', 'policy-lock.json', 'heldout-reservation.json', 'heldout-inference.json', 'heldout-scores.json', 'evaluation-receipt.json'];
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
 const fail = cause => { const error = new Error(`CAUSE=${cause}`); error.causeCode = cause; throw error; };
@@ -20,6 +23,13 @@ async function securePrivateRoot(path) {
   const info = await lstat(absolute).catch(() => null);
   if (!info || !info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077)) fail('activity-private-permissions');
   const actual = await realpath(absolute);
+  const git = spawnSync('git', ['-C', repo, 'worktree', 'list', '--porcelain', '-z'], { encoding: 'utf8' });
+  if (git.status !== 0) fail('activity-private-location');
+  for (const item of git.stdout.split('\0').filter(value => value.startsWith('worktree '))) {
+    const worktree = await realpath(item.slice(9));
+    const rel = relative(worktree, actual);
+    if (!rel || (!rel.startsWith('..') && !isAbsolute(rel))) fail('activity-private-output-in-repo');
+  }
   for (const name of artifactNames) await secureRegularFile(resolve(actual, name), 'activity-cache-permissions');
   return actual;
 }
