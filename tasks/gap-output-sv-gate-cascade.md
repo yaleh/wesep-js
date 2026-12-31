@@ -146,3 +146,12 @@ depends_on:
 - Canonical v1 `evidence/cascade/real-cascade-evaluation.json` 整文件 SHA-256 pre/post 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`。
 - verify-run/rerun process exit 0，但分别为 NOT-EVALUATED `no-scoped-command-declared` / `verify-state-missing`；registry check exit 1（known sample 缺失）；scan 为 0 refs / 32 carriers / universe 0；delta exit 3、NOT-EVALUATED；anti-drift 10 actual files / 11 Touches pass。
 - 无新 calibration、inference、tau lock、v2 report、no_go 质量结论、上传、付费服务、full suite 或 fan-in。此前的重试上限模板不是当前停车诊断；当前 genuine blocker 是尚未裁定的 upstream v3 admission 范围与缺少 independently verified calibration-only producer/bridge，恢复条件见上方 Needs-Human。
+
+## Needs-Human
+
+**执行 2026-12-31T18:16:52.348Z — 连续修满重试上限仍不合格（标 needs-human）**
+
+- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
+- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：330b2218-b424-4f09-81f1-5ebc62ada0b5
