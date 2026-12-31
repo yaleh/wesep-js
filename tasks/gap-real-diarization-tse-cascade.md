@@ -29,12 +29,12 @@ goal_ac: AC-018
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/real-cascade.test.ts` exit 0；具名红/绿覆盖真实detector适配、speaker clustering+target match、独立或联合overlap路由、unknown有限缓存/拒绝、活动/路由锁与参考隔离、canonical sr/长度/delay及隐私；wesep-baseline在candidateReport缺失或selection=null时仍通过真实首阶段正控，不能要求候选锁才run，不以fixture代替实验。
-- [ ] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_PRIVATE_CASCADE_RUN" --out evidence/cascade/real-cascade-evaluation.json` exit 0；固定WeSep的B0全语音/B1真实SV/B2实际diarization+target match+真实overlap detector在批准pilot完整实跑，WAV/采样轴/路由receipt及逐场景预算读数齐全；私有试听索引可访问，公开 `docs/experiments/real-cascade-comparison.md` 与JSON一致，complete/no_go合法。无需candidate report/完整结果/selection锁，phase2 not_run不妨碍本项。
-- [ ] `node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/real-cascade-evaluation.json` exit 0；按report.phase实质绑定首阶段三必需臂真实WAV/hash/采样时间轴、speaker/overlap detector身份与实际预测、target匹配、活动及路由锁和分组指标；缺首阶段required臂/真实overlap、oracle替代、空输出/not_evaluable/仅字段存在均拒绝，不以缺候选或其锁误拒wesep-baseline，phase2独立标记不混版本冒完成。
-- [ ] 上述首阶段runner同参数加 `--rebuild` exit 0，稳定指标/结论摘要不变，不推理、不重评分heldout；`node --import tsx --test --test-name-pattern='rebuild|selection-lock|phase-wesep-baseline' test/real-cascade.test.ts` exit 0且具名实际执行，真缓存/活动及路由锁正控与漂移/缺失负控通过；没有candidateReport也可rebuild首阶段，不能因phase2缺失触发新推理或停车。
-- [ ] `node --import tsx --test --test-name-pattern='oracle-substitute|missing-real-overlap|empty-detector|hash-tamper|timeline-pass-through|unknown-rejection' test/real-cascade.test.ts` exit 0且具名实际执行；逐个变异真实收据的oracle替代、missing真实overlap/空detector、重哈希后指标篡改、错时间轴被实质checker非零拒绝；合法单人目标直通逐样本正控、非目标mute/unknown有限缓存拒绝及可听输出检查通过，不把合法noOp当失败，不把oracle上限当实际预测。
-- [ ] `npm run typecheck` exit 0；scope-and-privacy正负控通过，公开提交无私有音频/embedding/逐字稿，raw/gain、实际模型/资源/许可receipt可审计，本地无音频上传/付费/生产API/npm/训练/云runtime变更；官方定点资源核验不外发私人信息。
+- [x] `node --import tsx --test test/real-cascade.test.ts` exit 0；具名红/绿覆盖真实detector适配、speaker clustering+target match、独立或联合overlap路由、unknown有限缓存/拒绝、活动/路由锁与参考隔离、canonical sr/长度/delay及隐私；wesep-baseline在candidateReport缺失或selection=null时仍通过真实首阶段正控，不能要求候选锁才run，不以fixture代替实验。
+- [x] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_PRIVATE_CASCADE_RUN" --out evidence/cascade/real-cascade-evaluation.json` exit 0；固定WeSep的B0全语音/B1真实SV/B2实际diarization+target match+真实overlap detector在批准pilot完整实跑，WAV/采样轴/路由receipt及逐场景预算读数齐全；私有试听索引可访问，公开 `docs/experiments/real-cascade-comparison.md` 与JSON一致，complete/no_go合法。无需candidate report/完整结果/selection锁，phase2 not_run不妨碍本项。
+- [x] `node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/real-cascade-evaluation.json` exit 0；按report.phase实质绑定首阶段三必需臂真实WAV/hash/采样时间轴、speaker/overlap detector身份与实际预测、target匹配、活动及路由锁和分组指标；缺首阶段required臂/真实overlap、oracle替代、空输出/not_evaluable/仅字段存在均拒绝，不以缺候选或其锁误拒wesep-baseline，phase2独立标记不混版本冒完成。
+- [x] 上述首阶段runner同参数加 `--rebuild` exit 0，稳定指标/结论摘要不变，不推理、不重评分heldout；`node --import tsx --test --test-name-pattern='rebuild|selection-lock|phase-wesep-baseline' test/real-cascade.test.ts` exit 0且具名实际执行，真缓存/活动及路由锁正控与漂移/缺失负控通过；没有candidateReport也可rebuild首阶段，不能因phase2缺失触发新推理或停车。
+- [x] `node --import tsx --test --test-name-pattern='oracle-substitute|missing-real-overlap|empty-detector|hash-tamper|timeline-pass-through|unknown-rejection' test/real-cascade.test.ts` exit 0且具名实际执行；逐个变异真实收据的oracle替代、missing真实overlap/空detector、重哈希后指标篡改、错时间轴被实质checker非零拒绝；合法单人目标直通逐样本正控、非目标mute/unknown有限缓存拒绝及可听输出检查通过，不把合法noOp当失败，不把oracle上限当实际预测。
+- [x] `npm run typecheck` exit 0；scope-and-privacy正负控通过，公开提交无私有音频/embedding/逐字稿，raw/gain、实际模型/资源/许可receipt可审计，本地无音频上传/付费/生产API/npm/训练/云runtime变更；官方定点资源核验不外发私人信息。
 
 ## DoD
 
@@ -53,3 +53,32 @@ goal_ac: AC-018
 ## ApprovalChangeLog
 
 2026-12-31 / real-cascade-wesep-phase1-v2：按用户本轮指导更新body与depends_on，唯一硬依赖改为 `[gap-target-activity-gate-calibration]`，移除候选完成硬依赖；status仍todo、goal_ac仍AC-018、六AC全未勾，未执行/恢复/晋升。本版required完成范围为WeSep首阶段，不等candidate结果；候选替换保留phase2 conditional/non-gating，不能从散文或runner读取重新引入隐式前置。原AC2命令含 `--candidate-report evidence/candidates/tse-comparison.json` 并要求“B0/B1/B2先固定WeSep再接锁定候选”的整体完成条款已superseded，改为 `--phase wesep-baseline` 且无candidate-report；原Plan“先固定WeSep做路由归因，再接A按预定calibration规则锁定的候选”中的候选步骤仅phase2。原AC3/4的上游锁在首阶段仅指活动/路由锁，不指候选selection锁。以上旧要求仅本日志历史文字，不是活动checkbox；真实detector/WAV/时间轴/直通/unknown/可听输出/场景指标及NoGo非production等证据门保持，不用oracle或缺口报告冒成功。GOAL007/AC016/AC018由主会话编辑，本事务不调用goal。
+
+## Evidence
+
+### 2026-12-31 — wesep-baseline v4 执行证据登记
+
+本节按本轮提供的 coordinator 实际执行及独立 reviewer 复核记录登记；ABI 更新者未重跑实验。源码提交 `aaf8536`、`c96dcb5`、`48ccd82`；真实 evidence/docs 提交 `4e085f5b6b4d41ca9c69a690379a9d46098ef8bc`，执行 worktree `/data/home/yale/work/wesep-js-worktrees/gap-real-diarization-tse-cascade`。六项原有 AC 命令各自实际完成 exit 0；只变更既有六个勾选，不改 AC 定义及任何契约文字，不作 status transition，不修改 goal/deps。
+
+1. AC1：`node --import tsx --test test/real-cascade.test.ts` exit 0，13 pass / 0 fail / 0 skip。
+2. AC2：原 AC 的 `--phase wesep-baseline` runner exit 0，complete/no_go。实际参数：`WESEP_PILOT_MANIFEST=/data/home/yale/.local/share/wesep-continuous-private/exploratory-pilot-final-20261231-cc4901/manifest.json`；`WESEP_APPROVED_PILOT_SPEC=/data/home/yale/.local/share/wesep-continuous-private/source-policy-review-a6auxzbt/approved-pilot-spec.json`；`WESEP_PRIVATE_CASCADE_RUN=/data/home/yale/.local/share/wesep-cascade-private/wesep-baseline-20261231-v4`；`--activity-report evidence/continuous/activity-gate-evaluation.json`；`--out evidence/cascade/real-cascade-evaluation.json`。公开对照 `docs/experiments/real-cascade-comparison.md`；canonical/public source/report 路径保持 repo-relative。
+3. AC3：原 AC 的 checker exit 0，绑定真实 96 canonical WAVs / 96 listening WAVs，3 calibration records / 13 heldout records，B0/B1/B2 及两个 references，phase-local final heldout evaluation 仅一次。稳定 SHA `35c8a7e92c0f1df33f511ff6629cfd8f7f05dcda59e5546e10b8978b0e5b19f8`。
+4. AC4：相同 runner 参数加 `--rebuild` exit 0，稳定 SHA 同上，无 inference/rescoring、无 cache changes。原 AC 的 filtered pattern tests 实际执行 2 pass / 0 fail / 0 skip；rehashed cached-report-metric mutation 被拒绝，lock/missing drift 负控通过。
+5. AC5：原 AC 的 required filtered patterns 实际执行 7 pass / 0 fail / 0 skip。真实 cache 的 oracle substitute、missing overlap、empty detector、rebound metric tamper、timeline mismatch mutations 均被实质拒绝；true solo / unknown ring 正控及 startup/output failure controls 通过。
+6. AC6：`npm run typecheck` exit 0，dedicated scope/privacy 正负控通过。公开提交无私有媒体、embedding、逐字稿；code/weights provenance/license caveats 在公开 JSON/docs 与实际本地 model receipts 中保留。本地无 uploads/paid/cloud/training/src/npm changes。
+
+独立 separate reviewer 最终 checker + 13 tests 也 exit 0，稳定 SHA 同上；未跑 full suite。
+
+私有试听索引可访问：`/data/home/yale/.local/share/wesep-cascade-private/wesep-baseline-20261231-v4/listening-index.md`。574 个私有文件 group/other permissions 均为 0，root 0700 / files 0600，约 213 MiB。raw/gain 与实际模型/资源/许可 receipts 留私有根，不提交私有媒体。
+
+实际模型整文件 SHA：WeSep `257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712`；独立 Pyannote overlap `220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079`，实际 14 calibration + 18 heldout calls。
+
+Primary B2：3 TSE calls；677110 exact passthrough samples；610 target-gated unknown rejected samples。falseKeepSec/min=19.479553903345714；events/hour=237.6237623762376；overall recall=0.9156232988568318；P0=0.9711751662971175；P3=0.7747933884297521；onsetP95=0.10000000000000009；offsetP95=0.3799999999999999；severe proxy cases=11。所有 arms 均 no_go，productionGo=false；完整机制实跑不代表批准预算通过或 production go。severe conservative sample-domain spans 11 与批准 interval event counter 8 分别披露，不等同。natural overlap/environment 仍 unverified；coarse labels、unknown DSP、CI 局限保留。
+
+phase2=not_run，conditional/non-gating；首阶段从未读取 candidate report/selection。先前 v1/v2/v3 均在 calibration 停止，无 heldout reservation/prediction；历史尝试保留、不覆盖。最终 v4 wall=463.631s，local CPU 1 thread。
+
+请求的迭代验证另记而不算 pass：`--verify-run` 进程 exit 0，但 classification=not-evaluated，reason=no-scoped-command-declared，mustFix=[]；`--verify-rerun` 进程 exit 0，但 not-evaluated，reason=verify-state-missing，使用 scoped fallback。Registry `--check` exit 1：known-sample `plugin/scripts/quay-deliver.ts` 不存在；`--scan` zero refs / universe=0；`--check-delta develop` exit 3，not-evaluated，无 plugin/scripts universe。未打 scanner patch、未造 fake carrier、未加 waiver。
+
+本次仅 ABI 正文更新。Touches final hard gate 与 develop merge 尚待此写入后执行，不声称已完成；full suite、final done/fan-in 留给 driver，不据测试数量冒称架构量测或生产批准。
+
+该轴仍暗,理由:本次未采集有效 L_D/L_G 架构量测；不把测试通过数量冒充架构轴读数。
