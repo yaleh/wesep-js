@@ -1,7 +1,7 @@
 ---
 id: AC-018
 title: 真实 diarization 与 overlap 检测驱动 WeSep 级联首阶段实测
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-007
 criterion: node tools/experiments/cascade/check-real-cascade.mjs --report
@@ -18,6 +18,11 @@ statusLog:
     to: active
     actor: goal-driver
     reason: "triage: activate"
+  - at: 2026-12-31T10:48:19.990Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: faithful
   reason: "fidelity judge: faithful"
