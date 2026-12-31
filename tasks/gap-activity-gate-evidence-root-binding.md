@@ -49,6 +49,11 @@ goal_ac: AC-017
 - evidence/continuous/activity-gate-evaluation.json
 - docs/experiments/target-activity-gate-calibration.md
 - tasks/gap-activity-gate-evidence-root-binding.md
+- tools/experiments/cascade/run-real-cascade.mjs
+- tools/experiments/cascade/read-derivation.mjs (new)
+- evidence/cascade/activity-root-reader-derivation.json (new)
+- test/real-cascade.test.ts
+- docs/experiments/real-cascade-comparison.md
 
 ## Notes
 
@@ -94,3 +99,13 @@ goal_ac: AC-017
 9. AC6 最终 `npm run typecheck` exit 0；`git diff --check` exit 0。
 10. 代码提交和 develop merge 后再次执行必需的 `worker-driver --verify-run`：wrapper exit 0，classification=`not-evaluated`，reason=`no-scoped-command-declared`，mustFix=[]。没有 must-fix scoped failures，因此未执行 `--verify-rerun`；这不是 scoped gate pass，不把 wrapper exit 0 解释为已评估通过。
 11. 本轮未执行 full suite。先前 demo-boundary 单文件重跑 3/3，以及 registry baseline not-evaluated 的读数和边界保持原记录，不重新解释为 full-suite 或 registry 的绿色验收。Parent 将在同步本次 ABI 更新到既有 task worktree 后执行最终 pre-exit anti-drift 与 dark-axis 检查；这些同步后检查尚未在本节报告通过。
+
+## Cascade reader compatibility finding — 2026-12-31
+
+以下为 coordinator 提供的本轮复现与归因，本次仅经任务 ABI 记录，未独立执行测试，不改变状态、AC/DoD 要求或勾选，也不声称修复已通过。
+
+针对性 cascade 测试已复现 5 pass / 8 fail / 0 skip，首个 CAUSE 为 `cascade-implementation-drift`。当前实现与记录实现之间唯一的不匹配文件是 `tools/experiments/continuous/check-activity-gates.mjs`：recorded SHA-256=`8f041f67e67626888c315bae73577fa063dfb9fad02a97612af0c1610b6d7b99`，current SHA-256=`d35f0da6c90c2f7cd40c7a238537156289b2c06e987bc27d3034d71e523e6883`。一跳 `UNRELATED` 提示已被该复现与实际绑定机制证伪：cascade runner 钉住 checker 整文件，而不只是测试的直接 import，因此这是本次 checker 演进引发的真实 collateral reader 兼容性问题，不能按无关失败忽略。
+
+修复采用 Proposal 已明确允许的独立版本化只读 derivation，显式绑定原始 producer/lock identity 与当前 reader；保留原始生产者身份及锁，不改写 raw evidence，不执行 inference、heldout 或评分，不改写原始 scores 或原始 locks，不通过忽略 codeBindings 或取消哈希闸来迁就新 reader。为承载此 collateral 修复，已在 Touches 增列 cascade runner、新只读 derivation helper、新 derivation JSON、cascade 回归测试及比较文档；不修改已 done 的下游任务，不改变其要求。代码修复与 worktree 同步由 parent 负责，当前没有修复后通过的读数。
+
+历史 driver 快照（仅保留事件，不作为当前 `## Blocker` 状态）：`2026-12-31T10:50:47.674Z — worker 未落地（exited-not-landed）`；未落地原因原文为 `step=suite: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /CAUSE=cascade-real-overlap/. Input:`；run_id=`wk-prod-anchor`，session_id=`2996283c-b8f7-4fe0-a6cb-e5c1e9400b31`。依照 shared lesson `task-write-commits-on-main-checkout-branch.md` 的 2026-12-30 branch-aware 指引，整份 body 替换时移除 driver 独占的陈旧 `## Blocker` 段，将上述内容保留为历史快照；这不表示当前 suite 已通过或任务已落地，新的 driver 状态仍由 driver 自行维护。
