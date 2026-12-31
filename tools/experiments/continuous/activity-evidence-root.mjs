@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { lstat, mkdir, readFile, realpath, writeFile, rename, unlink } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { dirname, resolve, isAbsolute, relative } from 'node:path';
+import { dirname, resolve, isAbsolute, relative, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
@@ -18,18 +18,38 @@ async function secureRegularFile(path, cause) {
   return info;
 }
 
-async function securePrivateRoot(path) {
-  const absolute = resolve(path);
-  const info = await lstat(absolute).catch(() => null);
-  if (!info || !info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077)) fail('activity-private-permissions');
-  const actual = await realpath(absolute);
+async function outsideWorktrees(actual, cause) {
   const git = spawnSync('git', ['-C', repo, 'worktree', 'list', '--porcelain', '-z'], { encoding: 'utf8' });
   if (git.status !== 0) fail('activity-private-location');
   for (const item of git.stdout.split('\0').filter(value => value.startsWith('worktree '))) {
     const worktree = await realpath(item.slice(9));
     const rel = relative(worktree, actual);
-    if (!rel || (!rel.startsWith('..') && !isAbsolute(rel))) fail('activity-private-output-in-repo');
+    if (!rel || (rel !== '..' && !rel.startsWith(`..${sep}`) && !isAbsolute(rel))) fail(cause);
   }
+}
+
+async function secureLocatorPath(path, create = false) {
+  const locator = resolve(path), parent = dirname(locator);
+  // Resolve even not-yet-created destinations before mkdir, including aliases
+  // through an existing ancestor. Private path indexes never belong in Git trees.
+  let ancestor = parent;
+  while (!await lstat(ancestor).catch(error => {
+    if (error.code !== 'ENOENT') fail('activity-locator-permissions');
+    return null;
+  })) ancestor = dirname(ancestor);
+  await outsideWorktrees(resolve(await realpath(ancestor), relative(ancestor, locator)), 'activity-locator-in-repo');
+  if (create) await mkdir(parent, { recursive: true, mode: 0o700 });
+  const info = await lstat(parent).catch(() => null);
+  if (!info || !info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077)) fail('activity-locator-permissions');
+  return locator;
+}
+
+async function securePrivateRoot(path) {
+  const absolute = resolve(path);
+  const info = await lstat(absolute).catch(() => null);
+  if (!info || !info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077)) fail('activity-private-permissions');
+  const actual = await realpath(absolute);
+  await outsideWorktrees(actual, 'activity-private-output-in-repo');
   for (const name of artifactNames) await secureRegularFile(resolve(actual, name), 'activity-cache-permissions');
   return actual;
 }
@@ -48,10 +68,7 @@ export async function registerActivityEvidenceRoot({ reportPath, privateRoot, lo
   const artifactHashes = {};
   for (const name of artifactNames) artifactHashes[name] = sha256(await readFile(resolve(root, name)));
   if (!sameHashes(report.artifactHashes, artifactHashes)) fail('activity-cache-hash');
-  const locator = resolve(locatorPath), parent = dirname(locator);
-  await mkdir(parent, { recursive: true, mode: 0o700 });
-  const parentInfo = await lstat(parent);
-  if (!parentInfo.isDirectory() || parentInfo.isSymbolicLink() || (parentInfo.mode & 0o077)) fail('activity-locator-permissions');
+  const locator = await secureLocatorPath(locatorPath, true);
   const existing = await lstat(locator).catch(() => null);
   if (existing && (!existing.isFile() || existing.isSymbolicLink() || existing.nlink !== 1 || (existing.mode & 0o077))) fail('activity-locator-permissions');
   const body = { schema, reportSha256: sha256(reportBytes), artifactHashes, privateRoot: root };
@@ -64,7 +81,7 @@ export async function registerActivityEvidenceRoot({ reportPath, privateRoot, lo
 }
 
 export async function resolveActivityEvidenceRoot({ reportPath, locatorPath = defaultLocatorPath() }) {
-  const locator = resolve(locatorPath);
+  const locator = await secureLocatorPath(locatorPath);
   await secureRegularFile(locator, 'activity-locator-permissions');
   let record;
   try { record = JSON.parse(await readFile(locator, 'utf8')); } catch { fail('activity-locator-unreadable'); }
@@ -82,7 +99,7 @@ export async function resolveActivityEvidenceRoot({ reportPath, locatorPath = de
 }
 
 export async function revokeActivityEvidenceRoot({ locatorPath = defaultLocatorPath() } = {}) {
-  const locator = resolve(locatorPath);
+  const locator = await secureLocatorPath(locatorPath);
   await secureRegularFile(locator, 'activity-locator-permissions');
   await unlink(locator);
   return { ok: true, revoked: true };

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile, writeFile, mkdtemp, mkdir, rm, copyFile, unlink, chmod, link, symlink } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, mkdir, rm, copyFile, unlink, chmod, link, symlink, lstat, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -19,22 +19,120 @@ const publicReportPath = fileURLToPath(new URL('../evidence/continuous/activity-
 const historicalReportPath = () => process.env.WESEP_ACTIVITY_T1_REPORT || publicReportPath;
 const historicalResults = () => process.env.WESEP_ACTIVITY_T1_RESULTS || process.env.WESEP_PRIVATE_RESULTS!;
 
+test('evidence-root-binding: synthetic locator lifecycle and CLI permission controls need no private host data', async t => {
+  const binding = await import(new URL('../tools/experiments/continuous/activity-evidence-root.mjs', import.meta.url).href);
+  const { ARTIFACTS, artifactHashes } = await runner();
+  const dir = await mkdtemp(join(tmpdir(), 'activity-locator-fixture-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const cache = join(dir, 'cache'), parent = join(dir, 'locator-dir'), locator = join(parent, 'locator.json');
+  await mkdir(cache, { mode: 0o700 }); await mkdir(parent, { mode: 0o700 });
+  for (const name of ARTIFACTS) await writeFile(join(cache, name), '{}\n', { mode: 0o600 });
+  const report = join(dir, 'report.json');
+  // This synthetic binding tests only locator mechanics, not experiment completion.
+  await writeFile(report, JSON.stringify({ experimentStatus: 'complete', finalHeldoutEvaluations: 1,
+    executedArms: ['vad-all', 'sv', 'diarization'], artifactHashes: await artifactHashes(cache) }));
+  await binding.registerActivityEvidenceRoot({ reportPath: report, privateRoot: cache, locatorPath: locator });
+  const invoke = (args: string[]) => {
+    const env = { ...process.env };
+    for (const key of Object.keys(env)) if (key.startsWith('WESEP_')) delete env[key];
+    return spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', report, ...args], { cwd: root, encoding: 'utf8', env });
+  };
+  const reject = (path: string, cause: string) => {
+    const result = invoke(['--locator', path]);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(result.stderr.trim(), `CAUSE=${cause}`);
+  };
+  await t.test('synthetic binding resolves and revokes without touching the live locator', async () => {
+    assert.equal(await binding.resolveActivityEvidenceRoot({ reportPath: report, locatorPath: locator }), cache);
+    await binding.revokeActivityEvidenceRoot({ locatorPath: locator });
+    reject(locator, 'activity-locator-permissions');
+    await binding.registerActivityEvidenceRoot({ reportPath: report, privateRoot: cache, locatorPath: locator });
+  });
+  await t.test('weak locator parent is rejected on a new CLI read', async () => {
+    await chmod(parent, 0o755);
+    try { reject(locator, 'activity-locator-permissions'); } finally { await chmod(parent, 0o700); }
+  });
+  await t.test('weak locator file is rejected on a new CLI read', async () => {
+    await chmod(locator, 0o644);
+    try { reject(locator, 'activity-locator-permissions'); } finally { await chmod(locator, 0o600); }
+  });
+  await t.test('weak cache file is rejected on a new CLI read', async () => {
+    const file = join(cache, 'heldout-inference.json'); await chmod(file, 0o644);
+    try { reject(locator, 'activity-cache-permissions'); } finally { await chmod(file, 0o600); }
+  });
+  await t.test('locator symlink is rejected on a new CLI read', async () => {
+    const alias = join(parent, 'symlink.json'); await symlink(locator, alias);
+    try { reject(alias, 'activity-locator-permissions'); } finally { await unlink(alias); }
+  });
+  await t.test('locator hardlink is rejected on a new CLI read', async () => {
+    const alias = join(parent, 'hardlink.json'); await link(locator, alias);
+    try { reject(alias, 'activity-locator-permissions'); } finally { await unlink(alias); }
+  });
+  for (const name of ['ordinary', '..prefixed']) await t.test(`in-checkout ${name} locator registration fails before creating private output`, async () => {
+    const destination = join(root, `${name}-locator-refusal-${dir.split('/').at(-1)}`, 'locator.json');
+    t.after(() => rm(join(destination, '..'), { recursive: true, force: true }));
+    const result = invoke(['--register-private-root', cache, '--locator', destination]);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(result.stderr.trim(), 'CAUSE=activity-locator-in-repo');
+    await assert.rejects(() => lstat(join(destination, '..')), { code: 'ENOENT' });
+  });
+  await t.test('in-checkout locator alias is rejected before creating output', async () => {
+    const alias = join(dir, 'checkout-alias'); await symlink(root, alias, 'dir');
+    const name = `alias-locator-refusal-${dir.split('/').at(-1)}`;
+    t.after(() => rm(join(root, name), { recursive: true, force: true }));
+    const result = invoke(['--register-private-root', cache, '--locator', join(alias, name, 'locator.json')]);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(result.stderr.trim(), 'CAUSE=activity-locator-in-repo');
+    await assert.rejects(() => lstat(join(root, name)), { code: 'ENOENT' });
+  });
+  for (const option of ['--private-out', '--locator', '--register-private-root']) await t.test(`empty ${option} never becomes a default operation`, () => {
+    const result = invoke([option, '']);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.equal(result.stderr.trim(), 'CAUSE=activity-arguments');
+  });
+});
+
 test('evidence-root-binding: default and explicit T2 roots survive a new CLI process and bind the exact report', async t => {
   const { defaultLocatorPath, resolveActivityEvidenceRoot } = await import(new URL('../tools/experiments/continuous/activity-evidence-root.mjs', import.meta.url).href);
   const locator = defaultLocatorPath();
+  if (!await lstat(locator).catch(() => null) && !process.env.WESEP_ACTIVITY_COMPLETE) {
+    t.skip('real-cache integration requires a registered local T2 cache; synthetic controls always run'); return;
+  }
   const privateRoot = await resolveActivityEvidenceRoot({ reportPath: publicReportPath, locatorPath: locator });
   const env = { ...process.env };
   for (const name of Object.keys(env)) if (name.startsWith('WESEP_')) delete env[name];
-  for (const extra of [[], ['--private-out', privateRoot]]) {
+  for (const extra of [[], ['--private-out', privateRoot]]) await t.test(extra.length ? 'real explicit T2 root CLI positive' : 'real default-root CLI positive without WESEP overrides', () => {
     const checked = spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', publicReportPath, ...extra], { cwd: root, encoding: 'utf8', env });
     assert.equal(checked.status, 0, checked.stderr + checked.stdout);
     const value = JSON.parse(checked.stdout);
     assert.equal(value.ok, true); assert.deepEqual(value.executedArms, ['vad-all', 'sv', 'diarization']);
     assert.equal(value.finalHeldoutEvaluations, 1); assert.equal(value.pilotDecision, 'no_go');
     assert.equal(value.stableSha256, 'd6837578cc6668ae0eeb55fba8bb806e9b8fbf7bd0e3d126d111338a6962d532');
-  }
+  });
   const dir = await mkdtemp(join(tmpdir(), 'activity-root-bind-')); t.after(() => rm(dir, { recursive: true, force: true }));
   const baseline = JSON.parse(await readFile(publicReportPath, 'utf8'));
+  await t.test('real default-root CLI positive from an independent reader checkout', async () => {
+    const checkout = join(dir, 'reader-checkout');
+    await cp(join(root, 'tools/experiments/continuous'), join(checkout, 'tools/experiments/continuous'), { recursive: true });
+    await mkdir(join(checkout, 'tools/evidence'), { recursive: true });
+    await copyFile(join(root, 'tools/evidence/target_absent.mjs'), join(checkout, 'tools/evidence/target_absent.mjs'));
+    await mkdir(join(checkout, 'evidence/continuous'), { recursive: true });
+    await copyFile(publicReportPath, join(checkout, 'evidence/continuous/activity-gate-evaluation.json'));
+    const gitEnv = { ...env };
+    for (const key of Object.keys(gitEnv)) if (key.startsWith('GIT_')) delete gitEnv[key];
+    assert.equal(spawnSync('git', ['init', '--quiet', checkout], { env: gitEnv }).status, 0);
+    const checked = spawnSync(process.execPath, ['tools/experiments/continuous/check-activity-gates.mjs', '--report', 'evidence/continuous/activity-gate-evaluation.json'], { cwd: checkout, encoding: 'utf8', env: gitEnv });
+    assert.equal(checked.status, 0, checked.stderr + checked.stdout);
+    assert.equal(JSON.parse(checked.stdout).stableSha256, baseline.stableSha256);
+  });
+  for (const source of ['argument', 'environment']) for (const kind of ['missing', 'empty']) await t.test(`invalid ${kind} ${source} override never falls back to the valid locator`, () => {
+    const invalid = kind === 'empty' ? '' : join(dir, 'missing-cache');
+    const checked = spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', publicReportPath, ...(source === 'argument' ? ['--private-out', invalid] : [])], {
+      cwd: root, encoding: 'utf8', env: source === 'environment' ? { ...env, WESEP_PRIVATE_RESULTS: invalid } : { ...env, WESEP_PRIVATE_RESULTS: privateRoot },
+    });
+    assert.equal(checked.status, 1, checked.stdout + checked.stderr);
+    assert.equal(checked.stderr.trim(), `CAUSE=${kind === 'empty' ? 'activity-arguments' : 'activity-rebuild-missing'}`);
+  });
   for (const [name, cause, mutate] of [
     ['missing-arm', 'activity-report-incomplete', (v: any) => { v.executedArms.pop(); }],
     ['not-evaluable', 'activity-report-incomplete', (v: any) => { v.experimentStatus = 'not_evaluable'; }],
