@@ -120,3 +120,12 @@ typecheck passed；scope-and-privacy filter passed。
 ## ApprovalChangeLog
 
 - 2026-12-31 / frozen-v2-recipe：协调者按已批准 composition 预生成确定性配方与 spec 草案，并把 SHA 固定进正文。本轮不改 AC/DoD/Touches、不勾 AC、不把 spec 标为已确认；AC3 仍待人对 `spec-v2.pending.json` 字节确认。
+
+## Human Confirmation — v2 spec (2026-12-31)
+
+用户在被问及「v2 三项（划分/目标录音名单/口径）是否确认」时明确选择「确认 v2（三项都行）」。
+
+- 已生成 `spec-v2.json`（`status=human_confirmed`，`approval.messageText` 原文即上句，attestation 明示为助手记录的活动会话选择、非人类加密签名），路径与 pending 版同目录；**确认后整文件 SHA-256 = `ae5ec6ed764d637b0e0c48d8190faf585c39a4e455e1c5ef549d61041132aeca`**。
+- `contractSha256` 与 `recipeSha256` 在确认前后不变：分别为 `90f86a568c2dd947b36229306310e153658bb6e52c8c2a241347932dc3db9c81` 与 `551dbacb7ae33194fe5e1f6cb8276134baf64e7003dce306774ae9abb4b41ec1`。
+- 执行者此后必须使用 `spec-v2.json`（不得使用 pending 版、不得改写 status 或 approval），并在运行收据里记录该文件 SHA。
+- AC3 因此具备可核验的确认证据；但 AC3 的勾选仍应在真实运行与 checker 通过后由执行者依据证据完成，本段只记录确认事实，不代勾。
