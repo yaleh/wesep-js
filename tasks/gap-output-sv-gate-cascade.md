@@ -126,3 +126,12 @@ depends_on:
 - session_id：bdd5745d-1822-4a7b-95a5-a5ad8a78af51
 
 - 未落地原因：2027-01-01 当前有效停车理由为 upstream v3 admission 范围裁定与 independently verified calibration-only producer/bridge 缺失，恢复条件见 Needs-Human；上方旧“续做只需验证并勾选 AC”模板仅保留作历史，不是当前阻碍的诊断。不得通过重复验证、勾选未满足 AC 或弱化验收恢复执行。
+
+## Needs-Human
+
+**执行 2026-12-31T17:51:46.378Z — 连续修满重试上限仍不合格（标 needs-human）**
+
+- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
+- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：b70c57e2-55cc-4a79-8d1a-3385939fa4e6
