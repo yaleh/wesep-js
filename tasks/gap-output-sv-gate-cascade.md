@@ -238,3 +238,12 @@ Coordinator-relayed main-worker measurements; this agent did not rerun commands 
 ### Evidence continuation — bounded recheck at 3ab3e1c (2027-01-01 session date)
 
 Coordinator-relayed same-session main-worker measurements, not this agent's test rerun or a new independent audit: existing WT `/data/home/yale/work/wesep-js/.claude/worktrees/gap-output-sv-gate-cascade` HEAD `3ab3e1cc028517af02b50894c0e1593b9aac1bf2`; setup exit 0; merge develop `d290aa3` already current; exact AC1 22/22 pass (640.760559 ms), typecheck exit 0, exact privacy 2/2 pass (342.638256 ms), failures/skips/cancellations 0. Temp/cache writes confined to unique WT `.quay` dirs with `TSX_DISABLE_CACHE=1`; legacy tests NOT rerun. Final AC2 and runner-plus-`--rebuild` AC4 used the declared `activity-gate-evaluation.json` input and absolute same-WT output/activity paths; each exit 1, `CAUSE=cascade-v2-arguments`, with `WESEP_TAU_FILE`, `WESEP_PILOT_MANIFEST`, `WESEP_APPROVED_PILOT_SPEC`, `WESEP_PRIVATE_CASCADE_V2` all unset. An earlier invocation mistakenly used `activity-real-detectors.json`; the final declared-input recheck supersedes that invocation, with the same refusal. AC3 exit 1, `CAUSE=cascade-checker-input`, report absent. Separate direct guard exit 1, `CAUSE=cascade-v2-calibration-producer-unavailable`; code guard still enforced. V1 SHA pre/post `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`, not AC4 pass. Verify-run/rerun process exit 0 but NOT-EVALUATED `no-scoped-command-declared`/`verify-state-missing`; registry check exit 1 (missing Quay carrier), scan 0 refs/32 carriers/universe 0, delta exit 3 NOT-EVALUATED; anti-drift exit 0, 10 files/11 Touches; dark-axis DISCLAIMed. No implementation changes, calibration/inference/tau/report/quality verdict/upload/paid service/full suite/fan-in. Substantive upstream admission/independently verified producer blocker and recovery conditions remain unchanged; AC remains 2/5. This body-only append uses `expectedStatus=needs-human`, changes no status/lifecycle/ticks/criteria/Touches/dependencies, and is neither recovery authorization nor confirmed status convergence: projected get `ready` versus check human-required soft stop discrepancy remains.
+
+## Needs-Human
+
+**执行 2026-12-31T20:18:16.971Z — 连续修满重试上限仍不合格（标 needs-human）**
+
+- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
+- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：d007820a-c81d-4435-b421-1e72d79d7fc4
