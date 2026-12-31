@@ -1,7 +1,7 @@
 ---
 id: gap-goal-007-evidence-sufficiency-proposal
 title: GOAL-007 充分性提案：新增真实执行证据总验收 AC（仅供人工裁定）
-status: ready
+status: needs-human
 labels:
   - gap
   - proposal
