@@ -240,3 +240,30 @@ AC5 原文同命令加 `--rebuild` 实际 exit 1，`CAUSE=activity-rebuild-missi
 ## Needs-Human
 
 - 阻碍原因：最终独立narrow follow-up已确认两项修复，审计pending不再是当前阻碍；仍缺正确CAM++ `aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2` 精确weights的权威原始grant，需取得该授权或明确符合原契约且可核验授权的有效模型路径，不绕过许可、不弱化AC。baseline已访问heldout一次，保留锁和访问历史；完整三臂与成功rebuild仍未验证、整体not_evaluable，AC2–AC5保持未勾，status保持needs-human，其他契约与两项历史tick不变。
+
+## Human Decision — weights-license evidence standard (2026-12-31)
+
+用户在被问及 CAM++ `aa3cfc…` 许可证据应如何收口时，明确选择「认可发布方逐模型声明」。以下为该决定的可核验记录与执行边界；它是本任务许可准入的定义来源，不是新的 AC，也不解除任何其他模型/权重的各自核对。
+
+证据形态（全部逐字记录，不得改写为更强的声明）：
+
+- 发布方逐模型许可声明：ModelScope 模型 id `iic/speech_campplus_sv_zh_en_16k-common_advanced`，API `https://modelscope.cn/api/v1/models/iic/speech_campplus_sv_zh_en_16k-common_advanced` 返回 `License: "Apache License 2.0"`；同响应 `LicenseName` 与 `LicenseLink` 均为空字符串，`model_revision=v1.0.0`、`Revision=master`、`LastUpdatedTime=1719208861`。2026-12-31 两次独立读取（浏览器渲染 + 直接 curl）结果一致。
+- 上游项目许可原文：`https://raw.githubusercontent.com/modelscope/3D-Speaker/main/LICENSE`，Apache License Version 2.0，11357 bytes，整文件 SHA-256 `c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4`。
+- 权重字节与转换链：`aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2`，28281164 bytes；introduction revision `8be2a75c9ed7a590538b268e46fbb65e1aa9d208`、converter HF revision `0743f301363dec56491a490f6d6cbc9d67f9a3bf`。
+- 必须同时记录的事实：该模型仓在该 revision **没有独立 LICENSE 文件**（历史调查中 `LICENSE`/`License.txt` 均 404）。报告与 `models.json` 的 reason 字段不得删去这一事实，也不得写成「取得独立授权函」或「仓库内含 LICENSE」。
+
+准入含义：
+
+- 上述组合（逐模型许可声明 + 上游仓库 Apache-2.0 原文 + 精确字节/转换链 identity）在本 pilot 内构成 CAM++ 权重 `aa3cfc…` 的**已核验权重许可**，`models.json` 的 `sv.license.status` 可由 `missing` 更新为 `verified`，同时保留 `declaration`、`source`、`upstreamRevision`、`artifactRevision` 与 `no-standalone-license-file` 这一 caveat。
+- 本决定只覆盖这一个精确字节与这一个模型 id。其他模型/权重（含 WeSep、USEF、Laura、Silero 之外的任何替代）仍各自核对，不得援引本决定；若发现发布方声明与实际字节归属或转换方引入的条款不一致，仍须停止并报告，不得以「已决定」压过新事实。
+- 使用边界不变：本地研究、不再分发、不商用、不对外发布；若将来要分发或商用，须按当时条款重新评估。
+
+执行要求（在原有 AC 不变的前提下）：
+
+- 更新 `models.json` 后，实际运行 SV 与真实 speaker clustering + target match 两臂；baseline 已在同一冻结锁下访问 heldout 一次，必须保留该锁、私有分数与访问历史，不重置计数、不看 heldout 调参；三个臂在同一锁下评估，报告分臂写明访问次序。
+- 完成后 checker 必须由 `activity-report-incomplete` 转为真实三臂正控 exit 0，`--rebuild` 必须从缓存成功重建；AC2–AC5 仍须各自证据，本决定不勾选任何 AC、不解除 post-fix 独立复核要求、不改变 AC-017 与依赖。
+- 若 SV 或 diarization 臂实测不过批准预算，按原契约记 pilotDecision=no_go，不得因本许可决定而调阈值或降门。
+
+## ApprovalChangeLog
+
+- 2026-12-31 / license-standard-publisher-declaration：用户以选择项形式明确批准「认可发布方逐模型声明」作为 CAM++ `aa3cfc…` 的权重许可证据标准（见上节）。本轮只经 ABI 追加该决定，不改 Proposal/Plan/六条 AC/DoD/Touches、不改 AC-017 与依赖、不勾 AC、不 done；随后由主会话另行 recover 重发。此前 Needs-Human 中「需取得绑定精确字节的权威原始 grant 文本」由本决定收口为可满足形态；其余阻碍（SV/diarization 未执行、checker/rebuild 未通过、post-fix 复核）仍然成立，不因本决定自动满足。
