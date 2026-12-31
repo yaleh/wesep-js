@@ -95,7 +95,7 @@ test('evidence-root-binding: synthetic locator lifecycle and CLI permission cont
 test('evidence-root-binding: default and explicit T2 roots survive a new CLI process and bind the exact report', async t => {
   const { defaultLocatorPath, resolveActivityEvidenceRoot } = await import(new URL('../tools/experiments/continuous/activity-evidence-root.mjs', import.meta.url).href);
   const locator = defaultLocatorPath();
-  if (!await lstat(locator).catch(() => null) && !process.env.WESEP_ACTIVITY_COMPLETE) {
+  if (!await lstat(locator).catch(error => { if (error.code !== 'ENOENT') throw error; return null; }) && !process.env.WESEP_ACTIVITY_COMPLETE) {
     t.skip('real-cache integration requires a registered local T2 cache; synthetic controls always run'); return;
   }
   const privateRoot = await resolveActivityEvidenceRoot({ reportPath: publicReportPath, locatorPath: locator });
