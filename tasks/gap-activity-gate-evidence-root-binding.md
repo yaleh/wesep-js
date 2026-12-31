@@ -78,3 +78,19 @@ goal_ac: AC-017
 7. 必需的 `worker-driver --verify-run` exit 0，但 classification=`not-evaluated`、reason=`no-scoped-command-declared`、mustFix=[]；这不是通过的 scoped gate。没有 mustFix，不据此要求重跑，也不把 exit 0 写成已评估通过。
 8. 必需的 `registry-bare-filename-scan --check` 在任务 worktree 与 main baseline 上同样 exit 1：`RED: known-sample supervisor-bus-identity.sh not found`，carrier `plugin/scripts/quay-deliver.ts` 不存在。依据 shared lesson `registry-bare-filename-scan-red-in-non-quay-workspaces.md`，这是非 Quay-shaped workspace 的 baseline not-evaluated，不是绿色检查。`--scan` 虽报告无引用，但 universe=0 且有相同 known-sample predicate warning，不作为已评估成功；不添加 stub 或 waiver。
 9. 本次 task_write 前的 anti-drift Touches 检查 exit 0：实际 4 个文件全部位于声明的 7 个条目内。Parent 将仅同步本任务 ABI 提交到既有 worktree，然后重新执行最终 dark-axis 与 Touches 检查；此处不预先声称同步后检查已通过。
+
+## Final continuation verification — 2026-12-31
+
+以下为 parent worker 提供的修复提交与最新 develop clean merge 后的最终读数，本次仅通过 ABI 追加记录，未重新执行测试，也不改变状态、AC/DoD 原文或勾选。上文 1 个 focused test、50/50 full target tests 和当时审计待完成等读数保留为历史快照；本节 21/21 focused 与 70/70 full target tests 是修复后的最终验证，不把早期覆盖当成最终充分性证明，不声称任务 done 或已落地。
+
+1. 独立 fresh-context audit 发现初版的 host-state-dependent test、读取 locator 时缺少 parent permission 检查、可将 locator 写入 checkout、CLI 负控臂不足。已修复这些问题，并补充 component-aware `..` 路径包含判定和空覆盖值处理。最终窄范围 re-review 未发现有事实依据的剩余问题；这是只读代码复核，不是由审计者独立重跑真实数据。
+2. 修复提交 `c19da7b`（Harden activity evidence locator validation and regressions）仅修改 helper/checker/test/docs，之后已 clean merge 最新 develop。冻结的 `run-activity-gates.mjs` 和全部 codeBindings producer 文件未触碰；默认公开报告与 raw data 未改变。
+3. Red-first synthetic controls 初始确实失败：parent permission 负控实际 CAUSE 为 `activity-report-incomplete` 而非要求的 `activity-locator-permissions`；checkout 内注册初始返回 0。修复后的具名 CLI controls 现均通过，不以只新增绿色测试代替红先行证据。
+4. AC2/3 最终 focused 验证：清除 `WESEP_*` 后执行 `node --import tsx --test --test-name-pattern='evidence-root-binding' test/target-activity-gates.test.ts`，21/21 pass、0 fail、0 skip。包含真实默认根与显式 T2 的 checker CLI 正控、独立 copied-reader Git fixture 的 checker/report root；不存在及空字符串的 argument/env overrides；弱 parent/locator/cache-file 权限；locator symlink/hardlink；普通路径、`..` 前缀路径及别名路径所指的 checkout 内 locator，均在 mkdir 前拒绝；空 registration/locator 参数；revoke 与 missing-locator。既有 report/cache/root mutations 保留。
+5. AC5 最终完整 target 文件验证：使用已记录真实批准 inputs、T1/T2 并设置 `WESEP_ACTIVITY_COMPLETE=1`，`node --import tsx --test test/target-activity-gates.test.ts` 为 70/70 pass、0 fail、0 skip。未弱化语义；chronology/clustering/references/scores/public-metric mutations 及许可局限仍受检查。此读数与早期 50/50 快照明确区分。
+6. AC1 最终配对读数：原始默认 checker CLI 在清洁 `WESEP_*` 环境下 exit 0；显式 T2 CLI exit 0，均为 `complete/no_go`，executedArms 恰为 vad-all/sv/diarization，T2 finalHeldoutEvaluations=1，stableSha256=`d6837578cc6668ae0eeb55fba8bb806e9b8fbf7bd0e3d126d111338a6962d532`。旧弱权限 root 的显式负控 exit 1，`CAUSE=activity-private-permissions`。
+7. AC4 最终 cache-only CLI `--rebuild` exit 0，输出 JSON 与公开 `cache-rebuild` 报告 deep-equal。T2 七个工件 + T1 六个工件 + T1 archive 共 14 个文件 SHA 均不变；公开报告与 live locator 均不变；inference artifact 增量=0，heldout reservation 增量=0。保留 lifetime 两次访问与 T2 一次访问的区别及完整 no_go 结论，不重跑推理/heldout/评分，不改原始 producer 绑定或许可局限。
+8. 兼容性与 fail-closed 边界：clean empty HOME 且无 `WESEP_*` 时完整 target 文件 exit 0，23 pass、7 个明确可选的 real-cache skips、0 fail；这仅是兼容性证据，不是验收通过证据。强制真实要求 `WESEP_ACTIVITY_COMPLETE=1` 且 locator 缺失时 exit 1、fail=1、skip=0。实际验收宿主已运行全部真实臂且 0 skips，不将可选跳过替代实际验收。
+9. AC6 最终 `npm run typecheck` exit 0；`git diff --check` exit 0。
+10. 代码提交和 develop merge 后再次执行必需的 `worker-driver --verify-run`：wrapper exit 0，classification=`not-evaluated`，reason=`no-scoped-command-declared`，mustFix=[]。没有 must-fix scoped failures，因此未执行 `--verify-rerun`；这不是 scoped gate pass，不把 wrapper exit 0 解释为已评估通过。
+11. 本轮未执行 full suite。先前 demo-boundary 单文件重跑 3/3，以及 registry baseline not-evaluated 的读数和边界保持原记录，不重新解释为 full-suite 或 registry 的绿色验收。Parent 将在同步本次 ABI 更新到既有 task worktree 后执行最终 pre-exit anti-drift 与 dark-axis 检查；这些同步后检查尚未在本节报告通过。
