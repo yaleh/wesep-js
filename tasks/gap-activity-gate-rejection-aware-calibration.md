@@ -1,7 +1,7 @@
 ---
 id: gap-activity-gate-rejection-aware-calibration
 title: 活动门拒绝感知校准：补干扰/重叠 calibration 与独立 eval 重评
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -93,3 +93,14 @@ typecheck passed；scope-and-privacy filter passed。
 ## ApprovalChangeLog
 
 - 2026-12-31 / eot-interferer-composition：用户选择「用 EOT 干扰」并批准上述预注册划分。本轮只经 ABI 追加 composition、把 AC3 由「人从零撰写 spec」澄清为「执行者按 composition 生成、人确认字节」（仍是（待外部）、仍未勾），不改其余 AC/DoD/Touches、不勾任何 AC；随后由主会话 recover 重发。执行者仍须先把 rejection-aware 选择器接进 runner（当前 `selectPolicy` 第三参未传，分支尚未被调用）并补 build-pilot-manifest.mjs。
+
+## Verification — 2026-12-31 follow-up
+
+- AC1 focused command passed: 6 tests.
+- AC6 typecheck passed, and the scope/privacy filtered test passed.
+- `worker-driver verify-run` was not evaluated because no scoped command was declared.
+- `verify-rerun` was not evaluated because the required state was missing.
+- AC2/AC4/AC5 inputs remain unset: `RECIPE`, manifest, spec, models, and private output. The manifest builder is absent.
+- The runner still invokes `selectPolicy(calibration, frozen)` without the target argument. Runner output targets the canonical `activity-gate-evaluation.json`.
+- The available `source-policy-review-a6auxzbt/source-groups.private.json` declares `draft_review_only` and `scoringAuthorized:false`. No EOT media scoring or eval2 scoring was performed.
+- AC3 still requires human byte confirmation.
