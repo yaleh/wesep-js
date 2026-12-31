@@ -130,6 +130,13 @@ separation, CAM++ and artifact emission wall time after shared model startup;
 not download/startup cost, not streaming latency, and host contention may affect
 RTF. Total measured per-record wall is 189.930 s over 20 s of material.
 
+A separate post-hoc **non-gating descriptive** level diagnostic fit one scalar to
+existing selected output versus its mixture (no model calls, no selection changes,
+no report overwrite). Gains were 0.013915/0.013810/0.013627/0.013602. SI-SDRi
+remained +2.862132 dB; energy severe became 0 and recall 0.518595, still below
+WeSep 0.669421. This confirms level sensitivity of the energy proxies, not a
+second preregistered run or a replacement verdict; the raw frozen report stands.
+
 **PIT 在本批材料上不优于 WeSep。** This statement is limited to this pinned
 raw-graph adapter, frozen threshold and four correlated exposed mixtures. It is
 not a claim that all PIT separators, all MossFormer2 decoding conventions, or
