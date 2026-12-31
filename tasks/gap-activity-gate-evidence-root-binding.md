@@ -109,3 +109,19 @@ goal_ac: AC-017
 修复采用 Proposal 已明确允许的独立版本化只读 derivation，显式绑定原始 producer/lock identity 与当前 reader；保留原始生产者身份及锁，不改写 raw evidence，不执行 inference、heldout 或评分，不改写原始 scores 或原始 locks，不通过忽略 codeBindings 或取消哈希闸来迁就新 reader。为承载此 collateral 修复，已在 Touches 增列 cascade runner、新只读 derivation helper、新 derivation JSON、cascade 回归测试及比较文档；不修改已 done 的下游任务，不改变其要求。代码修复与 worktree 同步由 parent 负责，当前没有修复后通过的读数。
 
 历史 driver 快照（仅保留事件，不作为当前 `## Blocker` 状态）：`2026-12-31T10:50:47.674Z — worker 未落地（exited-not-landed）`；未落地原因原文为 `step=suite: AssertionError [ERR_ASSERTION]: The input did not match the regular expression /CAUSE=cascade-real-overlap/. Input:`；run_id=`wk-prod-anchor`，session_id=`2996283c-b8f7-4fe0-a6cb-e5c1e9400b31`。依照 shared lesson `task-write-commits-on-main-checkout-branch.md` 的 2026-12-30 branch-aware 指引，整份 body 替换时移除 driver 独占的陈旧 `## Blocker` 段，将上述内容保留为历史快照；这不表示当前 suite 已通过或任务已落地，新的 driver 状态仍由 driver 自行维护。
+
+## Cascade compatibility final verification — 2026-12-31
+
+以下为 coordinator/parent 提供的修复、审阅及 runtime 验证读数，本次仅通过任务 ABI 追加记录，未由本记录者独立运行测试；保留全部既有正文作为历史记录，不改变要求、AC/DoD 勾选、goal 或生命周期状态，不声称 full suite 通过、任务已落地或 done。既有 dark-axis disclaimer 保持不变。
+
+1. 修复提交 `3e7a97f` 增加版本化 `real-cascade-read-derivation@1` 只读 receipt 与 validator。runner delta 仅为 import、source list（derivation 与 locator helper）以及 `validateCache`。原始 producer map、原始 invocation 与 route-lock 的整文件 SHA 均保持不变，并显式绑定到精确 current map，后者包含 helper 与 cascade checker SHA；不丢弃 codeBindings，不伪造原 producer 身份。
+2. 精确原始 producer identity 路径在无 receipt 时仍可工作；实现不匹配时必须有 closed schema、purpose=`activity-root-binding-read-only`、`inferenceAllowed=false` 的 receipt，并严格匹配已审阅 changed/add source sets。缺失或不匹配继续 fail closed，不通过改写原始锁、raw evidence、scores、重推理或重访 heldout 解决兼容性。
+3. Red-first missing-receipt 运行确实 exit 1，0 pass / 3 fail；修复后完整 `test/real-cascade.test.ts` 为 27/27 pass、0 fail、0 skip。重哈希后仍实际到达原有 oracle/coverage/empty-detector/report-drift/WAV 语义 CAUSE，未让实现身份闸掩盖后续实质拒绝。
+4. 独立 fresh-context 最终只读审阅未发现具体 must-fix，并核验 receipt maps 与实际原始 hashes；审阅者未独立运行 runtime tests。上述 27/27 是 parent 的 runtime 读数，不混称独立审阅者实跑。
+5. AC1：parent 在清洁 `WESEP_*` 环境下执行原默认 checker 及显式 T2 checker，两者均 exit 0、`complete/no_go`，executedArms 恰为 vad-all/sv/diarization、T2 finalHeldoutEvaluations=1，stableSha256=`d6837578cc6668ae0eeb55fba8bb806e9b8fbf7bd0e3d126d111338a6962d532`。
+6. AC2/3：本轮此前 focused evidence-root-binding 测试 21/21 pass、0 skip；真实 default/explicit/copied-reader 正控与 permission/locator/report/cache/link 负控实际执行，不把历史较少覆盖作为最终充分性证明。
+7. AC4：parent 执行原样 cache-only CLI `--rebuild` exit 0，JSON 与公开报告 deep-equal。前后 T2 七个工件、T1 六个工件与一个 archive 共 14 个文件全部相同；公开报告、live locator、cascade cache 与 cached-report 以及目录文件集合均不变；inference 与 reservation 新增均为 0。
+8. AC5：parent 使用真实批准 inputs、T1/T2，设置 `WESEP_ACTIVITY_COMPLETE=1` 后执行完整 target activity 测试，70/70 pass、0 fail、0 skip。AC6：`npm run typecheck` exit 0，`git diff --check` exit 0。
+9. 本地未跟踪诊断日志 `/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-evidence-root-binding/.quay/continuation-verification-results.txt`、`/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-evidence-root-binding/.quay/activity-full-continuation.txt`、`/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-evidence-root-binding/.quay/cascade-final-continuation.txt` 仅用于诊断，不作为耐久证据工件或已提交验收证据的声明。
+10. Registry `--check` exit 1，known-sample 缺失；`--scan` universe=0、refs=0 且有 warning；`--check-delta` exit 3，原因是无 `plugin/scripts`。这些均为 not-evaluated，不是 pass；不添加 stub 或 waiver。
+11. 迭代 `worker-driver --verify-run` exit 0，reason=`no-scoped-command-declared`、classification=`not-evaluated`、mustFix=[]；没有需修复项，因此无需 rerun，不把 wrapper exit 0 当作 scoped gate 已评估通过。Worker 未运行 full suite，没有 landing/done claim。任务 ABI 的 `task_check` 在本次写入前后用于确认机械状态，不代替 runtime、full suite 或落地证据；parent 将同步本次本任务正文改动至既有 worktree 并运行最终 hard gates，此处不预先报告同步后门已通过。
