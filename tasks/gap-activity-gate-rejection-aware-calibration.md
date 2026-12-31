@@ -104,3 +104,19 @@ typecheck passed；scope-and-privacy filter passed。
 - The runner still invokes `selectPolicy(calibration, frozen)` without the target argument. Runner output targets the canonical `activity-gate-evaluation.json`.
 - The available `source-policy-review-a6auxzbt/source-groups.private.json` declares `draft_review_only` and `scoringAuthorized:false`. No EOT media scoring or eval2 scoring was performed.
 - AC3 still requires human byte confirmation.
+
+## Frozen v2 recipe and pending spec (2026-12-31)
+
+协调者按 Composition 生成了确定性配方与 spec 草案，位于私有根 `/home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-spec-20261231`（0700/0600）。**执行者必须原样消费这些字节，不得重新挑选素材、也不得自行另写 spec。**
+
+- `recipe.json` 整文件 SHA-256 = `551dbacb7ae33194fe5e1f6cb8276134baf64e7003dce306774ae9abb4b41ec1`
+- `spec-v2.pending.json` 整文件 SHA-256 = `1157d90564673ad90732e8b0ebcc2f0e65dc86618442aef0a48bc3ac0c99b2b6`；其 `contractSha256` = `90f86a568c2dd947b36229306310e153658bb6e52c8c2a241347932dc3db9c81`，`recipeSha256` 与上条一致。
+- 规模：EOT 96 组 48/48 划分；calibration 非目标独占 330.2 s、目标单人 136.7 s；eval2 非目标独占 623.0 s、目标单人 159.1 s；P3 四档 SNR 各 20 s，两侧同内容不同 SNR（配对）。
+- `spec-v2.pending.json` 仍为 `status=pending_human_confirmation`、`approval=null`；执行者**不得**改写该状态。
+- 关于 `source-groups.private.json` 的 `draft_review_only` / `scoringAuthorized:false`：本配方只把它当作分组与字节勘验的参照来源，不据此取得评分授权；评分授权来自本任务已批准的 composition 与将写入 `spec-v2` 的人工确认。若执行者认为该标志构成阻断，必须把冲突写到正文并停泊，不得静默改用其它素材。
+
+`build-pilot-manifest.mjs` 必须：读 `recipe.json` 并校验其 SHA-256；按 `mixRule` 从原始 WAV 计算线性增益并把实测增益写进收据；任何与 recipe 不符的输入（改 path、改 range、增删记录）一律 `recipe-drift` 非零拒绝；产出的 v2 manifest 需通过 `validate-manifest.mjs` 与真实记录上的 `assertDisjointEvaluationSplits`。
+
+## ApprovalChangeLog
+
+- 2026-12-31 / frozen-v2-recipe：协调者按已批准 composition 预生成确定性配方与 spec 草案，并把 SHA 固定进正文。本轮不改 AC/DoD/Touches、不勾 AC、不把 spec 标为已确认；AC3 仍待人对 `spec-v2.pending.json` 字节确认。
