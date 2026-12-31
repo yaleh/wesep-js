@@ -146,3 +146,25 @@ typecheck passed；scope-and-privacy filter passed。
 - 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：cf047093-e517-4d7a-9a77-a0bcd392b005
+
+## Recipe v3 — 两项真实缺陷已修，v2 作废 (2026-12-31)
+
+执行者在 preflight 中拒绝继续是对的，它发现的两个问题都真实存在于协调者生成的 v2：
+
+1. **montage extent 与 placements 不一致**：v2 把 `durationSeconds` 写成内容时长之和，但 placements 之间插了 0.5 s 间隔，导致 `eval2-p1-nontarget-montage` 声明 623 s 而最后一个 placement 结束于 652.5 s，8 个 placement 越界、其中 4 个完全在 extent 之外。scorer 用 `durationSamples/16000` 作场景时长，这会直接判 `activity-scores` 或产生错误切窗。
+2. **P3 每档 20 s 与本任务 Composition 的「每档 ≥60 s」冲突**，且 v2 里两处 sample range 比声明时长多一个 sample（`round()` 与帧数不一致）。
+
+v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）：
+
+- 全流程改为 **sample 精确**：所有时间轴用 16 kHz 整数样本；相邻 placement 固定间隔 8000 样本；**场景 extent = 最后一个 placement 的结束样本**，不再用内容求和。
+- P3 每侧每档 SNR 的目标与干扰内容各 **60.0 s**（满足 Composition），四档复用同一内容以保证配对；场景 extent 由 60 s 内容加内部间隔决定。
+- 规模：P1 非目标内容 calibration 310.0 s / eval2 620.0 s；P0 目标内容各 130.0 s；跨侧 sha256 交集 0；目标录音 30 条（同一规则、同一池）。
+- 自检：`extentViolations=0`、`rangeMatchesDuration=true`。
+
+新冻结字节（`recipe-v3.json` / `spec-v3.pending.json`，私有根同目录）：
+
+- `recipe-v3.json` SHA-256 = `b05fe65e9740916668e9ac664ac7b6129a66878e95ec4800020ec0daf47b6fc8`
+- `contractSha256` = `a22240ae5fdaa9d5aea1c2d32d6568cc068c024c4399820c15b5f939c6321ed8`
+- `spec-v3.pending.json` SHA-256 = `c0c2c7a9844d5dd0df89a2d3f10dfd31c8b3d339bed2bc120c0f0d8d0374cb43`
+
+`spec-v2.json`（`ae5ec6ed…`）与 `recipe.json`（`551dbacb…`）**作废**，仅留作历史；执行者不得再使用。`spec-v3.pending.json` 维持 `pending_human_confirmation`，需人重新确认字节后才能置 `human_confirmed` 并重发本任务。
