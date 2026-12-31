@@ -58,3 +58,11 @@ develop 基线已经连续 **3** 次求值非 clean（起点 `2026-12-22T02:14:1
 - 阻碍原因：这是验收契约与缺失真实证据的裁定阻塞。AC1 引用「上面列出的红文件」，但 Finding 没有任何具名红文件；不得以空集合全绿、任意替代文件通过或 rerun 配置存在为由勾选。AC2/DoD 所要求的真实修复后求值与落地证据尚不存在；live baseline 仍为 `not-evaluated/consecutiveNonClean=3`。全部原始复选框文字和未勾状态保留，执行者未更改或放宽验收含义。
 - 请 owner 裁定选项 (1)：授权明确的 evaluator-repair AC，并把落地后观察拆成带依赖关系的独立任务；或选项 (2)：在原始验收条件不变的前提下，提供有效的 pre-merge baseline evaluation 路径与具名文件。
 - 建议选项 (1)。执行者未替 owner 选择任何一个选项，未创建观察任务或依赖边，未勾选外部证据，也未伪造 clean carrier；当前仅以 `needs-human` 停车等待裁定。
+
+## Blocker
+
+**2026-12-31T10:57:49.682Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 0/3，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：f910f1f1-567d-42eb-a127-fe87143ff4a6
