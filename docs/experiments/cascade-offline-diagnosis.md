@@ -6,9 +6,9 @@ This is **exposure diagnosis**, not a new blind evaluation. T2 already read this
 
 The [sanitized report](../../evidence/cascade/cascade-offline-diagnosis.json) contains aggregate counts, distributions, complete threshold curves and Pareto points, and decisions. It contains no audio, embedding vectors, per-frame or per-window scores, transcripts, recording identifiers or private path index. SHA bindings are content identities, not a private filename inventory.
 
-The runner first executes the existing cascade verifier, including output sample reconstruction from recorded context blocks (not new inference), source/recipe admission, original cache hashes, and the exact reader migration receipt. The original cache is read-only. New CAM++ vectors are written once in an adjacent private derivation directory, suffix `-offline-diagnosis-v1`, with 0700 directory / 0600 file permissions. Its `sv-readings.json` binds the original cache, corpus, input predictions, primary reference, SV model, exact SV program and deterministic job plan. Repeated runs reuse those vectors rather than re-infer. The public report binds their full-file SHA. The checker reads those private vectors and rederives job coverage, cosine scores, segmentation, every curve point, distributions, decisions and the public bindings; it does not read back public numbers as its source of truth and never runs CAM++ or TSE.
+The runner first executes the existing cascade verifier, including output sample reconstruction from recorded context blocks (not new inference), source/recipe admission, original cache hashes, and the exact reader migration receipt. The original cache is read-only. New CAM++ vectors are written once in an adjacent private derivation directory, suffix `-offline-diagnosis-v2`, with 0700 directory / 0600 file permissions. Its `sv-readings.json` binds the original cache, corpus, input predictions, primary reference, SV model, exact SV program and deterministic job plan. Repeated runs reuse those vectors rather than re-infer. The public report binds their full-file SHA. The checker reads those private vectors and rederives job coverage, cosine scores, segmentation, every curve point, distributions, decisions and the public bindings; it does not read back public numbers as its source of truth and never runs CAM++ or TSE.
 
-There were **214 new local CAM++ calls, CPU, one thread, zero new TSE calls**. No cloud service, audio upload, new model acquisition, production routing, training, or new heldout reservation is involved.
+The corrected v2 derivation contains **213 local CAM++ calls, CPU, one thread, zero new TSE calls**. The original 214-call v1 derivation is retained privately as an audit trail; after the segment-boundary fix, the corrected plan was computed separately rather than overwriting v1. No cloud service, audio upload, new model acquisition, production routing, training, or new heldout reservation is involved.
 
 ## Fixed measurement conventions
 
@@ -48,10 +48,11 @@ The JSON includes all **56 τ points per arm**, all nondominated Pareto points a
 | B0 no gate | 0.722373435 | 3.40 | 15 | 15 | 0.727722772 |
 | B1 no gate | 0.717474143 | 2.26 | 11 | 11 | 0.603960396 |
 | B2 no gate | 0.915623299 | 5.24 | 8 | 11 | 0.049504950 |
-| B2 τ=0.30 | 0.915623299 | 0.54 | 2 | 2 | 0.049504950 |
-| B2 τ=0.33 | 0.915623299 | 0.02 | 1 | 1 | 0.049504950 |
+| B2 τ=0.30 | 0.915623299 | 3.16 | 4 | 6 | 0.049504950 |
+| B2 τ=0.33 | 0.915623299 | 1.36 | 2 | 3 | 0.049504950 |
+| B2 τ=0.36 | 0.915623299 | 0.02 | 1 | 1 | 0.049504950 |
 
-For B2 the prespecified feasibility predicate **severe ≤2 and absolute recall loss ≤0.03** holds at τ=0.30–0.37, with zero measured recall loss on this exposed cache. This is evidence to investigate L1, not evidence that τ=0.30 or any other value is calibrated. Severe is not equated with the interval event count (baseline B2 has 11 severe spans versus 8 false-keep events).
+For B2 the prespecified feasibility predicate **severe ≤2 and absolute recall loss ≤0.03** holds at τ=0.36–0.37, with zero measured recall loss on this exposed cache. This is evidence to investigate L1, not evidence that τ=0.36 or any other value is calibrated. Severe is not equated with the interval event count (baseline B2 has 11 severe spans versus 8 false-keep events).
 
 ### 4. Contamination and target-cluster purity
 
@@ -87,7 +88,11 @@ node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-of
 
 The tests exercise actual cache success, missing files, a valid-logit changed overlap argmax, a forged placement redirect, heldout-as-calibration refusal, aggregate-trigger tampering, curve-point tampering, ownership semantics, private permissions and scope. Failure-path diagnostics stay local and public CLI errors contain cause codes only. The worker runs dedicated AC checks; full suite and final fan-in belong to worker-driver.
 
-The dedicated run executed 8 tests: 8 passed, 0 failed, 0 skipped (67.369 s); `npm run typecheck` exited 0. The separately invoked named privacy test executed one test and passed, and the bare-node checker exited 0 while rebuilding all 56 B2 curve points and overlap recall=0. Both altered public trigger and altered public SV point were rejected with `cascade-offline-report-drift`.
+The original dedicated run executed 8 tests: 8 passed, 0 failed, 0 skipped (67.369 s); `npm run typecheck` exited 0. An independent source audit reran those tests successfully but found two gaps in their coverage. Two new red-first `audit-regression` tests reproduced both findings before the fixes and passed after them: exact 0.2 s segmentation now compares integer sample spans (`start <= previousEnd + 3200`); the public validator now checks position-specific object shapes, scalar types, and bounded arrays. Both direct `assertPublic` and `checkScope` reject vectors in distribution scalars and payload nesting under otherwise permitted key names.
+
+The segment fix changes the actual job plan and SV curve; the current v2 report supersedes the original τ=0.30–0.37 feasibility claim with **τ=0.36–0.37**. Original-source cache, overlap, calibration drift and contamination readings are unchanged. The severe-event count deliberately preserves the frozen cascade's scoring convention so baseline severe=11 remains comparable; the integer-boundary fix applies to the segments sent for SV embedding. No threshold is locked.
+
+After regenerating v2, all 10 dedicated tests passed (0 failed, 0 skipped; 63.353 s), `npm run typecheck` exited 0, and both selected `scope-and-privacy` tests passed. The bare-node checker exited 0, reconstructing overlap recall=0 and all 56 B2 curve points from the corrected private readings. The two report-number tampering controls remain nonzero refusals. A second exact `--all` generation from the corrected readings produced a byte-identical v2 public report (full-file SHA compared before and after).
 
 The requested worker-driver iterative verification is **not-evaluated**, not a test pass: `--verify-run` returned `no-scoped-command-declared`, `mustFix=[]`; `--verify-rerun` returned `verify-state-missing` with scoped fallback. No scoped command is declared, so the driver later owns full-suite validation.
 

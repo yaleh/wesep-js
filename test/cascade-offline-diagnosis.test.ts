@@ -93,6 +93,38 @@ test('offline-metrics: placement uses playback coordinates; ownership classifica
   assert.equal(typeof overlapMeasurement, 'function');
 });
 
+test('audit-regression: segment gap uses inclusive 3200-sample boundary', async () => {
+  const { segmentWindows } = await runner();
+  const audio = new Float32Array(22400);
+  audio.fill(.1, 0, 9600); audio.fill(.1, 12800, 22400);
+  assert.deepEqual(segmentWindows(audio), [{ start: 0, end: 1.4, windows: [[0, 22400]] }]);
+  // One 20ms energy bin beyond the boundary must still split.
+  const wider = new Float32Array(22720);
+  wider.fill(.1, 0, 9600); wider.fill(.1, 13120, 22720);
+  assert.equal(segmentWindows(wider).length, 2);
+});
+
+test('audit-regression scope-and-privacy: scalar and object fields reject vector-shaped payloads', async () => {
+  const { assertPublic, checkScope, PUBLIC } = await runner();
+  const report = JSON.parse(await readFile(publicPath, 'utf8'));
+  const vector = Array(192).fill(.01);
+  const mutations = [
+    (r: any) => { r.measurements.drift.input.min = vector; },
+    (r: any) => { r.measurements.drift.input = { input: vector }; },
+    (r: any) => { r.measurements.overlap.sevenClassCounts = vector; },
+    (r: any) => { r.measurements.svGate.byArm.B2.curve[0].recall = { input: vector }; },
+    (r: any) => { r.execution.svCalls = vector; },
+    (r: any) => { r.decision.overlapRecallBelowHalf = vector; },
+    (r: any) => { r.thresholdPolicy.recallLossAtMost = vector; },
+    (r: any) => { r.bindings.cacheSha256 = [r.bindings.cacheSha256]; },
+  ];
+  for (const mutate of mutations) {
+    const bad = structuredClone(report); mutate(bad);
+    assert.throws(() => assertPublic(bad));
+    assert.equal((await checkScope([{ path: PUBLIC, bytes: JSON.stringify(bad) }])).ok, false);
+  }
+});
+
 test('scope-and-privacy: closed public schema, source-only changes, private permissions, no new TSE calls', async () => {
   const { assertPublic, checkScope, readingDirectory, SV_PROGRAM } = await runner();
   const report = JSON.parse(await readFile(publicPath, 'utf8')); assertPublic(report);

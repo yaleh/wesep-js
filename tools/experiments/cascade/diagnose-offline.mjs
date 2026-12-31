@@ -41,14 +41,18 @@ export function energyIntervals(audio) {
   }
   return mergeIntervals(intervals);
 }
-function segmentWindows(audio) {
+export function segmentWindows(audio) {
   // Segment spans merge <=0.2s gaps, but retained/scored support stays energy-only.
-  return mergeIntervals(energyIntervals(audio), .2).map(([a, b]) => {
+  const spans = [];
+  for (const [a, b] of energyIntervals(audio)) {
+    const start = Math.round(a * 16000), end = Math.round(b * 16000), previous = spans.at(-1);
+    if (previous && start <= previous[1] + 3200) previous[1] = end;
+    else spans.push([start, end]);
+  }
+  return spans.map(([a, b]) => {
     const windows = [];
-    for (let start = Math.round(a * 16000); start < Math.round(b * 16000); start += 24000) {
-      windows.push([start, Math.min(start + 24000, Math.round(b * 16000))]);
-    }
-    return { start: a, end: b, windows };
+    for (let start = a; start < b; start += 24000) windows.push([start, Math.min(start + 24000, b)]);
+    return { start: a / 16000, end: b / 16000, windows };
   });
 }
 
@@ -170,7 +174,8 @@ function assertVectors(vectors, count) {
   for (const v of vectors) if (!Array.isArray(v) || v.length !== 192 || !v.every(Number.isFinite) ||
       Math.abs(v.reduce((s, x) => s + x * x, 0) - 1) > 1e-6) fail('offline-sv-vector');
 }
-export function readingDirectory(privateOut) { return `${resolve(privateOut)}-offline-diagnosis-v1`; }
+// Preserve v1 readings as the audit trail for the former floating-point segment plan.
+export function readingDirectory(privateOut) { return `${resolve(privateOut)}-offline-diagnosis-v2`; }
 export async function loadReadings(c, { create = false } = {}) {
   const plan = makeJobs(c), jobSha256 = digest(plan), path = readingDirectory(c.dest);
   await privateDirectory(path, create);
@@ -304,35 +309,57 @@ export function assemble(c, data) {
       'zero-padded short segments can shift CAM++ scores; no new TSE inference',
       'small nonindependent corpus; no population confidence interval'] };
 }
-const exact = (o, keys) => {
-  if (!o || Array.isArray(o) || typeof o !== 'object' || Object.keys(o).sort().join('|') !== keys.split(' ').sort().join('|')) fail('offline-public-schema');
-};
+// Every field has a position-specific shape; arrays exist only at declared list sites.
+const numberField = v => typeof v === 'number' && Number.isFinite(v);
+const countField = v => Number.isSafeInteger(v) && v >= 0;
+const booleanField = v => typeof v === 'boolean';
+const textField = v => typeof v === 'string' && v.length <= 1000 && !/\/home\/|\/data\/|\.wav|PRIVATE_SENTINEL/.test(v);
+const hashField = v => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
+const literalField = expected => v => v === expected;
+const nullableField = validate => v => v === null || validate(v);
+const listField = (validate, min, max = min) => v => Array.isArray(v) && v.length >= min && v.length <= max &&
+  Array.from(v).every(validate);
+const objectField = fields => v => v !== null && typeof v === 'object' && !Array.isArray(v) &&
+  Object.keys(v).length === Object.keys(fields).length && Object.entries(fields).every(([key, validate]) =>
+    Object.hasOwn(v, key) && validate(v[key]));
+const numbers = keys => Object.fromEntries(keys.split(' ').map(k => [k, numberField]));
+const counts = keys => Object.fromEntries(keys.split(' ').map(k => [k, countField]));
+const armsField = validate => objectField(Object.fromEntries(ARMS.map(arm => [arm, validate])));
+const distributionField = objectField({ count: countField,
+  ...Object.fromEntries('min p10 median p90 max'.split(' ').map(k => [k, nullableField(numberField)])) });
+const gateFields = { ...numbers('recall targetSeconds targetKeptSeconds falseKeepSeconds duty'), ...counts('falseKeepEvents severe') };
+const curvePointField = objectField({ ...gateFields, ...numbers('tau recallLoss') });
+const PUBLIC_SCHEMA = objectField({
+  schema: literalField('cascade-offline-diagnosis@1'), exposure: literalField('heldout-exposed-diagnostic'),
+  thresholdPolicy: objectField({ overlapRecallBelow: literalField(.5), medianDriftAbove: literalField(.15),
+    severeAtMost: literalField(2), recallLossAtMost: literalField(.03), tauMin: literalField(.15),
+    tauMax: literalField(.70), tauStep: literalField(.01), tauMayBeLocked: literalField(false),
+    lockRequires: literalField('calibration-only-v3-EOT-or-future-Chinese-material') }),
+  bindings: objectField({ ...Object.fromEntries(('cascadeStableSha256 cacheSha256 corpusSha256 inputPredictionSha256 '+
+    'referenceSha256 svModelSha256 programSha256 privateReadingsSha256').split(' ').map(k => [k, hashField])), windowConvention: textField }),
+  execution: objectField({ newTseCalls: literalField(0), svCalls: countField, provider: literalField('cpu'), threads: literalField(1) }),
+  measurements: objectField({
+    overlap: objectField({ sevenClassCounts: listField(countField, 7),
+      ...counts('nativeFrames validNativeFrames paddingFramesExcluded'), ...numbers('nativeOverlapRate sampleOverlapRate'),
+      sampleCounts: objectField(counts('silence solo overlap unknown')),
+      p3: objectField({ ...counts('records tp fp fn tn'), recall: numberField, precision: nullableField(numberField) }), truth: textField }),
+    drift: objectField({ calibrationP0Records: countField, input: distributionField,
+      byArm: armsField(objectField({ output: distributionField, inputMinusOutputMedian: numberField,
+        pairedInputMinusOutput: distributionField })), convention: textField }),
+    svGate: objectField({ heldoutRecords: countField, windowsSeconds: literalField(1.5),
+      byArm: armsField(objectField({ baseline: objectField(gateFields), curve: listField(curvePointField, TAUS.length),
+        pareto: listField(curvePointField, 0, TAUS.length), qualifyingPoints: listField(curvePointField, 0, TAUS.length) })),
+      scoring: textField, selection: textField }),
+    contamination: objectField({ classes: objectField({ soloTarget: distributionField, soloNonTarget: distributionField, overlap: distributionField }),
+      ...counts('excludedWindows targetClusters unlabelledClusters'), labelledClusterPurity: distributionField,
+      ambiguousSeconds: numberField, convention: textField }),
+  }),
+  decision: objectField({ overlapRecallBelowHalf: booleanField, medianDriftAbovePoint15: booleanField,
+    b2GateMeetsSevereRecallBudget: booleanField, conclusion: v => ['go-L1', 'go-L2', 'go-both', '都不足以解释'].includes(v) }),
+  limitations: listField(textField, 4),
+});
 export function assertPublic(r) {
-  exact(r, 'schema exposure thresholdPolicy bindings execution measurements decision limitations');
-  if (r.schema !== 'cascade-offline-diagnosis@1' || r.exposure !== 'heldout-exposed-diagnostic') fail('offline-public-schema');
-  exact(r.thresholdPolicy, 'overlapRecallBelow medianDriftAbove severeAtMost recallLossAtMost tauMin tauMax tauStep tauMayBeLocked lockRequires');
-  if (r.thresholdPolicy.tauMayBeLocked !== false) fail('offline-heldout-lock');
-  exact(r.bindings, 'cascadeStableSha256 cacheSha256 corpusSha256 inputPredictionSha256 referenceSha256 svModelSha256 programSha256 windowConvention privateReadingsSha256');
-  for (const [k, v] of Object.entries(r.bindings)) if (k !== 'windowConvention' && !/^[a-f0-9]{64}$/.test(v)) fail('offline-public-binding');
-  exact(r.execution, 'newTseCalls svCalls provider threads');
-  if (r.execution.newTseCalls !== 0 || r.execution.provider !== 'cpu' || r.execution.threads !== 1) fail('offline-execution');
-  exact(r.measurements, 'overlap drift svGate contamination');
-  exact(r.decision, 'overlapRecallBelowHalf medianDriftAbovePoint15 b2GateMeetsSevereRecallBudget conclusion');
-  if (!['go-L1', 'go-L2', 'go-both', '都不足以解释'].includes(r.decision.conclusion)) fail('offline-decision');
-  // Closed nested schema: forbid any undeclared raw-data fields, including nested injections.
-  const allowed = new Set(('drift svGate contamination sevenClassCounts nativeFrames validNativeFrames paddingFramesExcluded nativeOverlapRate sampleCounts sampleOverlapRate p3 records tp fp fn tn recall precision truth silence solo overlap unknown calibrationP0Records input byArm B0 B1 B2 output inputMinusOutputMedian pairedInputMinusOutput convention count min p10 median p90 max heldoutRecords windowsSeconds baseline curve pareto qualifyingPoints scoring selection tau targetSeconds targetKeptSeconds falseKeepSeconds falseKeepEvents severe duty recallLoss classes soloTarget soloNonTarget excludedWindows targetClusters labelledClusterPurity unlabelledClusters ambiguousSeconds').split(' '));
-  const walk = v => {
-    if (Array.isArray(v)) { for (const x of v) walk(x); return; }
-    if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) { if (!allowed.has(k)) fail('offline-public-field'); walk(x); } return; }
-    if (v !== null && !['number', 'string', 'boolean'].includes(typeof v)) fail('offline-public-type');
-    if (typeof v === 'number' && !Number.isFinite(v)) fail('offline-public-type');
-    if (typeof v === 'string' && /\/home\/|\/data\/|\.wav|PRIVATE_SENTINEL/.test(v)) fail('offline-public-privacy');
-  };
-  walk(r.measurements);
-  if (!Array.isArray(r.limitations) || !r.limitations.every(v => typeof v === 'string')) fail('offline-public-type');
-  for (const text of [r.bindings.windowConvention, r.thresholdPolicy.lockRequires, ...r.limitations]) {
-    if (typeof text !== 'string' || /\/home\/|\/data\/|PRIVATE_SENTINEL/.test(text)) fail('offline-public-privacy');
-  }
+  if (!PUBLIC_SCHEMA(r)) fail('offline-public-schema');
 }
 export async function diagnose({ privateOut = process.env.WESEP_CASCADE_PRIVATE || defaultPrivateOut(), out = resolve(ROOT, PUBLIC),
   dryRun = false, calibrationSplit = 'calibration' } = {}) {
