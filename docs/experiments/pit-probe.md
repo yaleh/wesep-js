@@ -135,3 +135,25 @@ raw-graph adapter, frozen threshold and four correlated exposed mixtures. It is
 not a claim that all PIT separators, all MossFormer2 decoding conventions, or
 future cascade integrations perform worse. No cascade change is warranted by
 this probe alone.
+
+## Verification record
+
+- Red-first: the newly written named tests exited 1 with `ERR_MODULE_NOT_FOUND`
+  for the not-yet-implemented PIT runner before implementation.
+- Focused tests: 9/9 passed; `scope-and-privacy` alone: 1/1 passed after the
+  implementation/evidence were committed. `npm run typecheck`: exit 0.
+- Real private-artifact checker: exit 0, `records=4`, `separationReruns=0`, with
+  CAM++ re-extracted from raw private tracks/ref3. Public choice tamper:
+  `--tamper-selected` exits 1, `CAUSE=pit-report-recompute`.
+- Driver `--verify-run`: `classification=not-evaluated`,
+  `reason=no-scoped-command-declared`; `--verify-rerun`:
+  `state=not-evaluated`, `reason=verify-state-missing`. Neither is claimed as a
+  passing scoped gate; this task has no declared scoped command.
+- Required registry `--check`: exit 1 because its built-in known-sample carrier
+  `plugin/scripts/quay-deliver.ts` does not exist in this consumer repository.
+  The actual `--scan` reads **0 bare references, universe 0**; `--check-delta develop`
+  is **not-evaluated** (no `plugin/scripts` universe), not a green check. No
+  fabricated carrier, waiver or plugin-cache modification was added.
+- Post-commit Touches gate: exit 0, six changed implementation/evidence/doc/test
+  files, all within the declared seven paths. Driver owns full-suite and final
+  fan-in; the worker does not claim either has run.
