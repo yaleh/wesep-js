@@ -1,7 +1,7 @@
 ---
 id: gap-pit-separation-selection-probe
 title: 分离-再选择(PIT)在 4 条合成重叠上的探针对比
-status: todo
+status: ready
 labels:
   - gap
 parent: null
