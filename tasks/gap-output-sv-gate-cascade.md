@@ -102,3 +102,20 @@ depends_on:
 - 阻碍原因：上游 `gap-activity-gate-rejection-aware-calibration` 仍为 needs-human（3/6），缺少已渲染并通过准入的 calibration。owner 必须授权窄范围、按版本分派的 upstream v3 admission 扩展并保留 legacy contract，且提供 independently verified calibration-only producer/bridge，证明 recipe labels、完整 target denominators、canonical cascade output 以及 window-to-model bindings 的来源与绑定。在这些准入与生产者依赖解决前，本任务不能取得真实配对复评与质量读数；仅补齐缺失 env 配置不能修复 `cascade-v2-calibration-producer-unavailable` guard。
 - 恢复条件：上游版本化准入范围裁定解决、rendered/admitted calibration 可用，且独立核验的 calibration-only producer/bridge 能证明 recipe labels、完整目标分母（complete target denominators）、canonical cascade output 与 window-to-model bindings 后，再恢复本任务真实执行。仅提供 self-authored tau/calibration 文件不足；不得用 heldout 调参、编造 v2 report、把单元测试或负向拒绝当作真实校准/正向执行证据，或弱化 AC/DoD。
 - 停泊语义：本次 status=needs-human 是真实 upstream admission/producer dependency，不是 done，不添加 pass-external、不改变 AC ticks 或验收要求。旧 driver-owned exited-not-landed Blocker 模板已被本次明确的人工裁定与生产者恢复条件取代，不再作为当前停车理由。
+
+## Blocker
+
+**2026-12-31T17:21:39.424Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：457bb743-4769-4773-8d66-88ba2e3824fe
+
+## Needs-Human
+
+**执行 2026-12-31T17:21:39.478Z — 连续修满重试上限仍不合格（标 needs-human）**
+
+- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
+- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：457bb743-4769-4773-8d66-88ba2e3824fe
