@@ -92,8 +92,15 @@ export function scoreRecord(record, label, output, windowSeconds) {
     return retained.length ? [retained[0][0] - a, b - retained.at(-1)[1]] : [b - a, b - a];
   });
   const falseKeeps = intersection(exclusive(label.nonTarget, target), kept);
-  // Cases remain separate, including short ones; do not average away wrong-person output.
-  const wrongPersonEvents = mergeIntervals(falseKeeps, PILOT_METRIC_CONVENTIONS.mergeGapSeconds).map((range, i) => ({
+  // Use exactly the pilot event contract's endpoint addition, not subtraction:
+  // .8 <= .6 + .2 is true, whereas .8 - .6 <= .2 can round false.
+  const caseRanges = [];
+  for (const [start, end] of falseKeeps) {
+    const previous = caseRanges.at(-1);
+    if (previous && start <= previous[1] + PILOT_METRIC_CONVENTIONS.mergeGapSeconds) previous[1] = end;
+    else caseRanges.push([start, end]);
+  }
+  const wrongPersonEvents = caseRanges.map((range, i) => ({
     caseId: `${record.id}-wrong-person-${i + 1}`, severity: 'severe', falseKeepSeconds: seconds(intersection([range], falseKeeps)),
   }));
   const metrics = evaluatePilotMetrics({ targetIntervals: target, nonTargetIntervals: label.nonTarget,

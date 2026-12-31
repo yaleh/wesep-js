@@ -304,17 +304,85 @@ export function refusalReport(cause,corpusAdmitted=false,blocked=[],executedArms
     admitted:false,corpusAdmitted,scoringStarted:executedArms.length>0,finalHeldoutEvaluations:0,requiredArms:ARMS,executedArms,cause,
     assets:MODEL_IDENTITIES,blocked,partial,limitations:['incomplete-required-arms-not-a-quality-no-go'],exitCode:1};
 }
+// Closed recursive schemas: a blacklist cannot protect newly named nested payloads.
+const publicError = () => fail('activity-public-payload');
+function publicShape(value, schema) {
+  if (typeof schema === 'function') { if (!schema(value)) publicError(); return; }
+  if (schema === null || typeof schema !== 'object') { if (value !== schema) publicError(); return; }
+  if (!value || typeof value !== 'object' || Array.isArray(value) !== Array.isArray(schema) ||
+      digest(Object.keys(value).sort()) !== digest(Object.keys(schema).sort())) publicError();
+  for (const key of Object.keys(schema)) publicShape(value[key], schema[key]);
+}
+const publicNumber = v => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const publicNullableNumber = v => v === null || publicNumber(v);
+const publicCount = v => Number.isSafeInteger(v) && v >= 0;
+const publicHash = v => typeof v === 'string' && /^[a-f0-9]{64}$/.test(v);
+const publicGroup = v => typeof v === 'string' && /^[a-f0-9]{16}$/.test(v);
+const publicDecision = v => v === 'go' || v === 'no_go';
+const publicArray = schema => values => {
+  if (!Array.isArray(values)) return false;
+  for (const value of values) publicShape(value, schema);
+  return true;
+};
+const publicLimits = ['natural-environment-unverified','natural-overlap-unverified','coarse-tool-assisted-activity-not-frame-truth',
+  'small-source-support-no-population-inference','no-calibration-interferer-or-overlap-support',
+  'auxiliary-dataset-identity-distinctness-is-explicit-assumption','prior-source-processing-unverified'];
+function publicSupportSchema() {
+  const split = Object.fromEntries(['sourceSeconds','naturalPlaybackSeconds','syntheticPlaybackSeconds',
+    'targetToolActivePlaybackSeconds','nonTargetToolActivePlaybackSeconds','unknownPlaybackSeconds'].map(k => [k, publicNumber]));
+  return { sourceCount:publicCount,knownSourceComponents:publicCount,sourceSeconds:publicNumber,playbackSeconds:publicNumber,
+    splitCounts:{enrollment:publicCount,calibration:publicCount,heldout:publicCount},
+    sceneCounts:Object.fromEntries(['silence','environment','P0','P1','P2','P3','P4','return'].map(k => [k,{natural:publicCount,synthetic:publicCount}])),
+    bySplit:{enrollment:split,calibration:split,heldout:split},fixedHeldout:true,untouchedBlindtest:false };
+}
+function publicSummarySchema(arms) {
+  // Derive the fixed metric key set from the shared pure metric producer. Arrays
+  // with variable length have explicit element schemas, never arbitrary objects.
+  const budgets = Object.fromEntries(['maxFalseKeepSecondsPerNonTargetActiveMinute','maxFalseKeepEventsPerListeningHour',
+    'minTargetDurationRecallOverall','minTargetOnlyP0DurationRecall','minOverlapP3DurationRecall',
+    'maxOnsetCutP95Seconds','maxOffsetCutP95Seconds'].map(k => [k,0]));
+  const empty = summarizeScores([],budgets,arms).overall[arms[0]];
+  const metric = Object.fromEntries(Object.entries(empty.metrics).map(([k,v]) => [k,
+    ['conventions','units','version'].includes(k) ? v : k === 'wrongPersonEvents' ? publicArray({
+      caseId:v => typeof v === 'string' && /^case-[1-9][0-9]*$/.test(v), severity:'severe',falseKeepSeconds:publicNumber })
+      : v !== null && typeof v === 'object' ? Object.fromEntries(Object.keys(v).map(n => [n,k === 'counts' ? publicCount : publicNullableNumber]))
+      : publicNullableNumber]));
+  const arm = {...empty, metrics:metric, budgetReadings:publicArray({
+    metric:v => empty.budgetReadings.some(b => b.metric === v),limit:publicNumber,direction:v => ['max','min'].includes(v),
+    value:publicNullableNumber,passed:v => v === null || typeof v === 'boolean' }),
+    rejectionRate:publicNullableNumber,returnSupport:publicCount,returnMisses:publicCount,
+    returnDelaySeconds:publicArray(publicNullableNumber),offlineAvailabilityDelaySeconds:publicNullableNumber};
+  const map = Object.fromEntries(arms.map(a => [a,arm]));
+  const maybeMap = v => { if (v !== null) publicShape(v,map); return true; };
+  return {overall:map,strata:publicArray({scene:v => ['silence','environment','P0','P1','P2','P3','P4','return'].includes(v),
+      family:v => ['natural','synthetic'].includes(v),recordSupport:publicCount,status:v => ['evaluated','unverified'].includes(v),result:maybeMap}),
+    snr:publicArray({snrDb:v => [-5,0,5,10].includes(v),recordSupport:publicCount,result:maybeMap}),
+    sourceGroups:publicArray({groupId:publicGroup,recordSupport:publicCount,result:map}),
+    worstSourceGroup:Object.fromEntries(arms.map(a => [a,{minTargetRecall:v => v === null || publicGroup(v),maxFalseKeepRate:v => v === null || publicGroup(v)}])),
+    armDecisions:Object.fromEntries(arms.map(a => [a,publicDecision])),pilotDecision:publicDecision};
+}
 export function assertPublicReport(value) {
-  if(!value || value.schema!=='wesep-continuous/activity-gate-evaluation@2' || value.profile!==PROFILE || value.deploymentGo!==false || digest(value.requiredArms)!==digest(ARMS)) fail('activity-public-payload');
-  const allowed=value.experimentStatus==='complete' ? ['schema','profile','experimentStatus','pilotDecision','inferentialStatus','deploymentGo','admitted','corpusAdmitted','scoringStarted','finalHeldoutEvaluations','requiredArms','executedArms','bindings','assets','policySha256','lockSha256','artifactHashes','stable','stableSha256','execution','exitCode'] : Object.keys(refusalReport('activity-input'));
-  if(digest(Object.keys(value).sort())!==digest(allowed.sort()))fail('activity-public-payload');
-  const visit=(v,key='')=>{
-    if(/^(frameScores|audio|embedding|embeddings|transcript|privatePath|path|locations|windows|annotation|targetIntervals|keptIntervals)$/.test(key))fail('activity-public-payload');
-    if(typeof v==='number'&&!Number.isFinite(v))fail('activity-public-payload');
-    if(typeof v==='string'&&(/^(\/|[a-zA-Z]:\\)|https?:\/\/|[\r\n\0]/.test(v)))fail('activity-public-payload');
-    if(v&&typeof v==='object')for(const [k,x] of Object.entries(v))visit(x,k);
-  };visit(value);
-  if(value.experimentStatus==='complete' && (value.stableSha256!==digest(value.stable) || value.finalHeldoutEvaluations!==1 || digest(value.executedArms)!==digest(ARMS) || value.exitCode!==0)) fail('activity-public-payload');
+  const base = {schema:'wesep-continuous/activity-gate-evaluation@2',profile:PROFILE,deploymentGo:false,requiredArms:ARMS,assets:MODEL_IDENTITIES};
+  if(value?.experimentStatus === 'complete') {
+    const stable = {result:publicSummarySchema(ARMS),sensitivity:publicSummarySchema(ARMS),support:publicSupportSchema(),
+      conventions:CONVENTIONS,referenceSelection:CONVENTIONS.reference,fixedHeldout:true,untouchedBlindtest:false,limitations:publicLimits};
+    publicShape(value,{...base,experimentStatus:'complete',pilotDecision:publicDecision,inferentialStatus:'insufficient_evidence',
+      admitted:true,corpusAdmitted:true,scoringStarted:true,finalHeldoutEvaluations:1,executedArms:ARMS,
+      bindings:Object.fromEntries(['content','manifest','labels','recipe','selection','sourceGroup','approval','contract','conventions','models'].map(k => [k,publicHash])),
+      policySha256:publicHash,lockSha256:publicHash,artifactHashes:Object.fromEntries(ARTIFACTS.map(k => [k,publicHash])),
+      stable,stableSha256:publicHash,execution:{mode:v => ['execution','cache-rebuild'].includes(v),finalHeldoutEvaluations:1,inferenceInvocations:2},exitCode:0});
+    if(value.stableSha256 !== digest(value.stable)) publicError();
+  } else {
+    const partial = value?.partial === null ? null : {executedArm:'vad-all',result:publicSummarySchema(['vad-all']),
+      requiredExperimentComplete:false,baselineHeldoutEvaluations:1,svCalls:0,inferenceProgramSha256:publicHash,
+      calibrationInferenceSha256:publicHash,heldoutInferenceSha256:publicHash,policyLockSha256:publicHash,
+      support:publicSupportSchema(),limitations:publicLimits,scoreFileSha256:publicHash};
+    publicShape(value,{...base,experimentStatus:'not_evaluable',pilotDecision:'not_evaluated',inferentialStatus:'not_evaluated',
+      admitted:false,corpusAdmitted:v => typeof v === 'boolean',scoringStarted:partial !== null,finalHeldoutEvaluations:0,
+      executedArms:partial === null ? [] : ['vad-all'],cause:v => typeof v === 'string' && /^(activity|pilot|policy)-[a-z-]+$/.test(v),
+      blocked:publicArray({model:v => ['vad','sv'].includes(v),cause:v => /^activity-[a-z-]+$/.test(v),affectedArms:publicArray(v => ARMS.includes(v))}),
+      partial,limitations:['incomplete-required-arms-not-a-quality-no-go'],exitCode:1});
+  }
 }
 async function publicDestination(out) {
   const expected=resolve(repo,'evidence/continuous/activity-gate-evaluation.json');

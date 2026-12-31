@@ -140,6 +140,35 @@ test('pilot-p95-and-budget: full misses count, p95 differs from mean and cumulat
   assert.equal(budgetReadings(v.metrics, budgets).find((x: any) => x.metric === 'targetDurationRecallP3').passed, null);
 });
 
+test('pilot-p95-and-budget: severe cases share inclusive event-merge arithmetic', async () => {
+  const { scoreRecord } = await policy();
+  const { LABEL_CONVENTIONS } = await import(new URL('../tools/experiments/continuous/pilot-contract.mjs', import.meta.url).href);
+  const label = { target: [], nonTarget: [[0, .6], [.8, 1]], unknown: [], identityProvenance: 'fixed-selection-ownership', reliableFrameTruth: false, assumptionBased: true, activityProvenance: LABEL_CONVENTIONS };
+  const { metrics } = scoreRecord({ id: 'boundary', scene: 'P1', durationSamples: 16000 }, label, { kept: [[0, 1]], unknown: [] }, .5);
+  assert.equal(metrics.counts.falseKeepEvents, 1);
+  assert.equal(metrics.wrongPersonEvents.length, 1, 'severe cases must use the same inclusive endpoint addition as pilot events');
+  assert.ok(Math.abs(metrics.wrongPersonEvents[0].falseKeepSeconds - .8) < 1e-12);
+});
+
+test('scope-and-privacy: unknown nested keys cannot carry private label intervals', async () => {
+  const { assertPublicReport } = await runner();
+  const report = JSON.parse(await readFile(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url), 'utf8'));
+  assertPublicReport(report);
+  for (const location of [
+    (v: any) => v.partial,
+    (v: any) => v.partial.result,
+    (v: any) => v.partial.result.overall['vad-all'].metrics,
+    (v: any) => v.partial.result.overall['vad-all'].metrics.support,
+    (v: any) => v.partial.result.overall['vad-all'].metrics.wrongPersonEvents[0],
+    (v: any) => v.partial.support.bySplit.heldout,
+    (v: any) => v.assets.sv,
+  ]) {
+    const bad = structuredClone(report);
+    location(bad).labels = [{ target: [[0, 1]], nonTarget: [[1, 2]], unknown: [] }];
+    assert.throws(() => assertPublicReport(bad), /CAUSE=activity-public-payload/, 'closed nested schema rejects arbitrary label-bearing keys');
+  }
+});
+
 test('calibration-test-isolation|pilot-p95-and-budget: partial baseline is not complete three-arm evaluation', { skip: !real || !process.env.WESEP_PRIVATE_RESULTS }, async () => {
   const { checkActivityGates } = await import(checkerUrl.href);
   const reportPath = fileURLToPath(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url));
