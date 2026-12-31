@@ -1,7 +1,7 @@
 ---
 id: gap-activity-gate-evidence-root-binding
 title: 活动门完整三臂证据的私有根持久绑定与默认验收修复
-status: todo
+status: ready
 labels:
   - gap
   - defect
