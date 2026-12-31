@@ -86,3 +86,9 @@ node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-of
 ```
 
 The tests exercise actual cache success, missing files, a valid-logit changed overlap argmax, a forged placement redirect, heldout-as-calibration refusal, aggregate-trigger tampering, curve-point tampering, ownership semantics, private permissions and scope. Failure-path diagnostics stay local and public CLI errors contain cause codes only. The worker runs dedicated AC checks; full suite and final fan-in belong to worker-driver.
+
+The dedicated run executed 8 tests: 8 passed, 0 failed, 0 skipped (67.369 s); `npm run typecheck` exited 0. The separately invoked named privacy test executed one test and passed, and the bare-node checker exited 0 while rebuilding all 56 B2 curve points and overlap recall=0. Both altered public trigger and altered public SV point were rejected with `cascade-offline-report-drift`.
+
+The requested worker-driver iterative verification is **not-evaluated**, not a test pass: `--verify-run` returned `no-scoped-command-declared`, `mustFix=[]`; `--verify-rerun` returned `verify-state-missing` with scoped fallback. No scoped command is declared, so the driver later owns full-suite validation.
+
+The requested registry `--check` exits 1 on both this task worktree and the unchanged primary checkout because its Quay-specific known-sample carrier `plugin/scripts/quay-deliver.ts` is absent. `--scan` finds 0 bare-script references in 30 carriers (universe 0). `--check-delta develop` exits 3, not-evaluated, `no plugin/scripts universe`. This is a reproduced inapplicable self-test, **not a passing registry gate**. No synthetic carrier, weakened scanner, or waiver was introduced.
