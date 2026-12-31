@@ -48,3 +48,11 @@ develop 基线已经连续 **2** 次求值非 clean（起点 `2026-12-22T02:14:1
 - Anti-drift passed: 1 actual file within Touches.
 
 该轴仍暗,理由:develop 基线尚未完成一次真实 clean 求值。
+
+## Blocker
+
+**2026-12-31T10:50:09.074Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 0/3，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：a57642c7-c825-495f-a500-9953dc191e2e
