@@ -30,7 +30,7 @@ extra:
 
 - [x] `node --import tsx --test test/activity-rejection-calibration.test.ts` 退出 0；具名子测实际执行，覆盖拒绝感知选择器在「高召回但高泄漏」calibration 上选出更严阈值、`activity-calibration-rejection-support` 与 `insufficient-disjoint-groups` 的 fail-closed、以及「heldout 祖先混入 / 同 hash 跨 split / 仅改名复用 / 无泄漏约束」四项负控非零拒绝。
 - [ ] `node tools/experiments/continuous/build-pilot-manifest.mjs --recipe "$WESEP_REJECTION_RECIPE" --out "$WESEP_PILOT_V2_MANIFEST"` 退出 0，且 `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_PILOT_V2_MANIFEST"` 退出 0；v2 calibration 含 ≥1 非目标单人记录与 ≥4 条覆盖 -5/0/5/10 dB 的合成重叠记录，eval2 与旧 heldout、calibration 三方组两两不相交；构建收据记录每个 parent 的组、区间、增益与整文件 SHA-256。
-- [ ] v3 spec 的字节已由人 yale 确认并与 recipe 一起固定：`spec-v3.json` SHA-256 `37bcb6ef…af65271`、`recipe-v3.json` SHA-256 `b05fe65e…f47b6fc8`，且确认时间早于任何 eval2 评分；执行者只需核验该确认事实与两个 SHA，不得改写 status/approval、不得代签；该行由人工事实写入（待外部）
+- [x] v3 spec 的字节已由人 yale 确认并与 recipe 一起固定：`spec-v3.json` SHA-256 `37bcb6ef…af65271`、`recipe-v3.json` SHA-256 `b05fe65e…f47b6fc8`，且确认时间早于任何 eval2 评分；执行者只需核验该确认事实与两个 SHA，不得改写 status/approval、不得代签；该行由人工事实写入（待外部）
 - [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_REJECTION_SPEC" --manifest "$WESEP_PILOT_V2_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_REJECTION_PRIVATE" --out evidence/continuous/activity-gate-rejection-calibration.json` 退出 0，随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-rejection-calibration.json` 退出 0；真实 VAD-all/SV/diarization 三臂在 v2 calibration 选策略后于 eval2 各评估一次，报告含分场景召回/误收、最差组、严重错人个案与 calibration→eval2 差距，且明确记录旧 heldout 未被再读。
 - [ ] 同一命令加 `--rebuild` 退出 0，stable 摘要与执行版逐字节一致，无新推理、无第二次 eval2 评分；缺失或篡改私有分数非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/逐字稿/私有路径索引，无音频上传、无付费或云服务、无生产 src/npm 接口变更。
@@ -60,7 +60,7 @@ extra:
 
 ## Verification
 
-该轴仍暗,理由:冻结 v2 recipe 的 montage 时长/区间与 P3 支撑要求需要 owner 裁定；本轮未渲染媒体、未启动 eval2、未执行 rebuild。
+该轴仍暗,理由:v3 确认字节及几何已核验；AC2 所需的显式 unknown-identity/overlap 验证分支尚未获准纳入 validator/schema，本轮无 eval2 推理、锁、重建或活动质量读数。
 
 commit d2d01cf。
 
@@ -177,3 +177,24 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 确认后整文件 SHA-256 = `37bcb6ef25ce516340b8d7c07dd2a3afd618f3efcf142e2282244230faf65271`。
 - `contractSha256` = `a22240ae5fdaa9d5aea1c2d32d6568cc068c024c4399820c15b5f939c6321ed8`；`recipeSha256` = `b05fe65e9740916668e9ac664ac7b6129a66878e95ec4800020ec0daf47b6fc8`（与 `recipe-v3.json` 整文件一致）。
 - 执行者自本条起必须使用 `spec-v3.json` + `recipe-v3.json`；`recipe.json`、`spec-v2.json`、`spec-v2.pending.json`、`spec-v3.pending.json` 全部作废，仅作历史，不得读取或改写。
+
+## Evidence — confirmed v3 compatibility preflight
+
+以下为协调者提供的 continuation 验证记录及主会话与独立 fresh-context auditor 的复核结果；本次 task ABI 更新不代表本代理重新运行命令，不构成新的素材授权、人工确认或对 status/approval 的修改。
+
+1. 复用既有 worktree `/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-rejection-aware-calibration`；docs-only continuation commits 为 `c8f6467` 与 `9697708`。
+2. 主会话与独立 fresh-context auditor 分别重算并确认冻结输入：`/home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-spec-20261231/spec-v3.json` 为 4559 bytes，整文件 SHA-256 `37bcb6ef25ce516340b8d7c07dd2a3afd618f3efcf142e2282244230faf65271`；同目录 `recipe-v3.json` 为 84413 bytes，整文件 SHA-256 `b05fe65e9740916668e9ac664ac7b6129a66878e95ec4800020ec0daf47b6fc8`；Python-canonical contract SHA-256 `a22240ae5fdaa9d5aea1c2d32d6568cc068c024c4399820c15b5f939c6321ed8`。现有 metadata 为 human_confirmed/approved，`recordedAt=2026-12-31T13:40Z`，保留原始 v3 确认消息「确认 v3（推荐）」。本 continuation 前及期间均无 eval2 评分，确认先于评分；未改写 status/approval，未代签。
+3. CURRENT AC3 只要求核验既有 v3 确认事实与 hashes，以上独立复核满足其当前文字，因此仅勾 AC3；不把历史 v2 段落的 after-run/checker 条件套回已修订的 AC3。AC1/AC6 原勾选保持，AC2/AC4/AC5 保持未勾，合计 3/6。
+4. v3 已解决旧 extent/P3 异议：14 scenes / 186 placements 几何全部有效；每侧 P0 130 s，P1 calibration 310 s / eval2 620 s，P3 每 role / SNR / side 60 s。metadata-only source-review join 中全部 129 parents 的 metadata paths/hashes/ranges/rates 相符；calibration/eval2 group/hash intersection 为 0。此结果仅为 metadata 关联与配方几何核验，**不是实际 asset 字节或 old-heldout 隔离证明**。
+5. AC1 focused selector 测试 6/6 pass；`npm run typecheck` exit 0；AC6 scope-and-privacy 测试 3/3 pass。
+6. Literal AC2 builder 命令 exit 1，`MODULE_NOT_FOUND`；针对不存在的 manifest 运行 validator exit 1，`CAUSE=manifest-unreadable`，无 scoring、无 test audio read。精确 v3 spec 经当前 `admitPilotInputs` 拒绝，`CAUSE=pilot-approval-digest`。本地 engineering registry `inspectModels` 准入 vad/sv，`blocked=[]`；未进行 inference。
+7. Scoped two-file `target-activity-gates` + `continuous-pilot` regression exit 1：42 tests，30 pass / 4 fail / 8 skip。3 个真实 T2 positive 子测因 `activity-code-drift` 失败，外层 tamper arm 因此前 drift 失败。checker 在读取历史 calibration/heldout scores 前停止；无旧媒体读取、无 private changes。
+8. verify-run / verify-rerun 分别为 `not-evaluated/no-scoped-command-declared` / `not-evaluated/verify-state-missing`；anti-drift 通过 3 files；registry check exit 1（known-sample 缺失），scan 为 0 refs / 29 carriers / universe 0；delta exit 3、`not-evaluated`，不是 pass。
+9. 无 full suite/fan-in，无 manifest/media output、inference、eval2 access、锁、rebuild 或 aggregate；无 canonical report/evidence 变更。本轮仅记录兼容性 preflight，尚无活动质量读数。
+
+## Needs-Human — additive admission contract decision
+
+- 阻碍原因：immutable v3 数据与既有 approval 已不再阻塞；当前 AC2 CLI 仍要求 legacy manifest validator/schema 的 confirmed identities 与 target/nonTarget annotation 互斥，而已批准 v3 明确要求 EOT identity unknown 与 P3 overlap。validator/schema 不在现有 Touches 中；需要 owner 裁定是否授权窄范围、按版本分派的 v3 admission 扩展，或提供现有已授权 bridge。此为新增 admission contract 的范围裁定，不是重新请求 v3 字节确认。
+- 请求裁定：授权 narrow version-dispatched v3 admission extension 并保留 legacy strict branch，或提供可消费的现有 authorized bridge；不得编造 identities/session ids，不得删除 overlap，不得修改冻结 v3 数据或 approval 来迎合 legacy validator。
+- 普通剩余实现：builder、选择目标 wiring、新 runner/checker/report/rebuild；AC2/AC4/AC5 保持未勾。
+- 历史兼容性边界：现有 policy delta 已破坏 T2 full-source binding；可用有限、精确字节固定的 historical replay 修复且不重写 T2 evidence，不得接受任意 hashes 或忽略 drift。
