@@ -95,6 +95,11 @@ test('rebuild|selection-lock|phase-wesep-baseline: actual cache-only repeat and 
   const p = join(copied, 'route-lock.json'), lock = JSON.parse(await readFile(p, 'utf8'));
   lock.conventions.unknownBufferSamples++; await writeFile(p, JSON.stringify(lock));
   await assert.rejects(() => rebuild({ privateOut: copied, phase: 'wesep-baseline' }));
+  await cp(join(dir, 'route-lock.json'), join(copied, 'route-lock.json'));
+  const cachedPath = join(copied, 'cached-report.json'), cached = JSON.parse(await readFile(cachedPath, 'utf8'));
+  cached.stable.groups[0].summary.targetDurationRecall = .123; cached.stableSha256 = digest(cached.stable);
+  await writeFile(cachedPath, JSON.stringify(cached));
+  await assert.rejects(() => rebuild({ privateOut: copied, phase: 'wesep-baseline' }), /CAUSE=cascade-rebuild-report-drift/);
 });
 
 test('oracle-substitute|missing-real-overlap|empty-detector|hash-tamper|timeline-pass-through: real-cache mutations rejected after integrity rebind', async t => {
@@ -132,6 +137,12 @@ test('scope-and-privacy: public closed schema, private media and no production d
   const report = JSON.parse(await readFile(reportPath, 'utf8')); assertPublicReport(report);
   for (const patch of [{ audio: 'raw' }, { embedding: [1] }, { transcript: 'private' }, { privatePath: '/private' }]) assert.throws(() => assertPublicReport({ ...report, ...patch }));
   const bad = structuredClone(report); bad.stable.groups[0].summary.embedding = [1]; assert.throws(() => assertPublicReport(bad));
+  const { digest } = await detectors();
+  for (const inject of [
+    (v: any) => { v.stable.limitations = [{ transcript: 'synthetic-private-probe', embedding: [.1] }]; },
+    (v: any) => { v.stable.groups[0].summary.ciReason = { transcript: 'synthetic-private-probe' }; },
+    (v: any) => { v.stable.model.family = { transcript: 'synthetic-private-probe' }; },
+  ]) { const v = structuredClone(report); inject(v); v.stableSha256 = digest(v.stable); assert.throws(() => assertPublicReport(v), /CAUSE=cascade-public-payload/); }
   const trees = spawnSync('git', ['worktree', 'list', '--porcelain', '-z'], { cwd: root, encoding: 'utf8' }); assert.equal(trees.status, 0);
   for (const line of trees.stdout.split('\0').filter(s => s.startsWith('worktree '))) await assert.rejects(() => privateOutPath(line.slice(9), false));
   assert.equal((await checkScope()).ok, true);

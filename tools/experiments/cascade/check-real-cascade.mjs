@@ -54,11 +54,11 @@ async function checkSplit(ctx, dest, split, prediction) {
           passThroughSamples:routes.codes.filter(v=>v===1).length,mutedSamples:routes.codes.filter(v=>v===0).length,
           unknownRejectedSamples:routes.unknownRejectedSamples,maxBufferedSamples:routes.maxBufferedSamples,
           sampleRate:16000,nativeSampleRate:16000,delaySamples:0,generationSamples:value.blocks.length*32000};
-        same(cached.outputs[index],out,'output-receipt');
         if(out.maxBufferedSamples>CONVENTIONS.unknownBufferSamples)fail('unknown-rejection');
-        const score=scoreOutput({source:ctx.source,record,result:value,routes,arm,audio});
+        const score=scoreOutput({source:ctx.source,record,result:value,routes,arm,audio});out.source=score.source;
+        same(cached.outputs[index],out,'output-receipt');
         const sourceGroups=[...new Set(record.parents.map(p=>digest(ctx.source.frozen.content.selection.find(s=>s.id===p).ancestor).slice(0,16)))].sort();
-        rows.push({...key,...score,sourceGroups});outputs.push(out);
+        rows.push({...key,...score,sourceGroups,snrDb:ctx.source.frozen.content.recipes.find(v=>v.id===record.id).snrDb ?? null});outputs.push(out);
       }
     }
   }

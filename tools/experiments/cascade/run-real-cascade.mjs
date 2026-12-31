@@ -19,7 +19,7 @@ const { WeSepExtractor } = await import('../../../src/extractor.ts');
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/real-cascade-evaluation.json';
 export const ARMS = Object.freeze(['B0','B1','B2']);
-export const defaultPrivateOut = () => process.env.WESEP_PRIVATE_CASCADE_RUN || resolve(homedir(), '.local/share/wesep-cascade-private/wesep-baseline-20261231-v3');
+export const defaultPrivateOut = () => process.env.WESEP_PRIVATE_CASCADE_RUN || resolve(homedir(), '.local/share/wesep-cascade-private/wesep-baseline-20261231-v4');
 export const json = async p => JSON.parse(await readFile(p, 'utf8'));
 export const bytes = x => Buffer.from(x.buffer, x.byteOffset, x.byteLength);
 export const put = (dir, name, v) => writeFile(resolve(dir, name), JSON.stringify(v) + '\n', { mode: 0o600, flag: 'wx' });
@@ -35,7 +35,10 @@ export async function cacheHashes(dir) {
 }
 const SOURCES = ['tools/experiments/cascade/run-real-cascade.mjs','tools/experiments/cascade/real-detectors.mjs',
   'tools/experiments/continuous/run-oracle-routing.mjs','tools/experiments/continuous/activity-policy.mjs',
-  'tools/experiments/continuous/pilot-metrics.mjs','tools/experiments/continuous/metrics.mjs','src/extractor.ts','src/model.ts','src/runtime/node.ts'];
+  'tools/experiments/continuous/pilot-metrics.mjs','tools/experiments/continuous/metrics.mjs','tools/evidence/target_absent.mjs',
+  'tools/experiments/continuous/pilot-contract.mjs','tools/experiments/continuous/check-policy-lock.mjs','tools/experiments/continuous/validate-manifest.mjs',
+  'tools/experiments/continuous/run-activity-gates.mjs','tools/experiments/continuous/check-activity-gates.mjs',
+  'src/extractor.ts','src/model.ts','src/runtime/node.ts','src/audio.ts','src/errors.ts','src/quality.ts'];
 export async function codeBindings() { return Object.fromEntries(await Promise.all(SOURCES.map(async p => [p, sha256(await readFile(resolve(ROOT,p)))]))); }
 export function defaults(o) {
   const base = resolve(homedir(), '.local/share');
@@ -57,6 +60,8 @@ export async function admit(options) {
   const activityLock = await json(resolve(o.activityPrivate,'policy-lock.json'));
   const inferences = {};
   for (const split of ['calibration','heldout']) inferences[split] = await json(resolve(o.activityPrivate,`${split}-inference.json`));
+  registry.python ||= inferences.calibration.inference.python;
+  if (typeof registry.python !== 'string' || !registry.python.length) fail('detector-interpreter');
   return { o, source, registry, activity, activityLock, inferences, model, activityReportSha256: sha256(await readFile(o.activityReport)) };
 }
 function stemsFor(recipe, source, headroom) {
@@ -95,7 +100,14 @@ export function scoreOutput({ source, record, result, routes, arm, audio }) {
 }
 export function groupsFor(rows) {
   const groups = [], metricKeys = ['falseKeepSecondsPerNonTargetActiveMinute','falseKeepEventsPerListeningHour','targetDurationRecall','targetDurationRecallP0','targetDurationRecallP3','p95OnsetCutSeconds','p95OffsetCutSeconds'];
-  const summarize = selected => { const s = summarizeRows(selected); s.detectorUnknownSeconds = selected.reduce((n,r) => n + r.detectorUnknownSeconds,0); s.detectorUnknownRate = s.listeningSeconds ? s.detectorUnknownSeconds / s.listeningSeconds : null; return s; };
+  const summarize = selected => {
+    const s = summarizeRows(selected); s.detectorUnknownSeconds = selected.reduce((n,r) => n + r.detectorUnknownSeconds,0);
+    s.detectorUnknownRate = s.listeningSeconds ? s.detectorUnknownSeconds / s.listeningSeconds : null;
+    for (const [key,field] of [['applicableRetentionMean','retention'],['applicableLeakageMean','leakage']]) {
+      const values = selected.map(r=>r.source[field]).filter(v=>typeof v==='number');
+      s[key] = values.length ? values.reduce((a,b)=>a+b,0)/values.length : null;
+    } return s;
+  };
   for (const referenceRole of ['primary','sensitivity']) for (const arm of ARMS) for (const split of ['calibration','heldout']) {
     const selected = rows.filter(r => r.referenceRole === referenceRole && r.arm === arm && r.split === split);
     const add = (scene,family,sourceGroup,values) => { const summary = summarize(values); groups.push({ referenceRole,arm,split,scene,family,sourceGroup,summary,
@@ -103,6 +115,7 @@ export function groupsFor(rows) {
     add('all','all','all',selected);
     for (const scene of ['silence','environment','P0','P1','P2','P3','P4','return']) for (const family of ['natural','synthetic']) add(scene,family,'all',selected.filter(r => r.scene === scene && r.family === family));
     for (const group of [...new Set(selected.flatMap(r => r.sourceGroups))].sort()) add('all','all',group,selected.filter(r => r.sourceGroups.includes(group)));
+    for (const snr of [-5,0,5,10]) add(`P3-snr-${snr}`,'synthetic','all',selected.filter(r=>r.scene==='P3'&&r.snrDb===snr));
   }
   const worstGroups = [];
   for (const referenceRole of ['primary','sensitivity']) for (const arm of ARMS) for (const metric of metricKeys) {
@@ -146,7 +159,8 @@ async function executeSplit(ctx, split, overlap, extractor, dest) {
           sampleRate:16000,nativeSampleRate:16000,delaySamples:0,generationSamples:value.blocks.length*32000 };
         const sourceGroups = [...new Set(record.parents.map(p => digest(ctx.source.frozen.content.selection.find(s=>s.id===p).ancestor).slice(0,16)))].sort();
         const score = scoreOutput({source:ctx.source,record,result:value,routes,arm,audio});
-        rows.push({...key,...score,sourceGroups}); outputs.push(out);
+        out.source = score.source;
+        rows.push({...key,...score,sourceGroups,snrDb:ctx.source.frozen.content.recipes.find(v=>v.id===record.id).snrDb ?? null}); outputs.push(out);
         receipts.push({...out,file:name,listenFile:listenName,listenGain:gain,blocks,clustering:gates.clustering,
           routes:{solo:codeIntervals(routes.codes,1),tse:codeIntervals(routes.codes,2),unknown:codeIntervals(routes.codes,3)}});
       }
@@ -224,11 +238,17 @@ export async function validateCache(privateOut, report) {
 export async function rebuild(options) {
   if(options.phase!=='wesep-baseline')fail('phase-not-run');
   const report=await json(resolve(options.privateOut||defaultPrivateOut(),'cached-report.json')); assertPublicReport(report);
-  const {invocation}=await validateCache(options.privateOut||defaultPrivateOut(),report);
+  const {dest,invocation,lock}=await validateCache(options.privateOut||defaultPrivateOut(),report);
   for(const key of ['manifestPath','specPath','activityReport'])if(options[key]&&resolve(options[key])!==resolve(invocation.options[key]))fail('rebuild-input-drift');
   const ctx=await admit(invocation.options); same(ctx.activityReportSha256,report.stable.activityReportSha256,'activity-drift');
-  // No model invocation, no heldout scoring, no new reservation, no candidate access.
-  return {...report,execution:{mode:'cache-rebuild'}};
+  // Reassemble already-scored rows only, never rescore heldout or invoke a model.
+  // cached-report is intentionally outside cacheHashes, so its self-digest alone
+  // cannot authorize republishing a modified aggregate.
+  const cal=await json(resolve(dest,'calibration-outputs.json')),heldout=await json(resolve(dest,'heldout-outputs.json'));
+  const execution=await json(resolve(dest,'execution-receipt.json'));
+  const stable=assembleStable(ctx,lock,cal,heldout,execution.runtime);
+  same(stable,report.stable,'rebuild-report-drift');
+  return {...report,stable,stableSha256:digest(stable),execution:{mode:'cache-rebuild'}};
 }
 const OUTPUT_KEYS='referenceRole recordOrdinal arm split scene family inputSha256 canonicalWavSha256 frames routeSha256 modelCalls contextSamples validModelSamples routedSamples passThroughSamples mutedSamples unknownRejectedSamples maxBufferedSamples sampleRate nativeSampleRate delaySamples generationSamples'.split(' ');
 export function assertPublicReport(r) {
@@ -249,8 +269,16 @@ export function assertPublicReport(r) {
   exact(s.latency,['segmentationContextSeconds','activityWindowSeconds','tseBlockSeconds','fullPipelineDelaySeconds','claim']);
   exact(s.runtime,['name','version','threads']);exact(s.activityPolicy,['windowSeconds','threshold','hysteresis','hangoverSeconds']);
   exact(s.support,['sourceCount','sourceSeconds','knownSourceComponents','calibrationRecords','heldoutRecords','untouchedBlindtest']);
-  const summaryKeys=[...Object.keys(summarizeRows([])),'detectorUnknownSeconds','detectorUnknownRate'];
-  for(const out of s.outputs)exact(out,OUTPUT_KEYS);
+  const summaryKeys=[...Object.keys(summarizeRows([])),'detectorUnknownSeconds','detectorUnknownRate','applicableRetentionMean','applicableLeakageMean'];
+  for(const out of s.outputs){
+    exact(out,[...OUTPUT_KEYS,'source']);
+    const sourceKeys=['siSdriDb','retention','leakage','reason'];
+    if(Object.hasOwn(out.source,'noOp'))sourceKeys.push('noOp','qualityRejected','policy');
+    exact(out.source,sourceKeys);
+    for(const key of ['siSdriDb','retention','leakage'])if(out.source[key]!==null&&typeof out.source[key]!=='number')fail('public-payload');
+    if(typeof out.source.reason!=='string'||(Object.hasOwn(out.source,'noOp')&&(typeof out.source.noOp!=='boolean'||typeof out.source.qualityRejected!=='boolean'||typeof out.source.policy!=='string')))fail('public-payload');
+    for(const key of OUTPUT_KEYS)if(typeof out[key]!==(['referenceRole','arm','split','scene','family','inputSha256','canonicalWavSha256','routeSha256'].includes(key)?'string':'number'))fail('public-payload');
+  }
   for(const g of s.groups){exact(g,['referenceRole','arm','split','scene','family','sourceGroup','summary','budget','availability']);exact(g.summary,summaryKeys);
     exact(g.budget,['items','severeWrongPersonEvents','decision']);for(const b of g.budget.items)exact(b,['metric','operator','limit','unit','value','verdict']);}
   for(const w of s.worstGroups)exact(w,['referenceRole','arm','metric','sourceGroup','value']);
@@ -258,8 +286,25 @@ export function assertPublicReport(r) {
   const scalarTree=(v)=>{if(v===null)return;if(Array.isArray(v)){for(const x of v)scalarTree(x);return;}if(typeof v==='object'){for(const x of Object.values(v))scalarTree(x);return;}
     if(!['string','number','boolean'].includes(typeof v)||(typeof v==='number'&&!Number.isFinite(v))||(typeof v==='string'&&(/(?:\/home\/|\/data\/|PRIVATE_SENTINEL)/.test(v))))fail('public-payload');};
   scalarTree(r);
-  // Numeric aggregate leaves cannot conceal arbitrary nested labels/embeddings.
-  for(const g of s.groups)for(const [k,v]of Object.entries(g.summary))if(k!=='ciReason'&&v!==null&&typeof v!=='number')fail('public-payload');
+  // Every public leaf has a declared primitive type: arbitrary recursive objects
+  // in metadata, limitations or a reason string must never carry private data.
+  const strings=v=>{for(const x of Object.values(v))if(typeof x!=='string')fail('public-payload');};
+  strings(s.model);strings(s.speakerModels.vad.license);strings(s.speakerModels.sv.license);
+  for(const role of ['vad','sv'])if(typeof s.speakerModels[role].id!=='string'||typeof s.speakerModels[role].sha256!=='string')fail('public-payload');
+  if(typeof s.speakerModels.runtime.name!=='string'||typeof s.speakerModels.runtime.version!=='string'||typeof s.speakerModels.runtime.provider!=='string'||typeof s.speakerModels.runtime.codeLicense!=='string'||typeof s.speakerModels.runtime.threads!=='number')fail('public-payload');
+  for(const key of ['schema','phase','experimentStatus','pilotDecision','inferentialStatus','routeLockSha256','activityReportSha256','predictionProvenance'])if(typeof s[key]!=='string')fail('public-payload');
+  if(!Array.isArray(s.limitations)||!s.limitations.every(v=>typeof v==='string')||typeof s.runtime.name!=='string'||(s.runtime.version!==null&&typeof s.runtime.version!=='string')||typeof s.runtime.threads!=='number')fail('public-payload');
+  for(const v of Object.values(s.activityPolicy))if(typeof v!=='number')fail('public-payload');
+  for(const [k,v]of Object.entries(s.support))if(typeof v!==(k==='untouchedBlindtest'?'boolean':'number'))fail('public-payload');
+  for(const [k,v]of Object.entries(s.latency))if(typeof v!==(k==='claim'?'string':'number')&&!(k==='fullPipelineDelaySeconds'&&v===null))fail('public-payload');
+  for(const g of s.groups){
+    for(const key of ['referenceRole','arm','split','scene','family','sourceGroup','availability'])if(typeof g[key]!=='string')fail('public-payload');
+    for(const [k,v]of Object.entries(g.summary))if(k==='ciReason'?typeof v!=='string':v!==null&&typeof v!=='number')fail('public-payload');
+    if(typeof g.budget.decision!=='string'||typeof g.budget.severeWrongPersonEvents!=='number')fail('public-payload');
+    for(const b of g.budget.items){for(const k of ['metric','operator','unit','verdict'])if(typeof b[k]!=='string')fail('public-payload');if(typeof b.limit!=='number'||(b.value!==null&&typeof b.value!=='number'))fail('public-payload');}
+  }
+  for(const w of s.worstGroups){for(const k of ['referenceRole','arm','metric'])if(typeof w[k]!=='string')fail('public-payload');if((w.sourceGroup!==null&&typeof w.sourceGroup!=='string')||(w.value!==null&&typeof w.value!=='number'))fail('public-payload');}
+  for(const e of s.severeWrongPersonCases)for(const [k,v]of Object.entries(e))if(typeof v!==(['recordOrdinal','eventOrdinal','spanSeconds'].includes(k)?'number':'string'))fail('public-payload');
   if(digest(s)!==r.stableSha256)fail('public-digest');
   for(const [name,hash]of Object.entries(r.cacheHashes))if(!/^[a-zA-Z0-9.-]+\.(json|wav|md)$/.test(name)||!/^\w{64}$/.test(hash))fail('public-payload');
 }

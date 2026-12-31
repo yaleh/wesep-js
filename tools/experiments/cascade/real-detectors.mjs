@@ -52,6 +52,7 @@ for r in p['records']:
 print(json.dumps({'schema':'real-overlap-predictions@1','split':p['split'],'records':records,'execution':{'runtime':'onnxruntime','version':ort.__version__,'provider':'CPUExecutionProvider','threads':1,'modelMetadata':meta,'calls':calls,'startedNs':str(started),'finishedNs':str(time.time_ns())}}))
 `;
 export function inferOverlap({ python, model, records, split }) {
+  if (typeof python !== 'string' || !python.length) fail('detector-startup');
   const r = spawnSync(python, ['-I', '-c', INFERENCE_PROGRAM], { input: JSON.stringify({ model, modelSha256: SEGMENTATION.sha256,
     detector: SEGMENTATION.id, records, split }), encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024,
     env: { ...process.env, OMP_NUM_THREADS: '1', MKL_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1' } });
