@@ -204,3 +204,12 @@ depends_on:
 - 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：3aab7ce5-8938-4387-9fba-28ad3adf75f6
+
+### Evidence continuation — bounded same-session recheck at 8f02b24
+
+以下为协调者转述的 same-session measurements，本代理未重新运行测试或命令。本次仅以 `expectedStatus=needs-human` 作 body-only evidence append，无 status 参数或 lifecycle 变更；所有原正文、AC/DoD/Touches、历史证据与 ADR 暗轴声明保留，AC1/AC5 已勾、AC2/AC3/AC4 未勾，仍为 2/5，不构成 recovery authorization。
+
+- 既有 worktree `/data/home/yale/work/wesep-js/.claude/worktrees/gap-output-sv-gate-cascade`，HEAD `8f02b24b0b7c50a4fc96348370f7543a03387e45`；provisioning exit 0。精确 AC1 exit 0，22/22 pass，fail/skip/cancel 均 0，661.989839 ms；typecheck exit 0；精确 AC5 privacy exit 0，2/2 pass，340.617996 ms。`TMPDIR` 为 worktree `.quay` 内唯一目录，`TSX_DISABLE_CACHE=1`；本轮未重跑 legacy regression，上一轮 temp-placement red 未被本轮读数取代。
+- AC2 与 AC4 runner 加 `--rebuild` 各 exit 1，`CAUSE=cascade-v2-arguments`，四项输入 `WESEP_TAU_FILE`、`WESEP_PILOT_MANIFEST`、`WESEP_APPROVED_PILOT_SPEC`、`WESEP_PRIVATE_CASCADE_V2` 均 unset；AC3 exit 1，`CAUSE=cascade-checker-input`，v2 report absent。路径归一化为同一 worktree 的绝对 destinations，不改变原 AC。独立于 CLI args 的 direct producer guard exit 1，`CAUSE=cascade-v2-calibration-producer-unavailable`；既有 upstream admission/独立核验 producer 恢复条件不变。
+- Canonical v1 整文件 SHA-256 before/after 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`，不等于 AC4 rebuild 通过。verify-run/rerun process 均 exit 0，但为 NOT-EVALUATED `no-scoped-command-declared` / `verify-state-missing`；registry check exit 1（missing Quay known sample），scan 0 refs / 32 carriers / universe 0，delta exit 3、NOT-EVALUATED。
+- 无 implementation、calibration、inference、tau/report/quality verdict、uploads、paid service、full suite 或 fan-in。写前 task_get projected status 为 `ready`（`merge-target:develop`，`d290aa3e5ef91d88b6c81f9cfd4c327570f1a7f9`），task_check 为 `gate=none`、`ok=false`、`soft stop; human action required`；guarded write 不代表 parking/read-status propagation 已收敛。
