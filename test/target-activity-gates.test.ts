@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readFile, writeFile, mkdtemp, rm, copyFile, unlink } from 'node:fs/promises';
+import { readFile, writeFile, mkdtemp, mkdir, rm, copyFile, unlink, chmod, link, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -18,6 +18,75 @@ const checkerUrl = new URL('../tools/experiments/continuous/check-activity-gates
 const publicReportPath = fileURLToPath(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url));
 const historicalReportPath = () => process.env.WESEP_ACTIVITY_T1_REPORT || publicReportPath;
 const historicalResults = () => process.env.WESEP_ACTIVITY_T1_RESULTS || process.env.WESEP_PRIVATE_RESULTS!;
+
+test('evidence-root-binding: default and explicit T2 roots survive a new CLI process and bind the exact report', async t => {
+  const { defaultLocatorPath, resolveActivityEvidenceRoot } = await import(new URL('../tools/experiments/continuous/activity-evidence-root.mjs', import.meta.url).href);
+  const locator = defaultLocatorPath();
+  const privateRoot = await resolveActivityEvidenceRoot({ reportPath: publicReportPath, locatorPath: locator });
+  const env = { ...process.env };
+  for (const name of Object.keys(env)) if (name.startsWith('WESEP_')) delete env[name];
+  for (const extra of [[], ['--private-out', privateRoot]]) {
+    const checked = spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', publicReportPath, ...extra], { cwd: root, encoding: 'utf8', env });
+    assert.equal(checked.status, 0, checked.stderr + checked.stdout);
+    const value = JSON.parse(checked.stdout);
+    assert.equal(value.ok, true); assert.deepEqual(value.executedArms, ['vad-all', 'sv', 'diarization']);
+    assert.equal(value.finalHeldoutEvaluations, 1); assert.equal(value.pilotDecision, 'no_go');
+    assert.equal(value.stableSha256, 'd6837578cc6668ae0eeb55fba8bb806e9b8fbf7bd0e3d126d111338a6962d532');
+  }
+  const dir = await mkdtemp(join(tmpdir(), 'activity-root-bind-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const baseline = JSON.parse(await readFile(publicReportPath, 'utf8'));
+  for (const [name, cause, mutate] of [
+    ['missing-arm', 'activity-report-incomplete', (v: any) => { v.executedArms.pop(); }],
+    ['not-evaluable', 'activity-report-incomplete', (v: any) => { v.experimentStatus = 'not_evaluable'; }],
+    ['forged-complete', 'activity-report-incomplete', (v: any) => { v.finalHeldoutEvaluations = 0; }],
+    ['rehashed-public-metric', 'activity-report-drift', (v: any) => { v.stable.result.overall.sv.metrics.p95OnsetCutSeconds += .01; }],
+  ] as const) {
+    const bad = structuredClone(baseline); mutate(bad); const report = join(dir, `${name}.json`);
+    if (name === 'rehashed-public-metric') {
+      const { digest } = await import(new URL('../tools/experiments/continuous/activity-policy.mjs', import.meta.url).href);
+      bad.stableSha256 = digest(bad.stable);
+    }
+    await writeFile(report, JSON.stringify(bad));
+    const result = spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', report, '--private-out', privateRoot], { cwd: root, encoding: 'utf8', env });
+    assert.equal(result.status, 1, `${name}: ${result.stdout}${result.stderr}`); assert.match(result.stderr, new RegExp(`CAUSE=${cause}`));
+  }
+  const emptyReport = join(dir, 'empty-report.json'); await writeFile(emptyReport, '');
+  const empty = spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', emptyReport, '--private-out', privateRoot], { cwd: root, encoding: 'utf8', env });
+  assert.equal(empty.status, 1); assert.match(empty.stderr, /CAUSE=activity-report-unreadable/);
+  const badLocator = join(dir, 'locator.json');
+  const registered = await import(new URL('../tools/experiments/continuous/activity-evidence-root.mjs', import.meta.url).href);
+  await registered.registerActivityEvidenceRoot({ reportPath: publicReportPath, privateRoot, locatorPath: badLocator });
+  const rejectLocatorRoot = async (candidate: string, expectedCause: string) => {
+    const path = join(dir, `locator-${expectedCause}.json`);
+    const value = JSON.parse(await readFile(badLocator, 'utf8')); value.privateRoot = candidate;
+    await writeFile(path, JSON.stringify(value), { mode: 0o600 });
+    const result = spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', publicReportPath, '--locator', path], { cwd: root, encoding: 'utf8', env });
+    assert.equal(result.status, 1, result.stdout + result.stderr); assert.match(result.stderr, new RegExp(`CAUSE=${expectedCause}`));
+  };
+  const locatorValue = JSON.parse(await readFile(badLocator, 'utf8'));
+  locatorValue.reportSha256 = '0'.repeat(64); const mismatchLocator = join(dir, 'report-mismatch.json');
+  await writeFile(mismatchLocator, JSON.stringify(locatorValue), { mode: 0o600 });
+  const mismatch = spawnSync(process.execPath, [fileURLToPath(checkerUrl), '--report', publicReportPath, '--locator', mismatchLocator], { cwd: root, encoding: 'utf8', env });
+  assert.equal(mismatch.status, 1); assert.match(mismatch.stderr, /CAUSE=activity-locator-report-mismatch/);
+  const weak = join(dir, 'weak-root'); await mkdir(weak, { mode: 0o700 });
+  for (const name of ['invocation.json', 'calibration-inference.json', 'policy-lock.json', 'heldout-reservation.json', 'heldout-inference.json', 'heldout-scores.json', 'evaluation-receipt.json']) await copyFile(join(privateRoot, name), join(weak, name));
+  await chmod(weak, 0o755);
+  await assert.rejects(() => registered.registerActivityEvidenceRoot({ reportPath: publicReportPath, privateRoot: weak, locatorPath: join(dir, 'weak-locator.json') }), /CAUSE=activity-private-permissions/);
+  await rejectLocatorRoot(weak, 'activity-private-permissions');
+  await chmod(weak, 0o700);
+  await unlink(join(weak, 'heldout-inference.json'));
+  await assert.rejects(() => registered.registerActivityEvidenceRoot({ reportPath: publicReportPath, privateRoot: weak, locatorPath: join(dir, 'missing-locator.json') }), /CAUSE=activity-cache-permissions/);
+  await rejectLocatorRoot(weak, 'activity-cache-permissions');
+  const aliasDir = join(dir, 'alias-root'); await mkdir(aliasDir, { mode: 0o700 });
+  for (const name of ['invocation.json', 'calibration-inference.json', 'policy-lock.json', 'heldout-reservation.json', 'heldout-inference.json', 'heldout-scores.json', 'evaluation-receipt.json']) await copyFile(join(privateRoot, name), join(aliasDir, name));
+  await unlink(join(aliasDir, 'heldout-inference.json')); await symlink(join(privateRoot, 'heldout-inference.json'), join(aliasDir, 'heldout-inference.json'));
+  await assert.rejects(() => registered.registerActivityEvidenceRoot({ reportPath: publicReportPath, privateRoot: aliasDir, locatorPath: join(dir, 'symlink-locator.json') }), /CAUSE=activity-cache-permissions/);
+  await rejectLocatorRoot(aliasDir, 'activity-cache-permissions');
+  await unlink(join(aliasDir, 'heldout-inference.json')); await copyFile(join(privateRoot, 'heldout-inference.json'), join(aliasDir, 'heldout-inference-original.json'));
+  await link(join(aliasDir, 'heldout-inference-original.json'), join(aliasDir, 'heldout-inference.json'));
+  await assert.rejects(() => registered.registerActivityEvidenceRoot({ reportPath: publicReportPath, privateRoot: aliasDir, locatorPath: join(dir, 'hardlink-locator.json') }), /CAUSE=activity-cache-permissions/);
+  await rejectLocatorRoot(aliasDir, 'activity-cache-permissions');
+});
 
 test('admission-negative-controls: substantive checker exists and refuses refusal-only reports', async () => {
   const source = await readFile(checkerUrl, 'utf8').catch(() => '');
@@ -37,6 +106,7 @@ test('admission-negative-controls: actual complete three-arm checker positive is
   assert.equal(result.experimentStatus, 'complete');
   assert.deepEqual(result.executedArms, ['vad-all', 'sv', 'diarization']);
   assert.equal(result.finalHeldoutEvaluations, 1, 'one T2 evaluation, not one lifetime heldout access');
+  assert.equal(result.pilotDecision, 'no_go', 'the complete no_go result remains a valid, verified experiment conclusion');
 });
 
 test('window-hysteresis-hangover-multireference-cache: activity policy exists', async () => {

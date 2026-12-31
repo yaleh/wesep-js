@@ -150,6 +150,17 @@ node --import tsx --test test/target-activity-gates.test.ts
 
 The execution report and cache-only rebuild have the same stable SHA-256: `d6837578cc6668ae0eeb55fba8bb806e9b8fbf7bd0e3d126d111338a6962d532`. Rebuild changes only the explicit execution-mode metadata, does not perform inference or rescore heldout, and leaves all seven frozen T2 artifacts byte-identical. The checker passes both modes.
 
+### Default checker root binding
+
+The checker does not search for private caches. Register the exact complete T2 cache against the exact public report after verifying the seven cached artifact hashes:
+
+```sh
+node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json --register-private-root "$WESEP_PRIVATE_RESULTS"
+node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json
+```
+
+Registration stores the absolute local cache root, report SHA-256, and seven artifact hashes in `~/.local/share/wesep-continuous-private/activity-gate-evidence-root.json` (directory mode 0700, file mode 0600). It stores no media or cache contents in the repository. The default checker requires that locator, the report bytes, the exact artifact hashes, and the cache permissions to keep matching. The explicit `--private-out` argument and `WESEP_PRIVATE_RESULTS` override the locator for diagnostics and cache-only rebuilds; an invalid explicit root fails without fallback. After moving or intentionally aliasing a cache, register the new secure canonical directory again against the unchanged report; registration rejects symlinked or hard-linked cache files and weak permissions. Revoke the binding with `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json --revoke-private-root`. A changed report requires an explicit re-registration; the checker never scans neighboring directories or silently adopts another cache.
+
 The dedicated real checker positive was first red (`activity-report-incomplete`) against T1, then green against complete T2. Real-artifact semantic negative controls copy the cache into private temporary directories and rebind integrity hashes before attempting lock, time-order, clustering, reference, score, and public-metric mutations. Missing arms, refusal-only reports, missing caches, absent/corrupt rebuild scores, and strategy drift are also rejected. Historical partial-root continuation still refuses without changing any T1 artifact.
 
 The precise CAM++ publisher-model declaration + upstream Apache text + exact conversion identity was admitted under the recorded human evidence standard, with `no-standalone-license-file` retained. It does not assert an independent weight license file exists. Local research only: no redistribution, commercial use, public model release, network inference, production deployment, or public API/npm change.

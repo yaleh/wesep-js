@@ -8,6 +8,7 @@ import { fail, sha256 } from './validate-manifest.mjs';
 import { ARMS, CONVENTIONS, digest, selectPolicy, assertLock, assertOrder, applyPolicy, annotateScores } from './activity-policy.mjs';
 import { ARTIFACTS, json, defaultPrivateOut, privateDirectory, artifactHashes, codeBindings, admitPilotInputs,
   checkModels, validateInference, completeReport, assertPublicReport, INFERENCE_PROGRAM } from './run-activity-gates.mjs';
+import { registerActivityEvidenceRoot, resolveActivityEvidenceRoot, revokeActivityEvidenceRoot } from './activity-evidence-root.mjs';
 
 const same = (a,b,cause) => { if(digest(a)!==digest(b))fail(cause); };
 const fileSha = async p => sha256(await readFile(p));
@@ -82,9 +83,18 @@ export async function checkActivityGates({ reportPath, privateOut = defaultPriva
 }
 export async function main(args=process.argv.slice(2)) {
   try{
-    const {values}=parseArgs({args,strict:true,options:{report:{type:'string'},'private-out':{type:'string'}}});
+    const {values}=parseArgs({args,strict:true,options:{report:{type:'string'},'private-out':{type:'string'},'register-private-root':{type:'string'},'revoke-private-root':{type:'boolean'},locator:{type:'string'}}});
     if(!values.report)fail('activity-arguments');
-    const result=await checkActivityGates({reportPath:resolve(values.report),privateOut:values['private-out']&&resolve(values['private-out'])});
+    const reportPath=resolve(values.report), locatorPath=values.locator&&resolve(values.locator);
+    if(values['register-private-root']){
+      const registration=await registerActivityEvidenceRoot({reportPath,privateRoot:resolve(values['register-private-root']),locatorPath});
+      process.stdout.write(JSON.stringify(registration)+'\n');return 0;
+    }
+    if(values['revoke-private-root']){
+      const result=await revokeActivityEvidenceRoot({locatorPath});process.stdout.write(JSON.stringify(result)+'\n');return 0;
+    }
+    const privateOut=values['private-out']?resolve(values['private-out']):process.env.WESEP_PRIVATE_RESULTS?resolve(process.env.WESEP_PRIVATE_RESULTS):await resolveActivityEvidenceRoot({reportPath,locatorPath});
+    const result=await checkActivityGates({reportPath,privateOut});
     process.stdout.write(JSON.stringify(result)+'\n');return 0;
   }catch(e){process.stderr.write(`CAUSE=${e.causeCode||'activity-checker-input'}\n`);return 1;}
 }

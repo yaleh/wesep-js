@@ -1,0 +1,79 @@
+import { createHash } from 'node:crypto';
+import { lstat, mkdir, readFile, realpath, writeFile, rename, unlink } from 'node:fs/promises';
+import { homedir } from 'node:os';
+import { dirname, resolve, isAbsolute, relative } from 'node:path';
+
+const schema = 'wesep-activity-evidence-root@1';
+const artifactNames = ['invocation.json', 'calibration-inference.json', 'policy-lock.json', 'heldout-reservation.json', 'heldout-inference.json', 'heldout-scores.json', 'evaluation-receipt.json'];
+const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
+const fail = cause => { const error = new Error(`CAUSE=${cause}`); error.causeCode = cause; throw error; };
+export const defaultLocatorPath = () => resolve(homedir(), '.local/share/wesep-continuous-private/activity-gate-evidence-root.json');
+
+async function secureRegularFile(path, cause) {
+  const info = await lstat(path).catch(() => null);
+  if (!info || !info.isFile() || info.isSymbolicLink() || info.nlink !== 1 || (info.mode & 0o077)) fail(cause);
+  return info;
+}
+
+async function securePrivateRoot(path) {
+  const absolute = resolve(path);
+  const info = await lstat(absolute).catch(() => null);
+  if (!info || !info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077)) fail('activity-private-permissions');
+  const actual = await realpath(absolute);
+  for (const name of artifactNames) await secureRegularFile(resolve(actual, name), 'activity-cache-permissions');
+  return actual;
+}
+
+function sameHashes(a, b) {
+  return a && typeof a === 'object' && artifactNames.every(name => typeof a[name] === 'string' && a[name] === b[name]) && Object.keys(a).length === artifactNames.length;
+}
+
+export async function registerActivityEvidenceRoot({ reportPath, privateRoot, locatorPath = defaultLocatorPath() }) {
+  const reportBytes = await readFile(resolve(reportPath)).catch(() => fail('activity-report-unreadable'));
+  let report;
+  try { report = JSON.parse(reportBytes); } catch { fail('activity-report-unreadable'); }
+  if (report?.experimentStatus !== 'complete' || report?.finalHeldoutEvaluations !== 1 ||
+      JSON.stringify(report.executedArms) !== JSON.stringify(['vad-all', 'sv', 'diarization'])) fail('activity-report-incomplete');
+  const root = await securePrivateRoot(privateRoot);
+  const artifactHashes = {};
+  for (const name of artifactNames) artifactHashes[name] = sha256(await readFile(resolve(root, name)));
+  if (!sameHashes(report.artifactHashes, artifactHashes)) fail('activity-cache-hash');
+  const locator = resolve(locatorPath), parent = dirname(locator);
+  await mkdir(parent, { recursive: true, mode: 0o700 });
+  const parentInfo = await lstat(parent);
+  if (!parentInfo.isDirectory() || parentInfo.isSymbolicLink() || (parentInfo.mode & 0o077)) fail('activity-locator-permissions');
+  const existing = await lstat(locator).catch(() => null);
+  if (existing && (!existing.isFile() || existing.isSymbolicLink() || existing.nlink !== 1 || (existing.mode & 0o077))) fail('activity-locator-permissions');
+  const body = { schema, reportSha256: sha256(reportBytes), artifactHashes, privateRoot: root };
+  const temp = `${locator}.tmp-${process.pid}`;
+  try {
+    await writeFile(temp, JSON.stringify(body) + '\n', { flag: 'wx', mode: 0o600 });
+    await rename(temp, locator);
+  } finally { await unlink(temp).catch(() => {}); }
+  return { ok: true, reportSha256: body.reportSha256, artifactHashes };
+}
+
+export async function resolveActivityEvidenceRoot({ reportPath, locatorPath = defaultLocatorPath() }) {
+  const locator = resolve(locatorPath);
+  await secureRegularFile(locator, 'activity-locator-permissions');
+  let record;
+  try { record = JSON.parse(await readFile(locator, 'utf8')); } catch { fail('activity-locator-unreadable'); }
+  if (!record || record.schema !== schema || !isAbsolute(record.privateRoot) || !/^[a-f0-9]{64}$/.test(record.reportSha256)) fail('activity-locator-unreadable');
+  const reportBytes = await readFile(resolve(reportPath)).catch(() => fail('activity-report-unreadable'));
+  if (sha256(reportBytes) !== record.reportSha256) fail('activity-locator-report-mismatch');
+  const root = await securePrivateRoot(record.privateRoot);
+  const actual = {};
+  for (const name of artifactNames) actual[name] = sha256(await readFile(resolve(root, name)));
+  if (!sameHashes(record.artifactHashes, actual)) fail('activity-locator-cache-mismatch');
+  let report;
+  try { report = JSON.parse(reportBytes); } catch { fail('activity-report-unreadable'); }
+  if (!sameHashes(report.artifactHashes, actual)) fail('activity-locator-cache-mismatch');
+  return root;
+}
+
+export async function revokeActivityEvidenceRoot({ locatorPath = defaultLocatorPath() } = {}) {
+  const locator = resolve(locatorPath);
+  await secureRegularFile(locator, 'activity-locator-permissions');
+  await unlink(locator);
+  return { ok: true, revoked: true };
+}
