@@ -67,6 +67,58 @@ test('canonical-sr-length-delay: float WAV round-trip preserves samples without 
   const bad = wavBytes(x); bad.writeUInt32LE(8000, 24); assert.throws(() => readWav(bad), /CAUSE=cascade-wav/);
 });
 
+test('read-derivation: exact frozen producer and current reader binding, no generalized drift waiver', async t => {
+  const { DERIVATION, verifyReadDerivation, validateReadDerivation } = await import(new URL('../tools/experiments/cascade/read-derivation.mjs', import.meta.url).href);
+  const { codeBindings, defaultPrivateOut } = await runner();
+  const { sha256 } = await import(new URL('../tools/experiments/continuous/validate-manifest.mjs', import.meta.url).href);
+  const dir = defaultPrivateOut();
+  const record = JSON.parse(await readFile(resolve(root, DERIVATION), 'utf8'));
+  const invocationBytes = await readFile(join(dir, 'invocation.json'));
+  const lockBytes = await readFile(join(dir, 'route-lock.json'));
+  const context = { producer: JSON.parse(invocationBytes.toString()).implementation,
+    invocationSha256: sha256(invocationBytes), lockSha256: sha256(lockBytes), current: await codeBindings(),
+    verifierSha256: sha256(await readFile(resolve(root, 'tools/experiments/cascade/check-real-cascade.mjs'))) };
+  await t.test('positive: versioned reader receipt preserves the exact producer and original lock', async () => {
+    assert.equal(verifyReadDerivation(record, context).ok, true);
+    assert.equal((await validateReadDerivation({ root, dest: dir, producer: context.producer, current: context.current })).ok, true);
+  });
+  for (const key of ['invocationSha256', 'lockSha256', 'verifierSha256'] as const) await t.test(`${key} drift is rejected`, () => {
+    assert.throws(() => verifyReadDerivation(record, { ...context, [key]: '0'.repeat(64) }), /CAUSE=cascade-read-derivation/);
+  });
+  for (const key of ['producer', 'current'] as const) await t.test(`${key} source drift is rejected`, () => {
+    const changed = structuredClone(context); changed[key]['tools/experiments/cascade/real-detectors.mjs'] = '0'.repeat(64);
+    assert.throws(() => verifyReadDerivation(record, changed), /CAUSE=cascade-read-derivation/);
+  });
+  for (const path of ['tools/experiments/cascade/read-derivation.mjs', 'tools/experiments/continuous/activity-evidence-root.mjs']) await t.test(`${path} reader dependency drift is rejected`, () => {
+    const changed = structuredClone(context); changed.current[path] = '0'.repeat(64);
+    assert.throws(() => verifyReadDerivation(record, changed), /CAUSE=cascade-read-derivation/);
+  });
+  for (const kind of ['add', 'remove'] as const) await t.test(`rebound receipt cannot ${kind} a source`, () => {
+    const changed = structuredClone(context), rebound = structuredClone(record);
+    if (kind === 'add') changed.current['unreviewed.mjs'] = '0'.repeat(64);
+    else delete changed.current['src/extractor.ts'];
+    rebound.reader.implementation = changed.current;
+    assert.throws(() => verifyReadDerivation(rebound, changed), /CAUSE=cascade-read-derivation/);
+  });
+  await t.test('even a rebound receipt cannot authorize detector or inference implementation drift', () => {
+    const changed = structuredClone(context), rebound = structuredClone(record);
+    changed.current['tools/experiments/cascade/real-detectors.mjs'] = '0'.repeat(64);
+    rebound.reader.implementation = changed.current;
+    assert.throws(() => verifyReadDerivation(rebound, changed), /CAUSE=cascade-read-derivation/);
+  });
+  await t.test('malformed or empty receipts fail closed', () => {
+    for (const bad of [null, {}, { ...record, schema: 'unknown' }, { ...record, extra: true }, { ...record, inferenceAllowed: true }]) {
+      assert.throws(() => verifyReadDerivation(bad, context), /CAUSE=cascade-read-derivation/);
+    }
+  });
+  await t.test('missing receipt never falls back to unchecked legacy identity', async () => {
+    const empty = await mkdtemp(join(tmpdir(), 'cascade-no-derivation-'));
+    t.after(() => rm(empty, { recursive: true, force: true }));
+    await assert.rejects(() => validateReadDerivation({ root: empty, dest: dir, producer: context.producer, current: context.current }), /CAUSE=cascade-read-derivation/);
+    assert.equal((await validateReadDerivation({ root: empty, dest: empty, producer: context.current, current: context.current })).schema, 'exact-producer', 'exact producer match needs neither a receipt nor a cache migration');
+  });
+});
+
 test('phase-wesep-baseline|selection-lock: real three-arm positive independent of absent or null candidate selection', async () => {
   const { checkRealCascade } = await checker();
   const result = await checkRealCascade({ reportPath });

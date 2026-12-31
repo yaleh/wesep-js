@@ -1,0 +1,54 @@
+{
+  "schema": "real-cascade-read-derivation@1",
+  "purpose": "activity-root-binding-read-only",
+  "inferenceAllowed": false,
+  "producer": {
+    "implementation": {
+      "tools/experiments/cascade/run-real-cascade.mjs": "ac55a726c41a52319f1036ae838a2f46e5b8fb4c2ed351ff1c07a2405f30aa50",
+      "tools/experiments/cascade/real-detectors.mjs": "59adf89a371b40edef3907f02db852b9e3c1f089e40607ef7f1f143d7cfe5e7b",
+      "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+      "tools/experiments/continuous/activity-policy.mjs": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+      "tools/experiments/continuous/pilot-metrics.mjs": "31a16a4c33fea0e990e7c34c07261c6d65ddb22fa82abd662992d35eb8ebdbb5",
+      "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
+      "tools/evidence/target_absent.mjs": "fb7bafb5c080c0bb9ff6f75ecdb4ed06fa89f3c6e472949285842d839209e919",
+      "tools/experiments/continuous/pilot-contract.mjs": "c6f9bffc0d76781e6281c3f02f88648716f0204525d603782c53567710b74570",
+      "tools/experiments/continuous/check-policy-lock.mjs": "1d4a2aea370f1fb31384a581339da915b56a0bf0388c6e1e59202ffa1b9263d8",
+      "tools/experiments/continuous/validate-manifest.mjs": "8c20a70845574dcfbd0a0a8bb7f13a6b80def94b83771c89221ea4bb50b028ce",
+      "tools/experiments/continuous/run-activity-gates.mjs": "4a2da26f52af77457e7dcd36cf7d8dfd270137ead021515f86ddfbb7c123676e",
+      "tools/experiments/continuous/check-activity-gates.mjs": "8f041f67e67626888c315bae73577fa063dfb9fad02a97612af0c1610b6d7b99",
+      "src/extractor.ts": "7c1a84f76754dd3055e734cabbed14796af9bd796ed17365379327279348278a",
+      "src/model.ts": "528654b27921b3690c3b7882ef9bef3d70cd42b32d06648839ab94cdf2745079",
+      "src/runtime/node.ts": "06b07faa53cc40b5bb309920fdf181dbfd2d3a3f1a5687c3e4e7b3cce9648089",
+      "src/audio.ts": "7505040941f35447070974984bfd0cfa248fe89eec6c153545521b2e13261b7c",
+      "src/errors.ts": "a381348fd562bb328184fb904828716582d7d7aba61bcf3cae2fb523f848a28f",
+      "src/quality.ts": "c5c4a702329fe0b17d722153bd703fcf10abeae1a5d655211ba55fa2ade2729d"
+    },
+    "invocationSha256": "52ba3da0f6de21af070864b911c82585eda779c7e001be33e8070494c5d7e21d",
+    "lockSha256": "7481b21c5eba7dea2476922efa32af794b343476e119309da7c724b40e07e42c"
+  },
+  "reader": {
+    "implementation": {
+      "tools/experiments/cascade/run-real-cascade.mjs": "13d625008cd7121ed7da7a125337a1364b4531c38b48915f1ef022c414b7c0ef",
+      "tools/experiments/cascade/real-detectors.mjs": "59adf89a371b40edef3907f02db852b9e3c1f089e40607ef7f1f143d7cfe5e7b",
+      "tools/experiments/cascade/read-derivation.mjs": "41216e3d2956bb9482f1baeee6897ac6317c38c47751836766360d90bf5fb8a7",
+      "tools/experiments/continuous/activity-evidence-root.mjs": "28669d52aa99cf9d2c288b7b4ceda8361ecdb12555c957f501b1d31d88b6d1fa",
+      "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+      "tools/experiments/continuous/activity-policy.mjs": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+      "tools/experiments/continuous/pilot-metrics.mjs": "31a16a4c33fea0e990e7c34c07261c6d65ddb22fa82abd662992d35eb8ebdbb5",
+      "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
+      "tools/evidence/target_absent.mjs": "fb7bafb5c080c0bb9ff6f75ecdb4ed06fa89f3c6e472949285842d839209e919",
+      "tools/experiments/continuous/pilot-contract.mjs": "c6f9bffc0d76781e6281c3f02f88648716f0204525d603782c53567710b74570",
+      "tools/experiments/continuous/check-policy-lock.mjs": "1d4a2aea370f1fb31384a581339da915b56a0bf0388c6e1e59202ffa1b9263d8",
+      "tools/experiments/continuous/validate-manifest.mjs": "8c20a70845574dcfbd0a0a8bb7f13a6b80def94b83771c89221ea4bb50b028ce",
+      "tools/experiments/continuous/run-activity-gates.mjs": "4a2da26f52af77457e7dcd36cf7d8dfd270137ead021515f86ddfbb7c123676e",
+      "tools/experiments/continuous/check-activity-gates.mjs": "d35f0da6c90c2f7cd40c7a238537156289b2c06e987bc27d3034d71e523e6883",
+      "src/extractor.ts": "7c1a84f76754dd3055e734cabbed14796af9bd796ed17365379327279348278a",
+      "src/model.ts": "528654b27921b3690c3b7882ef9bef3d70cd42b32d06648839ab94cdf2745079",
+      "src/runtime/node.ts": "06b07faa53cc40b5bb309920fdf181dbfd2d3a3f1a5687c3e4e7b3cce9648089",
+      "src/audio.ts": "7505040941f35447070974984bfd0cfa248fe89eec6c153545521b2e13261b7c",
+      "src/errors.ts": "a381348fd562bb328184fb904828716582d7d7aba61bcf3cae2fb523f848a28f",
+      "src/quality.ts": "c5c4a702329fe0b17d722153bd703fcf10abeae1a5d655211ba55fa2ade2729d"
+    },
+    "verifierSha256": "5975d3ff70bdeeed28fbe7bc58290c97762f9516ab11b44ab5aafa5b4fe8b5ab"
+  }
+}

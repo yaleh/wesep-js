@@ -69,6 +69,14 @@ node --import tsx --test test/real-cascade.test.ts
 npm run typecheck
 ```
 
+### Read-only activity-root reader migration
+
+The activity-root binding update changed the activity checker's CLI, not its semantic verification. The cascade producer had pinned the entire checker file, so its original implementation lock correctly refused those new reader bytes (`cascade-implementation-drift`). The original invocation, route lock, reservation, predictions, outputs, scores, cached report and public report remain unchanged; no inference or heldout access is repeated to repair that incompatibility.
+
+A separate [read-derivation receipt](../../evidence/cascade/activity-root-reader-derivation.json), schema `real-cascade-read-derivation@1`, binds the full original producer implementation map and full-file invocation/route-lock hashes to the exact current reader implementation map and cascade verifier hash. Its explicit purpose is `activity-root-binding-read-only`, with `inferenceAllowed=false`. The reader map includes the locator helper and derivation validator. Validation accepts either an exact producer/current identity match or this specific reviewed migration; it rejects missing/stale receipts and any unreviewed detector, inference, source addition or removal. Neither checker nor rebuild creates or refreshes a receipt. A future reader change requires another explicit reviewed migration, not automatic adoption.
+
+The receipt pins provenance rather than the whole report/cache payload, preserving the existing semantic mutation controls after their deliberate integrity rebinds. Original cache hashes, producer-versus-lock identity, chronology, routing, detector coverage, output samples, scores and final-report reconstruction are still checked. The migration does not authorize `runExperiment`, resume, rescoring, a new reservation or a new inference invocation. Hashes establish the reviewed source identity, not semantic equivalence by themselves.
+
 The worker runs only these dedicated checks and the requested iterative verification. The worker driver owns the full suite and mechanical fan-in.
 
 ### Preflight review and verification classification

@@ -9,6 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { register } from 'tsx/esm/api';
 import { sha256 } from '../continuous/validate-manifest.mjs';
 import { privateDirectory } from '../continuous/run-activity-gates.mjs';
+import { validateReadDerivation } from './read-derivation.mjs';
 import { checkActivityGates } from '../continuous/check-activity-gates.mjs';
 import { admit as admitWeSep, scoreRecord, summarizeRows, budgetDecision } from '../continuous/run-oracle-routing.mjs';
 import { decodePcm16 } from '../continuous/pilot-contract.mjs';
@@ -34,6 +35,7 @@ export async function cacheHashes(dir) {
   })));
 }
 const SOURCES = ['tools/experiments/cascade/run-real-cascade.mjs','tools/experiments/cascade/real-detectors.mjs',
+  'tools/experiments/cascade/read-derivation.mjs','tools/experiments/continuous/activity-evidence-root.mjs',
   'tools/experiments/continuous/run-oracle-routing.mjs','tools/experiments/continuous/activity-policy.mjs',
   'tools/experiments/continuous/pilot-metrics.mjs','tools/experiments/continuous/metrics.mjs','tools/evidence/target_absent.mjs',
   'tools/experiments/continuous/pilot-contract.mjs','tools/experiments/continuous/check-policy-lock.mjs','tools/experiments/continuous/validate-manifest.mjs',
@@ -230,7 +232,9 @@ export async function validateCache(privateOut, report) {
   const dest=await privateOutPath(privateOut,false);
   same(await cacheHashes(dest),report.cacheHashes,'cache-hash');
   const invocation=await json(resolve(dest,'invocation.json')),lock=await json(resolve(dest,'route-lock.json'));
-  same(invocation.implementation,await codeBindings(),'implementation-drift'); same(lock.implementation,invocation.implementation,'route-lock');
+  const current = await codeBindings();
+  await validateReadDerivation({ root: ROOT, dest, producer: invocation.implementation, current });
+  same(lock.implementation,invocation.implementation,'route-lock');
   same(lock.conventions,CONVENTIONS,'route-lock');
   if(digest(lock)!==report.stable.routeLockSha256||invocation.detectorProgramSha256!==sha256(INFERENCE_PROGRAM))fail('route-lock');
   return {dest,invocation,lock};
