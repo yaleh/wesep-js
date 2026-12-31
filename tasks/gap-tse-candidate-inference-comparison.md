@@ -92,6 +92,18 @@ Laura官方source `838ff81ac5dce44809918968f5727a172b48f7d3`，weights revision 
 
 该轴仍暗,理由:本任务交付离线声学实验与证据，未运行适用的ArchGuard结构量测；不以WAV数或单测数冒充L_D/L_G读数。
 
+### v3 incremental preregistration (current worker)
+
+2026-12-31. Preregistration only; implementation, tests, controls and results are pending, not pass. All six AC texts/ticks remain unchanged (2/6 checked: AC2 and AC6); status and all existing sections, including Blocker and the ADR007 dark-axis declaration above, are preserved. This subsection records the bounded v3 execution plan, not completion evidence.
+
+Frozen baseline public SHA256: `b302e89d7e5f44d653c201a879c923cdd1e050259fe0756e49b27415a896bc14`. The 88 successful raw/listening/run/score entries are read-only; retain all original eight failure receipts. Retain the private root `/home/yale/.local/share/wesep-candidates-private/comparison-20261231-v2-final` and keep the `native-empty-repair-v3` version ledger under that root. Do not mingle legacy and repair outputs as a same-version complete 96.
+
+Repair set exactly: Laura primary+sensitivity × `digital-silence-calibration`, `digital-silence-heldout`, `return-source-1`, `return-source-2` (eight cells). Maximum one v3 invocation per cell, with an exclusive persisted pre-inference claim. Native-empty is not valid output; no silence or mixture fallback. Keep seed1234/top25/beam1 unchanged.
+
+Calibration control preregistered before repair: `source-window-source-1` prefix [0,160000) and `digital-silence-calibration` [0,80000), full primary source3 reference, original versus guard with the same seed. Both waveform AND codec must be `torch.equal` on the voiced control before running the failed eight. No parity result is claimed here.
+
+Full-context fixed paired diagnostic exactly: WeSep+USEF × `source-window-source-1` (P0 natural calibration), `constructed-B-then-C` (P2 exposed heldout), `overlap-snr-0` (P3 exposed heldout), primary ref3 only (six model×input pairs). One full input per model call; for USEF, deterministic right pad to256 samples for native STFT, then trim only the documented rightpad. Pair with cached2s outputs for the same complete input/reference; no baseline inference or re-score. No GT/crosscorr/timewarp fitting. Diagnostics are non-selection: no diagnostic selection or winner.
+
 ## Needs-Human
 
 当前仍needs-human，主会话另行recover，本轮不恢复。candidate-incremental-repair-v3已授权本任务内软件修复与预声明小量full-context诊断；不再等待另立修复任务/同一EOS契约重复授权。先独立decode/unit与calibration silent/voiced、voiced guard parity，再有界补失败8；native-empty如实记录，不强迫有声、不填零/mixture冒成功，仍无法满足原有效full覆盖则AC1/3/4/5保持未满足并给精确receipt，不自降门或挑seed/heldout winner。旧输出/失败与下方驱动记录均保留历史。
