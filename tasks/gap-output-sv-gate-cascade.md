@@ -73,7 +73,21 @@ depends_on:
 
 该轴仍暗,理由:本轮仅实现与局部测试，缺少已准入的v3输出侧校准生产者及真实配对复评，未取得L_D/L_G架构读数。
 
+### Continuation — fresh worker recheck and independent producer audit
+
+以下为协调者转述的主 worker 最新实测与独立只读审计；本次 ABI 更新仅记录 relayed measurements，本代理未重新运行下列命令或审计。上文 Evidence 原样保留为上一轮记录，不将上一轮 `cascade-v2-calibration-missing` 当作本轮 literal CLI 读数。
+
+- 主 worker 复用 prior worktree，起点 `8989fcf`；任务分支上的 docs update commit 为 `6c7179b5faa6357e1eaf6419ba8aea3f1d2e540d`。`docs/experiments/real-cascade-v2.md` 已记录本轮 fresh recheck；merge develop 在 `d290aa3` 已为 up to date。
+- Combined dedicated tests：`node --import tsx --test test/real-cascade-output-sv.test.ts test/real-cascade.test.ts` 退出 0，49/49 pass，0 failed / 0 skipped / 0 cancelled，duration 41572.888147 ms。`npm run typecheck` 退出 0；精确 scope-and-privacy selection `node --import tsx --test --test-name-pattern='scope-and-privacy' test/real-cascade-output-sv.test.ts` 为 2/2 pass。
+- 本轮 literal AC2 与 AC4 各退出 1，均为 `CAUSE=cascade-v2-arguments`：`WESEP_TAU_FILE`、`WESEP_PILOT_MANIFEST`、`WESEP_APPROVED_PILOT_SPEC`、`WESEP_PRIVATE_CASCADE_V2` 四项均 unset。本轮 AC3 退出 1，`CAUSE=cascade-checker-input`，v2 report 不存在。AC2/AC3/AC4 均保持未勾；这些非零拒绝不能满足正向执行 AC。
+- Fresh independent read-only auditor 直接调用 producer guard，得到 `CAUSE=cascade-v2-calibration-producer-unavailable`；审计确认 tracked sources 中没有 admitted producer，AC2/AC3/AC4 均为真实阻断。缺失 env 配置不是唯一障碍，仅补齐 env 或提供 self-authored tau/calibration 文件不能修复或绕过该 guard。
+- Canonical `evidence/cascade/real-cascade-evaluation.json` 整文件 SHA-256 pre/post 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`。此 preservation subassertion 单独不构成 AC4 rebuild 通过。
+- 本轮无新 real inference、tau lock、v2 report、上传或付费服务；未运行 full suite 或 fan-in。不把实现、单元测试或负向拒绝当作真实校准、配对复评或 no_go 质量读数。
+- verify-run process 退出 0，但为 `not-evaluated/no-scoped-command-declared`；verify-rerun process 退出 0，但为 `not-evaluated/verify-state-missing`。Registry check 退出 1（known-sample absent）；scan 为 0 refs / 32 carriers / universe 0；delta 退出 3、not-evaluated，均未声称为 pass。Anti-drift 对 11 项 Touches 内的 10 个 actual files 通过。
+- 本代理本轮只读 ABI 核验上游 `gap-activity-gate-rejection-aware-calibration`：status 为 needs-human，当前 AC1/AC3/AC6 已勾，AC2/AC4/AC5 未勾，合计 3/6；task_check 为 `gate=none`、`ok=false`、`soft stop; human action required`。其最新记录无新 manifest/media output、admitted calibration、inference、eval2 access、锁、rebuild 或 aggregate；confirmed v3 字节及 metadata-only 几何核验不是已渲染/已准入的输出侧校准生产者证据。
+
 ## Needs-Human
 
-- 阻碍原因：上游 `gap-activity-gate-rejection-aware-calibration` 仍为 needs-human，缺少已渲染并通过准入的 calibration。owner 必须解决上游按版本分派的 admission 范围裁定，并提供 independently verified recipe-label/canonical-output/SV producer bridge；在此之前，本任务缺少可信的真实输出侧校准生产者，不能取得实际配对复评与质量读数。
-- 恢复条件：上游版本化准入裁定解决、rendered/admitted calibration 可用，且独立核验的 calibration-only producer bridge 能证明 recipe、labels、canonical outputs 与 SV 产物的来源及绑定后，再恢复本任务真实执行。仅提供 self-authored tau/calibration 文件不足；不得用 heldout 调参、编造 v2 report、把单元测试当作真实校准证据，或弱化 AC/DoD。
+- 阻碍原因：上游 `gap-activity-gate-rejection-aware-calibration` 仍为 needs-human（3/6），缺少已渲染并通过准入的 calibration。owner 必须授权窄范围、按版本分派的 upstream v3 admission 扩展并保留 legacy contract，且提供 independently verified calibration-only producer/bridge，证明 recipe labels、完整 target denominators、canonical cascade output 以及 window-to-model bindings 的来源与绑定。在这些准入与生产者依赖解决前，本任务不能取得真实配对复评与质量读数；仅补齐缺失 env 配置不能修复 `cascade-v2-calibration-producer-unavailable` guard。
+- 恢复条件：上游版本化准入范围裁定解决、rendered/admitted calibration 可用，且独立核验的 calibration-only producer/bridge 能证明 recipe labels、完整目标分母（complete target denominators）、canonical cascade output 与 window-to-model bindings 后，再恢复本任务真实执行。仅提供 self-authored tau/calibration 文件不足；不得用 heldout 调参、编造 v2 report、把单元测试或负向拒绝当作真实校准/正向执行证据，或弱化 AC/DoD。
+- 停泊语义：本次 status=needs-human 是真实 upstream admission/producer dependency，不是 done，不添加 pass-external、不改变 AC ticks 或验收要求。旧 driver-owned exited-not-landed Blocker 模板已被本次明确的人工裁定与生产者恢复条件取代，不再作为当前停车理由。
