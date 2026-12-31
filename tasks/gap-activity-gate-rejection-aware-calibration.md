@@ -139,14 +139,6 @@ typecheck passed；scope-and-privacy filter passed。
 - 阻碍原因：owner 必须在 eval2 前裁定 montage extent/content-duration 与 range rounding 语义，并解决 P3 20 s 对 60 s 的 immutable-freeze 冲突；当前不能诚实勾选剩余 AC。
 - 请求裁定：请提供修正后的 recipe/spec 并给予新的明确确认，或通过 task contract 明确调和当前设计与原有要求，并规定精确的 clipping/extension 语义；不得由 worker 单方面弱化要求、改变冻结输入、代签批准或把未执行项记为通过。
 
-## Blocker
-
-**2026-12-31T13:23:46.751Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：cf047093-e517-4d7a-9a77-a0bcd392b005
-
 ## Recipe v3 — 两项真实缺陷已修，v2 作废 (2026-12-31)
 
 执行者在 preflight 中拒绝继续是对的，它发现的两个问题都真实存在于协调者生成的 v2：
@@ -201,3 +193,11 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 普通剩余实现：builder、选择目标 wiring、新 runner/checker/report/rebuild；AC2/AC4/AC5 保持未勾。
 - 历史兼容性边界：现有 policy delta 已破坏 T2 full-source binding；可用有限、精确字节固定的 historical replay 修复且不重写 T2 evidence，不得接受任意 hashes 或忽略 drift。
 - 旧 heldout 读取边界待澄清：上述 integrity-only historical cache byte reads 已明确披露；请 owner 明确“旧 heldout 不再读取”是否连 recorded-cache integrity checking 也排除。在裁定前，执行者不得作无条件的 never-read-old-heldout-cache 声明；此项不改变 AC3 已确认且早于任何 eval2 model scoring 的事实，本轮无 eval2 access。
+
+## Blocker
+
+**2026-12-31T15:24:20.318Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 3/6，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：66bca4d3-9ad8-43fd-ad76-89a89115706c
