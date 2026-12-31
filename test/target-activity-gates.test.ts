@@ -14,6 +14,18 @@ const real = Boolean(process.env.WESEP_APPROVED_PILOT_SPEC && process.env.WESEP_
 
 const policyUrl = new URL('../tools/experiments/continuous/activity-policy.mjs', import.meta.url);
 const policy = () => import(policyUrl.href);
+const checkerUrl = new URL('../tools/experiments/continuous/check-activity-gates.mjs', import.meta.url);
+
+test('admission-negative-controls: substantive checker exists and refuses refusal-only reports', async () => {
+  const source = await readFile(checkerUrl, 'utf8').catch(() => '');
+  assert.match(source, /export async function checkActivityGates/, 'checker must verify actual three-arm inference and locked evaluation, not just refusal');
+  const { checkActivityGates } = await import(checkerUrl.href);
+  const dir = await mkdtemp(join(tmpdir(), 'activity-refusal-'));
+  try {
+    const path = join(dir, 'refusal.json'); await writeFile(path, JSON.stringify((await runner()).refusalReport('activity-model')));
+    await assert.rejects(() => checkActivityGates({ reportPath: path }), /CAUSE=activity-report-incomplete/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
 
 test('window-hysteresis-hangover-multireference-cache: activity policy exists', async () => {
   const source = await readFile(policyUrl, 'utf8').catch(() => '');
@@ -49,7 +61,7 @@ test('admission-negative-controls: strict default cannot be bypassed by pilot en
 test('admission-negative-controls: actual pilot runner accepts approved frozen input and fails before scoring', { skip: !real }, async t => {
   const dir = await mkdtemp(join(tmpdir(), 'activity-admission-')); t.after(() => rm(dir, { recursive: true, force: true }));
   const args = [...realArgs(), '--private-out', join(dir, 'never-scored'), '--admission-only'];
-  const { admitPilotInputs } = await runner();
+  const { admitPilotInputs, inspectModels } = await runner();
   const corpus = await admitPilotInputs({ specPath: process.env.WESEP_APPROVED_PILOT_SPEC, manifestPath: process.env.WESEP_CONTINUOUS_MANIFEST });
   assert.equal(corpus.audit.pilotReady, true); assert.equal(corpus.audit.status, 'frozen-pilot');
   assert.equal(corpus.frozen.content.labels.every((l: any) => l.assumptionBased && !l.reliableFrameTruth), true);
@@ -57,6 +69,9 @@ test('admission-negative-controls: actual pilot runner accepts approved frozen i
   // Corpus acceptance is NOT full admission: missing weight licenses remain a hard stop.
   const admitted = JSON.parse(positive.stdout); assert.equal(admitted.scoringStarted, false); assert.equal(admitted.corpusAdmitted, true);
   assert.equal(admitted.admitted, false); assert.equal(admitted.cause, 'activity-model-license-missing');
+  const modelAdmission = await inspectModels(process.env.WESEP_CONTINUOUS_MODELS);
+  assert.deepEqual(modelAdmission.admitted, ['vad'], 'original Silero grant admits independent baseline');
+  assert.deepEqual(modelAdmission.blocked, [{ model: 'sv', cause: 'activity-model-license-missing', affectedArms: ['sv', 'diarization'] }]);
   const refuse = (result: ReturnType<typeof cli>, cause: string) => {
     assert.equal(result.status, 1, result.stdout + result.stderr); assert.match(result.stderr, new RegExp('CAUSE=' + cause + '\\b'));
     assert.equal(JSON.parse(result.stdout).scoringStarted, false);
@@ -125,17 +140,34 @@ test('pilot-p95-and-budget: full misses count, p95 differs from mean and cumulat
   assert.equal(budgetReadings(v.metrics, budgets).find((x: any) => x.metric === 'targetDurationRecallP3').passed, null);
 });
 
-test('calibration-test-isolation|pilot-p95-and-budget: real refusal is not a heldout receipt or rebuild success', { skip: !real || !process.env.WESEP_PRIVATE_RESULTS }, async () => {
-  const { rebuild } = await runner();
-  const options = { specPath: process.env.WESEP_APPROVED_PILOT_SPEC, manifestPath: process.env.WESEP_CONTINUOUS_MANIFEST, modelsPath: process.env.WESEP_CONTINUOUS_MODELS, privateOut: process.env.WESEP_PRIVATE_RESULTS };
-  const report = JSON.parse(await readFile(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url), 'utf8'));
+test('calibration-test-isolation|pilot-p95-and-budget: partial baseline is not complete three-arm evaluation', { skip: !real || !process.env.WESEP_PRIVATE_RESULTS }, async () => {
+  const { checkActivityGates } = await import(checkerUrl.href);
+  const reportPath = fileURLToPath(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url));
+  const report = JSON.parse(await readFile(reportPath, 'utf8'));
   assert.equal(report.experimentStatus, 'not_evaluable'); assert.equal(report.finalHeldoutEvaluations, 0);
-  assert.deepEqual(report.executedArms, []); assert.equal(report.deploymentGo, false);
-  await assert.rejects(() => rebuild(options), /CAUSE=activity-rebuild-missing/);
-  const result = cli([...realArgs(), '--private-out', options.privateOut!, '--rebuild']);
-  assert.equal(result.status, 1); assert.equal(JSON.parse(result.stdout).scoringStarted, false);
-  assert.match(result.stderr, /CAUSE=activity-rebuild-missing/);
-  // AC4/AC5 remain unfulfilled: a tested refusal is not a completed evaluation.
+  assert.deepEqual(report.executedArms, ['vad-all']); assert.equal(report.deploymentGo, false);
+  assert.equal(report.partial.requiredExperimentComplete, false);
+  assert.equal(report.partial.baselineHeldoutEvaluations, 1); assert.equal(report.partial.svCalls, 0);
+  await assert.rejects(() => checkActivityGates({ reportPath, privateOut: process.env.WESEP_PRIVATE_RESULTS }), /CAUSE=activity-report-incomplete/);
+  const result = cli([...realArgs(), '--private-out', process.env.WESEP_PRIVATE_RESULTS!]);
+  assert.equal(result.status, 1); assert.match(result.stderr, /CAUSE=activity-run-exists/, 'persistent reservation refuses rerunning heldout');
+  // AC2–AC5 remain unfulfilled: partial independent execution is not the required three-arm run.
+});
+
+test('admission-negative-controls: runtime startup failure is bounded and does not fabricate outputs', async () => {
+  const { inferStage } = await runner();
+  const enrollment = ['source-3', 'source-4'].map(id => ({ id: `source-window-${id}`, asset: 'absent.wav' }));
+  assert.throws(() => inferStage({ frozen: { content: { manifest: enrollment }, locations: { assetRoot: root } },
+    models: { python: '/nonexistent-activity-python' }, split: 'calibration', widths: [.5] }), /local inference failed/);
+});
+
+test('scope-and-privacy: private output rejects this and every linked repository root', async () => {
+  const { privateDirectory } = await runner();
+  const trees = spawnSync('git', ['worktree', 'list', '--porcelain', '-z'], { cwd: root, encoding: 'utf8' });
+  assert.equal(trees.status, 0);
+  for (const item of trees.stdout.split('\0').filter(s => s.startsWith('worktree '))) {
+    await assert.rejects(() => privateDirectory(item.slice(9)), /CAUSE=activity-private-output-in-repo/);
+  }
 });
 
 test('scope-and-privacy: strict public schema rejects raw payload injection and no network/production delta', async () => {
@@ -145,7 +177,8 @@ test('scope-and-privacy: strict public schema rejects raw payload injection and 
   assertPublicReport(report);
   for (const patch of [{ frameScores: [1] }, { audio: 'raw' }, { embedding: [1] }, { transcript: 'private' }, { privatePath: '/private' }]) assert.throws(() => assertPublicReport({ ...report, ...patch }));
   assert.throws(() => assertPublicReport({ ...report, limitations: [...report.limitations, '/private/secret'] }));
-  for (const file of [policyUrl, runnerUrl]) assert.doesNotMatch(await readFile(file, 'utf8'), /\bfetch\s*\(|https?:\/\/|\bdownload\s*\(|\bsocket\s*\(/);
+  // Public grant URLs are provenance data, not network calls; inference stays offline.
+  for (const file of [policyUrl, runnerUrl, checkerUrl]) assert.doesNotMatch(await readFile(file, 'utf8'), /\bfetch\s*\(|\bdownload\s*\(|\bsocket\s*\(|\b(?:curl|wget)\s/);
   const changed = spawnSync('git', ['diff', '--name-only', 'develop...HEAD'], { cwd: root, encoding: 'utf8' });
   assert.equal(changed.status, 0); assert.equal(changed.stdout.split('\n').filter((s: string) => /^(src\/|package(?:-lock)?\.json)/.test(s)).length, 0);
 });

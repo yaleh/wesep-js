@@ -41,7 +41,7 @@ export function referenceScore(embedding, references) {
   const scores = references.map(r => cosine(embedding, r)).filter(s => s !== null);
   return scores.length ? Math.max(...scores) : null;
 }
-export function diarize(windows, references, threshold = CONVENTIONS.clusterThreshold) {
+export function clusterWindows(windows, references, threshold = CONVENTIONS.clusterThreshold) {
   const clusters = [], assignments = [];
   for (const w of windows) {
     if (!w.embedding || !w.vad) { assignments.push(null); continue; }
@@ -51,7 +51,12 @@ export function diarize(windows, references, threshold = CONVENTIONS.clusterThre
     else { const c = clusters[best]; c.mean = c.mean.map((x, i) => (x * c.n + w.embedding[i]) / (c.n + 1)); c.n++; }
     assignments.push(best);
   }
-  return windows.map((w, i) => ({ ...w, score: assignments[i] === null ? null : referenceScore(clusters[assignments[i]].mean, references) }));
+  const targetScores = clusters.map(c => referenceScore(c.mean, references));
+  return { assignments, clusters: clusters.map((c, i) => ({ ...c, targetScore: targetScores[i] })), threshold,
+    windows: windows.map((w, i) => ({ ...w, score: assignments[i] === null ? null : targetScores[assignments[i]] })) };
+}
+export function diarize(windows, references, threshold = CONVENTIONS.clusterThreshold) {
+  return clusterWindows(windows, references, threshold).windows;
 }
 export function gateWindows(windows, { threshold, hysteresis, hangoverSeconds }, durationSeconds) {
   if (![threshold, hysteresis, hangoverSeconds, durationSeconds].every(finite) || hysteresis < 0 || hangoverSeconds < 0 || durationSeconds <= 0) fail('activity-policy');
@@ -114,9 +119,12 @@ export function applyPolicy(rows, frozen, policy, sensitivity = false) {
     if (!windows.length) fail('activity-score-scope');
     return { id: row.id, scene: record.scene, family: record.family, sourceGroups: [...new Set(record.parents.map(p => frozen.content.selection.find(s => s.id === p).ancestor))],
       arms: Object.fromEntries(ARMS.map(arm => {
-        const scored = arm === 'diarization' ? diarize(windows, refs) : windows.map(w => ({ ...w, score: arm === 'vad-all' ? 1 : w.embedding ? referenceScore(w.embedding, refs) : null }));
+        const clustering = arm === 'diarization' ? clusterWindows(windows, refs) : null;
+        const scored = clustering ? clustering.windows : windows.map(w => ({ ...w, score: arm === 'vad-all' ? 1 : w.embedding ? referenceScore(w.embedding, refs) : null }));
+        // Baseline is all VAD activity bins, never SV or a window-dependent VAD dilation.
         const output = gateWindows(scored, arm === 'vad-all' ? { threshold: 0, hysteresis: 0, hangoverSeconds: 0 } : policy, record.durationSamples / 16000);
-        return [arm, { ...scoreRecord(record, label, output, policy.windowSeconds), kept: output.kept, unknown: output.unknown }];
+        const details = clustering ? { clustering: { assignments: clustering.assignments, clusters: clustering.clusters, threshold: clustering.threshold } } : {};
+        return [arm, { ...scoreRecord(record, label, output, policy.windowSeconds), kept: output.kept, unknown: output.unknown, ...details }];
       })) };
   });
 }
@@ -182,4 +190,64 @@ export function aggregate(scored, arm) {
   result.falseKeepEventsPerListeningHour = actual ? result.counts.falseKeepEvents / (actual / 3600) : null;
   result.unknownRate = actual ? input.unknownSeconds / actual : null; result.denominators.unknownRateSeconds = actual;
   return result;
+}
+
+export function applyBaseline(rows, frozen) {
+  return rows.records.map(row => {
+    const record = frozen.content.manifest.find(r => r.id === row.id);
+    const label = frozen.content.labels.find(r => r.recordId === row.id);
+    if (!record || !label) fail('activity-score-scope');
+    const windows = row.windows.filter(w => w.windowSeconds === .5).map(w => ({ ...w, score: 1 }));
+    const output = gateWindows(windows, { threshold: 0, hysteresis: 0, hangoverSeconds: 0 }, record.durationSamples / 16000);
+    return { id: row.id, scene: record.scene, family: record.family,
+      sourceGroups: [...new Set(record.parents.map(p => frozen.content.selection.find(s => s.id === p).ancestor))],
+      arms: { 'vad-all': { ...scoreRecord(record, label, output, .5), ...output } } };
+  });
+}
+
+export function annotateScores(rows, frozen) {
+  return rows.map(row => {
+    const label = frozen.content.labels.find(l => l.recordId === row.id);
+    const record = frozen.content.manifest.find(r => r.id === row.id);
+    if (!label || !record) fail('activity-score-scope');
+    return { ...row, annotation: { ...label, durationSeconds: record.durationSamples / 16000 } };
+  });
+}
+
+export function summarizeScores(scored, budgets, arms = ARMS) {
+  const summary = rows => Object.fromEntries(arms.map(arm => {
+    const metrics = aggregate(rows, arm);
+    metrics.wrongPersonEvents = metrics.wrongPersonEvents.map((e, i) => ({ caseId: `case-${i + 1}`, severity: e.severity, falseKeepSeconds: e.falseKeepSeconds }));
+    const returns = rows.flatMap(r => r.arms[arm].returnEvents);
+    return [arm, { metrics, budgetReadings: budgetReadings(metrics, budgets),
+      rejectionRate: metrics.support.listeningSeconds ? 1 - metrics.support.keptSeconds / metrics.support.listeningSeconds : null,
+      returnSupport: returns.length, returnMisses: returns.filter(r => r.missed).length,
+      returnDelaySeconds: returns.map(r => r.delaySeconds),
+      offlineAvailabilityDelaySeconds: rows.length ? rows[0].arms[arm].offlineAvailabilityDelaySeconds : null,
+      confidenceInterval: null, confidenceIntervalReason: 'too-few-independent-source-components-no-population-inference',
+      siSdriDb: null, siSdriReason: 'activity-not-clean-extraction-no-clean-natural-stems' }];
+  }));
+  const strata = ['silence', 'environment', 'P0', 'P1', 'P2', 'P3', 'P4', 'return'].flatMap(scene => ['natural', 'synthetic'].map(family => {
+    const rows = scored.filter(r => r.scene === scene && r.family === family);
+    return { scene, family, recordSupport: rows.length, status: rows.length ? 'evaluated' : 'unverified', result: rows.length ? summary(rows) : null };
+  }));
+  const snr = [-5, 0, 5, 10].map(snrDb => {
+    const rows = scored.filter(r => r.id === `overlap-snr-${snrDb}`);
+    return { snrDb, recordSupport: rows.length, result: rows.length ? summary(rows) : null };
+  });
+  const groups = [...new Set(scored.flatMap(r => r.sourceGroups))].map(group => {
+    const rows = scored.filter(r => r.sourceGroups.includes(group));
+    return { groupId: digest(group).slice(0, 16), recordSupport: rows.length, result: summary(rows) };
+  });
+  const overall = summary(scored);
+  const worstSourceGroup = Object.fromEntries(arms.map(arm => [arm, {
+    minTargetRecall: groups.filter(g => g.result[arm].metrics.targetDurationRecall !== null)
+      .sort((a, b) => a.result[arm].metrics.targetDurationRecall - b.result[arm].metrics.targetDurationRecall)[0]?.groupId ?? null,
+    maxFalseKeepRate: groups.filter(g => g.result[arm].metrics.falseKeepSecondsPerNonTargetActiveMinute !== null)
+      .sort((a, b) => b.result[arm].metrics.falseKeepSecondsPerNonTargetActiveMinute - a.result[arm].metrics.falseKeepSecondsPerNonTargetActiveMinute)[0]?.groupId ?? null,
+  }]));
+  const armDecisions = Object.fromEntries(arms.map(arm => [arm,
+    overall[arm].budgetReadings.every(b => b.passed === true) && overall[arm].metrics.wrongPersonEvents.length === 0 ? 'go' : 'no_go']));
+  return { overall, strata, snr, sourceGroups: groups, worstSourceGroup, armDecisions,
+    pilotDecision: Object.values(armDecisions).some(d => d === 'go') ? 'go' : 'no_go' };
 }
