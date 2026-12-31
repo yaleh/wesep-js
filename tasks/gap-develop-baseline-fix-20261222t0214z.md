@@ -32,9 +32,19 @@ develop 基线已经连续 **2** 次求值非 clean（起点 `2026-12-22T02:14:1
 - tasks/gap-develop-baseline-fix-20261222t0214z.md
 - .quay/config.yml
 
-## AC（draft）
+## Acceptance Criteria
 - [ ] `node --test <上面列出的红文件>` 在 develop 上全绿（待本任务）
 - [ ] `.quay/develop-red-set.json` 的下一次真实求值写出 `state: "clean"` 且 `consecutiveNonClean: 0`（待外部）
 
-## DoD（draft）
+## DoD
 - [ ] 真实落地：上面那次真实求值发生在修复提交之后，且本任务的优先信号不再越线（待外部）
+
+## Evidence
+- config fix committed as `e8669b9`.
+- One-file rerun `node --import tsx --test test/errors.test.ts` passed 7/7.
+- `--verify-run`: not-evaluated (`no-scoped-command-declared`).
+- `--verify-rerun`: not-evaluated (`verify-state-missing`).
+- Registry `--check` is inapplicable here because the `plugin/scripts` universe is absent; `--scan` found 0 bare refs in 27 carriers.
+- Anti-drift passed: 1 actual file within Touches.
+
+该轴仍暗,理由:develop 基线尚未完成一次真实 clean 求值。
