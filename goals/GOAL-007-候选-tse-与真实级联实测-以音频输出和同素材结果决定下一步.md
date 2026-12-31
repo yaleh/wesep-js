@@ -14,28 +14,28 @@ statusLog:
 ---
 ## 背景
 
-当前本项目只完成WeSep的Oracle分流上限，不能回答USEF-TSE、LauraTSE或真实Diarization+TSE是否改善效果。现有活动门尚停在许可/资源拒绝，executedArms为空。优先获得实际模型波形、实际检测器路由和可复核结果，避免再次将工具完成当模型已测。
+本项目已完成WeSep Oracle分流上限和批准的探索性pilot。候选WeSep/USEF/Laura全部96单元已尝试，88个有效输出；Laura在静音/return上有首EOS、空codec导致8个缺项。活动门尚停在许可拒绝，无真实三臂；真实级联应先固定WeSep获得结果，不再等全部候选修复。
 
 ## 范围
 
-AC-016：WeSep基线、本地USEF-TSE明确架构/checkpoint、LauraTSE+FunCodec，先P0/P1/P2/0dB-P3真实smoke，再对正确可运行候选执行同一完整frozen exploratory pilot。效果差不跳过；输出原始WAV与试听索引、分组指标、错人案例、实际资源与运行回执。
+AC-016：保留既有真实88输出和完整attempt回执，补Laura官方EOS/empty codec语义与版本化修复，增量补失败单元；少量固定P0/P2/P3完整上下文与原2秒块对照，记录模型/采样率/生成长度/对齐/资源和局限，不默认重跑全量，不混不同版本充同版本完成。核心候选完整有效覆盖仍须实际证据，缺项不达成；效果差可NoGo。
 
-AC-017：复用gap-target-activity-gate-calibration，补齐精确模型身份和权重许可、真实VAD/SV/diarization三臂、calibration锁后固定heldout和结果rebuild。禁止只有拒绝报告就称完成。
+AC-017：复用gap-target-activity-gate-calibration，主动补权重精确字节适用的官方许可来源、正确CAM++模型、真实VAD/SV/diarization三臂校准→策略锁→固定heldout→rebuild，不能只交拒绝report。必要公开文档/模型取得已授权，本地推理且隐私不外传。
 
-AC-018：真实diarization/目标身份匹配/overlap detection驱动级联，先WeSep再按预定calibration规则接候选TSE，对照全程TSE、SV门和既有Oracle上限，交付统一结果表及可听音频。必须区分真实检测器和Oracle，缺自然覆盖明确披露。
+AC-018：第一阶段真实diarization/目标匹配/实际overlap detector驱动WeSep级联，比较全语音WeSep、SV门WeSep、单人直通/非目标静音/重叠WeSep，与Oracle分列；只硬依赖活动门，不依赖候选完成或winner锁。候选替换留作后续有界独立阶段，未运行要明示，不因Laura失败挡住第一阶段真实检测器实验。
 
 ## 实验边界
 
-复用已批准六样本、inventory和已冻结pilot，不重复索要身份确认，不因未知早期DSP或小样本阻止机制实验，但保留同祖先/hash split隔离，不夸大独立性。未运行模型不能标tested。正式公开代码/权重/许可证只按必要范围获取，推理在本地；私人媒体不上传、不入仓库，不调用付费托管，不申请外部付费算力或训练，不改生产应用或npm流式承诺。设备需求先小样本实测；不具备时给具体可执行缺口，其他独立臂继续。
+沿用六样本/来源假设、冻结pilot和已批准预算，不重复身份审核，不因未知早期DSP或小样本阻止机制测试；已知ancestor/hash隔离、原音与processed角色真实，合成不增独立会话。不得按heldout调阈值/挑参考或拟合输出时间轴。实际WAV/试听索引/分场景指标/资源/严重错人案例优先，不新增总验收框架。必要官方公开代码、权重与许可证按范围获取，代码和权重许可分别核对；私有媒体不上传/不入仓库，不付费托管/云算力、不训练、不改生产或npm流式承诺。
 
 ## 非目标
 
-本轮不复现完整REAL-T/REAL-TSE-Challenge、不进行MTSE训练、不做生产集成或长期在线安全声明；这些未测项目不得借名算覆盖。USEF/LauraTSE的代码与权重许可分别核对。量化标准沿用用户批准的exploratory pilot，不要求必有胜出模型，不因一次NoGo调低预算。
+不复现完整REAL-T/REAL-TSE-Challenge或MTSE训练；不把其名称当本轮覆盖，不做生产集成或总体长期可靠性承诺。空输出/伪静音/回退混合不能当有效结果。缺自然环境或重叠明示未验证，源指标无独立stem记null，NoOp/幅度/极性不作通用成功或失败规则。
 
 ## 退出条件
 
-AC-016、AC-017、AC-018均取得真实执行证据并通过各自checker：有实际推理/音频、实际检测器级联、固定素材/参考/参数身份、分场景指标与严重失败案例、资源读数、试听索引和可重建报告。完整评估可以得出no_go，goal表示研究覆盖与决策证据完成，不表示模型质量或生产已达标。not_evaluable、空输出、缺候选/臂或仅基础设施完成不能达成。若有真实资产/许可阻碍只限制对应臂且保持相关AC未满足，不把计划或转述作为实测。
+AC-016、AC-017、AC-018各自真实执行证据及checker通过：三候选完整有效覆盖、真实活动门三臂和固定WeSep真实级联第一阶段。完整实测可NoGo，goal表示研究覆盖与决策证据而非生产Go；某模型真实阻碍只保持对应AC未满足，不阻碍独立活动门/WeSep级联。候选替换第二阶段的未执行不冒充完成，也不是AC-018第一阶段先决条件。not_evaluable、空输出、缺必需臂、仅基础设施或测试绿不达成。
 
-## 验收激活
+## 执行与验收
 
-三个AC先draft；criterion引用的实质checker由对应任务交付。Goal可先激活以驱动任务；AC须在checker真实落地后经能力闸激活，禁止创建恒绿占位checker或借既有suite提前achieved。所有任务状态和goal达成独立裁定。
+用户2026-12-31明确批准以上任务更新并重发。已有两个needs-human任务经正式recover-dispatch进行fresh authoring/promotion后交现有driver，不能直接done或在恢复中勾AC。三个AC当前draft，真实checker落地后经能力闸激活，不造恒绿占位，不因缺checker反复扩大总验收工作。
