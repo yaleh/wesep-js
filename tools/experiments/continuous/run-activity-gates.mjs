@@ -17,14 +17,24 @@ export const MODEL_IDENTITIES = Object.freeze({
   vad: { id: 'silero-vad-local-onnx', version: 'sha256:1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3', sha256: '1a153a22f4509e292a94e67d6f9b85e8deb25b4988682b7e174c65279d8788e3', languages: ['language-independent-vad'] },
   sv: { id: '3dspeaker-campplus-zh-en-16k-common-advanced', version: 'sha256:aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2', sha256: 'aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2', languages: ['zh', 'en'] },
 });
-// Filled only with independently retrieved original grants and immutable release linkage.
-// Registry-supplied names, approvals, signatures and runtime licenses are not authority.
+// Exact evidence pins, not registry-supplied approvals or runtime-license inheritance.
+// CAM++ uses the task's explicitly approved publisher-declaration standard; this
+// is not a claim that its model repository contains a standalone LICENSE file.
 export const MODEL_GRANTS = Object.freeze({
   vad: { spdx: 'MIT', sha256: '2e63e9a38b6e8fc0c7bc37ce174caca1862870856c6daf5697cfb785e925520b',
     source: 'https://raw.githubusercontent.com/snakers4/silero-vad/bfdc0193023f121ea5b3cc7b176dbed570a68a59/LICENSE',
     upstreamRevision: 'bfdc0193023f121ea5b3cc7b176dbed570a68a59', conversionRevision: 'bfdc0193023f121ea5b3cc7b176dbed570a68a59' },
-  // CAM++ exact historical bytes are pinned above, but the publisher's model-card
-  // Apache declaration has no associated original weight-grant text. Not admitted.
+  sv: { spdx: 'Apache-2.0', sha256: 'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4',
+    source: 'https://raw.githubusercontent.com/modelscope/3D-Speaker/065629c313eaf1a01c65c640c46d77e61e9607b4/LICENSE',
+    upstreamRevision: '8f015938038d619e4e94227f320c6c78e5321315',
+    artifactRevision: '8be2a75c9ed7a590538b268e46fbb65e1aa9d208',
+    conversionRevision: '0743f301363dec56491a490f6d6cbc9d67f9a3bf',
+    evidenceKind: 'publisher-model-declaration+upstream-license+exact-conversion',
+    reason: 'no-standalone-license-file', use: 'local-research-no-redistribution-no-commercial-no-publication',
+    declaration: { modelId: 'iic/speech_campplus_sv_zh_en_16k-common_advanced',
+      source: 'https://www.modelscope.cn/api/v1/models/iic/speech_campplus_sv_zh_en_16k-common_advanced',
+      sha256: 'aa291d6795a220479d3291d531d58be6cf31342dcecc85df68a5ba59450fd134',
+      license: 'Apache License 2.0', licenseName: '', licenseLink: '', lastUpdatedTime: 1719208861 } },
 });
 export const ARTIFACTS = ['invocation.json', 'calibration-inference.json', 'policy-lock.json', 'heldout-reservation.json', 'heldout-inference.json', 'heldout-scores.json', 'evaluation-receipt.json'];
 const codeFiles = ['run-activity-gates.mjs', 'activity-policy.mjs', 'pilot-contract.mjs', 'pilot-metrics.mjs', 'metrics.mjs', 'check-policy-lock.mjs', 'validate-manifest.mjs'];
@@ -52,9 +62,21 @@ export async function inspectModels(modelsPath) {
       if (!actual || actual.id !== expected.id || actual.version !== expected.version || actual.sha256 !== expected.sha256 ||
           digest(actual.languages) !== digest(expected.languages) || sha256(await raw(actual.path, 'activity-model')) !== expected.sha256) fail('activity-model');
       if (!grant || actual.license?.status !== 'verified' || actual.license.scope !== 'model-weights' ||
-          actual.license.sha256 !== grant.sha256 || actual.license.source !== grant.source ||
+          actual.license.spdx !== grant.spdx || actual.license.sha256 !== grant.sha256 || actual.license.source !== grant.source ||
           actual.license.upstreamRevision !== grant.upstreamRevision || actual.license.conversionRevision !== grant.conversionRevision ||
           sha256(await raw(actual.license.path, 'activity-model-license-missing')) !== grant.sha256) fail(actual.license?.status === 'missing' ? 'activity-model-license-missing' : 'activity-model-license-unverified');
+      if (key === 'sv') {
+        for (const field of ['evidenceKind', 'artifactRevision', 'reason', 'use']) {
+          if (actual.license[field] !== grant[field]) fail('activity-model-license-unverified');
+        }
+        const declaration = actual.license.declaration;
+        if (!declaration || Object.entries(grant.declaration).some(([name, value]) => declaration[name] !== value) ||
+            sha256(await raw(declaration.path, 'activity-model-license-missing')) !== grant.declaration.sha256) fail('activity-model-license-unverified');
+        const publisher = await json(declaration.path, 'activity-model-license-unverified');
+        if (publisher.Success !== true || publisher.Data?.License !== grant.declaration.license ||
+            publisher.Data.LicenseLink !== '' || publisher.Data.LicenseName !== '' ||
+            publisher.Data.Name !== grant.declaration.modelId.split('/')[1] || publisher.Data.LastUpdatedTime !== grant.declaration.lastUpdatedTime) fail('activity-model-license-unverified');
+      }
       admitted.push(key);
     } catch (e) { blocked.push({ model: key, cause: e.causeCode || 'activity-model', affectedArms: key === 'vad' ? [...ARMS] : ['sv', 'diarization'] }); }
   }
@@ -211,7 +233,7 @@ export function completeReport({ invocation, scores, receipt, lock, hashes, mode
   return { schema:'wesep-continuous/activity-gate-evaluation@2', profile:PROFILE, experimentStatus:'complete',
     pilotDecision:result.pilotDecision, inferentialStatus:'insufficient_evidence', deploymentGo:false,
     admitted:true,corpusAdmitted:true,scoringStarted:true,finalHeldoutEvaluations:1,requiredArms:ARMS,executedArms:ARMS,
-    bindings:invocation.bindings, assets:MODEL_IDENTITIES, policySha256:lock.policySha256,lockSha256:digest(lock),
+    bindings:invocation.bindings, assets:MODEL_IDENTITIES, licenseEvidenceStandards:{sv:MODEL_GRANTS.sv}, policySha256:lock.policySha256,lockSha256:digest(lock),
     artifactHashes:hashes, stable:{result,sensitivity,support:invocation.support,conventions:CONVENTIONS,
       referenceSelection:CONVENTIONS.reference,fixedHeldout:true,untouchedBlindtest:false,
       limitations:invocation.limitations}, stableSha256:digest({result,sensitivity,support:invocation.support,conventions:CONVENTIONS,
@@ -221,7 +243,15 @@ export function completeReport({ invocation, scores, receipt, lock, hashes, mode
 export async function execute(options) {
   const admitted=await admitPilotInputs(options), inspected=await inspectModels(options.modelsPath);
   const dest=await privateDirectory(options.privateOut);
-  if (await lstat(resolve(dest,'invocation.json')).catch(()=>null) || await lstat(resolve(dest,'partial-invocation.json')).catch(()=>null)) fail('activity-run-exists');
+  if (await lstat(resolve(dest,'invocation.json')).catch(()=>null)) fail('activity-run-exists');
+  if (await lstat(resolve(dest,'partial-invocation.json')).catch(()=>null)) {
+    // Preserve the exposed baseline heldout and its original reservation. A baseline
+    // lock with no selected SV payload cannot be relabelled as an earlier common
+    // three-arm lock. Any linked-lock continuation needs an explicit task decision.
+    const priorLock = await json(resolve(dest, 'partial-vad-lock.json'), 'activity-continuation-lock-incomplete');
+    if (priorLock.schema !== 'activity-lock@1' || !priorLock.payload || !priorLock.calibrationSha256) fail('activity-continuation-lock-incomplete');
+    fail('activity-run-exists');
+  }
   const { approval,audit,frozen,bindings }=admitted, { models }=inspected;
   if(inspected.blocked.length) {
     // Independent VAD baseline continues once; a persistent invocation/reservation
@@ -302,7 +332,7 @@ export async function rebuild(options) {
 export function refusalReport(cause,corpusAdmitted=false,blocked=[],executedArms=[],partial=null) {
   return {schema:'wesep-continuous/activity-gate-evaluation@2',profile:PROFILE,experimentStatus:'not_evaluable',pilotDecision:'not_evaluated',inferentialStatus:'not_evaluated',deploymentGo:false,
     admitted:false,corpusAdmitted,scoringStarted:executedArms.length>0,finalHeldoutEvaluations:0,requiredArms:ARMS,executedArms,cause,
-    assets:MODEL_IDENTITIES,blocked,partial,limitations:['incomplete-required-arms-not-a-quality-no-go'],exitCode:1};
+    assets:MODEL_IDENTITIES,licenseEvidenceStandards:{sv:MODEL_GRANTS.sv},blocked,partial,limitations:['incomplete-required-arms-not-a-quality-no-go'],exitCode:1};
 }
 // Closed recursive schemas: a blacklist cannot protect newly named nested payloads.
 const publicError = () => fail('activity-public-payload');
@@ -362,7 +392,7 @@ function publicSummarySchema(arms) {
     armDecisions:Object.fromEntries(arms.map(a => [a,publicDecision])),pilotDecision:publicDecision};
 }
 export function assertPublicReport(value) {
-  const base = {schema:'wesep-continuous/activity-gate-evaluation@2',profile:PROFILE,deploymentGo:false,requiredArms:ARMS,assets:MODEL_IDENTITIES};
+  const base = {schema:'wesep-continuous/activity-gate-evaluation@2',profile:PROFILE,deploymentGo:false,requiredArms:ARMS,assets:MODEL_IDENTITIES,licenseEvidenceStandards:{sv:MODEL_GRANTS.sv}};
   if(value?.experimentStatus === 'complete') {
     const stable = {result:publicSummarySchema(ARMS),sensitivity:publicSummarySchema(ARMS),support:publicSupportSchema(),
       conventions:CONVENTIONS,referenceSelection:CONVENTIONS.reference,fixedHeldout:true,untouchedBlindtest:false,limitations:publicLimits};

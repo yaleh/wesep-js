@@ -58,20 +58,20 @@ test('admission-negative-controls: strict default cannot be bypassed by pilot en
   assert.match(legacy.stdout, /pending review permits private draft only/);
 });
 
-test('admission-negative-controls: actual pilot runner accepts approved frozen input and fails before scoring', { skip: !real }, async t => {
+test('admission-negative-controls: actual pilot runner admits approved frozen input and rejects invalid controls before scoring', { skip: !real }, async t => {
   const dir = await mkdtemp(join(tmpdir(), 'activity-admission-')); t.after(() => rm(dir, { recursive: true, force: true }));
   const args = [...realArgs(), '--private-out', join(dir, 'never-scored'), '--admission-only'];
   const { admitPilotInputs, inspectModels } = await runner();
   const corpus = await admitPilotInputs({ specPath: process.env.WESEP_APPROVED_PILOT_SPEC, manifestPath: process.env.WESEP_CONTINUOUS_MANIFEST });
   assert.equal(corpus.audit.pilotReady, true); assert.equal(corpus.audit.status, 'frozen-pilot');
   assert.equal(corpus.frozen.content.labels.every((l: any) => l.assumptionBased && !l.reliableFrameTruth), true);
-  const positive = cli(args); assert.equal(positive.status, 1, positive.stderr);
-  // Corpus acceptance is NOT full admission: missing weight licenses remain a hard stop.
+  const positive = cli(args); assert.equal(positive.status, 0, positive.stderr);
+  // This is real corpus/model admission, not inference or experiment completion.
   const admitted = JSON.parse(positive.stdout); assert.equal(admitted.scoringStarted, false); assert.equal(admitted.corpusAdmitted, true);
-  assert.equal(admitted.admitted, false); assert.equal(admitted.cause, 'activity-model-license-missing');
+  assert.equal(admitted.admitted, true);
   const modelAdmission = await inspectModels(process.env.WESEP_CONTINUOUS_MODELS);
-  assert.deepEqual(modelAdmission.admitted, ['vad'], 'original Silero grant admits independent baseline');
-  assert.deepEqual(modelAdmission.blocked, [{ model: 'sv', cause: 'activity-model-license-missing', affectedArms: ['sv', 'diarization'] }]);
+  assert.deepEqual(modelAdmission.admitted, ['vad', 'sv']);
+  assert.deepEqual(modelAdmission.blocked, []);
   const refuse = (result: ReturnType<typeof cli>, cause: string) => {
     assert.equal(result.status, 1, result.stdout + result.stderr); assert.match(result.stderr, new RegExp('CAUSE=' + cause + '\\b'));
     assert.equal(JSON.parse(result.stdout).scoringStarted, false);
@@ -99,6 +99,12 @@ test('admission-negative-controls: actual pilot runner accepts approved frozen i
     const a = [...args]; a[a.indexOf('--manifest') + 1] = p; refuse(cli(a), cause);
   });
   const models = JSON.parse(await readFile(process.env.WESEP_CONTINUOUS_MODELS!, 'utf8'));
+  const missingLicense = structuredClone(models); missingLicense.sv.license = { status: 'missing', path: null };
+  const missingPath = join(dir, 'missing-license.json'); await writeFile(missingPath, JSON.stringify(missingLicense));
+  assert.deepEqual((await inspectModels(missingPath)).admitted, ['vad'], 'missing SV evidence does not block independent VAD');
+  assert.deepEqual((await inspectModels(missingPath)).blocked, [{ model: 'sv', cause: 'activity-model-license-missing', affectedArms: ['sv', 'diarization'] }]);
+  const missingArgs = [...args]; missingArgs[missingArgs.indexOf('--models') + 1] = missingPath;
+  refuse(cli(missingArgs), 'activity-model-license-missing');
   for (const [name, mutate] of [
     ['model-sha', (v: any) => { v.sv.sha256 = '0'.repeat(64); }],
     ['model-missing', (v: any) => { delete v.vad; }],
@@ -110,6 +116,49 @@ test('admission-negative-controls: actual pilot runner accepts approved frozen i
   });
   const drift = join(dir, 'drift.json'); await writeFile(drift, '{}');
   refuse(cli([...args, '--strategy', drift]), 'activity-lock-drift');
+});
+
+test('admission-negative-controls: exact publisher declaration standard admits CAM++ without inventing a standalone license', { skip: !real || !process.env.WESEP_PRIVATE_RESULTS }, async t => {
+  const { inspectModels, completeReport, refusalReport } = await runner();
+  const historicalReport = JSON.parse(await readFile(new URL('../evidence/continuous/activity-gate-evaluation.json', import.meta.url), 'utf8'));
+  assert.equal(historicalReport.licenseEvidenceStandards.sv.reason, 'no-standalone-license-file');
+  assert.equal(refusalReport('activity-model').licenseEvidenceStandards.sv.reason, 'no-standalone-license-file');
+  const disclosure = completeReport({ invocation: { budgets: { maxFalseKeepSecondsPerNonTargetActiveMinute: .5, maxFalseKeepEventsPerListeningHour: 6, minTargetDurationRecallOverall: .9, minTargetOnlyP0DurationRecall: .95, minOverlapP3DurationRecall: .85, maxOnsetCutP95Seconds: .25, maxOffsetCutP95Seconds: .3 } }, scores: { primary: [], sensitivity: [] }, receipt: {}, lock: {}, hashes: {} });
+  assert.equal(disclosure.licenseEvidenceStandards.sv.reason, 'no-standalone-license-file', 'complete reports must disclose the same evidence caveat without asserting a standalone grant');
+  const dir = await mkdtemp(join(tmpdir(), 'activity-publisher-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const registry = JSON.parse(await readFile(process.env.WESEP_CONTINUOUS_MODELS!, 'utf8'));
+  const evidence = join(process.env.WESEP_PRIVATE_RESULTS!, 'provenance');
+  registry.sv.license = {
+    status: 'verified', scope: 'model-weights', spdx: 'Apache-2.0',
+    evidenceKind: 'publisher-model-declaration+upstream-license+exact-conversion',
+    path: join(evidence, 'source-ax41lc6n/asset'),
+    sha256: 'c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4',
+    source: 'https://raw.githubusercontent.com/modelscope/3D-Speaker/065629c313eaf1a01c65c640c46d77e61e9607b4/LICENSE',
+    upstreamRevision: '8f015938038d619e4e94227f320c6c78e5321315',
+    artifactRevision: '8be2a75c9ed7a590538b268e46fbb65e1aa9d208',
+    conversionRevision: '0743f301363dec56491a490f6d6cbc9d67f9a3bf',
+    declaration: { modelId: 'iic/speech_campplus_sv_zh_en_16k-common_advanced',
+      path: join(evidence, 'source-maosxoj2/asset'),
+      source: 'https://www.modelscope.cn/api/v1/models/iic/speech_campplus_sv_zh_en_16k-common_advanced',
+      sha256: 'aa291d6795a220479d3291d531d58be6cf31342dcecc85df68a5ba59450fd134',
+      license: 'Apache License 2.0', licenseName: '', licenseLink: '', lastUpdatedTime: 1719208861 },
+    reason: 'no-standalone-license-file', use: 'local-research-no-redistribution-no-commercial-no-publication',
+  };
+  const check = async (value: any) => { const p = join(dir, 'models.json'); await writeFile(p, JSON.stringify(value)); return inspectModels(p); };
+  const admitted = await check(registry);
+  assert.deepEqual(admitted.admitted, ['vad', 'sv'], 'the approved evidence standard must admit these exact real local bytes');
+  assert.deepEqual(admitted.blocked, []);
+  for (const [name, mutate] of [
+    ['runtime-substitution', (v: any) => { v.sv.license.sha256 = '0'.repeat(64); }],
+    ['declaration-drift', (v: any) => { v.sv.license.declaration.sha256 = '0'.repeat(64); }],
+    ['different-model', (v: any) => { v.sv.license.declaration.modelId += '-other'; }],
+    ['conversion-drift', (v: any) => { v.sv.license.conversionRevision = '0'.repeat(40); }],
+    ['missing-caveat', (v: any) => { delete v.sv.license.reason; }],
+    ['stronger-false-grant', (v: any) => { v.sv.license.evidenceKind = 'standalone-weight-grant'; }],
+  ] as const) await t.test(name, async () => {
+    const bad = structuredClone(registry); mutate(bad);
+    assert.deepEqual((await check(bad)).blocked, [{ model: 'sv', cause: 'activity-model-license-unverified', affectedArms: ['sv', 'diarization'] }]);
+  });
 });
 
 test('calibration-test-isolation: lock and label independence reject heldout selection and reordered access', async () => {
@@ -178,9 +227,19 @@ test('calibration-test-isolation|pilot-p95-and-budget: partial baseline is not c
   assert.equal(report.partial.requiredExperimentComplete, false);
   assert.equal(report.partial.baselineHeldoutEvaluations, 1); assert.equal(report.partial.svCalls, 0);
   await assert.rejects(() => checkActivityGates({ reportPath, privateOut: process.env.WESEP_PRIVATE_RESULTS }), /CAUSE=activity-report-incomplete/);
+  const files = ['partial-invocation.json', 'partial-vad-lock.json', 'partial-heldout-reservation.json', 'partial-heldout-inference.json', 'partial-vad-result.json'];
+  const before = await Promise.all(files.map(name => readFile(join(process.env.WESEP_PRIVATE_RESULTS!, name), 'utf8')));
+  const originalLock = JSON.parse(before[1]!);
+  const { assertLock, digest } = await policy();
+  assert.deepEqual(originalLock.policy, { windowSeconds: .5, threshold: 0, hysteresis: 0, hangoverSeconds: 0 });
+  assert.equal(originalLock.payload, undefined, 'baseline lock did not select or freeze the SV strategy');
+  assert.equal(originalLock.calibrationSha256, undefined, 'full calibration inference was not bound before baseline heldout');
+  assert.equal(JSON.parse(before[2]!).lockSha256, digest(originalLock));
+  assert.throws(() => assertLock(originalLock, originalLock.bindings), /CAUSE=activity-lock-drift/);
   const result = cli([...realArgs(), '--private-out', process.env.WESEP_PRIVATE_RESULTS!]);
-  assert.equal(result.status, 1); assert.match(result.stderr, /CAUSE=activity-run-exists/, 'persistent reservation refuses rerunning heldout');
-  // AC2–AC5 remain unfulfilled: partial independent execution is not the required three-arm run.
+  assert.equal(result.status, 1); assert.match(result.stderr, /CAUSE=activity-continuation-lock-incomplete/, 'do not retrospectively turn a baseline-only lock into the common three-arm strategy');
+  assert.deepEqual(await Promise.all(files.map(name => readFile(join(process.env.WESEP_PRIVATE_RESULTS!, name), 'utf8'))), before, 'refusal preserves the lock, reservations and original heldout evidence byte for byte');
+  // AC2–AC5 remain unfulfilled: neither license admission nor this refusal completes the three-arm run.
 });
 
 test('admission-negative-controls: runtime startup failure is bounded and does not fabricate outputs', async () => {
