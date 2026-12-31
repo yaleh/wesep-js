@@ -86,6 +86,17 @@ depends_on:
 - verify-run process 退出 0，但为 `not-evaluated/no-scoped-command-declared`；verify-rerun process 退出 0，但为 `not-evaluated/verify-state-missing`。Registry check 退出 1（known-sample absent）；scan 为 0 refs / 32 carriers / universe 0；delta 退出 3、not-evaluated，均未声称为 pass。Anti-drift 对 11 项 Touches 内的 10 个 actual files 通过。
 - 本代理本轮只读 ABI 核验上游 `gap-activity-gate-rejection-aware-calibration`：status 为 needs-human，当前 AC1/AC3/AC6 已勾，AC2/AC4/AC5 未勾，合计 3/6；task_check 为 `gate=none`、`ok=false`、`soft stop; human action required`。其最新记录无新 manifest/media output、admitted calibration、inference、eval2 access、锁、rebuild 或 aggregate；confirmed v3 字节及 metadata-only 几何核验不是已渲染/已准入的输出侧校准生产者证据。
 
+### Continuation recheck — 2026-12-31T17:17:55Z
+
+以下命令读数由协调者提供，本代理未重新运行；本代理直接执行的仅为 task ABI 读取与本次更新，历史 Evidence 原样保留。
+
+- 复用既有分支与 worktree，起点 `dab87a965d81146c0d30bdb0a2edba66e1bca937`；merge develop `d290aa3e5ef91d88b6c81f9cfd4c327570f1a7f9` 已为 up to date。Fresh standalone AC1 为 22/22 pass、exit 0、453.710221 ms；typecheck exit 0；精确 scope-and-privacy 为 2/2 pass、exit 0、226.420486 ms。
+- Literal AC2 与 AC4 各 exit 1，`CAUSE=cascade-v2-arguments`：`WESEP_TAU_FILE`、`WESEP_PILOT_MANIFEST`、`WESEP_APPROVED_PILOT_SPEC`、`WESEP_PRIVATE_CASCADE_V2` 四项 unset。AC3 exit 1，`CAUSE=cascade-checker-input`，无 v2 report。仅 AC1/AC5 保持已勾，AC2/AC3/AC4 保持未勾，不修改验收文字、不添加豁免。
+- Canonical v1 整文件 SHA-256 pre/post 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`；字节未变不等于 rebuild 通过。
+- Required verify processes 均 exit 0，但分别为 NOT-EVALUATED `no-scoped-command-declared` / `verify-state-missing`。Registry check 在既有 worktree 与 main baseline 均 exit 1（known-sample absent）；scan 为 0 refs / 32 carriers / universe 0；delta exit 3、not-evaluated。Anti-drift 为 10 actual files / 11 Touches、exit 0。无 inference、uploads、paid service、full suite 或 fan-in。
+- 上游 fresh ABI 读取为 needs-human，正文 AC1/AC3/AC6 已勾、AC2/AC4/AC5 未勾，3/6；task_check 为 `gate=none`、`ok=false`、`soft stop; human action required`。Missing admitted calibration producer 与 upstream admission 范围裁定仍阻断真实执行，原有恢复条件保持不变。
+- 本次写前权威 status 从 develop 读为 `ready`，而既有 Needs-Human 正文声称已 parked；这是 read/write propagation discrepancy，不能靠重复 AC retries 解决。本次请求以 `expectedStatus=ready` 写入 `needs-human`，是否实际权威停泊须以写后 task_get/task_check 为准，不以写响应成功代替确认。
+
 ## Needs-Human
 
 - 阻碍原因：上游 `gap-activity-gate-rejection-aware-calibration` 仍为 needs-human（3/6），缺少已渲染并通过准入的 calibration。owner 必须授权窄范围、按版本分派的 upstream v3 admission 扩展并保留 legacy contract，且提供 independently verified calibration-only producer/bridge，证明 recipe labels、完整 target denominators、canonical cascade output 以及 window-to-model bindings 的来源与绑定。在这些准入与生产者依赖解决前，本任务不能取得真实配对复评与质量读数；仅补齐缺失 env 配置不能修复 `cascade-v2-calibration-producer-unavailable` guard。
