@@ -173,3 +173,14 @@ depends_on:
 - 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：1a86835a-991e-4729-a366-02301153a57b
+
+### Continuation recheck — 2027-01-01 parent worker at c6208ca
+
+以下为协调者提供的 parent-worker fresh measurements；本代理未重新运行这些命令或审计。本次仅请求 body-only evidence append，并以 `expectedStatus=needs-human` 作 fail-closed guard；未请求任何 status 变更，不构成 recovery authorization，不得据此 unpark。原 AC/DoD/Touches、所有既有小节、历史 Evidence 与行首 ADR007 暗轴声明原样保留，AC1/AC5 已勾、AC2/AC3/AC4 未勾，仍为 2/5。
+
+- 复用既有 worktree，HEAD `c6208ca`；provisioning exit 0；merge develop `d290aa3` 已为 up to date。精确 standalone AC1 `node --import tsx --test test/real-cascade-output-sv.test.ts` exit 0，22/22 pass，455.436069 ms；`npm run typecheck` exit 0；精确 AC5 privacy selection `node --import tsx --test --test-name-pattern='scope-and-privacy' test/real-cascade-output-sv.test.ts` exit 0，2/2 pass，233.810351 ms。
+- AC2 exit 1，`CAUSE=cascade-v2-arguments`；AC3 exit 1，`CAUSE=cascade-checker-input`，report absent；AC4 使用 runner 加 `--rebuild`，exit 1，`CAUSE=cascade-v2-arguments`。执行命令的 `--out` 为遵守 write guard 归一化到同一 worktree report 的绝对路径 `/data/home/yale/work/wesep-js/.claude/worktrees/gap-output-sv-gate-cascade/evidence/cascade/real-cascade-v2.json`，不改变原验收文字或结果要求。四项输入变量 `WESEP_TAU_FILE`、`WESEP_PILOT_MANIFEST`、`WESEP_APPROVED_PILOT_SPEC`、`WESEP_PRIVATE_CASCADE_V2` 均 unset。AC2/AC3/AC4 继续未勾。
+- Separate direct producer guard exit 1，`CAUSE=cascade-v2-calibration-producer-unavailable`。缺少 independently verified calibration-only producer/bridge 及 upstream v3 admission 范围裁定仍为真实阻碍；补齐 env 或自行写 tau/calibration 文件不能解除该 guard。
+- v1 canonical 整文件 SHA-256 before/after 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`；完整性子断言不等于 AC4 rebuild 通过。
+- verify-run/rerun process 均 exit 0，但分别为 NOT-EVALUATED `no-scoped-command-declared` / `verify-state-missing`。Registry check exit 1（missing known sample）；scan 为 0 refs / 32 carriers / universe 0；delta exit 3、NOT-EVALUATED。Anti-drift 10 files / 11 Touches pass。
+- 无 real calibration、inference、lock、report、quality verdict、full suite、fan-in、upload 或 paid service；无 implementation changes。既有 docs 已记录 previous explicit write-side needs-human CAS conflicts；本次写前 fresh task_get 仍返回 status `ready`，readFrom `merge-target:develop`、ref `d290aa3e5ef91d88b6c81f9cfd4c327570f1a7f9`，而 task_check 返回 `gate=none`、`ok=false`、`soft stop; human action required`。本次仅允许已停泊 write object 接受受 guard 的证据追加；如 CAS 拒绝则停止，不作无 guard 重试，不改变 status、不勾选或弱化 AC。
