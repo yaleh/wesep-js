@@ -1,7 +1,7 @@
 ---
 id: gap-tse-candidate-inference-comparison
 title: 候选TSE同素材实跑：WeSep、USEF-TSE、LauraTSE
-status: needs-human
+status: ready
 labels:
   - gap
 parent: null
