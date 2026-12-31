@@ -30,7 +30,7 @@ extra:
 
 - [x] `node --import tsx --test test/activity-rejection-calibration.test.ts` 退出 0；具名子测实际执行，覆盖拒绝感知选择器在「高召回但高泄漏」calibration 上选出更严阈值、`activity-calibration-rejection-support` 与 `insufficient-disjoint-groups` 的 fail-closed、以及「heldout 祖先混入 / 同 hash 跨 split / 仅改名复用 / 无泄漏约束」四项负控非零拒绝。
 - [ ] `node tools/experiments/continuous/build-pilot-manifest.mjs --recipe "$WESEP_REJECTION_RECIPE" --out "$WESEP_PILOT_V2_MANIFEST"` 退出 0，且 `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_PILOT_V2_MANIFEST"` 退出 0；v2 calibration 含 ≥1 非目标单人记录与 ≥4 条覆盖 -5/0/5/10 dB 的合成重叠记录，eval2 与旧 heldout、calibration 三方组两两不相交；构建收据记录每个 parent 的组、区间、增益与整文件 SHA-256。
-- [ ] v2 pilot spec（composition + 与既有预算等价的 budgets + 预注册选择目标）已由人确认并以字节固定；该行只能由人 yale 写入（待外部）。
+- [ ] 执行者按下方 Composition 生成 `rejection-pilot-spec-v2.json` 与私有 recipe 后，该 spec 的字节已由人 yale 确认（不得由执行者代签）；确认发生在任何 eval2 评分之前；该行只能由人 yale 写入（待外部）。
 - [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_REJECTION_SPEC" --manifest "$WESEP_PILOT_V2_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_REJECTION_PRIVATE" --out evidence/continuous/activity-gate-rejection-calibration.json` 退出 0，随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-rejection-calibration.json` 退出 0；真实 VAD-all/SV/diarization 三臂在 v2 calibration 选策略后于 eval2 各评估一次，报告含分场景召回/误收、最差组、严重错人个案与 calibration→eval2 差距，且明确记录旧 heldout 未被再读。
 - [ ] 同一命令加 `--rebuild` 退出 0，stable 摘要与执行版逐字节一致，无新推理、无第二次 eval2 评分；缺失或篡改私有分数非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/target-activity-gates.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/逐字稿/私有路径索引，无音频上传、无付费或云服务、无生产 src/npm 接口变更。
@@ -75,3 +75,21 @@ typecheck passed；scope-and-privacy filter passed。
 - 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：1e3490e7-31ad-4a1d-9278-14539930ff41
+
+## Composition — EOT interferer decision (2026-12-31)
+
+用户在被问及 v2 干扰素材来源时明确选择「用 EOT 干扰（可立即做）」。以下划分规则是预注册的，执行者不得按结果调整；目的之一是消除 T2 的「16.14 s 支撑 ⇒ 预算等价零容忍」问题。
+
+- 干扰池：`source-policy-review-a6auxzbt/source-groups.private.json` 中 `groupingKey` 前缀为 `eot-declared-group:` 的 400 条 / 96 组（合计 5040.9 s）。全池 `speakerId` 为空，identity 记为 unknown。
+- 划分（确定性、无序挑选）：把 96 个 groupingKey 按字典序排序；**前 48 组 → calibration，后 48 组 → eval2**；每侧组内按 `assetId` 升序取用，取到满足下表时长即止，不得跳过、不得重排、不得依据任何模型输出挑选。同一 `sha256` 不得出现在两侧。
+- 目标池：`user_voice` 池中未被 source-1..6 引用、且 `groupingKey` 与 source-1..6 全不相同的录制；calibration 与 eval2 各取互不相交的组。
+- 场景下限（每侧）：P0 目标单人 ≥120 s；P1 EOT 非目标单人（独占非目标）calibration ≥300 s、eval2 ≥600 s；P3 目标×EOT 合成重叠，-5/0/5/10 dB 各 ≥60 s，`id` 沿用 `overlap-snr-<db>` 约定；另含数字静音记录。全部重叠按 `linearGain` 显式记录，parent 区间与整文件 SHA-256 入 recipe。
+- 预注册选择目标（写入 spec 并被 runner 消费）：`objective=min-exclusive-nontarget-kept-seconds`、`minTargetDurationRecallOverall=0.95`、`minTargetOnlyP0DurationRecall=0.97`；window/threshold/hangover 网格与 hysteresis 沿用现有 `CONVENTIONS` 常量，不新增取值。
+- 预算沿用已批准值不变：误收 ≤0.5 s/非目标活跃分钟、≤6 事件/收听小时、整体 recall ≥0.90、P0 ≥0.95、P3 ≥0.85、onset p95 ≤0.25 s、offset p95 ≤0.30 s。
+- 报告必须逐字包含以下 limitations：`english-interferer-rejection-likely-easier-than-chinese`、`eot-speaker-identity-unknown`、`eot-declared-group-is-not-certified-speaker-session`；并且不得把本轮结论表述为中文非目标拒绝率。
+- 旧 frozen pilot 的 heldout（source-2、B/C 原始组、LibriSpeech 6930）**不得进入 calibration 或 eval2**，也不得在本任务中被重新读取；EOT 与 LibriSpeech 6930 不同池，天然满足。
+- 私有产物根：`/home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-<yyyymmdd>-<runid>`，0700/0600。
+
+## ApprovalChangeLog
+
+- 2026-12-31 / eot-interferer-composition：用户选择「用 EOT 干扰」并批准上述预注册划分。本轮只经 ABI 追加 composition、把 AC3 由「人从零撰写 spec」澄清为「执行者按 composition 生成、人确认字节」（仍是（待外部）、仍未勾），不改其余 AC/DoD/Touches、不勾任何 AC；随后由主会话 recover 重发。执行者仍须先把 rejection-aware 选择器接进 runner（当前 `selectPolicy` 第三参未传，分支尚未被调用）并补 build-pilot-manifest.mjs。
