@@ -1,0 +1,2339 @@
+{
+  "schema": "cascade-offline-diagnosis@1",
+  "exposure": "heldout-exposed-diagnostic",
+  "thresholdPolicy": {
+    "overlapRecallBelow": 0.5,
+    "medianDriftAbove": 0.15,
+    "severeAtMost": 2,
+    "recallLossAtMost": 0.03,
+    "tauMin": 0.15,
+    "tauMax": 0.7,
+    "tauStep": 0.01,
+    "tauMayBeLocked": false,
+    "lockRequires": "calibration-only-v3-EOT-or-future-Chinese-material"
+  },
+  "bindings": {
+    "cascadeStableSha256": "35c8a7e92c0f1df33f511ff6629cfd8f7f05dcda59e5546e10b8978b0e5b19f8",
+    "cacheSha256": "14c341a3f70e927111ef2201f9abb1a58b94a544d5a686377b1f7eb9a6eea3e4",
+    "corpusSha256": "742fd4c6c2f6e123cb9774b2ea8faee42a9276a42b248d34b1a6e95026c3e29f",
+    "inputPredictionSha256": "4336816260162f0c1372aff53535e471c70af5a725e3044925b8647515914e2f",
+    "referenceSha256": "fd567f57ed7e6aeb55d48c26e284ee1f88009b2586c386e1d6079b9e3530e464",
+    "svModelSha256": "aa3cfc16963a10586a9393f5035d6d6b57e98d358b347f80c2a30bf4f00ceba2",
+    "programSha256": "3ebc14d93215ce9a55bc13ac99071a982afcd3b0b438d9959a2d2cb5595b9d87",
+    "windowConvention": "1.5s; segment aligned; final right zero pad; 20ms RMS>=.01; merge-gap=.2; primary ref3 only",
+    "privateReadingsSha256": "ac300aba457ea7fe6427276d16f7669196e76d16d3a6a2db43dc904287c9fb09"
+  },
+  "execution": {
+    "newTseCalls": 0,
+    "svCalls": 213,
+    "provider": "cpu",
+    "threads": 1
+  },
+  "measurements": {
+    "overlap": {
+      "sevenClassCounts": [
+        3861,
+        0,
+        3020,
+        26,
+        0,
+        0,
+        239
+      ],
+      "nativeFrames": 10602,
+      "validNativeFrames": 7146,
+      "paddingFramesExcluded": 3456,
+      "nativeOverlapRate": 0.033445284075007,
+      "sampleCounts": {
+        "silence": 1040575,
+        "solo": 822270,
+        "overlap": 64395,
+        "unknown": 11960
+      },
+      "sampleOverlapRate": 0.033206992574257424,
+      "p3": {
+        "records": 4,
+        "tp": 0,
+        "fp": 0,
+        "fn": 712,
+        "tn": 468,
+        "recall": 0,
+        "precision": null
+      },
+      "truth": "known placement occupancy at native receptive-field centers; not human speech-overlap truth"
+    },
+    "drift": {
+      "calibrationP0Records": 1,
+      "input": {
+        "count": 20,
+        "min": 0.18515446069947605,
+        "p10": 0.23220931403782324,
+        "median": 0.336438853889862,
+        "p90": 0.3798773030637822,
+        "max": 0.4294060059187543
+      },
+      "byArm": {
+        "B0": {
+          "output": {
+            "count": 20,
+            "min": 0.17694656215918228,
+            "p10": 0.18397679802899108,
+            "median": 0.3220493324496926,
+            "p90": 0.3817272792550629,
+            "max": 0.4233691716919921
+          },
+          "inputMinusOutputMedian": 0.014389521440169417,
+          "pairedInputMinusOutput": {
+            "count": 20,
+            "min": -0.09978107076941034,
+            "p10": -0.032737657147637045,
+            "median": 0.015820913442069096,
+            "p90": 0.05517671543030911,
+            "max": 0.12021942600369379
+          }
+        },
+        "B1": {
+          "output": {
+            "count": 20,
+            "min": 0.026189364655602152,
+            "p10": 0.15373786360707772,
+            "median": 0.3203230488632762,
+            "p90": 0.3778828157123201,
+            "max": 0.41276745803003234
+          },
+          "inputMinusOutputMedian": 0.016115805026585772,
+          "pairedInputMinusOutput": {
+            "count": 20,
+            "min": -0.09978107076941034,
+            "p10": -0.026050965047025115,
+            "median": 0.021291786877342816,
+            "p90": 0.08070587249492686,
+            "max": 0.3021154754513621
+          }
+        },
+        "B2": {
+          "output": {
+            "count": 20,
+            "min": 0.18515446069947605,
+            "p10": 0.2050887818123684,
+            "median": 0.34368987845507876,
+            "p90": 0.3902699644811738,
+            "max": 0.4205169895237071
+          },
+          "inputMinusOutputMedian": -0.007251024565216757,
+          "pairedInputMinusOutput": {
+            "count": 20,
+            "min": -0.11597505290757587,
+            "p10": -0.04077256386911604,
+            "median": 0.0019910104998802913,
+            "p90": 0.014679408399274785,
+            "max": 0.029354954289636193
+          }
+        }
+      },
+      "convention": "same input-active 1.5s windows; silence outputs included; positive delta is loss of ref3 similarity"
+    },
+    "svGate": {
+      "heldoutRecords": 13,
+      "windowsSeconds": 1.5,
+      "byArm": {
+        "B0": {
+          "baseline": {
+            "recall": 0.7223734349482847,
+            "targetSeconds": 36.74000000000001,
+            "targetKeptSeconds": 26.539999999999985,
+            "falseKeepSeconds": 3.399999999999997,
+            "falseKeepEvents": 15,
+            "severe": 15,
+            "duty": 0.7277227722772277
+          },
+          "curve": [
+            {
+              "tau": 0.15,
+              "recall": 0.7191072400653233,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.419999999999987,
+              "falseKeepSeconds": 2.1599999999999966,
+              "falseKeepEvents": 8,
+              "severe": 8,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.003266194882961315
+            },
+            {
+              "tau": 0.16,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.759999999999998,
+              "falseKeepEvents": 6,
+              "severe": 6,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.17,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.759999999999998,
+              "falseKeepEvents": 6,
+              "severe": 6,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.18,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.5799999999999983,
+              "falseKeepEvents": 5,
+              "severe": 5,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.19,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.5799999999999983,
+              "falseKeepEvents": 5,
+              "severe": 5,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.2,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.5799999999999983,
+              "falseKeepEvents": 5,
+              "severe": 5,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.21,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.5799999999999983,
+              "falseKeepEvents": 5,
+              "severe": 5,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.22,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.1199999999999983,
+              "falseKeepEvents": 2,
+              "severe": 2,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.23,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 1.1199999999999983,
+              "falseKeepEvents": 2,
+              "severe": 2,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.24,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 1.1199999999999983,
+              "falseKeepEvents": 2,
+              "severe": 2,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.25,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 1.1199999999999983,
+              "falseKeepEvents": 2,
+              "severe": 2,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.26,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.27,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.28,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.29,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.3,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.31,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.32,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.33,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.34,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.35,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.36,
+              "recall": 0.6358192705498087,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 23.359999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.08655416439847596
+            },
+            {
+              "tau": 0.37,
+              "recall": 0.5683179096352743,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 20.87999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.15405552531301037
+            },
+            {
+              "tau": 0.38,
+              "recall": 0.5683179096352743,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 20.87999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.15405552531301037
+            },
+            {
+              "tau": 0.39,
+              "recall": 0.5683179096352743,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 20.87999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.15405552531301037
+            },
+            {
+              "tau": 0.4,
+              "recall": 0.5095264017419698,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 18.719999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.21284703320631482
+            },
+            {
+              "tau": 0.41,
+              "recall": 0.45454545454545375,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.699999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.2678279804028309
+            },
+            {
+              "tau": 0.42,
+              "recall": 0.45454545454545375,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.699999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.2678279804028309
+            },
+            {
+              "tau": 0.43,
+              "recall": 0.45454545454545375,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.699999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.2678279804028309
+            },
+            {
+              "tau": 0.44,
+              "recall": 0.45454545454545375,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.699999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.2678279804028309
+            },
+            {
+              "tau": 0.45,
+              "recall": 0.3560152422427864,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 13.079999999999975,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.36635819270549824
+            },
+            {
+              "tau": 0.46,
+              "recall": 0.3560152422427864,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 13.079999999999975,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.36635819270549824
+            },
+            {
+              "tau": 0.47,
+              "recall": 0.3560152422427864,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 13.079999999999975,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.36635819270549824
+            },
+            {
+              "tau": 0.48,
+              "recall": 0.31627653783342385,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 11.619999999999996,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.4060968971148608
+            },
+            {
+              "tau": 0.49,
+              "recall": 0.2193794229722372,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 8.059999999999997,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.5029940119760474
+            },
+            {
+              "tau": 0.5,
+              "recall": 0.20304844855743046,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 7.459999999999996,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.5193249863908542
+            },
+            {
+              "tau": 0.51,
+              "recall": 0.15623298856831774,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 5.739999999999996,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.5661404463799669
+            },
+            {
+              "tau": 0.52,
+              "recall": 0.10832879695155136,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.9799999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.6140446379967333
+            },
+            {
+              "tau": 0.53,
+              "recall": 0.10832879695155136,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.9799999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.6140446379967333
+            },
+            {
+              "tau": 0.54,
+              "recall": 0.10832879695155136,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.9799999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.6140446379967333
+            },
+            {
+              "tau": 0.55,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.56,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.57,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.58,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.59,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.6,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.61,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.62,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.63,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.64,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.65,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.66,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.67,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.68,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.69,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            },
+            {
+              "tau": 0.7,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.7223734349482847
+            }
+          ],
+          "pareto": [
+            {
+              "tau": 0.15,
+              "recall": 0.7191072400653233,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.419999999999987,
+              "falseKeepSeconds": 2.1599999999999966,
+              "falseKeepEvents": 8,
+              "severe": 8,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.003266194882961315
+            },
+            {
+              "tau": 0.22,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.1199999999999983,
+              "falseKeepEvents": 2,
+              "severe": 2,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            },
+            {
+              "tau": 0.31,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.32,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.33,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.34,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            },
+            {
+              "tau": 0.35,
+              "recall": 0.6695699510070763,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.599999999999987,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.05280348394120837
+            }
+          ],
+          "qualifyingPoints": [
+            {
+              "tau": 0.22,
+              "recall": 0.6967882416984208,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.599999999999987,
+              "falseKeepSeconds": 1.1199999999999983,
+              "falseKeepEvents": 2,
+              "severe": 2,
+              "duty": 0.7277227722772277,
+              "recallLoss": 0.025585193249863858
+            }
+          ]
+        },
+        "B1": {
+          "baseline": {
+            "recall": 0.7174741426238428,
+            "targetSeconds": 36.74000000000001,
+            "targetKeptSeconds": 26.35999999999999,
+            "falseKeepSeconds": 2.2599999999999962,
+            "falseKeepEvents": 11,
+            "severe": 11,
+            "duty": 0.6039603960396039
+          },
+          "curve": [
+            {
+              "tau": 0.15,
+              "recall": 0.7174741426238428,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.35999999999999,
+              "falseKeepSeconds": 1.4599999999999964,
+              "falseKeepEvents": 7,
+              "severe": 7,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.16,
+              "recall": 0.7174741426238428,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.35999999999999,
+              "falseKeepSeconds": 1.0599999999999978,
+              "falseKeepEvents": 5,
+              "severe": 5,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.17,
+              "recall": 0.7174741426238428,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.35999999999999,
+              "falseKeepSeconds": 1.0599999999999978,
+              "falseKeepEvents": 5,
+              "severe": 5,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.18,
+              "recall": 0.7174741426238428,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.35999999999999,
+              "falseKeepSeconds": 0.8799999999999981,
+              "falseKeepEvents": 4,
+              "severe": 4,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.19,
+              "recall": 0.7174741426238428,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.35999999999999,
+              "falseKeepSeconds": 0.8799999999999981,
+              "falseKeepEvents": 4,
+              "severe": 4,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.2,
+              "recall": 0.6973326075122478,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.61999999999999,
+              "falseKeepSeconds": 0.8799999999999981,
+              "falseKeepEvents": 4,
+              "severe": 4,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.020141535111595
+            },
+            {
+              "tau": 0.21,
+              "recall": 0.6973326075122478,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.61999999999999,
+              "falseKeepSeconds": 0.8799999999999981,
+              "falseKeepEvents": 4,
+              "severe": 4,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.020141535111595
+            },
+            {
+              "tau": 0.22,
+              "recall": 0.6973326075122478,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.020141535111595
+            },
+            {
+              "tau": 0.23,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.24,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.25,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.26,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.27,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.28,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.29,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.3,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.31,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.32,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.33,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.34,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.35,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.36,
+              "recall": 0.6363636363636357,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 23.37999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.0811105062602071
+            },
+            {
+              "tau": 0.37,
+              "recall": 0.5688622754491012,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 20.89999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.14861186717474162
+            },
+            {
+              "tau": 0.38,
+              "recall": 0.5688622754491012,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 20.89999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.14861186717474162
+            },
+            {
+              "tau": 0.39,
+              "recall": 0.5688622754491012,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 20.89999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.14861186717474162
+            },
+            {
+              "tau": 0.4,
+              "recall": 0.5100707675557967,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 18.739999999999977,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.20740337506804607
+            },
+            {
+              "tau": 0.41,
+              "recall": 0.45508982035928064,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.719999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.26238432226456215
+            },
+            {
+              "tau": 0.42,
+              "recall": 0.45508982035928064,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.719999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.26238432226456215
+            },
+            {
+              "tau": 0.43,
+              "recall": 0.45508982035928064,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.719999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.26238432226456215
+            },
+            {
+              "tau": 0.44,
+              "recall": 0.45508982035928064,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.719999999999974,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.26238432226456215
+            },
+            {
+              "tau": 0.45,
+              "recall": 0.3565596080566133,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 13.099999999999977,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.3609145345672295
+            },
+            {
+              "tau": 0.46,
+              "recall": 0.3565596080566133,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 13.099999999999977,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.3609145345672295
+            },
+            {
+              "tau": 0.47,
+              "recall": 0.3565596080566133,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 13.099999999999977,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.3609145345672295
+            },
+            {
+              "tau": 0.48,
+              "recall": 0.3168209036472508,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 11.639999999999997,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.400653238976592
+            },
+            {
+              "tau": 0.49,
+              "recall": 0.21992378878606414,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 8.079999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.4975503538377787
+            },
+            {
+              "tau": 0.5,
+              "recall": 0.20359281437125737,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 7.479999999999998,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.5138813282525854
+            },
+            {
+              "tau": 0.51,
+              "recall": 0.10832879695155136,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.9799999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.6091453456722914
+            },
+            {
+              "tau": 0.52,
+              "recall": 0.10832879695155136,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.9799999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.6091453456722914
+            },
+            {
+              "tau": 0.53,
+              "recall": 0.10832879695155136,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.9799999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.6091453456722914
+            },
+            {
+              "tau": 0.54,
+              "recall": 0.10832879695155136,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.9799999999999978,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.6091453456722914
+            },
+            {
+              "tau": 0.55,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.56,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.57,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.58,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.59,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.6,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.61,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.62,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.63,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.64,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.65,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.66,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.67,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.68,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.69,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            },
+            {
+              "tau": 0.7,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.7174741426238428
+            }
+          ],
+          "pareto": [
+            {
+              "tau": 0.18,
+              "recall": 0.7174741426238428,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.35999999999999,
+              "falseKeepSeconds": 0.8799999999999981,
+              "falseKeepEvents": 4,
+              "severe": 4,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.19,
+              "recall": 0.7174741426238428,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 26.35999999999999,
+              "falseKeepSeconds": 0.8799999999999981,
+              "falseKeepEvents": 4,
+              "severe": 4,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.22,
+              "recall": 0.6973326075122478,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.020141535111595
+            },
+            {
+              "tau": 0.31,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.32,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.33,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.34,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            },
+            {
+              "tau": 0.35,
+              "recall": 0.6701143168209032,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.61999999999999,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.047359825802939626
+            }
+          ],
+          "qualifyingPoints": [
+            {
+              "tau": 0.22,
+              "recall": 0.6973326075122478,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 25.61999999999999,
+              "falseKeepSeconds": 0.41999999999999815,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.6039603960396039,
+              "recallLoss": 0.020141535111595
+            }
+          ]
+        },
+        "B2": {
+          "baseline": {
+            "recall": 0.9156232988568314,
+            "targetSeconds": 36.74000000000001,
+            "targetKeptSeconds": 33.63999999999999,
+            "falseKeepSeconds": 5.239999999999997,
+            "falseKeepEvents": 8,
+            "severe": 11,
+            "duty": 0.04950495049504951
+          },
+          "curve": [
+            {
+              "tau": 0.15,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 5.239999999999997,
+              "falseKeepEvents": 8,
+              "severe": 11,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.16,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 5.239999999999997,
+              "falseKeepEvents": 8,
+              "severe": 11,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.17,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 5.239999999999997,
+              "falseKeepEvents": 8,
+              "severe": 11,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.18,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 5.239999999999997,
+              "falseKeepEvents": 8,
+              "severe": 11,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.19,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 5.239999999999997,
+              "falseKeepEvents": 8,
+              "severe": 11,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.2,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 5.239999999999997,
+              "falseKeepEvents": 8,
+              "severe": 11,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.21,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.679999999999996,
+              "falseKeepEvents": 6,
+              "severe": 9,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.22,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.23,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.24,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.25,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.26,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.27,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.28,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.29,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 4.399999999999995,
+              "falseKeepEvents": 5,
+              "severe": 8,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.3,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 3.1599999999999966,
+              "falseKeepEvents": 4,
+              "severe": 6,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.31,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 3.1599999999999966,
+              "falseKeepEvents": 4,
+              "severe": 6,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.32,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 3.1599999999999966,
+              "falseKeepEvents": 4,
+              "severe": 6,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.33,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 1.359999999999998,
+              "falseKeepEvents": 2,
+              "severe": 3,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.34,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 1.359999999999998,
+              "falseKeepEvents": 2,
+              "severe": 3,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.35,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 1.359999999999998,
+              "falseKeepEvents": 2,
+              "severe": 3,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.36,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.37,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.38,
+              "recall": 0.7800762112139353,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 28.659999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.13554708764289602
+            },
+            {
+              "tau": 0.39,
+              "recall": 0.7800762112139353,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 28.659999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.13554708764289602
+            },
+            {
+              "tau": 0.4,
+              "recall": 0.7800762112139353,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 28.659999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.13554708764289602
+            },
+            {
+              "tau": 0.41,
+              "recall": 0.7800762112139353,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 28.659999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.13554708764289602
+            },
+            {
+              "tau": 0.42,
+              "recall": 0.6690255851932495,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 24.579999999999995,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.24659771366358185
+            },
+            {
+              "tau": 0.43,
+              "recall": 0.6173108328796948,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 22.679999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.29831246597713656
+            },
+            {
+              "tau": 0.44,
+              "recall": 0.4948285247686442,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 18.179999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.42079477408818716
+            },
+            {
+              "tau": 0.45,
+              "recall": 0.4948285247686442,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 18.179999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.42079477408818716
+            },
+            {
+              "tau": 0.46,
+              "recall": 0.4948285247686442,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 18.179999999999993,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.42079477408818716
+            },
+            {
+              "tau": 0.47,
+              "recall": 0.44093630919978194,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.199999999999992,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.4746869896570494
+            },
+            {
+              "tau": 0.48,
+              "recall": 0.2792596624931953,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 10.259999999999996,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.636363636363636
+            },
+            {
+              "tau": 0.49,
+              "recall": 0.21774632553075648,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 7.999999999999996,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.6978769733260749
+            },
+            {
+              "tau": 0.5,
+              "recall": 0.21774632553075648,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 7.999999999999996,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.6978769733260749
+            },
+            {
+              "tau": 0.51,
+              "recall": 0.0909090909090908,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.3399999999999967,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.8247142079477405
+            },
+            {
+              "tau": 0.52,
+              "recall": 0.0909090909090908,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 3.3399999999999967,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.8247142079477405
+            },
+            {
+              "tau": 0.53,
+              "recall": 0.03429504627109417,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 1.2600000000000002,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.8813282525857372
+            },
+            {
+              "tau": 0.54,
+              "recall": 0.03429504627109417,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 1.2600000000000002,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.8813282525857372
+            },
+            {
+              "tau": 0.55,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.56,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.57,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.58,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.59,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.6,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.61,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.62,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.63,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.64,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.65,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.66,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.67,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.68,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.69,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            },
+            {
+              "tau": 0.7,
+              "recall": 0,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 0,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.9156232988568314
+            }
+          ],
+          "pareto": [
+            {
+              "tau": 0.36,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.37,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.47,
+              "recall": 0.44093630919978194,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 16.199999999999992,
+              "falseKeepSeconds": 0,
+              "falseKeepEvents": 0,
+              "severe": 0,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0.4746869896570494
+            }
+          ],
+          "qualifyingPoints": [
+            {
+              "tau": 0.36,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            },
+            {
+              "tau": 0.37,
+              "recall": 0.9156232988568314,
+              "targetSeconds": 36.74000000000001,
+              "targetKeptSeconds": 33.63999999999999,
+              "falseKeepSeconds": 0.020000000000000018,
+              "falseKeepEvents": 1,
+              "severe": 1,
+              "duty": 0.04950495049504951,
+              "recallLoss": 0
+            }
+          ]
+        }
+      },
+      "scoring": "segment median cosine against ref3; energy retained support rescored with frozen ownership labels and pilot-metrics; duty is unchanged sunk TSE compute",
+      "selection": "no threshold selected or locked; B2 qualifying points are diagnostic feasibility only"
+    },
+    "contamination": {
+      "classes": {
+        "soloTarget": {
+          "count": 297,
+          "min": 0.18921130601438133,
+          "p10": 0.37948798026160346,
+          "median": 0.4954911855280123,
+          "p90": 0.5731063085060095,
+          "max": 0.6103870628020152
+        },
+        "soloNonTarget": {
+          "count": 147,
+          "min": 0.03333603822060214,
+          "p10": 0.08215908019965985,
+          "median": 0.28675910687753814,
+          "p90": 0.3897686456388463,
+          "max": 0.41289788745132516
+        },
+        "overlap": {
+          "count": 112,
+          "min": 0.04113344762610408,
+          "p10": 0.1510655544227004,
+          "median": 0.44483684943691826,
+          "p90": 0.53664835440285,
+          "max": 0.5732018668779075
+        }
+      },
+      "excludedWindows": 11,
+      "targetClusters": 22,
+      "labelledClusterPurity": {
+        "count": 22,
+        "min": 0,
+        "p10": 0,
+        "median": 1,
+        "p90": 1,
+        "max": 1
+      },
+      "unlabelledClusters": 0,
+      "ambiguousSeconds": 2.6400000000000023,
+      "convention": "frozen placement-derived energy ownership, original cached 1.5s input windows; purity from assigned 0.1s bins with exclusive labels; simultaneous overlap excluded from purity denominator"
+    }
+  },
+  "decision": {
+    "overlapRecallBelowHalf": true,
+    "medianDriftAbovePoint15": false,
+    "b2GateMeetsSevereRecallBudget": true,
+    "conclusion": "go-both"
+  },
+  "limitations": [
+    "heldout already exposed by T2; no generalization claim or threshold lock",
+    "placement occupancy is not human speech overlap; energy ownership is a proxy",
+    "zero-padded short segments can shift CAM++ scores; no new TSE inference",
+    "small nonindependent corpus; no population confidence interval"
+  ]
+}
