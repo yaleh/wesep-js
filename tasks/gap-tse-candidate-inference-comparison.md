@@ -152,3 +152,11 @@ Actual execution cgroup: memory.max=27917287424, memory.high=max, cpu.max=`max 1
 - 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：90ba68ba-6adc-428c-89a4-e32b9bafb46b
+
+## Human Decision — Laura coverage deferred (2026-12-31)
+
+用户在被问及「8 个 Laura 单元 native-empty 如何收口」时明确选择**先搁置**：本任务不在真实级联的关键路径上（`gap-real-diarization-tse-cascade` 只硬依赖活动门任务），先把活动门与固定 WeSep 的真实级联跑出结果，再回来决定 Laura 的契约处理。
+
+- 该裁定不改变本任务任何 AC/DoD、不勾选、不 done、不放宽有效 full 覆盖要求；88/96 与 8 个 native-empty 维持原样记录，AC1/3/4/5 仍未满足。
+- 在本任务再次被要求续做之前，不得把「暂缓」解释为「可以把 native-empty 计作有效输出」或「可以挑 seed/checkpoint 凑数」。
+- 将来续做时的合法方向只有两类，且都需新的明确裁定：(a) 版本化契约修正，把 native-empty 记为模型不支持、单列且不计入有效覆盖，checker 相应版本化；(b) 降为两模型完整对比、Laura 仅作附带观察。二者都不是本裁定已批准的现已可执行动作。

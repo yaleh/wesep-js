@@ -286,3 +286,20 @@ This continuation implements the current Human Decision license standard, not th
 ## Needs-Human
 
 Current blocker is experimental-protocol adjudication, NOT missing CAM++ license evidence, model bytes, six-source identity approval, insufficient sample floors, or audit pending. The approved publisher standard now admits both actual models. The already-exposed baseline has only a VAD-specific historical lock, whereas current task requires all three arms under one common pre-heldout strategy lock; this cannot be created retroactively. Task author must explicitly decide whether to permit a disclosed linked-lock comparison reusing the immutable baseline and selecting/freezing remaining SV/diarization strategy using calibration only, or define another valid evaluation protocol preserving all prior access history. Executor has not authorized either protocol or altered AC/DoD, does not reset counters, does not rerun baseline, and does not use heldout to choose parameters/reference. No new inference until that decision. AC1/AC6 historical ticks retained, AC2–AC5 unmet, overall not_evaluable/not_evaluated and deploymentGo=false. Park needs-human, not done; license paperwork/admission alone must not trigger reset-and-tick.
+
+## Human Decision — two-access heldout protocol (2026-12-31)
+
+执行者正确停在了「历史 baseline 只有 VAD-only 锁、无法事后伪装成三臂共同锁」这一点。用户在被问及如何收口时明确选择「新根三臂重跑 + 披露两次访问」。以下为该裁定的完整内容，它是本任务评估协议的定义来源，不是新的 AC，也不放宽任何预算或覆盖要求。
+
+裁定：
+
+- 允许在一个**新的私有输出根**（新的 `--private-out`，例如 `activity-gate-three-arm-20261231-<runid>`）执行完整三臂流程：calibration（含 SV）→ `selectPolicy` 在 calibration 上选 window/threshold/hangover → 写 `policy-lock` → 写 heldout reservation → **一次** heldout → 三臂评分。历史根保持只读，不重置计数、不改写任何 `partial-*` 字节。
+- 参数只允许由 calibration 选出。VAD 参数若与历史 `partial-vad-lock.json` 不同，必须写明来源；不得用 heldout 结果反推任何窗口、阈值、迟滞、hangover、参考或合成选择。
+- heldout 访问事实必须如实披露为**两次**：T1 = 历史 baseline-only（锁 L1，已发生在先）；T2 = 本次三臂（锁 L2）。报告、`docs/experiments` 与任务 Evidence 都不得声称「heldout 只被读过一次」「untouched blind test」或「单一 pre-heldout 共同锁」。T2 的 `policy-lock.json` 必须先于 T2 的首次 heldout 模型调用落盘。
+- T2 的 baseline 数值必须与 T1 的 `partial-vad-result.json` 对账：逐指标记录 T1/T2 与差值。若出现非确定性漂移，记录漂移与原因并在报告局限中说明；**不得静默用 T2 覆盖 T1**，也不得为了让两侧一致而调参或改实现。
+- 覆盖 canonical 公开报告之前，先把当前 `evidence/continuous/activity-gate-evaluation.json` 的原始字节复制到私有根留档（git 历史之外的第二份），文件名带其 SHA-256。公开报告为闭集 schema，T1↔T2 对账不进 JSON 字段，写进任务 Evidence 与文档。
+- 本裁定只解决「评估顺序如何诚实可复核」，不改变 AC/DoD、不改变预算、不允许因许可或准入通过而勾选任何 AC；checker 真实三臂正控与 `--rebuild` 成功重建仍是必需证据。实测不过预算即按原契约记 `pilotDecision=no_go`。
+
+## ApprovalChangeLog
+
+- 2026-12-31 / two-access-heldout-protocol：用户以选择项形式明确批准「新根三臂重跑 + 披露两次访问」（见上节），并同时决定候选任务暂缓。本轮只经 ABI 追加该裁定，不改 Proposal/Plan/六条 AC/DoD/Touches、不改 AC-017 与依赖、不勾 AC、不 done；随后由主会话另行 recover 重发。此前 Needs-Human 要求的「历史共同锁顺序」由本裁定替换为可执行的两次访问口径；其余阻碍（SV/diarization 未执行、checker/rebuild 未通过）仍然成立。
