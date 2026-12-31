@@ -114,7 +114,7 @@ test('calibration-test-isolation: lock and label independence reject heldout sel
 
 test('pilot-p95-and-budget: full misses count, p95 differs from mean and cumulative; approved budgets only', async () => {
   const { scoreRecord, budgetReadings } = await policy();
-  const { LABEL_CONVENTIONS } = await import('../tools/experiments/continuous/pilot-contract.mjs');
+  const { LABEL_CONVENTIONS } = await import(new URL('../tools/experiments/continuous/pilot-contract.mjs', import.meta.url).href);
   const label = { target: [[0, 1], [2, 3], [4, 5], [6, 7]], nonTarget: [[8, 9]], unknown: [], identityProvenance: 'fixed-selection-ownership', reliableFrameTruth: false, assumptionBased: true, activityProvenance: LABEL_CONVENTIONS };
   const v = scoreRecord({ id: 'x', scene: 'P0', durationSamples: 160000 }, label, { kept: [[0, 1], [2, 3], [4, 5], [8, 9]], unknown: [] }, .5);
   assert.equal(v.metrics.p95OnsetCutSeconds, 1); assert.equal(v.onsetCuts.reduce((a: number, b: number) => a + b) / 4, .25);
