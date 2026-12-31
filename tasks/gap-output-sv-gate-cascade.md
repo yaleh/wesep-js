@@ -1,7 +1,7 @@
 ---
 id: gap-output-sv-gate-cascade
 title: 输出侧SV校验与重叠专用阈值接入级联并配对复评
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -33,11 +33,11 @@ depends_on:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/real-cascade-output-sv.test.ts` 退出 0；段级 median/迟滞/静音替换三类正控通过，"用 heldout 选 τ""缺 calibration""τ 与 receipt 漂移""把未改动的 canonical 当 v2"四类负控非零拒绝。
+- [x] `node --import tsx --test test/real-cascade-output-sv.test.ts` 退出 0；段级 median/迟滞/静音替换三类正控通过，"用 heldout 选 τ""缺 calibration""τ 与 receipt 漂移""把未改动的 canonical 当 v2"四类负控非零拒绝。
 - [ ] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --report-version v2 --output-sv-gate "$WESEP_TAU_FILE" --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_PRIVATE_CASCADE_V2" --out evidence/cascade/real-cascade-v2.json` 退出 0；B0/B1 复用既有结果不重跑，B2 与 B2′ 在同一 heldout 上各评估一次并给出配对表（recall、false-keep 秒与事件、severe、duty）。
 - [ ] `node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/real-cascade-v2.json` 退出 0；checker 验证 τ 来源与 calibration SHA、纯度阈值、τ±0.1 敏感性，以及 B2′ 的路由/输出与 τ 的绑定，并对"直接把 τ 改成 heldout 最优值"的负控非零拒绝。
 - [ ] 同一命令加 `--rebuild` 退出 0，stable 摘要与执行版一致，无新推理；`evidence/cascade/real-cascade-evaluation.json` 的字节 SHA 在运行前后完全不变（作为独立断言记录）。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/real-cascade-output-sv.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引，无上传、无付费服务、不改生产 src/npm。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/real-cascade-output-sv.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引，无上传、无付费服务、不改生产 src/npm。
 
 ## DoD
 
@@ -56,3 +56,24 @@ depends_on:
 - tools/experiments/cascade/read-derivation.mjs
 - evidence/cascade/activity-root-reader-derivation.json
 - test/real-cascade.test.ts
+
+## Evidence
+
+以下为协调者提供的最终实现、实际命令及审计读数；本次 ABI 更新仅记录这些证据，不代表本代理重新运行命令。实现 commits 为 `e0076bf`、`7fd5d79`，位于 `task/gap-output-sv-gate-cascade`；实现与局限文档为 `docs/experiments/real-cascade-v2.md`。
+
+- 最终实际命令 `node --import tsx --test test/real-cascade-output-sv.test.ts test/real-cascade.test.ts`：退出 0，49/49 pass（22 new + 27 legacy），0 fail、0 skip。AC1 的正控及四类负控由 dedicated tests 覆盖；纯单元选择器测试不是实际 calibration 证据。
+- `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/real-cascade-output-sv.test.ts` 退出 0，2/2 pass。本轮无生产 src/npm 变更、无推理、无上传、无付费服务；仓内无音频、embedding、逐帧分数或私有路径索引。
+- AC2 与 AC4 的 literal CLI 实际各退出 1，`CAUSE=cascade-v2-calibration-missing`；AC3 checker 实际退出 1，`CAUSE=cascade-checker-input`，因为不存在 v2 report。AC2/AC3/AC4 保持未勾，不添加外部豁免，不修改其要求。
+- 未创建真实 v3 calibration/rendering、heldout inference、tau lock 或 v2 report，未伪造报告。真实质量指标不可用，不声称已取得 no_go 质量读数或真实配对复评结论。
+- `evidence/cascade/real-cascade-evaluation.json` 运行前后整文件 SHA-256 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`，字节未变。V1 frozen source bytes/receipt 保留，public canonical 未修改；该独立完整性断言不代表 AC4 的 rebuild 已通过。
+- 审计发现 producer provenance 不成立：recipe metadata/audio hashes 不能证明 labels 或 model outputs。真实 `readTau` 与 `lockTau` 现无条件拒绝 `cascade-v2-calibration-producer-unavailable`，无 Boolean override，等待 independently verified calibration-only producer bridge。单独提供自行编写的 tau/calibration 文件不足以恢复真实执行。
+- Hysteresis 已在实际 segmentation 中可达：0.4 s persistence 对 0.2 s merge；context replay 绑定 `start`/`validSamples`。
+- 合并 develop 后，当前 anti-drift 对 9 个已提交 code/test/doc 文件通过。Registry `--check` 退出 1，原因是本仓缺 Quay-specific known carrier；`--scan` 退出 0，references/universe 均为 0；`--check-delta` 退出 3，为 NOT-EVALUATED，不是 pass。
+- Iterative verify-run/verify-rerun process 均退出 0，但分别为 NOT-EVALUATED：`no-scoped-command-declared` / `verify-state-missing`。未执行 full suite 或 fan-in。
+
+该轴仍暗,理由:本轮仅实现与局部测试，缺少已准入的v3输出侧校准生产者及真实配对复评，未取得L_D/L_G架构读数。
+
+## Needs-Human
+
+- 阻碍原因：上游 `gap-activity-gate-rejection-aware-calibration` 仍为 needs-human，缺少已渲染并通过准入的 calibration。owner 必须解决上游按版本分派的 admission 范围裁定，并提供 independently verified recipe-label/canonical-output/SV producer bridge；在此之前，本任务缺少可信的真实输出侧校准生产者，不能取得实际配对复评与质量读数。
+- 恢复条件：上游版本化准入裁定解决、rendered/admitted calibration 可用，且独立核验的 calibration-only producer bridge 能证明 recipe、labels、canonical outputs 与 SV 产物的来源及绑定后，再恢复本任务真实执行。仅提供 self-authored tau/calibration 文件不足；不得用 heldout 调参、编造 v2 report、把单元测试当作真实校准证据，或弱化 AC/DoD。
