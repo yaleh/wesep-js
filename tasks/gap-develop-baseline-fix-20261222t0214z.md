@@ -30,6 +30,7 @@ develop 基线已经连续 **2** 次求值非 clean（起点 `2026-12-22T02:14:1
 
 ## Touches
 - tasks/gap-develop-baseline-fix-20261222t0214z.md
+- .quay/config.yml
 
 ## AC（draft）
 - [ ] `node --test <上面列出的红文件>` 在 develop 上全绿（待本任务）
