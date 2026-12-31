@@ -78,9 +78,16 @@ test('scope-and-privacy rejects every checkout, symlink aliases and private repo
     const { symlink } = await import('node:fs/promises');
     await symlink(root, resolve(temp, 'alias'));
     await assert.rejects(() => privatePath(resolve(temp, 'alias/pit-secret')), /private/);
+    // Discriminating control: an untracked forbidden media file must be discoverable.
+    const { writeFile } = await import('node:fs/promises');
+    execFileSync('git', ['init', '--quiet', temp]);
+    await writeFile(resolve(temp, 'forbidden.wav'), 'fixture-not-audio');
+    const found = execFileSync('git', ['-C', temp, 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' }).split('\0');
+    assert(found.includes('forbidden.wav'));
+    assert(found.some(p => /\.(wav|f32|npy|npz|onnx|pt|bin)$/.test(p)));
   } finally { await rm(temp, { recursive: true, force: true }); }
   assert.throws(() => assertPublic({ schema: 'pit-probe@1', privatePath: '/home/private' }), /public/);
-  const files = execFileSync('git', ['-C', root, 'ls-files', '--', 'tools/experiments/pit', 'evidence/pit'], { encoding: 'utf8' }).trim().split('\n');
+  const files = execFileSync('git', ['-C', root, 'ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'tools/experiments/pit', 'evidence/pit'], { encoding: 'utf8' }).split('\0').filter(Boolean);
   assert(!files.some(p => /\.(wav|f32|npy|npz|onnx|pt|bin)$/.test(p)));
   for (const p of files.filter(p => p.endsWith('.json'))) {
     assert(!/\/home\/|\/data\/|embedding\"\s*:|frameScores\"\s*:/.test(await readFile(resolve(root, p), 'utf8')));

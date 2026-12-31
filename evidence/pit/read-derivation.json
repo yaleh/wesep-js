@@ -1,0 +1,37 @@
+{
+  "schema": "pit-terminal-read-derivation@1",
+  "inferenceAllowed": false,
+  "sourceLockSha256": "7950a362567cee18d3fa8ca969eeb26d0f0f02bcef3b2a95508cbe5cedd0e544",
+  "sourceReceiptSha256": "17a166bcbc860c9ce7700d32f18cc200f1fcf2177471d257cfcec93f4ae18089",
+  "producer": {
+    "tools/experiments/pit/run-pit-probe.mjs": "b69f05d00105cf2b5f0091770a275ee86ed7cdac5c325f38f8e99041f4d39c67",
+    "tools/experiments/pit/adapters/mossformer.py": "58beb0575f4f7dca444729b1e66c77fd476453acb68819f1c385199646e6062f",
+    "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+    "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
+    "tools/experiments/continuous/pilot-metrics.mjs": "31a16a4c33fea0e990e7c34c07261c6d65ddb22fa82abd662992d35eb8ebdbb5",
+    "tools/evidence/target_absent.mjs": "fb7bafb5c080c0bb9ff6f75ecdb4ed06fa89f3c6e472949285842d839209e919"
+  },
+  "reader": {
+    "tools/experiments/pit/run-pit-probe.mjs": "f6d5a10ae85a86a559081949f1d163237ec5529ce32ef3ae7a2404b0e4adb955",
+    "tools/experiments/pit/adapters/mossformer.py": "0850ca69a59f2336e9a394d09c035b4744d7bad462ac70f8887f1c8a40b7871e",
+    "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+    "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
+    "tools/experiments/continuous/pilot-metrics.mjs": "31a16a4c33fea0e990e7c34c07261c6d65ddb22fa82abd662992d35eb8ebdbb5",
+    "tools/evidence/target_absent.mjs": "fb7bafb5c080c0bb9ff6f75ecdb4ed06fa89f3c6e472949285842d839209e919",
+    "tools/experiments/continuous/pilot-contract.mjs": "c6f9bffc0d76781e6281c3f02f88648716f0204525d603782c53567710b74570",
+    "tools/experiments/continuous/run-activity-gates.mjs": "4a2da26f52af77457e7dcd36cf7d8dfd270137ead021515f86ddfbb7c123676e",
+    "tools/experiments/continuous/check-policy-lock.mjs": "1d4a2aea370f1fb31384a581339da915b56a0bf0388c6e1e59202ffa1b9263d8",
+    "tools/experiments/continuous/validate-manifest.mjs": "8c20a70845574dcfbd0a0a8bb7f13a6b80def94b83771c89221ea4bb50b028ce",
+    "tools/experiments/continuous/activity-policy.mjs": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+    "tools/experiments/continuous/audit-corpus.mjs": "42af7966522857da27bbf46ddcef3b36eb444b3d1bb95ae9063226f8e006bf0b",
+    "tools/experiments/pit/check-pit-probe.mjs": "0f953cfbc2f5c29f82a7c593c1ce8a1d7720a6fb8d489c6cff5a3df0bbd5657e",
+    "src/model.ts": "528654b27921b3690c3b7882ef9bef3d70cd42b32d06648839ab94cdf2745079",
+    "src/extractor.ts": "7c1a84f76754dd3055e734cabbed14796af9bd796ed17365379327279348278a",
+    "src/audio.ts": "7505040941f35447070974984bfd0cfa248fe89eec6c153545521b2e13261b7c",
+    "src/quality.ts": "c5c4a702329fe0b17d722153bd703fcf10abeae1a5d655211ba55fa2ade2729d",
+    "src/errors.ts": "a381348fd562bb328184fb904828716582d7d7aba61bcf3cae2fb523f848a28f",
+    "src/runtime/node.ts": "06b07faa53cc40b5bb309920fdf181dbfd2d3a3f1a5687c3e4e7b3cce9648089",
+    "src/runtime/types.ts": "134f2944ad5e24659a35c3d70b486b815baa1015156ca4c99ce78a042d386b53"
+  },
+  "reason": "independent-audit-hardening; original successful inference assets/outputs/lock remain immutable; current checker additionally binds consumed assets and complete reader dependency closure; no separation rerun"
+}

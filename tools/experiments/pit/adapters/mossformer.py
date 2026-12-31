@@ -58,7 +58,21 @@ def main():
     for f in acquisition['files']:
         if sha(Path(acquisition['root']) / f['name']) != f['sha256']:
             raise ValueError('asset-drift')
-    sys.path.insert(0, registry['dependencies'])
+    # Bind consumed locators, not just unrelated entries in an acquisition inventory.
+    admitted = {(Path(acquisition['root']) / f['name']).resolve(): f['sha256'] for f in acquisition['files']}
+    checkpoint = Path(registry['checkpoint']).resolve()
+    if admitted.get(checkpoint) != acquisition['model']['weightSha256'] or sha(checkpoint) != acquisition['model']['weightSha256']:
+        raise ValueError('consumed-checkpoint-identity')
+    source = Path(registry['sourceRoot']).resolve() / 'mossformer2_ss'
+    for name in ['__init__.py', 'mossformer2.py', 'mossformer2_block.py', 'conv_module.py', 'fsmn.py', 'layer_norm.py']:
+        path = (source / name).resolve()
+        if path not in admitted or sha(path) != admitted[path]:
+            raise ValueError('consumed-source-identity')
+    dependencies = Path(registry['dependencies']).resolve()
+    for path in dependencies.rglob('*'):
+        if path.is_file() and path.suffix != '.pyc' and (path.resolve() not in admitted or sha(path) != admitted[path.resolve()]):
+            raise ValueError('consumed-dependency-identity')
+    sys.path.insert(0, str(dependencies))
     import numpy as np
     import soundfile as sf
     import sherpa_onnx as so

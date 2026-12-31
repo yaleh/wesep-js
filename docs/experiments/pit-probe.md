@@ -143,6 +143,28 @@ not a claim that all PIT separators, all MossFormer2 decoding conventions, or
 future cascade integrations perform worse. No cascade change is warranted by
 this probe alone.
 
+## Audit hardening without repeating inference
+
+A fresh-context audit independently reran the focused tests, actual checker and
+selection tamper. It confirmed the recorded assets/outputs are correct and the
+result is no-go. It also found four robustness gaps: a certifying API could skip
+embedding verification, consumed source/checkpoint locators were not structurally
+bound to the acquisition inventory, the implementation lock omitted executed
+helper dependencies, and privacy discovery ignored untracked artifacts.
+
+These were corrected before delivery. The original successful inference lock and
+all raw outputs remain untouched. `evidence/pit/read-derivation.json` explicitly
+binds the original producer map and terminal receipt to the complete current
+reader map with `inferenceAllowed=false`; the rederiver accepts only that exact
+reviewed terminal migration, never arbitrary new code or a new run. Future runs
+freeze the expanded dependency closure. Actual checkpoint/architecture locators
+are now independently checked against the acquisition inventory before any import,
+including during read-only CAM++ verification. The certifying checker cannot skip
+embedding recomputation. Privacy discovery includes nonignored untracked paths,
+with an untracked media fixture proving detection. No successful separation was
+rerun to obtain these fixes, no original provenance was rewritten, and no public
+score was altered.
+
 ## Verification record
 
 - Red-first: the newly written named tests exited 1 with `ERR_MODULE_NOT_FOUND`

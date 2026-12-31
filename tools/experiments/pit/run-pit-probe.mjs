@@ -97,7 +97,12 @@ export async function pinned(path, expected) {
 }
 const sources = ['tools/experiments/pit/run-pit-probe.mjs', 'tools/experiments/pit/adapters/mossformer.py',
   'tools/experiments/continuous/run-oracle-routing.mjs', 'tools/experiments/continuous/metrics.mjs',
-  'tools/experiments/continuous/pilot-metrics.mjs', 'tools/evidence/target_absent.mjs'];
+  'tools/experiments/continuous/pilot-metrics.mjs', 'tools/evidence/target_absent.mjs',
+  'tools/experiments/continuous/pilot-contract.mjs', 'tools/experiments/continuous/run-activity-gates.mjs',
+  'tools/experiments/continuous/check-policy-lock.mjs', 'tools/experiments/continuous/validate-manifest.mjs',
+  'tools/experiments/continuous/activity-policy.mjs', 'tools/experiments/continuous/audit-corpus.mjs',
+  'tools/experiments/pit/check-pit-probe.mjs', 'src/model.ts', 'src/extractor.ts', 'src/audio.ts',
+  'src/quality.ts', 'src/errors.ts', 'src/runtime/node.ts', 'src/runtime/types.ts'];
 export async function codeBindings() {
   return Object.fromEntries(await Promise.all(sources.map(async p => [p, sha256(await readFile(resolve(ROOT, p)))])));
 }
