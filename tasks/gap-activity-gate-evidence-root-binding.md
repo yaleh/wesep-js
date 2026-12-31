@@ -26,7 +26,7 @@ goal_ac: AC-017
 
 <!-- dedup-ref --> 粒度决策：独立立案。task-granularity-advice 实测 peers=[]；gap-real-diarization-tse-cascade 是 AC-018 下游消费者，仅在正文提到活动报告，不拥有本次私有根绑定写面；本任务不改其范围、不编辑前次 done 任务。
 
-## AC
+## Acceptance Criteria
 
 - [x] 原样执行 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-evaluation.json` exit 0，输出 ok=true、experimentStatus=complete、executedArms 恰含 vad-all/sv/diarization、finalHeldoutEvaluations=1、上述 stableSha256；在清除作者的 WESEP_* 覆盖后作为真实 CLI 子进程再次执行同一原命令也 exit 0，不靠 stub、shell export、测试 skip 或修改 goals 判据取得通过。
 - [x] 执行 `node --import tsx --test --test-name-pattern='evidence-root-binding' test/target-activity-gates.test.ts` exit 0，至少一个具名真实缓存默认根正控及显式 T2 根正控实际执行且未 skip；覆盖重启式新进程读回/另一 checkout root 只读验证、精确 report/hash 绑定和私有 locator 不进仓库，不以只测 helper 代替实际 checker CLI。
@@ -62,5 +62,19 @@ goal_ac: AC-017
 - AC4: cache rebuild mode=`cache-rebuild`，stable SHA 不变；T2 七个工件、T1 六个原始工件与 T1 报告归档共 14 个文件前后 SHA 全相同；heldout 增量=0，未推理、未评分、未新增 reservation，公开报告 SHA 不变。
 - AC5: 完整 `test/target-activity-gates.test.ts` 真实环境运行 50/50 pass、0 fail、0 skip；包含完整 T2 positive、chronology/clustering/reference/score/public-metric 变异、许可/身份/数据局限与 T1 partial 正控。
 - AC6: `npm run typecheck` exit 0；文档中的注册、默认 checker 和 cache-rebuild 命令都已实跑。公开结果仍为完整 no_go，T1/T2 两次 heldout 使用事实不变。
-- L_G 状态：`该轴仍暗,理由:本次验证针对证据根绑定与原始缓存完整性，未执行独立架构扫描读数。`
+该轴仍暗,理由:本次验证针对证据根绑定与原始缓存完整性，未执行独立架构扫描读数。
 - Implementation commit: `59af995` (task branch)。任务 store 由 Provider ABI 更新；公开报告及原始 T1/T2 evidence 字节未改变。
+
+## Continuation Verification — 2026-12-31
+
+以下为 parent worker 提供的本轮实际读数；本次仅经任务 ABI 记录，不改变要求、AC/DoD 勾选或生命周期状态。
+
+1. 复用已有 task worktree，保留既有 `59af995` 与 `08d8522` 实现，未重新实现。Re-provision exit 0；develop merge clean，当前任务分支 merge parent 包含 `de432106035adec35fd842400b34377ccf1dd72b`。
+2. 续做 Evidence 保留此前 suite 事件：`2026-12-31T10:34:56.072Z` worker exited-not-landed，原记录未落地原因 `step=suite: AssertionError [ERR_ASSERTION]: probe failed:`，run_id=`wk-prod-anchor`，session_id=`2d0eddfa-d164-464d-98c8-e81da08b8206`。实际读取先前日志 `.quay/fan-in-suite-gap-activity-gate-evidence-root-binding~wk-prod-anchor~1798713289833-af0242.log`：219 pass / 1 fail / 12 skipped；失败为 demo-boundary empty-out，`TypeError: fetch failed`。本轮仅重跑 `node --import tsx --test test/demo-web-boundary.test.ts`，3/3 pass、0 fail、0 skip。未建立确定的环境归因，未跑 full suite；完整 suite 由 driver 负责，单文件重跑不作为全量通过证明。
+3. AC1：清除全部 `WESEP_*` 后，实际默认 checker CLI exit 0；显式 T2 root exit 0；旧弱权限默认目录作为显式 root 时 exit 1，`CAUSE=activity-private-permissions`。两条绿色 checker 读数均为 `complete/no_go`，executedArms 恰为 vad-all/sv/diarization，finalHeldoutEvaluations=1，stableSha256=`d6837578cc6668ae0eeb55fba8bb806e9b8fbf7bd0e3d126d111338a6962d532`。从另一个预先存在的 runtime checkout cwd，以同一绝对 checker/report 和清洁环境执行亦 exit 0；未新建 worktree，未复制证据。此处仅使用本地名称，不披露实际私有路径。
+4. AC2/3：`node --import tsx --test --test-name-pattern='evidence-root-binding' test/target-activity-gates.test.ts`：1 pass、0 skip，实际包含默认与显式根的新 checker CLI 子进程以及既有 locator/report/permission/cache/link mutations。额外审计仍待完成，不声称已经独立审计。
+5. AC4/5：实际执行文档中的 `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --manifest "$WESEP_CONTINUOUS_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_PRIVATE_RESULTS" --rebuild`，使用已记录批准 spec/manifest/models 和已注册 T2，exit 0；重建 JSON 与公开报告 deep-equal，包含 mode=`cache-rebuild`。未重跑 inference/heldout/scoring。使用已记录批准输入、T2、T1 report/roots 并设置 `WESEP_ACTIVITY_COMPLETE=1`，完整 `test/target-activity-gates.test.ts` 为 50/50 pass、0 fail、0 skip；semantic chronology/clustering/reference/score/public-metric mutations 实际执行。前后 SHA 对比：T2 七个工件 + T1 六个工件 + T1 archive 共 14 个文件均不变；公开报告与 locator 也均不变。Heldout reservation 增量=0，inference artifact 增量=0。继续保留 lifetime 两次访问与 T2 count=1 的区别、完整 `complete/no_go` 结论和许可局限，不声称未使用过的盲测。
+6. AC6：`npm run typecheck` exit 0。既有生产代码与 producer bindings 未触碰。
+7. 必需的 `worker-driver --verify-run` exit 0，但 classification=`not-evaluated`、reason=`no-scoped-command-declared`、mustFix=[]；这不是通过的 scoped gate。没有 mustFix，不据此要求重跑，也不把 exit 0 写成已评估通过。
+8. 必需的 `registry-bare-filename-scan --check` 在任务 worktree 与 main baseline 上同样 exit 1：`RED: known-sample supervisor-bus-identity.sh not found`，carrier `plugin/scripts/quay-deliver.ts` 不存在。依据 shared lesson `registry-bare-filename-scan-red-in-non-quay-workspaces.md`，这是非 Quay-shaped workspace 的 baseline not-evaluated，不是绿色检查。`--scan` 虽报告无引用，但 universe=0 且有相同 known-sample predicate warning，不作为已评估成功；不添加 stub 或 waiver。
+9. 本次 task_write 前的 anti-drift Touches 检查 exit 0：实际 4 个文件全部位于声明的 7 个条目内。Parent 将仅同步本任务 ABI 提交到既有 worktree，然后重新执行最终 dark-axis 与 Touches 检查；此处不预先声称同步后检查已通过。
