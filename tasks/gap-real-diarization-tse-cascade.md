@@ -1,7 +1,7 @@
 ---
 id: gap-real-diarization-tse-cascade
 title: 真实说话人及重叠检测驱动的TSE级联实测
-status: ready
+status: done
 labels:
   - gap
 parent: null
