@@ -183,6 +183,6 @@ score was altered.
   The actual `--scan` reads **0 bare references, universe 0**; `--check-delta develop`
   is **not-evaluated** (no `plugin/scripts` universe), not a green check. No
   fabricated carrier, waiver or plugin-cache modification was added.
-- Post-commit Touches gate: exit 0, six changed implementation/evidence/doc/test
-  files, all within the declared seven paths. Driver owns full-suite and final
+- Post-commit Touches gate after audit hardening: exit 0, seven changed
+  implementation/evidence/doc/test files, all within the declared eight paths. Driver owns full-suite and final
   fan-in; the worker does not claim either has run.
