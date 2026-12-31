@@ -138,3 +138,11 @@ typecheck passed；scope-and-privacy filter passed。
 
 - 阻碍原因：owner 必须在 eval2 前裁定 montage extent/content-duration 与 range rounding 语义，并解决 P3 20 s 对 60 s 的 immutable-freeze 冲突；当前不能诚实勾选剩余 AC。
 - 请求裁定：请提供修正后的 recipe/spec 并给予新的明确确认，或通过 task contract 明确调和当前设计与原有要求，并规定精确的 clipping/extension 语义；不得由 worker 单方面弱化要求、改变冻结输入、代签批准或把未执行项记为通过。
+
+## Blocker
+
+**2026-12-31T13:23:46.751Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：cf047093-e517-4d7a-9a77-a0bcd392b005
