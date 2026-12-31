@@ -60,21 +60,13 @@ extra:
 
 ## Verification
 
-该轴仍暗,理由:真实 v2 eval2 与 rebuild 未执行，因为当前会话没有人工确认且字节固定的 WESEP_REJECTION_SPEC，也没有可用 WESEP_REJECTION_RECIPE / WESEP_PILOT_V2_MANIFEST；不得代造素材或 spec。
+该轴仍暗,理由:冻结 v2 recipe 的 montage 时长/区间与 P3 支撑要求需要 owner 裁定；本轮未渲染媒体、未启动 eval2、未执行 rebuild。
 
 commit d2d01cf。
 
 AC1 test command passed with 6 tests including stricter threshold, calibration rejection support, insufficient disjoint groups, heldout ancestor, same hash, renamed reuse, and missing leakage constraint。
 
 typecheck passed；scope-and-privacy filter passed。
-
-## Blocker
-
-**2026-12-31T11:31:19.059Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 2/6，剩余未勾 4）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：1e3490e7-31ad-4a1d-9278-14539930ff41
 
 ## Composition — EOT interferer decision (2026-12-31)
 
@@ -129,3 +121,20 @@ typecheck passed；scope-and-privacy filter passed。
 - `contractSha256` 与 `recipeSha256` 在确认前后不变：分别为 `90f86a568c2dd947b36229306310e153658bb6e52c8c2a241347932dc3db9c81` 与 `551dbacb7ae33194fe5e1f6cb8276134baf64e7003dce306774ae9abb4b41ec1`。
 - 执行者此后必须使用 `spec-v2.json`（不得使用 pending 版、不得改写 status 或 approval），并在运行收据里记录该文件 SHA。
 - AC3 因此具备可核验的确认证据；但 AC3 的勾选仍应在真实运行与 checker 通过后由执行者依据证据完成，本段只记录确认事实，不代勾。
+
+## Evidence — 2026-12-31 continuation preflight
+
+以下记录为协调者提供的已验证 continuation preflight 证据；本次 ABI 更新不代表重新运行这些命令，也不构成新的素材授权或人工确认。
+
+1. 复用既有 worktree `/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-rejection-aware-calibration`，保留既有 selector 实现，并已 merge develop；`docs/experiments/activity-gate-rejection-calibration.md` 已在 commit `ea048d8` 记录详细读数。
+2. AC1 focused command 退出 0，6 pass / 0 fail / 0 skip。AC6 `npm run typecheck` 退出 0；scope-and-privacy filtered test 退出 0，3 pass / 0 fail / 0 skip。原有复选框状态保持不变，仅 AC1、AC6 已勾，合计 2/6。
+3. AC2 的原文 builder 命令已用 frozen recipe 尝试执行，预期输出为当时不存在的 worktree-local `/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-rejection-aware-calibration/.quay/rejection-v2-manifest.json`：退出 1，`MODULE_NOT_FOUND`（builder 缺失）。随后针对该预期输出执行 `validate-manifest`，退出 1，`CAUSE=manifest-unreadable` / `scoringStarted=false` / `testAudioRead=false`。manifest 未构建成功；AC4/AC5 未执行；runner 仍为原始双参 `selectPolicy(calibration, frozen)` 调用及 canonical output-only guard。
+4. Fresh-context 独立 metadata-only audit 仅读取两个 JSON：14 scenes / 150 placements，未读取 WAV 或旧 caches。核验 `spec-v2.json` 为 4615 bytes，整文件 SHA-256 `ae5ec6ed764d637b0e0c48d8190faf585c39a4e455e1c5ef549d61041132aeca`；`recipe.json` 为 64793 bytes，整文件 SHA-256 `551dbacb7ae33194fe5e1f6cb8276134baf64e7003dce306774ae9abb4b41ec1`；pinned refs 一致。存量确认的 `recordedAt=2026-12-31T13:05:00Z` 存在，本会话不据此推断任何新授权。按最新任务说明，AC3 仍须真实执行/checker 通过后才可勾选，本次保留未勾。
+5. Frozen montage 的声明 extent 与最后 placement 结束时间存在冲突：`p0-target-montage` 136.74 s → last_end 139.74 s（+3 s）；`p1-nontarget-montage` 330.2 s → 344.7 s（+14.5 s）；`eval2-p0-target-montage` 159.09 s → 165.09 s（+6 s）；`eval2-p1-nontarget-montage` 623 s → 652.5 s（+29.5 s）。声明 duration 是 content 时长之和，未计入 0.5 s gaps；8 个 placements 超出 extent，其中 4 个完全位于 eval2 P1 extent 之外。immutable-input contract 未授权修改 offsets、裁剪 sample ranges 或延长已批准 scene extents。另有两个 range 在 16 kHz 下比声明 duration 多一个 sample：315201 samples / 19.7 s，以及 62401 samples / 3.9 s；rounded-duration 的优先语义须由 owner 裁定。
+6. Composition 要求 P3 每个 split、每档 SNR ≥60 s，但 immutable confirmed spec/recipe 均为每档 20 s；最新字节确认未明确调和该要求。需要 owner 裁定或修正后重新冻结输入，不得由 worker 修改要求或数据来消除冲突。
+7. `--verify-run` process exit 0，但 classification 为 `not-evaluated/no-scoped-command-declared`；`--verify-rerun` process exit 0，但为 `not-evaluated/verify-state-missing`。Registry `--check` exit 1，known-sample carrier 在此非 Quay workspace 缺失；`--scan` exit 0，0 refs / 29 carriers / universe 0，不是 green gate。未执行 full suite 或 fan-in；无 inference、无 old-heldout 媒体重读、无 private mutation、无 canonical report overwrite，也未生成 aggregate JSON。
+
+## Needs-Human
+
+- 阻碍原因：owner 必须在 eval2 前裁定 montage extent/content-duration 与 range rounding 语义，并解决 P3 20 s 对 60 s 的 immutable-freeze 冲突；当前不能诚实勾选剩余 AC。
+- 请求裁定：请提供修正后的 recipe/spec 并给予新的明确确认，或通过 task contract 明确调和当前设计与原有要求，并规定精确的 clipping/extension 语义；不得由 worker 单方面弱化要求、改变冻结输入、代签批准或把未执行项记为通过。
