@@ -195,3 +195,12 @@ depends_on:
 - v1 canonical 整文件 SHA-256 before/after 均为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`；此完整性子断言不等于 AC4 rebuild 通过。
 - Verify run/rerun process 均 exit 0，但分别为 NOT-EVALUATED `no-scoped-command-declared` / `verify-state-missing`。Registry check exit 1（missing known sample），scan 为 0 refs / 32 carriers / universe 0，delta exit 3、NOT-EVALUATED；anti-drift 10 actual files / 11 Touches pass。Dark-axis preflight 为 DISCLAIMed，不据此声称取得架构读数。
 - 无新 calibration、inference、tau lock、v2 report、quality verdict、upload 或 paid service；无 full suite 或 fan-in。写前 task_get 仍为 `ready`、readFrom `merge-target:develop`、ref `d290aa3e5ef91d88b6c81f9cfd4c327570f1a7f9`，task_check 仍为 human-required soft stop；本次仅按协调者要求使用 `expectedStatus=needs-human` 保护 body-only append，不改变状态，不把 guard 成功等同于 read/status propagation 已收敛；CAS 如拒绝即停止，不作无 guard 重试。
+
+## Needs-Human
+
+**执行 2026-12-31T19:25:12.068Z — 连续修满重试上限仍不合格（标 needs-human）**
+
+- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
+- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：3aab7ce5-8938-4387-9fba-28ad3adf75f6
