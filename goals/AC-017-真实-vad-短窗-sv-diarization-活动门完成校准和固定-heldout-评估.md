@@ -1,7 +1,7 @@
 ---
 id: AC-017
 title: 真实 VAD、短窗 SV、diarization 活动门完成校准和固定 heldout 评估
-status: active
+status: achieved
 kind: criterion
 goal: GOAL-007
 criterion: node tools/experiments/continuous/check-activity-gates.mjs --report
@@ -16,6 +16,11 @@ statusLog:
     to: active
     actor: goal-driver
     reason: "triage: activate"
+  - at: 2026-12-31T11:05:35.572Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: criterion pass"
 fidelity:
   verdict: faithful
   reason: "fidelity judge: faithful"
