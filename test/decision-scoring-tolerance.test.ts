@@ -141,6 +141,21 @@ test('malformed-input: duplicate/missing records, duration mismatch and changed 
   assert.throws(() => computeTolerance(scored, changed), /frozen/);
 });
 
+test('sample-duration-regression: valid 1001-sample records must not round-trip through seconds', () => {
+  const { scored, frozen } = fixture();
+  frozen.content.manifest.forEach(r => { r.durationSamples = 1001; });
+  frozen.content.labels.forEach(r => { r.target = [[0, 1001 / 16000]]; r.nonTarget = []; });
+  frozen.contentSha256 = digest(frozen.content);
+  scored.records.forEach(r => {
+    r.baseline = { kept: [[0, 1001 / 16000]], unknown: [] };
+    r.contract = { frames: 1001, sampleRate: 16000, segments: [{ start: 0, end: 1001, state: 'target' }] };
+  });
+  assert.notEqual((1001 / 16000) * 16000, 1001);
+  const result = computeTolerance(scored, frozen);
+  assert.equal(result.comparison.clusterNormalized.rawRecall, 1);
+  assert.equal(result.comparison.clusterNormalized.toleranceRecall, 1);
+});
+
 test('tampered-tau: rehashed report and CLI override are both nonzero rejected', async () => sandbox(async dir => {
   const { scored, frozen } = fixture();
   const report = makeToleranceReport(scored, frozen, bindings);

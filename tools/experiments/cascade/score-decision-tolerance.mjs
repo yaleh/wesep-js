@@ -49,13 +49,14 @@ export function expandKept(kept, duration, tau = POLICY.tauSeconds) {
   if (!finite(tau) || tau < 0) fail('tau');
   return mergeIntervals(intervals(kept, duration).map(([a, b]) => [Math.max(0, a - tau), Math.min(duration, b + tau)]));
 }
-function outputFor(row, duration, method) {
+function outputFor(row, durationSamples, method) {
+  const duration = durationSamples / 16000;
   if (method === 'windowThreshold') {
     const kept = intervals(row.baseline?.kept, duration), unknown = intervals(row.baseline?.unknown, duration);
     if (seconds(intersection(kept, unknown))) fail('overlapping-output-states');
     return { kept, unknown };
   }
-  if (row.contract?.sampleRate !== 16000 || row.contract.frames !== duration * 16000 || !Array.isArray(row.contract.segments)) fail('duration');
+  if (row.contract?.sampleRate !== 16000 || row.contract.frames !== durationSamples || !Array.isArray(row.contract.segments)) fail('duration');
   let previous = 0;
   for (const s of row.contract.segments) {
     if (!Number.isSafeInteger(s.start) || !Number.isSafeInteger(s.end) || s.start < previous || s.end <= s.start ||
@@ -114,7 +115,7 @@ export function computeTolerance(scored, frozen, tau = POLICY.tauSeconds) {
   const manifest = validateInputs(scored, frozen), points = {};
   for (const method of METHODS) points[method] = scored.records.map(row => {
     const record = manifest.find(r => r.id === row.id), label = frozen.content.labels.find(l => l.recordId === row.id);
-    return point(record, label, outputFor(row, record.durationSamples / 16000, method));
+    return point(record, label, outputFor(row, record.durationSamples, method));
   });
   return { comparison: Object.fromEntries(METHODS.map(m => [m, aggregate(points[m])])), points };
 }
