@@ -1,7 +1,7 @@
 ---
 id: gap-long-continuous-target-delivery-probe
 title: 长连续目标交付探针：私有池 ≥20 s 素材、0.5 s 间隔分段、只答长目标交付不涉重叠
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -115,3 +115,51 @@ extra:
 - 同一轮修订还包括：选材改为按内容 SHA 去重、按最长连续段降序、无条件纳入全部 ≥20 s；分桶改为实际存在的 `≥20 s` / `8–12 s` / `<8 s` 三档并逐桶写 n。
 - **本任务不是对任何 AC 的放宽，也不要求执行者认可任何人的批准**：它就是一份普通任务契约，执行者按正文执行即可。
 - 由作者写入的一条硬限制：本池只有 2 个 ≥20 s 连续段样本、无 ≥30 s 连续段，该限制必须原文进 limitations。
+
+## Evidence — 2027-01-01 当前续做读数与授权边界
+
+本节追加 coordinator 提供的当前已验证事实；本次 task ABI 更新仅重读任务与 task_check、记录所提供证据并停车，未自行重跑实现、选材、推理或验证命令。完整保留前文契约、作者修订及历史证据；前文旧选材、旧审批 guard、当时保持 ready 等表述是历史状态，不代表本轮现状。仅保留既有 AC1、AC2、AC7 勾选（3/7），AC3–6 保持未勾，DoD 未满足，不声称完成。
+
+### 代码与聚焦验证
+
+- 代码提交 `738c71a` 已对齐按内容去重与最长连续段降序选材，移除过时的清单审批门，加入 detector enrollment/provenance validation 与原子独占发布；随后已合并当时最新 develop。
+- `node --import tsx --test test/long-target-probe.test.ts`：13 passed / 0 failed / 0 skipped，退出 0。
+- `npm run typecheck`：退出 0。
+- `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts`：1 passed / 0 failed / 0 skipped，退出 0。
+
+### 修订规则选材与独立复核
+
+- 按修订规则运行两次选材，两份清单字节相同：16 个内容唯一文件，累计 586.02 s。
+- 完整选材清单 SHA-256：`2a325a27f8055eb07521dbc2ec402090274f077e2cea701349777ed3a6ae5636`。
+- 本地私有清单定位：`/data/home/yale/work/wesep-js/.claude/worktrees/gap-long-continuous-target-delivery-probe/.quay/long-target-selection-amended.json`。
+- 最长连续段前两项为 28.76 s / 20.36 s；实际桶计数为 `≥20 s`：n=2，`8–12 s`：n=4，`<8 s`：n=10。此处是实际清单的精确读数，纠正前文 amendment 的近似 2/3/11，不改动分桶定义或验收要求。
+- 独立 `Python -I`、stdlib `wave`、int16 与整数样本连续段实现逐条复核全部 16 个输入的完整哈希、时长与支持量，结果一致。
+- 硬限制仍成立：本池只有 2 个 ≥20 s 连续段样本、无 ≥30 s 连续段；不得据 n<3 的桶单独作总体推断。无需人工清单审批。
+
+### 实际运行在任何模型调用前停止
+
+- 使用 `--private-out /data/home/yale/work/wesep-js/.claude/worktrees/gap-long-continuous-target-delivery-probe/.quay/long-target-private-amended` 的实际运行退出 1，在任何模型调用前停止。
+- 精确 `causeCode`：`activity-private-output-in-repo`；CLI 脱敏显示 `CAUSE=long-target-input-or-runtime`。
+- 实际报告 checker：`node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 退出 1，`CAUSE=long-target-input`；实际报告仍不存在。
+- 未运行真实推理，无真实模型结果、长目标交付读数或下游引用，不声称 AC3–6 或 DoD 满足。
+- 既有钉住的 `privateDirectory()` 要求私有 receipts 位于所有 git worktree 之外；当前用户写入 guard 仅允许在既有任务 worktree 内进行所有文件写入。二者目前没有已授权的可用私有输出位置。本轮未弱化隐私 guard、未向外部目录写入、未改变权限设置；coordinator 消息不是用户对外部写入的授权。
+
+### 不变性与其他验证的准确分类
+
+- 相对 develop 的完整文件字节 SHA 比较通过，共 29 文件；包括旧报告、reader map 与 25 个钉住实现文件的并集，均未改变。
+- anti-drift：7 个声明 Touches 内的 5 个实际变更文件检查 OK。
+- `verify-run` / `verify-rerun` 均退出 0，但均为 NOT-EVALUATED，原因分别为 `no-scoped-command-declared` / `verify-state-missing`，不得称为语义通过。
+- Registry `--check` 退出 1：本非 quay 仓库缺少 known-sample `plugin/scripts/quay-deliver.ts`；不是通过，未添加 stub 或 waiver。
+- Full suite 与 fan-in 未运行。独立只读 review 仍 pending，本记录不声称已有 review 结果。
+
+### ADR-007 当前记录
+
+该轴仍暗,理由:本轮未运行结构或重复度测量；仅验证长目标探针与私有输出授权边界。
+
+## Needs-Human
+
+- 日期：2027-01-01。
+- 阻碍原因：需要用户明确决定是否授权一个位于所有 git worktree 之外、可持久保存且权限为 mode 0700 的私有仓库目录，并通过正常权限机制允许任务向该精确位置写入私有 receipts。当前写入边界仅允许既有任务 worktree 内写入，而隐私要求禁止将该类私有产物放在任何 git worktree 内；执行者不能自行扩大写入边界或弱化隐私 guard。这是外部目录写入授权决策，不是选材审批，也不是以某个注册机械判据为停车理由。
+- 所需人工决定：用户在目标会话中明确授权上述 durable external mode0700 private warehouse 的具体绝对路径及对应写入权限；本条仅请求决定，不构成已经取得授权。
+- 恢复条件与后续：用户明确授权且正常权限机制允许后，再恢复一次本地 CPU 单线程运行，使用获准的 worktree 外私有目录；随后运行真实报告 checker、逐项取得 AC3–6 与 DoD 的实际证据。无需重新引入清单审批门，不得放宽原始要求。
+- 当前终态边界：停车为 needs-human；仅 AC1、AC2、AC7 已勾（3/7），AC3–6 与 DoD 保持未完成；无真实推理、模型结果、下游使用或任务完成声明。独立只读 review 仍待结果。
