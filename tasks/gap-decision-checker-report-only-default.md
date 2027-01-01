@@ -19,12 +19,12 @@ GOAL-008 / AC-019 当前仍为假，缺口是判据与 checker CLI 的参数契�
 
 保留 --report 必填、--segments 独立模式与显式 --private 兼容；仅在未传 --private 时采用现有受控默认解析，仍调用同一个真实私有产物重算路径。显式空参数、缺失/不可读私有产物、无效 provenance 或不变量必须非零，不得吞异常、回退 fixture 或只验公开字段。不得改 AC-019 的 criterion/expect、放宽来源锁/哈希/权限/四态检查，不改 B0/B1/B2 输出或增加模型调用。合并候选检查：none found；task-granularity-advice 实测 evaluated=true、peers=[]、mentions=[]，本任务是单一 CLI 契约修复及对应真实判据回归。
 
-## AC
+## Acceptance Criteria
 
-- [ ] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json` exit 0；逐字使用 AC-019 命令、不额外拼接 --private，从真实私有 inputs/segments/source predictions 重算并输出 ok=true，records、segments、activeSamples 均大于 0；核对四态计数与 activity 支撑，不得以 fixture、文件存在或公开报告字段存在充当通过。
-- [ ] `node --import tsx --test --test-name-pattern='report-only-cli' test/decision-stage.test.ts` exit 0 且实际执行具名回归；测试以子进程运行 --report-only 形式（只传 --report 参数），覆盖默认私有根、WESEP_DECISION_PRIVATE 覆盖、显式 --private 兼容；缺 report、显式空 private、缺失或无效私有根均非零；正臂使用真实已授权产物且不受陈旧输出假绿影响。
-- [ ] `node --import tsx --test --test-name-pattern='real-private-four-negative-controls' test/decision-stage.test.ts` exit 0 且四个具名子测实际执行；从通过 checker 的真实运行产物制作隔离仓外副本，分别改成 unknown 被回放、target 被送分离、区间重叠、缺 state；每次运行真实 checker 子进程均非零，逐项断言 decision-route / decision-timeline / decision-state 等对应语义原因，不能以参数缺失、缺文件或哈希失配提前失败冒充负控通过。原始私有产物及公开报告保持不变。
-- [ ] `node --import tsx --test test/decision-stage.test.ts` 与 `npm run typecheck` 均 exit 0；保留 target 直通不送分离、other 静音、unknown 有界且不回放、overlap 必送分离，以及覆盖全部 activity、区间互斥、时间单调的原有断言和篡改来源/公开聚合拒绝测试，不删断言以换绿。
+- [x] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json` exit 0；逐字使用 AC-019 命令、不额外拼接 --private，从真实私有 inputs/segments/source predictions 重算并输出 ok=true，records、segments、activeSamples 均大于 0；核对四态计数与 activity 支撑，不得以 fixture、文件存在或公开报告字段存在充当通过。
+- [x] `node --import tsx --test --test-name-pattern='report-only-cli' test/decision-stage.test.ts` exit 0 且实际执行具名回归；测试以子进程运行 --report-only 形式（只传 --report 参数），覆盖默认私有根、WESEP_DECISION_PRIVATE 覆盖、显式 --private 兼容；缺 report、显式空 private、缺失或无效私有根均非零；正臂使用真实已授权产物且不受陈旧输出假绿影响。
+- [x] `node --import tsx --test --test-name-pattern='real-private-four-negative-controls' test/decision-stage.test.ts` exit 0 且四个具名子测实际执行；从通过 checker 的真实运行产物制作隔离仓外副本，分别改成 unknown 被回放、target 被送分离、区间重叠、缺 state；每次运行真实 checker 子进程均非零，逐项断言 decision-route / decision-timeline / decision-state 等对应语义原因，不能以参数缺失、缺文件或哈希失配提前失败冒充负控通过。原始私有产物及公开报告保持不变。
+- [x] `node --import tsx --test test/decision-stage.test.ts` 与 `npm run typecheck` 均 exit 0；保留 target 直通不送分离、other 静音、unknown 有界且不回放、overlap 必送分离，以及覆盖全部 activity、区间互斥、时间单调的原有断言和篡改来源/公开聚合拒绝测试，不删断言以换绿。
 
 ## DoD
 
@@ -36,3 +36,26 @@ GOAL-008 / AC-019 当前仍为假，缺口是判据与 checker CLI 的参数契�
 - test/decision-stage.test.ts
 - docs/experiments/decision-stage.md
 - tasks/gap-decision-checker-report-only-default.md
+
+## Verification (2027-01-01)
+
+实现提交：`d31bb89`。以下为执行 worker 经协调者提供的实际命令与结果，本次 ABI 更新仅记录这些执行证据，未另行重跑测试。独立代码审计仍 pending，未宣称完成；任务保持 ready，不执行 done 或 fan-in。
+
+1. `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json`：exit 0，`ok=true`，`records=32`，`segments=400`，`activeSamples=4217600`；四态 samples：`target=3425290`、`other=352000`、`overlap=58000`、`unknown=382310`；`maxBufferedSamples=5840`，全部 8 项 `invariantViolations=0`，`modelInvocations=0`。逐字使用原始 AC-019 criterion，只传 --report，从真实私有产物重算。
+2. `node --import tsx --test --test-name-pattern='report-only-cli' test/decision-stage.test.ts`：exit 0，`tests=14`、`pass=14`、`fail=0`、`skip=0`。实际执行默认私有根、WESEP_DECISION_PRIVATE 覆盖、显式 --private 兼容正臂，以及缺 report、显式空 private、缺失/无效私有根、malformed/schema/permissions 等负臂。修复前同一命令 exit 1，默认根与 env 覆盖正臂为 `CAUSE=decision-arguments`，形成 report-only 入口红臂。
+3. `node --import tsx --test --test-name-pattern='real-private-four-negative-controls' test/decision-stage.test.ts`：exit 0，`tests=5`、`pass=5`、`skip=0`。四个具名子测均使用通过 checker 的真实产物隔离副本，真实 checker 子进程各 exit 1：unknown 被回放 → `decision-route`；target 被送分离 → `decision-route`；区间重叠 → `decision-timeline`；缺 state → `decision-state`。拒绝原因是上述精确语义原因，不是 hash、arguments 或缺文件提前失败。
+4. `node --import tsx --test test/decision-stage.test.ts`：exit 0，31/31 通过，`skip=0`；`npm run typecheck`：exit 0。旧断言保留，文档已同步默认/覆盖/显式参数语义与失败边界。
+
+快照 guards 核对原始私有 decision 产物及公开 decision/canonical cascade 报告的 bytes/SHA、size、mtime、mode 均不变；原始产物从未写入。临时目录权限 0700，私有副本通过 `t.after` 清理。不增加推理，不修改 goal criterion/expect，不以陈旧公开输出充当通过。
+
+边界复核：malformed/absent inputs 已覆盖；connection/mid-session network failure 不适用，因为 checker 是离线本地读取。
+
+驱动与静态检查读数（不冒充通过）：
+
+- driver `verify-run`：`not-evaluated`，reason=`no-scoped-command-declared`；`verify-rerun`：`not-evaluated`，reason=`verify-state-missing`。两者均不是 pass。
+- registry `--check`：exit 1，known-sample 缺少 `plugin/scripts/quay-deliver.ts`，在 pristine develop 上结果相同。
+- registry `--scan`：0 refs、universe=0，不构成绿色扫描证明。
+- registry `--check-delta`：exit 3，`not-evaluated`，无 plugin universe。
+- anti-drift：exit 0，已提交的 3 个实现文件全部在原 Touches 声明内；本次 ABI 提交同步进 worker worktree 后仍需由主 worker 复跑 anti-drift 与 dark-axis 检查，最终 fan-in 交 driver。
+
+该轴仍暗,理由:本次为 CLI 参数契约与真实产物回归修复，未采集架构 L_D/L_G 读数，不以功能测试冒充暗轴读数。
