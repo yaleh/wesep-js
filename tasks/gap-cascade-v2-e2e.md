@@ -78,3 +78,13 @@ Audit：四项独立审计发现已修复并复核。最终推理使用已提交
 
 - L_D cascade-v2: arms=4 records=13 baseline_new_calls=0 output_reverify_calls=3
 该轴仍暗,理由:本任务未运行 L_G 架构度量，未声称该轴已被照亮。
+
+## Blocker
+
+**2027-01-01T12:59:23.306Z — 归因：fan-in cleanup 误分类（本任务已落地，不是「未落地」）**
+
+- 落地事实：`ff` exit 0、`flip-done` exit 0、`append-complete-gate-event` exit 0；`git merge-base --is-ancestor 67c8ccb develop` 为真；`evidence/cascade/cascade-v2-evaluation.json` 在 develop 树中；AC 5/5。落地判定以 merge-base 为准：**本任务已落地**。
+- 误分类来源：`.quay/worker-outcome.jsonl` 于同一时刻记 `final_state: exited-not-landed`、`failure_reason: "leftover worktree task/gap-cascade-v2-e2e still present"`，`exit_code` 为 0。实因为该 worktree 由 harness 创建、在 git 中带 `locked`（`locked claude session … (pid 23346 …)`），`git worktree remove --force` 对 locked worktree 必然 exit 128，cleanup 步因此失败；而 landing 判定把「残留 worktree」当作落地证伪项。
+- 归因任务（quay 侧）：`gap-fan-in-cleanup-locked-worktree-falsifies-landed-round`。
+- 残留处置：worktree 已 `unlock` 后 remove；分支 `task/gap-cascade-v2-e2e` 在确认是 develop 祖先后以 `git branch -d` 删除。
+- 时序与原始日志：`.quay/fan-in-gap-cascade-v2-e2e-wk-prod-anchor.log`（cleanup 步 exit 1）、`.quay/worker-outcome.jsonl`（2027-01-01T12:59:23.306Z）、提交 14d5f5f。

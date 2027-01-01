@@ -49,3 +49,12 @@ extra:
 - `docs/experiments/cascade-metric-corrections.md`
 - `evidence/cascade/metric-corrections.json`
 - `tasks/gap-cascade-metric-corrections.md`
+- `tools/experiments/continuous/windowed-source-metrics.mjs` (new)
+- `tools/experiments/cascade/metric-corrections.mjs` (new)
+- `evidence/cascade/activity-root-reader-derivation.json`
+
+## Execution Notes
+
+实现细化：窗口化与尺度无关度量放入新增的同级模块 `tools/experiments/continuous/windowed-source-metrics.mjs`，离线修正报告逻辑放入新增的 `tools/experiments/cascade/metric-corrections.mjs`。既有 `tools/experiments/continuous/metrics.mjs` 保持字节完全一致，以保留旧导出及冻结的 producer metric identity；原 Touches 条目保留，但不表示需要改动该文件。
+
+Runner CLI / checker 的改动需要在既有 `evidence/cascade/activity-root-reader-derivation.json` 中仅刷新 reader implementation 与 verifier hashes；producer identity 与 route-lock 保持不变。此记录是实现细化，不是已执行验证的证据；不改变原有离线只读范围、Acceptance Criteria、DoD 或 status。
