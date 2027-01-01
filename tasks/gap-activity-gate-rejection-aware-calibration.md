@@ -61,6 +61,9 @@ extra:
 - tools/experiments/continuous/activity-placement-label-preflight.mjs (new)
 - test/activity-placement-label-preflight.test.ts (new)
 - evidence/continuous/activity-placement-label-preflight.json (new)
+- tools/experiments/continuous/activity-v4-preparation.mjs (new)
+- test/activity-v4-preparation.test.ts (new)
+- evidence/continuous/activity-v4-preparation.json (new)
 
 ## 边界与已披露局限
 
@@ -192,7 +195,7 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 5. AC1 focused selector 测试 6/6 pass；`npm run typecheck` exit 0；AC6 scope-and-privacy 测试 3/3 pass。
 6. Literal AC2 builder 命令 exit 1，`MODULE_NOT_FOUND`；针对不存在的 manifest 运行 validator exit 1，`CAUSE=manifest-unreadable`，无 scoring、无 test audio read。精确 v3 spec 经当前 `admitPilotInputs` 拒绝，`CAUSE=pilot-approval-digest`。本地 engineering registry `inspectModels` 准入 vad/sv，`blocked=[]`；未进行 inference。
 7. Scoped two-file `target-activity-gates` + `continuous-pilot` regression exit 1：42 tests，30 pass / 4 fail / 8 skip。3 个真实 T2 positive 子测因 `activity-code-drift` 失败，外层 tamper arm 因此前 drift 失败。**更正此前“在读取历史 scores 前停止”的过强表述**：`check-activity-gates.mjs:26` 在 source drift 检查（line 29）之前调用 `artifactHashes(dest)`，且 `ARTIFACTS` 包含历史 heldout-inference/heldout-scores；因此这些 real-cache regressions 为完整性检查读取并 HASH 了既有历史 inference/score cache BYTES，随后才因 drift 停止，未解析/重放 calibration/heldout inference 或评分。未读取 old-heldout media、未调用模型、未修改历史 private evidence；不得据此声称从未读取历史 cache 字节。
-8. verify-run / verify-rerun 分别为 `not-evaluated/no-scoped-command-declared` / `not-evaluated/verify-state-missing`；anti-drift 通过 3 files；registry check exit 1（known-sample 缺失），scan 为 0 refs / 29 carriers / universe 0；delta exit 3、`not-evaluated`，不是 pass。
+8. verify-run / verify-rerun 分别为 `not-evaluated/no-scoped-command-declared` 与 `not-evaluated/verify-state-missing`；anti-drift 通过 3 files；registry check exit 1（known-sample 缺失），scan 为 0 refs / 29 carriers / universe 0；delta exit 3、`not-evaluated`，不是 pass。
 9. 无 full suite/fan-in，无 manifest/media output、inference、eval2 access、锁、rebuild 或 aggregate；无 canonical report/evidence 变更。本轮仅记录兼容性 preflight，尚无活动质量读数。
 10. 最终 documentation commit 为 `7b6cf52`（在 `c8f6467`、`9697708` 之后），均为 docs-only。协调者提供的最终 source/canonical 检查：`diff develop -- evidence/continuous/activity-gate-evaluation.json src package.json` exit 0；committed docs 后 anti-drift 为 OK、3 files / 9 globs；`ls-files -u` 为空。本代理未重新运行这些命令。
 11. Direct exported `validateManifest` 的 in-memory synthetic otherwise-valid legacy fixture 到达 `manifest-asset-unreadable`（semantic control）；只改 `identityConfirmed:false` 得到 `manifest-identity`；只改为 simultaneous target/nonTarget `[0,1]` labels 得到 `manifest-annotations`；只改 `split:'eval2'` 得到 `manifest-shape`。四项 expected causes 断言均通过，无 fixture files/media/model outputs 写入。这些控制证明 legacy admission 不兼容，而不只是 builder 缺失；不是 v3 corpus acceptance。
@@ -433,3 +436,7 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## ApprovalChangeLog
 
 - 2027-01-01 / preregistered-denominator-branch：用户授权条件分支预注册；天花板不足走 coverage-normalized、足够走 plain placement，一次跑完；不降 floors、不改 AC/DoD、仍需 v4 字节确认。
+
+## Implementation scope — preregistered v4 preparation
+
+新增 additive cache-only preparation：原样消费精确原始 recipe/spec/manifest/invocation/calibration 字节；仅用 calibration placement 标签与既有第 1 段 VAD cache 计算 VAD-all ceilings，并在任何 policy 搜索或 eval 之前按最新预注册规则冻结 denominator branch。保留全部 30 条 owner-asserted 目标录音，不按模型输出过滤或加权；生成新的 pending recipe/spec 字节供人工确认。不得批准或改写 approval/status，不做 inference 或 eval2，不覆盖任何旧产物，不改 AC/DoD、现有 4/6 ticks 或任务 status。
