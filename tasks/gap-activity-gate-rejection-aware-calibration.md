@@ -440,3 +440,23 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## Implementation scope — preregistered v4 preparation
 
 新增 additive cache-only preparation：原样消费精确原始 recipe/spec/manifest/invocation/calibration 字节；仅用 calibration placement 标签与既有第 1 段 VAD cache 计算 VAD-all ceilings，并在任何 policy 搜索或 eval 之前按最新预注册规则冻结 denominator branch。保留全部 30 条 owner-asserted 目标录音，不按模型输出过滤或加权；生成新的 pending recipe/spec 字节供人工确认。不得批准或改写 approval/status，不做 inference 或 eval2，不覆盖任何旧产物，不改 AC/DoD、现有 4/6 ticks 或任务 status。
+
+## Evidence — preregistered v4 denominator preparation (2027-01-01)
+
+以下为协调者提供的实际 preparation、独立 fresh-context audit 与复核证据；本次 ABI 更新仅记录所提供事实，不代表本代理重新运行命令或独立核验实现，不构成人工字节确认或实验通过。保留全部原始 AC/DoD、4/6 ticks、Touches 与 owner directives；AC4/AC5 保持未勾。
+
+1. 已实际新增 additive `tools/experiments/continuous/activity-v4-preparation.mjs`、`test/activity-v4-preparation.test.ts` 与脱敏 aggregate `evidence/continuous/activity-v4-preparation.json`。六项初始 red 为 `MODULE_NOT_FOUND`，随后 17/17 green；独立 fresh-context audit 17/17 green，并以 stdlib 整数区间算法独立重算。review 发现 `..basename` containment bug，主 worker 复现 red 后改为 exact component predicate，17/17 再次 green；这些是 preparation scoped controls，不是 AC4/AC5 验收。
+2. calibration target placement 为 overall 370 s / P0 130 s；与既有被测 VAD-all 臂的 100 ms bins 求交为 overall 312.24 s / P0 93.9 s，placement ceilings 分别为 `0.8438918918918918` / `0.7223076923076923`。据最新固定条件分支，在任何 policy 搜索或 eval 前选定 `coverage-normalized`，floors 0.95/0.97、grid 与 budgets 均未改变。排除的 VAD 未激活 placement 为 overall 57.76 s（15.6108108108%）/ P0 36.1 s（27.7692307692%）。
+3. 分子取保留区间与同一 denominator 交集，定义与分母一致；VAD-all 在此口径下按构造为 1.0，不再作为质量比较臂，仅 SV 与 diarization 互为比较并共享分母。`unlabeledWithinClipSeconds=null` 表示 unknown，不是实测零。全部 30 条目标仍为 `identityBasis=owner-asserted`，无 cluster filtering。独立 exact raw VAD regions 的替代读数 overall 301.112 s / P0 88.18 s 已披露，但未替换既有被测臂的 100 ms bins。
+4. 新私有文件为 `/home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-spec-20261231/recipe-v4.json` 与 `/home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-spec-20261231/spec-v4.pending.json`，parent 0700、files 0600。整文件 SHA-256：recipe `d7f5333269cb38baf7ded39ea7f0561981893c7fa4167eb50a95ac2aeca2dde2`；pending spec `20b400b3d10fe3076759528a275dfd34c26c59a587ff0f3956e3c974fe393384`；contract SHA-256 `f20b952d6e45aa5b53b8df4ed0e2842908650e61e05f912c48cabf79b0df3b73`。recipe 为 exact inheritance overlay，pins 14 scenes / 186 placements 与原始 v3 字节不变，不是重新渲染。approval 为 null、status 为 pending；没有人工字节确认。
+5. 未构建 v4 manifest；当前 v3 runner 不接受 v4，consumer/admission/scoring/checker/rebuild 实现仍须在实际字节确认后继续。`--check` 精确重推导 exit 3，classification 为 `not-evaluated`，不是实验 pass。AC4 literal checker exit 1、`activity-locator-report-mismatch`；显式 missing root checker exit 1、`activity-report-incomplete`。AC4/AC5 真实未满足，不以 preparation controls 绿替代。
+6. 本轮无 audio/model/policy-search/eval2 cache/evaluation/old-heldout/historical cache/network 访问，无原始产物写入；只读取 eval2 metadata geometry，不把它描述为任何 eval2 evaluation。新增私有 pending 文件与公开 preparation aggregate 不覆盖旧产物，不改写既有 approval/status，不作新推理或重评分。
+
+- L_D v4-denominator: ceiling_overall=0.8438918918918918; ceiling_p0=0.7223076923076923; denominator_seconds=312.24; eval2_evaluations=0
+该轴仍暗,理由:架构轴未独立测量；v4仅待确认准备，非实验通过。
+
+## Needs-Human — v4 pending byte confirmation
+
+- 请求人工确认上述精确新字节：`recipe-v4.json` SHA-256 `d7f5333269cb38baf7ded39ea7f0561981893c7fa4167eb50a95ac2aeca2dde2`、`spec-v4.pending.json` SHA-256 `20b400b3d10fe3076759528a275dfd34c26c59a587ff0f3956e3c974fe393384`，contract SHA-256 `f20b952d6e45aa5b53b8df4ed0e2842908650e61e05f912c48cabf79b0df3b73`。无须重新裁定已经确定的全部 30 条 owner-asserted pool、预注册 denominator branch 或 floors；本请求仅为尚缺的 v4 精确字节确认。
+- 在真实人工确认前不得代签、替代 approval 或自动重试实验；AC4/AC5 原文及未勾状态保持不变，4/6 ticks 与 DoD 不变。consumer/admission/scoring/checker/rebuild 工作仍未完成，不能声称 done 或实验通过。
+- 按协调者明确请求，本次先以 `expectedStatus=ready` 做 body-only 追加，读回后再单独以 status-only CAS 停泊 `needs-human`；若 status 已改变则停止并报告，不覆盖并发修改。
