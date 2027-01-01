@@ -304,7 +304,7 @@ export async function calibrate(options) {
 }
 export async function verifyPrivateSources(dest, config, calibration, evaluation) {
   const source = await secureJson(resolve(dest, 'source.json'));
-  const reportBytes = await readFile(source.activityReport);
+  const reportBytes = await readFile(resolve(ROOT, 'evidence/continuous/activity-gate-evaluation.json'));
   if (sha256(reportBytes) !== config.source.activityReportSha256) fail('source-hash');
   const upstream = JSON.parse(reportBytes);
   same(source.artifactHashes, upstream.artifactHashes, 'source-hash');
