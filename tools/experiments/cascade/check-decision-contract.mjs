@@ -29,11 +29,11 @@ export async function checkDecisionContract({ reportPath = resolve(ROOT, PUBLIC)
 export async function main(args = process.argv.slice(2)) {
   try {
     const { values: v } = parseArgs({ args, strict: true, options: { report: { type: 'string' }, private: { type: 'string' }, segments: { type: 'string' } } });
-    if (v.segments) {
-      if (v.report || v.private) fail('arguments');
+    if (v.segments !== undefined) {
+      if (!v.segments || v.report !== undefined || v.private !== undefined) fail('arguments');
       process.stdout.write(JSON.stringify(verifyRecord(JSON.parse(await readFile(resolve(v.segments), 'utf8')))) + '\n');
     } else {
-      if (!v.report || !v.private) fail('arguments');
+      if (!v.report || v.private === '') fail('arguments');
       process.stdout.write(JSON.stringify(await checkDecisionContract({ reportPath: resolve(v.report), privateOut: v.private })) + '\n');
     }
     return 0;

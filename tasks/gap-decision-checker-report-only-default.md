@@ -1,7 +1,7 @@
 ---
 id: gap-decision-checker-report-only-default
 title: 修复判定 checker 的 report-only 入口并以原始 goal 判据回归
-status: ready
+status: done
 labels:
   - gap
   - defect
@@ -39,12 +39,14 @@ GOAL-008 / AC-019 当前仍为假，缺口是判据与 checker CLI 的参数契�
 
 ## Verification (2027-01-01)
 
-实现提交：`d31bb89`。以下为执行 worker 经协调者提供的实际命令与结果，本次 ABI 更新仅记录这些执行证据，未另行重跑测试。独立代码审计仍 pending，未宣称完成；任务保持 ready，不执行 done 或 fan-in。
+实现提交：`d31bb89`；独立审计发现的测试可移植性问题修复提交：`acbdcbf`。以下为执行 worker、独立审计者经协调者提供的实际命令与结果，本次 ABI 更新仅记录这些执行证据，ABI agent 本身不是测试执行者，未另行重跑测试。独立审计及所报问题的修复复验已完成，未剩余已验证的正确性缺陷；任务保持 ready，不执行 done 或 fan-in。
 
-1. `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json`：exit 0，`ok=true`，`records=32`，`segments=400`，`activeSamples=4217600`；四态 samples：`target=3425290`、`other=352000`、`overlap=58000`、`unknown=382310`；`maxBufferedSamples=5840`，全部 8 项 `invariantViolations=0`，`modelInvocations=0`。逐字使用原始 AC-019 criterion，只传 --report，从真实私有产物重算。
-2. `node --import tsx --test --test-name-pattern='report-only-cli' test/decision-stage.test.ts`：exit 0，`tests=14`、`pass=14`、`fail=0`、`skip=0`。实际执行默认私有根、WESEP_DECISION_PRIVATE 覆盖、显式 --private 兼容正臂，以及缺 report、显式空 private、缺失/无效私有根、malformed/schema/permissions 等负臂。修复前同一命令 exit 1，默认根与 env 覆盖正臂为 `CAUSE=decision-arguments`，形成 report-only 入口红臂。
-3. `node --import tsx --test --test-name-pattern='real-private-four-negative-controls' test/decision-stage.test.ts`：exit 0，`tests=5`、`pass=5`、`skip=0`。四个具名子测均使用通过 checker 的真实产物隔离副本，真实 checker 子进程各 exit 1：unknown 被回放 → `decision-route`；target 被送分离 → `decision-route`；区间重叠 → `decision-timeline`；缺 state → `decision-state`。拒绝原因是上述精确语义原因，不是 hash、arguments 或缺文件提前失败。
-4. `node --import tsx --test test/decision-stage.test.ts`：exit 0，31/31 通过，`skip=0`；`npm run typecheck`：exit 0。旧断言保留，文档已同步默认/覆盖/显式参数语义与失败边界。
+1. `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json`：exit 0，`ok=true`，`records=32`，`segments=400`，`activeSamples=4217600`；四态 samples：`target=3425290`、`other=352000`、`overlap=58000`、`unknown=382310`；`maxBufferedSamples=5840`，全部 8 项 `invariantViolations=0`，`modelInvocations=0`。逐字使用原始 AC-019 criterion，只传 --report，从真实私有产物重算。可移植性修复后再次执行该真实 criterion，退出码与上述读数不变。
+2. `node --import tsx --test --test-name-pattern='report-only-cli' test/decision-stage.test.ts`：exit 0，`tests=14`、`pass=14`、`fail=0`、`skip=0`。实际执行默认私有根、WESEP_DECISION_PRIVATE 覆盖、显式 --private 兼容正臂，以及缺 report、显式空 private、缺失/无效私有根、malformed/schema/permissions 等负臂。修复前同一命令 exit 1，默认根与 env 覆盖正臂为 `CAUSE=decision-arguments`，形成 report-only 入口红臂。可移植性修复后，独立审计者在隔离且不存在的 HOME 配合有效 WESEP_DECISION_PRIVATE 条件下窄跑该命令，14/14 通过，`fail=0`、`skip=0`，并复跑 `npm run typecheck` exit 0。
+3. `node --import tsx --test --test-name-pattern='real-private-four-negative-controls' test/decision-stage.test.ts`：exit 0，`tests=5`、`pass=5`、`skip=0`。四个具名子测均使用通过 checker 的真实产物隔离副本，真实 checker 子进程各 exit 1：unknown 被回放 → `decision-route`；target 被送分离 → `decision-route`；区间重叠 → `decision-timeline`；缺 state → `decision-state`。拒绝原因是上述精确语义原因，不是 hash、arguments 或缺文件提前失败。可移植性修复后再次执行该命令，仍为 5/5 通过，上述拒绝原因不变。
+4. `node --import tsx --test test/decision-stage.test.ts`：exit 0，31/31 通过，`skip=0`；`npm run typecheck`：exit 0。旧断言保留，文档已同步默认/覆盖/显式参数语义与失败边界。独立审计者在发现可移植性问题前已复跑整文件 31/31 与 typecheck；修复并 merge develop 后，主 worker 再次执行上述整文件命令，31/31 通过、`skip=0`，并执行 `npm run typecheck` exit 0。
+
+独立审计发现与修复：原 report-only 测试用 `literalDefaultPrivate` 硬编码默认产物源，在 HOME 隔离但 WESEP_DECISION_PRIVATE 有效时绕过环境解析。`acbdcbf` 改用受支持的 `defaultPrivateOut()` 解析真实源；默认路径臂通过临时 HOME 下的真实私有副本执行，env 覆盖臂使用空 fallback HOME，避免默认目录存在性掩盖覆盖语义。初次修正时 typecheck 捕获 env 推断的 TS2339，补充 `NodeJS.ProcessEnv` 注解后最终 typecheck 通过。上述隔离 HOME 的独立窄跑确认该发现已解决，不宣称未经验证的环境均无缺陷。
 
 快照 guards 核对原始私有 decision 产物及公开 decision/canonical cascade 报告的 bytes/SHA、size、mtime、mode 均不变；原始产物从未写入。临时目录权限 0700，私有副本通过 `t.after` 清理。不增加推理，不修改 goal criterion/expect，不以陈旧公开输出充当通过。
 
@@ -56,6 +58,16 @@ GOAL-008 / AC-019 当前仍为假，缺口是判据与 checker CLI 的参数契�
 - registry `--check`：exit 1，known-sample 缺少 `plugin/scripts/quay-deliver.ts`，在 pristine develop 上结果相同。
 - registry `--scan`：0 refs、universe=0，不构成绿色扫描证明。
 - registry `--check-delta`：exit 3，`not-evaluated`，无 plugin universe。
-- anti-drift：exit 0，已提交的 3 个实现文件全部在原 Touches 声明内；本次 ABI 提交同步进 worker worktree 后仍需由主 worker 复跑 anti-drift 与 dark-axis 检查，最终 fan-in 交 driver。
+- 主 worker 已通过 merge `2b968cd` 合入前次 ABI 证据提交 `610e841`。
+- dark-axis 检查使用 `--root` 指向 worker worktree：exit 0，state=`DISCLAIMED`。
+- anti-drift：exit 0，已提交的 3 个实际实现文件全部在原 Touches 声明内；最新 ABI 提交仍由主 worker 合入后复跑最终 anti-drift 与 dark-axis guards，最终 fan-in 交 driver。
 
 该轴仍暗,理由:本次为 CLI 参数契约与真实产物回归修复，未采集架构 L_D/L_G 读数，不以功能测试冒充暗轴读数。
+
+## Blocker
+
+**2027-01-01T10:24:33.167Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：leftover worktree task/gap-decision-checker-report-only-default still present
+- run_id：wk-prod-anchor
+- session_id：75797aa5-81a2-4595-938d-194d01739c19

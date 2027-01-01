@@ -1,7 +1,7 @@
 ---
 id: gap-activity-gate-rejection-aware-calibration
 title: 活动门拒绝感知校准：补干扰/重叠 calibration 与独立 eval 重评
-status: needs-human
+status: ready
 labels:
   - gap
 parent: null
@@ -402,3 +402,34 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：39be35dd-0a5a-4153-8123-e70eeff7bb32
+
+## Owner decision — 取消参考簇过滤 (2027-01-01)
+
+`v4 label convention and target filtering` 一节中的**参考簇过滤规则作废**，随之作废的还有「凡是剔除后 P0 目标内容不足 130 s 即 `insufficient-target-support` 停车」这一条。理由：按簇过滤等于让模型（聚类）决定谁算目标，与「标签必须来自数据源」冲突；实测也证明它会把池子砍到 2 条 / 44.66 s，属自我伤害。
+
+新规则，覆盖旧条款：
+
+- **目标池取 v4 目标池全部 30 条录音，不做任何按模型输出的过滤或加权**；身份依据为用户本人的明确标注（owner 声明这些录音是其本人），在报告中记为 `identityBasis=owner-asserted`，不得写成模型验证。
+- 已知的簇结构（30 条分成 9 簇、参考簇仅 2 条）作为**披露风险**写进报告，不作为剔除或重排依据。
+- 标签仍取 placement 精确区间（见 `placement-truth labels` 一节）：target 为该录音在场景中的 placement 区间，nonTarget 为 EOT placement 区间，overlap 取二者交集；`unlabeled-within-clip` 从 recall 分母排除并披露。
+- 其余不变：floors 0.95/0.97、evaluation 只评一次、不做 eval 调参、旧 heldout 不读、v4 仍需产出 recipe-v4/spec-v4.pending 并**由人确认字节**后才可执行 AC4。
+
+## ApprovalChangeLog
+
+- 2027-01-01 / drop-cluster-filter：用户明确要求取消参考簇过滤，改用全部 30 条目标录音 + 本人标注；同时确认 placement 标签口径不变、floors 不变。取消该规则不改变任何 AC/DoD 措辞。
+
+## 分支预注册 — 召回分母的两种口径 (2027-01-01)
+
+用户授权把这一条件分支**预注册**进本轮，使任务一次跑完，不再回到 owner 二次确认。执行顺序固定，分支选择必须在任何 policy 搜索与 eval 之前完成并写入 spec：
+
+1. **先算天花板**：用 placement 标签在 **calibration** 上计算 VAD-all（第 1 段 Silero VAD，全部活动保留）的召回，得到 `ceiling_overall` 与 `ceiling_P0`。此步只读 calibration 已有 cache，不读 eval。
+2. **分支判定（写死，不得事后更改）**：
+   - `ceiling_overall ≥ 0.95` 且 `ceiling_P0 ≥ 0.97` → 采用 **plain placement 分母**：recall = 保留的目标 placement 秒数 / 全部目标 placement 秒数。
+   - 否则 → 采用 **coverage-normalized 分母**：先把 target placement 区间与该段音频上**第 1 段 VAD 的活动并集**求交，分母 = 该交集秒数；分子 = 保留落在此交集内的秒数。区间外的 `unlabeled-within-clip` 与 VAD 未激活部分一律排除并披露秒数与占比。
+3. **披露要求**：报告必须写明所选分支、`ceiling_overall` / `ceiling_P0`、分母定义与分母秒数。走 coverage-normalized 时必须写明：**VAD-all 在该口径下按构造为 1.0，不再是质量比较臂**，只有 SV 与 diarization 互为比较且共享同一分母。
+4. **不变项**：floors 0.95/0.97 仍施加于所选口径的 recall；选择目标仍为「满足 recall 约束下最小化独占非目标保留秒数」；eval 只评一次；不得用 eval 反推分支或阈值；不改 AC/DoD。
+5. `denominatorMode` 与两个 ceiling 数值写入 spec，随 v4 字节一并确认；若天花板落在判定边界（如 0.9499 vs 0.95），按实测值执行并标注边界事实，不得四舍五入凑阈值。
+
+## ApprovalChangeLog
+
+- 2027-01-01 / preregistered-denominator-branch：用户授权条件分支预注册；天花板不足走 coverage-normalized、足够走 plain placement，一次跑完；不降 floors、不改 AC/DoD、仍需 v4 字节确认。
