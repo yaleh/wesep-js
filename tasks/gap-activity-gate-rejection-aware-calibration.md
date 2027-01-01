@@ -351,3 +351,11 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 阻碍原因：需要 owner 提供或明确授权足量且兼容的目标 sources / 新 composition，或明确裁定新的设计。当前规定的 reference-cluster 过滤只保留 2 条，calibration/eval2 完整可用 source 时长为 44.66 s / 0 s，P0 placements 为 22.76 s / 0 s，达不到不变的每侧 130 s 支撑要求；执行者不能凭源码或控制测试消除这一目标素材与设计裁定阻断。
 - 请求裁定：请 owner 提供足量兼容目标来源或明确授权新的 composition/design；不得由执行者降低 floors、扩大 pool、重调 cluster 或改变 labels 来取得 pass。未完成三方式比较、最终 filtered-v4 ceiling、可批准 recipe-v4/spec-v4.pending 或人工字节确认；AC4/AC5 原文及未勾状态保持不变。
 - 按协调者最终明确请求，在本段写入并读回后另行执行 status-only `expectedStatus=ready` CAS 至 needs-human；不是 done、不调用 lifecycle、不放宽合同。旧段落的 ready/未停车表述仅记录首轮写入时的快照，实际 status 以随后的 ABI read-back 为准。
+
+## Blocker
+
+**2027-01-01T07:55:52.137Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：5b54ac00-6d78-4f22-a4a6-01c62ea059e6
