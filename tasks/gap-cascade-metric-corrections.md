@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-metric-corrections
 title: 级联度量修正：SI-SDRi 无干扰退化、retention 电平敏感、重叠窗口化
-status: ready
+status: done
 labels:
   - gap
 parent: null
