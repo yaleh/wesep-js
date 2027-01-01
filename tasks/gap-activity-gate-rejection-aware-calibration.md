@@ -55,6 +55,9 @@ extra:
 - tools/experiments/continuous/activity-separability-preflight.mjs (new)
 - test/activity-separability-preflight.test.ts (new)
 - evidence/continuous/activity-separability-preflight.json (new)
+- tools/experiments/continuous/activity-v4-preflight.mjs (new)
+- test/activity-v4-preflight.test.ts (new)
+- evidence/continuous/activity-v4-preflight.json (new)
 
 ## 边界与已披露局限
 
@@ -248,14 +251,6 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 
 需要 owner 裁定：(a) 保持本轮停止，并另行明确批准 VAD/活动覆盖/模型变更；或 (b) 批准一份新的预注册 selection contract。执行者不得自行降低 0.95/0.97 floors、改变 grid/spec、使用 eval2 调参或评分，也不得勾选 AC4/AC5。冻结输入、预算、AC/DoD 与全部既有 owner decisions 不因本次停车而放宽；在 owner 作出新的明确裁定前不继续实验。
 
-## Blocker
-
-**2027-01-01T01:53:30.196Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：71da0506-873d-4a80-93e8-78229f4443c8
-
 ## Owner analysis — why the grid is empty (2027-01-01)
 
 执行者报告的“冻结候选网格为空”经协调者复算属实，且已定位到材料而非参数：
@@ -322,3 +317,22 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## ApprovalChangeLog
 
 - 2027-01-01 / v4-label-convention：owner 选择「合并+网格对齐、floors 不变」，并预注册目标池的簇过滤规则；要求 v4 以新口径重算 VAD-all 天花板作为准入闸，且 v4 字节需重新确认。不改 AC/DoD/Touches 与既有 owner decisions。
+
+## Evidence — 2027-01-01 v4 target-filter support preflight
+
+以下为协调者提供的主 worker 执行、独立审计与检查结果；本次 ABI 更新仅记录所提供事实，不代表本代理重新运行命令或独立核验实现，不构成新的素材授权、人工确认或冻结合同变更。全部 AC 文字与勾选、DoD、既有 owner sections、approvals 与 limitations 保持不变；AC1/AC2/AC3/AC6 已勾，AC4/AC5 未勾，合计 4/6。本次只补三条 Touches 与证据，不改变当前 ready status，不执行停车或完成；最终 status-only CAS 待主 worker 完成最终检查后另行请求。仅删除带 2027-01-01T01:53:30.196Z 时间戳的 driver-owned 旧 `## Blocker` 段，其“续做只需验证并勾选 AC”不是验收证据；历史 owner 记录全部保留。
+
+1. 主 worker 已 merge develop。45 项既有 admission controls 与 3 项 privacy controls 通过，typecheck 通过。最新 v4 规则以 additive 方式实现于 `tools/experiments/continuous/activity-v4-preflight.mjs`，测试与脱敏 aggregate 分别为 `test/activity-v4-preflight.test.ts`、`evidence/continuous/activity-v4-preflight.json`。最初 6 项 red-first 测试因模块缺失而红，随后通过；独立审计发现 original-target-loss fraction 把 merged gaps 算进原始 target 损失（反例 1.5 vs 1），主 worker 独立复现该 red 后修复。新测试文件已有 7 项 green 读数，但最终 rerun 尚待完成，不在此声称最终整轮已通过。
+2. 实际仅做一次本地 CAM++ 聚类：30 条已选目标录音加 source-3 enrollment，合计 31 次调用；sherpa 1.13.8，CPU，1 thread，wall 3.960008499 s。采用既有 fixed 0.65 greedy centroid，顺序为 source-3 first、其后 lexical IDs，方法与顺序在看到结果前选定。共 9 clusters，target-recording sizes 为 [2,2,7,8,6,2,1,1,1]；reference cluster 0 保留 2 条、剔除 28 条。purity=null，因为没有 certified identity labels，聚类不认证 speaker purity。
+3. 保留录音的 P0 placements 内容为 calibration 22.76 s / eval2 0 s；即使使用保留 sources 的全部时长，也只有 calibration 44.66 s / eval2 0 s。两侧均无法满足未变的每侧 130 s 支撑要求，工具以 `insufficient-target-support`、CLI exit 1 停止。这是真实 support admission failure，不是 AC4/AC5 pass；不得通过降低支撑或重新挑选来消除失败。
+4. 本轮未输出或持久化 vectors/path payload；没有新 private root，vectors 仅在内存中短暂存在。必须显式披露：已选且被分配给 eval2 的目标录音确实在获准 preflight 中被 embedded；未做 eval2 policy evaluation，未访问旧 heldout media/cache，也未读取 EOT media。不得把“无 eval2 policy evaluation”扩张为“未读取任何 eval2-assigned 目标素材”。此前已披露的历史 integrity-only cache reads 仍作为历史事实保留。
+5. Label preview 针对未过滤的原始 v3 calibration，不是最终 filtered v4 admission：merge gap ≤0.2 s，drop merged duration <0.5 s，nearest 0.25 s 对齐（ties later，extent clamp）。transformed target overall 228.75 s / P0 67.75 s；dropped merged intervals overall 75 条 / 14.02 s，P0 39 条 / 6.66 s。修正后的 original-target loss 为 overall 11.48/192.8 = 5.954356846%，P0 4.68/58.24 = 8.035714286%。max envelope overall 0.9361748634 / P0 0.9261992620，虽低于 floors，但仅为 provisional unfiltered preview，不能冒充最终 filtered v4 ceiling。独立 stdlib audit 复现了 v3 coverage 与 v4 preview。
+6. 三方式 raw/centroid/AS-norm comparison、最终 filtered v4 ceiling、recipe-v4、spec-v4.pending、v4 byte confirmation 与 AC4/AC5 completion 均未完成；显式 support stop 阻止生成可批准 recipe，不能声称完整 separability preflight 或 v4 admission 已完成。
+7. Commit `0a0ffd9` 保留精确 initial producer 与 one-shot report；随后只修正 ratios，没有新增 inference。report 中 derivation 绑定 initial SHA/commit 与 source versions。当前 literal checker exit 1、`activity-locator-report-mismatch`；显式 original root checker exit 1、`activity-report-incomplete`。这些失败保持为失败，不写 green-cache，不改变 4/6 ticks。
+
+- L_D v4-target-filter: retained_recordings=2; excluded_recordings=28; calibration_source_seconds=44.66; eval2_source_seconds=0; eval2_policy_evaluations=0
+该轴仍暗,理由:架构轴未独立测量；v4目标支撑准入失败，不是eval2质量通过。
+
+## Needs-Human — v4 compatible target support decision (2027-01-01)
+
+需要 owner 提供或明确授权足量且兼容的 target sources，或明确裁定新的设计。当前规定的 reference-cluster 过滤只保留 2 条，calibration 完整 source 时长 44.66 s、eval2 0 s，无法满足未变的每侧 130 s 支撑要求；这是 design/resource 裁定请求，不是凭 scoped tests 即可勾选的剩余实现。执行者不得自行降低 floors、扩大 target pool、重调 cluster 或改变 labels 来取得 pass，也不得改写既有 approvals、冻结输入或 AC/DoD。AC4/AC5 保持未勾；本次仅记录请求，status 仍为 ready，未执行停车，等待最终检查及另行明确的 status-only CAS 请求。
