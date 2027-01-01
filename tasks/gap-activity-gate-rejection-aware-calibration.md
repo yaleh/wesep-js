@@ -1,7 +1,7 @@
 ---
 id: gap-activity-gate-rejection-aware-calibration
 title: 活动门拒绝感知校准：补干扰/重叠 calibration 与独立 eval 重评
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -355,14 +355,6 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 请求裁定：请 owner 提供足量兼容目标来源或明确授权新的 composition/design；不得由执行者降低 floors、扩大 pool、重调 cluster 或改变 labels 来取得 pass。未完成三方式比较、最终 filtered-v4 ceiling、可批准 recipe-v4/spec-v4.pending 或人工字节确认；AC4/AC5 原文及未勾状态保持不变。
 - 按协调者最终明确请求，在本段写入并读回后另行执行 status-only `expectedStatus=ready` CAS 至 needs-human；不是 done、不调用 lifecycle、不放宽合同。旧段落的 ready/未停车表述仅记录首轮写入时的快照，实际 status 以随后的 ABI read-back 为准。
 
-## Blocker
-
-**2027-01-01T07:55:52.137Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：5b54ac00-6d78-4f22-a4a6-01c62ea059e6
-
 ## Owner directive — 标签必须来自数据源，不得用 VAD 派生 (2027-01-01)
 
 上一版 v4 口径（0.2 s 合并 / <0.5 s 丢弃 / 0.25 s 网格对齐）**作废**。它仍然是在用 VAD 派生标签自我对齐，属于绕路。
@@ -384,3 +376,21 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 为落实最新 source-label directive，新增有界、可复现的 metadata-only diagnostic；使用独立 additive module，保留原始 v3 source-binding map 与 sealed historical v4 producer hash。仅检查既有元数据及其完整性，禁止媒体读取、模型推理、approval/status 改写或生成模型派生真值；不构建或批准新的实验输入，不执行 AC4/AC5，不声称其通过。新 manifest/spec 的精确字节仍须人工确认，既有 owner decisions、AC/DoD/floors 与 4/6 勾选均不变，task status 保持 ready。
 
 协调者提供的 metadata audit 发现：全部 30 条目标来源的 source intervals 为空、identity unknown、无 confirmed target identity；30 份 hash-verified sidecars 是 dashscope/sensevoice ASR 输出，segments 只有 index/audioFile/text/tokens，无 timing/speaker 字段；99 条 EOT rows 的 pause/turn hints 明示 `no target/overlap truth`。本代理仅记录该发现，不声称重新运行或独立核验；诊断须可复现地明确 source-label 可用性，不能将旧 2/30 cluster-support 结果冒充新口径结论，不能把缺少源标签改成整段有声/目标真值。
+
+## Evidence — placement/source input audit continuation (2027-01-01)
+
+本段记录主 worker 实测和独立复核结果；通过 Provider ABI 追加，不改 AC/DoD/预算/审批。复用原 worktree，代码/证据提交为 53ea547 与 3b0a0a0。最新 placement-truth 指令已撤销旧 merge/drop/grid 与 cluster admission；旧 2/30 结果仅为历史，不是当前停车依据。
+
+- 新 metadata-only preflight 的真实输入为精确 pinned v3 recipe、source-review/source-label JSON 与 30 份 hash-verified target sidecar。129 个已选来源（30 target / 99 EOT）；0/30 target 有 source intervals 或逐条确认的 target identity，0/129 review rows 有非空 speakerId；99 EOT interval entries 都是 unreviewed hints，不能当 target/overlap truth。sidecar 仅作字段盘点：30 个 provider-bearing JSON，0 个被枚举的直接 segment timing fields；不声称穷尽所有时间表示，不使用 ASR text/tokens 作真值。
+- 不应用旧 cluster filter 后，每侧 P0 placement 130 s，总 target placement 370 s（含配对 P3 重用）；每侧 370 s 都指向无 source intervals 的 target sources，inventory fraction=1.0。这不是实测静音/未标注语音占比，也不是有效 recall 分母。sourceLabeledTargetSeconds/recallDenominatorSeconds 保持 null；不编造 recall 或 1.0 ceiling。
+- 最新排除规则已明确：source-unannotated 区域记 unlabeled-within-clip 并排除 recall 分母。新工具/公开 aggregate 为 tools/experiments/continuous/activity-placement-label-preflight.mjs 与 evidence/continuous/activity-placement-label-preflight.json；真实 --out / --check 重算逐字一致，但 CLI exit 1、cause=source-label-inputs-missing，不是 AC pass。单独篡改 interval-present count 至 30 被 exit 1 / placement-source-report-drift 拒绝。
+- 无音频读取、模型调用、old-heldout media/cache 读取、network/approval/private writes；无新 manifest/spec 确认、policy lock、AC4 三臂运行或 AC5 rebuild。原 AC4 literal checker 仍 exit 1 activity-locator-report-mismatch；直接 API 在 cache access 前独立 exit 1 activity-report-incomplete。既有 v3 source-binding files 和 sealed historical v4 producer 对初始 e685bce 无改动；生产 src/npm/canonical T2 diff=0。
+- 最终 scoped regression 69/69（4 admission/preflight files）+24/24（privacy/report/sealed binding），零 fail/skip，typecheck exit 0。独立 fresh-context reviewer 重算 pins/counts/placement totals/sidecar hash，17/17 controls 及真实 --check exit 1；发现首版错误重开已明确的 exclusion semantics，修正后再复核确认已解决、无新 verified defect。该复核不是完整实验验收。
+- Mandatory verify-run/rerun 为 not-evaluated（no-scoped-command-declared / verify-state-missing），不是 pass。Registry --check exit 1（非 Quay 树缺 known-sample），--scan 0 refs / 36 carriers / universe 0，delta exit 3 not-evaluated。ABI Touches 同步后 anti-drift PASS：19 files / 20 Touches；ADR-007 RECORDED。无 full suite、fan-in、green scoped-gate-cache 或 done。
+
+- L_D placement-source-preflight: target_sources=30; target_sources_with_intervals=0; individually_confirmed_targets=0; eval2_policy_evaluations=0
+
+## Needs-Human — source annotations and new byte confirmation (2027-01-01)
+
+- 阻碍原因：最新规则已明确排除 source-unannotated 区域，但已选 30 条目标源均缺源活动区间且没有逐条确认的源身份，EOT 仅有未复核提示；需要提供/确认源活动与身份标注，再构建新的 manifest/spec 并由人确认精确字节。当前不能建立可验证的目标 recall 分母，不能用整段 placement、ASR/VAD/SV/聚类输出或旧 v3 确认替代。AC4/AC5 保持未勾。
+- 这是当前缺失输入/确认的请求，不是旧 cluster-support blocker，也不请求重新裁定已明确的 exclusion semantics；不放宽 floors/contract。当前 body-only 更新后由单独 status-only expectedStatus=ready CAS 停泊 needs-human，禁止 done/lifecycle/green cache。
