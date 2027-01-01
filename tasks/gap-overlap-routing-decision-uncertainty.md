@@ -52,4 +52,4 @@ B2 的 P3 读数测的是直通，不是分离。4 条 `overlap-snr-*` 记录上
 
 ## Input provenance
 
-修正后的 SI-SDRi / retention 读取 `evidence/cascade/metric-corrections.json`，使用 `node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/metric-corrections.json` 校验。旧基线工件 `evidence/cascade/real-cascade-evaluation.json` 仅保留为历史记录，不代表修正后的质量读数。
+修正后的 SI-SDRi / retention 读取 `evidence/cascade/metric-corrections.json`，使用 `node tools/experiments/cascade/check-metric-corrections.mjs --report evidence/cascade/metric-corrections.json` 校验。旧基线工件 `evidence/cascade/real-cascade-evaluation.json` 仅保留为历史记录，不代表修正后的质量读数。
