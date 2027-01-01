@@ -20,6 +20,7 @@ import { checkDecisionScoring } from './check-decision-scoring.mjs';
 import { verifyRecord } from './decision-stage.mjs';
 import { digest, readWav, wavBytes, makeRoutes, routeAudio, activityGates, decodeOverlap } from './real-detectors.mjs';
 import { decodePcm16, checkPilotApproval } from '../continuous/pilot-contract.mjs';
+import { admit as admitBaseline } from '../continuous/run-oracle-routing.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/cascade-v2-evaluation.json';
@@ -70,7 +71,7 @@ export function validateRoutes(contract, routes) {
 }
 export async function executeV2(input, contract, separate, embed, references, cohort, policy, replay = null) {
   if (!(input instanceof Float32Array) || input.length !== contract.frames || !input.every(Number.isFinite)) fail('timeline');
-  if (contract.activity) verifyRecord(contract);
+  verifyRecord(contract);
   const routes = contract.segments.map(s => ({ ...s, output: s.state === 'target' ? 'input' : s.state === 'overlap' ? 'separated-reverified' : 'zero', replay: false }));
   validateRoutes(contract, replay?.routes ?? routes);
   const codes = new Uint8Array(input.length), output = new Float32Array(input.length);
@@ -187,7 +188,10 @@ export const codeBindings = async () => Object.fromEntries(await Promise.all([
   'tools/experiments/cascade/run-real-cascade.mjs', 'tools/experiments/cascade/cascade-v2.mjs', 'tools/experiments/cascade/check-cascade-v2.mjs',
   'tools/experiments/cascade/check-decision-scoring.mjs',
   'tools/experiments/cascade/score-clusters.mjs', 'tools/experiments/cascade/decision-stage.mjs',
-  'tools/experiments/cascade/real-detectors.mjs', 'src/extractor.ts', 'src/model.ts', 'src/runtime/node.ts',
+  'tools/experiments/cascade/real-detectors.mjs', 'tools/experiments/continuous/run-oracle-routing.mjs',
+  'tools/experiments/continuous/pilot-contract.mjs', 'tools/experiments/continuous/run-activity-gates.mjs',
+  'tools/experiments/continuous/activity-policy.mjs', 'tools/experiments/continuous/metrics.mjs',
+  'src/extractor.ts', 'src/model.ts', 'src/runtime/node.ts', 'src/audio.ts', 'src/errors.ts', 'src/quality.ts',
 ].map(async p => [p, sha256(await readFile(resolve(ROOT, p)))])));
 export async function safeFile(p) {
   const st = await lstat(p); if (!st.isFile() || st.isSymbolicLink() || st.nlink !== 1 || st.mode & 0o077) fail('private-permissions');
@@ -210,8 +214,14 @@ export async function loadSources(options) {
   await checkDecisionScoring({reportPath:resolve(ROOT,'evidence/cascade/decision-scoring.json'),privateOut:scoring});
   const canonicalBytes = await readFile(resolve(ROOT, 'evidence/cascade/real-cascade-evaluation.json')), canonical = JSON.parse(canonicalBytes);
   const { assertPublicReport: assertBaselineReport } = await import('./run-real-cascade.mjs'); assertBaselineReport(canonical);
-  const baseline = await privateDirectory(receipt.overlapPrivate, false), baselineInvocation = JSON.parse(await safeFile(resolve(baseline, 'invocation.json')));
-  const old = source.manifest;
+  const baseline = await privateDirectory(receipt.overlapPrivate, false), baselineInvocationRaw = await safeFile(resolve(baseline, 'invocation.json'));
+  if (sha256(baselineInvocationRaw) !== canonical.cacheHashes['invocation.json']) fail('baseline-invocation');
+  const baselineInvocation = JSON.parse(baselineInvocationRaw), old = source.manifest;
+  const admitted = await admitBaseline({profile:'exploratory-pilot',manifestPath:baselineInvocation.options.manifestPath,
+    specPath:baselineInvocation.options.specPath,modelDir:baselineInvocation.options.modelDir});
+  same(admitted.frozen,old,'baseline-corpus'); same(admitted.model,canonical.stable.model,'baseline-model');
+  const reference = admitted.references.find(r => r.role === 'primary');
+  const enrollment = {role:reference.role,sourceSha256:reference.sourceSha256,usedSha256:reference.usedSha256,usedSamples:reference.usedSamples};
   // The placement manifest is an independent, frozen view over exactly these PCM
   // records. Do not let different media inherit B0/B1 inference by matching IDs.
   const placementRaw = await safeFile(options.manifestPath), placement = JSON.parse(placementRaw);
@@ -234,9 +244,14 @@ export async function loadSources(options) {
   const overlapBytes = await safeFile(resolve(baseline, 'heldout-overlap.json'));
   if (sha256(overlapBytes) !== canonical.cacheHashes['heldout-overlap.json']) fail('baseline-cache');
   const activityLock = await json(resolve(source.source, 'policy-lock.json'));
-  return { source, config, evaluation, scored, canonical, canonicalSha256: sha256(canonicalBytes), baseline, baselineInvocation, old, placement, truth,
+  const executionRaw = await safeFile(resolve(baseline,'execution-receipt.json'));
+  if (sha256(executionRaw) !== canonical.cacheHashes['execution-receipt.json']) fail('baseline-execution');
+  const baselineExecution = JSON.parse(executionRaw);
+  return { source, config, evaluation, scored, canonical, canonicalSha256: sha256(canonicalBytes), baseline, baselineInvocation, baselineExecution, old, placement, truth,
+    referenceAudio:reference.samples,enrollment,model:admitted.model,
     manifestSha256: sha256(placementRaw), specSha256: sha256(await readFile(options.specPath)), registry, cache, inference, overlap: JSON.parse(overlapBytes), activityLock,
-    bindings: { configSha256: sha256(await safeFile(resolve(scoring, 'config.json'))), evaluationSha256: sha256(await safeFile(resolve(scoring, 'evaluation.json'))),
+    bindings: { model:admitted.model,enrollment,baselineInvocationSha256:sha256(baselineInvocationRaw),
+      configSha256: sha256(await safeFile(resolve(scoring, 'config.json'))), evaluationSha256: sha256(await safeFile(resolve(scoring, 'evaluation.json'))),
       scoredSha256: sha256(await safeFile(resolve(scoring, 'scored.json'))) } };
 }
 export function makeReport(rows, bindings, execution) {
@@ -304,8 +319,8 @@ export async function runV2(options) {
   await put(resolve(dest, 'invocation.json'), { schema: 'cascade-v2-invocation@1', options: { ...options, scoringPrivate: options.scoringPrivate || defaultScoring() }, bindings, policy: POLICY });
   const { register } = await import('tsx/esm/api'); register();
   const { WeSepExtractor } = await import('../../../src/extractor.ts');
-  let extractor; const rows = [], receipts = []; let separationCalls = 0, reverifyCalls = 0;
-  const referenceAudio = await inputAudio(ctx, ctx.old.content.manifest.find(r => r.id === 'source-window-source-3'));
+  let extractor, separationRuntime = null; const rows = [], receipts = []; let separationCalls = 0, reverifyCalls = 0;
+  const referenceAudio = ctx.referenceAudio;
   const records = ctx.old.content.manifest.filter(r => r.split === 'heldout');
   for (const [ordinal, record] of records.entries()) {
     const input = await inputAudio(ctx, record), truth = placementTruth(ctx.old.content.recipes.find(r => r.id === record.id), ctx.old.content.selection);
@@ -315,9 +330,19 @@ export async function runV2(options) {
       else {
         const contract = ctx.scored.records.find(r => r.id === record.id).contract;
         const result = await executeV2(input, contract, async mixture => {
-          if (!extractor) try { extractor = await WeSepExtractor.load({ modelDir: ctx.baselineInvocation.options.modelDir, threads: 1 }); } catch { fail('separation-startup'); }
+          if (!extractor) {
+            try { extractor = await WeSepExtractor.load({ modelDir: ctx.baselineInvocation.options.modelDir, threads: 1 }); } catch { fail('separation-startup'); }
+            const info = extractor.info();
+            same({onnxSha256:info.modelSha256,sourceRevision:info.sourceRevision,family:info.family,outputNormalization:info.outputNormalization},
+              {onnxSha256:ctx.model.onnxSha256,sourceRevision:ctx.model.sourceRevision,family:ctx.model.family,outputNormalization:ctx.model.outputNormalization},'extractor-model');
+            separationRuntime = {name:info.runtime.name,version:info.runtime.version,threads:info.threads};
+            same(separationRuntime,ctx.canonical.stable.runtime,'extractor-runtime');
+          }
           separationCalls++; return (await extractor.extract({ mixture, reference: referenceAudio })).audio;
-        }, async x => { reverifyCalls++; return embedOutput(ctx.inference.inference.python, ctx.registry.sv, x); }, ctx.evaluation.references, ctx.evaluation.cohort, ctx.config.policy);
+        }, async x => {
+          reverifyCalls++; const result = embedOutput(ctx.inference.inference.python, ctx.registry.sv, x);
+          same(result.runtime,ctx.inference.inference.runtimeVersion,'reverify-runtime'); return result;
+        }, ctx.evaluation.references, ctx.evaluation.cohort, ctx.config.policy);
         const blocks = [];
         for (const [i, b] of result.blocks.entries()) {
           const { separated, ...meta } = b, file = `${ordinal}-context-${i}.wav`;
@@ -336,8 +361,9 @@ export async function runV2(options) {
   }
   same(await codeBindings(), implementation, 'implementation-drift');
   if (sha256(await readFile(resolve(ROOT, 'evidence/cascade/real-cascade-evaluation.json'))) !== ctx.canonicalSha256) fail('canonical-drift');
-  const baselineExecution = await json(resolve(ctx.baseline, 'execution-receipt.json'));
-  const execution = { newBaselineCalls: 0, newOverlapCalls: 0, newDecisionCalls: 0, separationCalls, reverifyCalls,
+  const baselineExecution = ctx.baselineExecution;
+  const execution = { newBaselineCalls: 0, newOverlapCalls: 0, newDecisionCalls: 0, separationCalls, reverifyCalls, separationRuntime,
+    reverifyRuntime:reverifyCalls ? {name:'sherpa-onnx',version:ctx.inference.inference.runtimeVersion,provider:'cpu',threads:1} : null,
     baselineWholeRunSeconds: Number(BigInt(baselineExecution.finishedNs) - BigInt(ctx.baselineInvocation.startedNs)) / 1e9 };
   await put(resolve(dest, 'outputs.json'), { rows, receipts, execution });
   bindings.outputsSha256 = sha256(await safeFile(resolve(dest, 'outputs.json')));

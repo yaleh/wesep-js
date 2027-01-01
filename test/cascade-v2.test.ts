@@ -5,6 +5,8 @@ import { tmpdir, homedir } from 'node:os';
 import { createHash } from 'node:crypto';
 // @ts-ignore research JavaScript validates canonical hashes at runtime
 import { digest } from '../tools/experiments/cascade/real-detectors.mjs';
+// @ts-ignore closed runtime contract for research JavaScript
+import { contractRecord } from '../tools/experiments/cascade/decision-stage.mjs';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 // @ts-ignore research JavaScript has runtime-validated schemas
@@ -30,15 +32,20 @@ test('placement truth is integer placement ownership, never VAD or energy', () =
 
 test('four-state routing isolates target from separation and rejects unknown without replay', async () => {
   const input = new Float32Array(64000).fill(.25);
-  const contract = { frames: 64000, segments: [
+  const contract = contractRecord({ frames: 64000, activity: [[0,64000]], segments: [
     { start: 0, end: 16000, state: 'target' }, { start: 16000, end: 32000, state: 'unknown' },
     { start: 32000, end: 48000, state: 'overlap' }, { start: 48000, end: 64000, state: 'other' },
-  ] };
+  ] });
   let calls = 0;
   const result = await executeV2(input, contract, async (x: Float32Array) => {
     calls++; assert.equal(x.subarray(16000).some(x => x !== 0), false); return x;
   }, async () => ({ embedding: [1, 0], elapsedSeconds: .01 }), [[1, 0]], [[0, 1], [0, -1], [-1, 0]], policy);
   assert.equal(calls, 1);
+  await assert.rejects(executeV2(new Float32Array(4).fill(.25), {frames:4,segments:[
+    {start:0,end:4,state:'target'},{start:0,end:4,state:'unknown'}
+  ]}, async () => { throw new Error('must not infer'); }, async () => null, [[1,0]], [[0,1],[0,-1],[-1,0]], policy), /decision-record/);
+  const overlapping = structuredClone(contract); overlapping.segments[1].start = 0;
+  await assert.rejects(executeV2(input, overlapping, async () => { throw new Error('must not infer'); }, async () => null, [[1,0]], [[0,1],[0,-1],[-1,0]], policy), /decision-timeline/);
   assert.deepEqual(result.audio.subarray(0, 16000), input.subarray(0, 16000));
   assert.equal(result.audio.subarray(16000, 32000).some((v: number) => v !== 0), false);
   assert.equal(result.audio.subarray(48000).some((v: number) => v !== 0), false);
@@ -74,7 +81,7 @@ test('scope-and-privacy: closed public schema and repository write surfaces', as
 });
 
 test('real-cache negative controls: VAD labels and unknown replay are semantically rejected after hash rebinding', async t => {
-  const original = process.env.WESEP_CASCADE_V2_PRIVATE || resolve(homedir(), '.local/share/wesep-cascade-private/cascade-v2-e2e-20270101-v1');
+  const original = process.env.WESEP_CASCADE_V2_PRIVATE || resolve(homedir(), '.local/share/wesep-cascade-private/cascade-v2-e2e-20270101-v2');
   try { await access(resolve(original, 'cached-report.json')); } catch { t.skip('private V2 execution not available on this host'); return; }
   const cli = new URL('../tools/experiments/cascade/check-cascade-v2.mjs', import.meta.url).pathname;
   const hash = (x: string | Buffer) => createHash('sha256').update(x).digest('hex');

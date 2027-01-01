@@ -37,13 +37,29 @@ export function assertPublicReport(r) {
   }
   exact(s.comparison, ['decision', 'delta', 'deploymentGo']); exact(s.comparison.delta, ['targetRecall','falseAcceptSeconds','severeWrongPersonCases','separationDuty']);
   if (!['go','no_go'].includes(s.comparison.decision) || s.comparison.deploymentGo !== false || !Object.values(s.comparison.delta).every(n => n === null || typeof n === 'number' && Number.isFinite(n))) fail('public-shape');
-  exact(s.bindings, ['configSha256','evaluationSha256','scoredSha256','manifestSha256','specSha256','canonicalSha256','implementation','outputsSha256']);
-  for (const [k,v] of Object.entries(s.bindings)) if (k !== 'implementation' && !hash(v)) fail('public-shape');
+  exact(s.bindings, ['configSha256','evaluationSha256','scoredSha256','manifestSha256','specSha256','canonicalSha256','implementation','outputsSha256','model','enrollment','baselineInvocationSha256']);
+  for (const [k,v] of Object.entries(s.bindings)) if (!['implementation','model','enrollment'].includes(k) && !hash(v)) fail('public-shape');
+  exact(s.bindings.enrollment,['role','sourceSha256','usedSha256','usedSamples']);
+  if (s.bindings.enrollment.role !== 'primary' || !hash(s.bindings.enrollment.sourceSha256) || !hash(s.bindings.enrollment.usedSha256) ||
+      !Number.isSafeInteger(s.bindings.enrollment.usedSamples) || s.bindings.enrollment.usedSamples < 48000 || s.bindings.enrollment.usedSamples > 160000) fail('public-shape');
+  exact(s.bindings.model,['onnxSha256','metadataSha256','sumsSha256','licenseSha256','noticesSha256','riskAcceptanceSha256','licenseStatus','sourceRevision','family','outputNormalization']);
+  for (const [k,v] of Object.entries(s.bindings.model)) if (typeof v !== 'string' || (k.endsWith('Sha256') ? !hash(v) : !/^[a-zA-Z0-9; ._-]+$/.test(v))) fail('public-shape');
   exact(s.bindings.implementation, ['tools/experiments/cascade/run-real-cascade.mjs','tools/experiments/cascade/cascade-v2.mjs','tools/experiments/cascade/check-cascade-v2.mjs','tools/experiments/cascade/check-decision-scoring.mjs',
-    'tools/experiments/cascade/score-clusters.mjs','tools/experiments/cascade/decision-stage.mjs','tools/experiments/cascade/real-detectors.mjs','src/extractor.ts','src/model.ts','src/runtime/node.ts']);
+    'tools/experiments/cascade/score-clusters.mjs','tools/experiments/cascade/decision-stage.mjs','tools/experiments/cascade/real-detectors.mjs',
+    'tools/experiments/continuous/run-oracle-routing.mjs','tools/experiments/continuous/pilot-contract.mjs','tools/experiments/continuous/run-activity-gates.mjs',
+    'tools/experiments/continuous/activity-policy.mjs','tools/experiments/continuous/metrics.mjs',
+    'src/extractor.ts','src/model.ts','src/runtime/node.ts','src/audio.ts','src/errors.ts','src/quality.ts']);
   if (!Object.values(s.bindings.implementation).every(hash)) fail('public-shape');
-  exact(s.inference, ['newBaselineCalls','newOverlapCalls','newDecisionCalls','separationCalls','reverifyCalls','baselineWholeRunSeconds']);
-  if (!Object.values(s.inference).every(nonnegative) || s.inference.newBaselineCalls || s.inference.newOverlapCalls || s.inference.newDecisionCalls || s.inference.separationCalls !== s.inference.reverifyCalls) fail('public-shape');
+  exact(s.inference, ['newBaselineCalls','newOverlapCalls','newDecisionCalls','separationCalls','reverifyCalls','baselineWholeRunSeconds','separationRuntime','reverifyRuntime']);
+  for (const [k,v] of Object.entries(s.inference)) if (!['separationRuntime','reverifyRuntime'].includes(k) && !nonnegative(v)) fail('public-shape');
+  if (s.inference.newBaselineCalls || s.inference.newOverlapCalls || s.inference.newDecisionCalls || s.inference.separationCalls !== s.inference.reverifyCalls) fail('public-shape');
+  if (s.inference.separationCalls) {
+    exact(s.inference.separationRuntime,['name','version','threads']);
+    if (s.inference.separationRuntime.name !== 'onnxruntime-node' || !/^[0-9.]+$/.test(s.inference.separationRuntime.version) || s.inference.separationRuntime.threads !== 1) fail('public-shape');
+    exact(s.inference.reverifyRuntime,['name','version','provider','threads']);
+    if (s.inference.reverifyRuntime.name !== 'sherpa-onnx' || !/^[0-9.]+$/.test(s.inference.reverifyRuntime.version) ||
+        s.inference.reverifyRuntime.provider !== 'cpu' || s.inference.reverifyRuntime.threads !== 1) fail('public-shape');
+  } else if (s.inference.separationRuntime !== null || s.inference.reverifyRuntime !== null) fail('public-shape');
   if (!Array.isArray(s.limitations) || !s.limitations.every(x => typeof x === 'string' && /^[a-z0-9-]+$/.test(x))) fail('public-shape');
   if (!hash(r.stableSha256) || digest(s) !== r.stableSha256) fail('public-digest');
 }
@@ -92,8 +108,10 @@ export async function checkCascadeV2({ reportPath, privateOut }) {
     }
   }
   same(rows,saved.rows,'metrics');
-  const baselineExecution = await json(resolve(ctx.baseline,'execution-receipt.json'));
+  const baselineExecution = ctx.baselineExecution;
   const execution = {newBaselineCalls:0,newOverlapCalls:0,newDecisionCalls:0,separationCalls:calls,reverifyCalls:calls,
+    separationRuntime:calls ? ctx.canonical.stable.runtime : null,
+    reverifyRuntime:calls ? {name:'sherpa-onnx',version:ctx.inference.inference.runtimeVersion,provider:'cpu',threads:1} : null,
     baselineWholeRunSeconds: Number(BigInt(baselineExecution.finishedNs)-BigInt(ctx.baselineInvocation.startedNs))/1e9};
   same(execution,saved.execution,'inference-counts');
   same(makeReport(rows,bindings,execution),report,'report-rederivation');
