@@ -29,7 +29,7 @@ extra:
 ## Acceptance Criteria
 
 - [x] `node --import tsx --test test/activity-rejection-calibration.test.ts` 退出 0；具名子测实际执行，覆盖拒绝感知选择器在「高召回但高泄漏」calibration 上选出更严阈值、`activity-calibration-rejection-support` 与 `insufficient-disjoint-groups` 的 fail-closed、以及「heldout 祖先混入 / 同 hash 跨 split / 仅改名复用 / 无泄漏约束」四项负控非零拒绝。
-- [ ] `node tools/experiments/continuous/build-pilot-manifest.mjs --recipe "$WESEP_REJECTION_RECIPE" --out "$WESEP_PILOT_V2_MANIFEST"` 退出 0，且 `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_PILOT_V2_MANIFEST"` 退出 0；v2 calibration 含 ≥1 非目标单人记录与 ≥4 条覆盖 -5/0/5/10 dB 的合成重叠记录，eval2 与旧 heldout、calibration 三方组两两不相交；构建收据记录每个 parent 的组、区间、增益与整文件 SHA-256。
+- [x] `node tools/experiments/continuous/build-pilot-manifest.mjs --recipe "$WESEP_REJECTION_RECIPE" --out "$WESEP_PILOT_V2_MANIFEST"` 退出 0，且 `node tools/experiments/continuous/validate-manifest.mjs --manifest "$WESEP_PILOT_V2_MANIFEST"` 退出 0；v2 calibration 含 ≥1 非目标单人记录与 ≥4 条覆盖 -5/0/5/10 dB 的合成重叠记录，eval2 与旧 heldout、calibration 三方组两两不相交；构建收据记录每个 parent 的组、区间、增益与整文件 SHA-256。
 - [x] v3 spec 的字节已由人 yale 确认并与 recipe 一起固定：`spec-v3.json` SHA-256 `37bcb6ef…af65271`、`recipe-v3.json` SHA-256 `b05fe65e…f47b6fc8`，且确认时间早于任何 eval2 评分；执行者只需核验该确认事实与两个 SHA，不得改写 status/approval、不得代签；该行由人工事实写入（待外部）
 - [ ] `node tools/experiments/continuous/run-activity-gates.mjs --profile exploratory-pilot --pilot-contract "$WESEP_REJECTION_SPEC" --manifest "$WESEP_PILOT_V2_MANIFEST" --models "$WESEP_CONTINUOUS_MODELS" --private-out "$WESEP_REJECTION_PRIVATE" --out evidence/continuous/activity-gate-rejection-calibration.json` 退出 0，随后 `node tools/experiments/continuous/check-activity-gates.mjs --report evidence/continuous/activity-gate-rejection-calibration.json` 退出 0；真实 VAD-all/SV/diarization 三臂在 v2 calibration 选策略后于 eval2 各评估一次，报告含分场景召回/误收、最差组、严重错人个案与 calibration→eval2 差距，且明确记录旧 heldout 未被再读。
 - [ ] 同一命令加 `--rebuild` 退出 0，stable 摘要与执行版逐字节一致，无新推理、无第二次 eval2 评分；缺失或篡改私有分数非零拒绝。
@@ -218,3 +218,16 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## ApprovalChangeLog
 
 - 2027-01-01 / v3-admission-extension：用户要求推进；owner 裁定授权 manifest@2 版本分派扩展（legacy @1 不变）、允许 integrity-only 旧缓存字节校验。对应把 `manifest.schema.json` 与 `validate-manifest.mjs` 加入本任务 Touches；AC2 仍需真实 builder+validator 通过，AC4/AC5 仍需真实运行与 rebuild。
+
+## Evidence — 2027-01-01 admission implementation and live run
+
+以下为协调者提供的实际执行、主会话复核及独立 checker agent 证据；本次 task ABI 更新不代表本代理重新运行命令，不构成新的素材授权、人工确认或对冻结 spec/recipe/status/approval 的修改。保留全部历史正文与 owner decisions；旧 preflight 的失败和未执行记录为当时快照，不删除或改写。本次仅新勾 AC2，保留 AC1/AC3/AC6，AC4/AC5 仍未勾；六条 AC 定义、Plan、DoD、Touches 与任务 status 均不变。
+
+1. 继续使用既有 worktree `/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-rejection-aware-calibration`。实现已提交为 `df32c14`（8 files），当前任务分支包含最新 develop。
+2. 实际 AC2 builder 命令 `node tools/experiments/continuous/build-pilot-manifest.mjs --recipe /home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-spec-20261231/recipe-v3.json --out /home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-v3-20270101/manifest.json` exit 0，原样消费精确冻结的 recipe-v3.json；literal 独立 CLI `node tools/experiments/continuous/validate-manifest.mjs --manifest /home/yale/.local/share/wesep-continuous-private/activity-gate-rejection-v3-20270101/manifest.json` exit 0。主会话 admission 也独立通过。
+3. 实际 manifest 共 16 records：enroll 2 / calibration 7 / eval2 7。整文件 SHA-256 `59e7cf2420d45c317b84ceab2d46a02e2866ce4673216cb1f5b8c6a8116b50f3`；content SHA-256 `1076e089a035d67027ac8310a9c77670ad7eabffb4f77eeb5beface61b903843`。split isolation 为 calibration 25 / eval2 31 / old-heldout 3 groups，祖先与字节均不相交。以上实际 builder、独立 validator 与 admission 证据满足 AC2，故仅将 AC2 从未勾改为已勾，总计 4/6。
+4. 28 focused tests exit 0；`npm run typecheck` exit 0；主会话 32 privacy/history/v3 tests exit 0；独立 checker agent 53 scoped tests pass，并复核 ordering。以上均为 scoped 验证，不声称执行 full suite 或取得活动质量轴读数。
+5. Historical T2 mode 为 `sealed-historical-integrity-only`：只验证 exact pins 与 opaque caches，不解析历史内容、不读取历史媒体、不做历史 inference 或 rescore。保留此前 integrity-only 历史 cache 字节读取披露，不作 never-read-caches 声明，不改写 T2 evidence。
+6. CURRENT：真实 runner 已在后台启动一次，仍在运行，尚无结果；本次不声称 AC4 checker/三臂评估已通过，不声称 AC5 rebuild 已通过，不作完成或质量结论。AC4/AC5 保持未勾，任务维持 ready；本次未调用 lifecycle、gate 或 full suite。
+
+该轴仍暗,理由:本轮已验证语料准入与负控，尚无独立架构或领域质量轴的最终数值读数；真实推理仍在运行。
