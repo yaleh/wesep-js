@@ -64,6 +64,9 @@ extra:
 - tools/experiments/continuous/activity-v4-preparation.mjs (new)
 - test/activity-v4-preparation.test.ts (new)
 - evidence/continuous/activity-v4-preparation.json (new)
+- tools/experiments/continuous/activity-v4-calibration.mjs (new)
+- test/activity-v4-calibration.test.ts (new)
+- evidence/continuous/activity-v4-calibration.json (new)
 
 ## 边界与已披露局限
 
@@ -473,3 +476,22 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 人 yale 在本活动中原话确认：「确认，按预注册放行（推荐）」。三处精确字节逐条核对与实际磁盘文件一致：`recipe-v4.json` SHA-256 `d7f5333269cb38baf7ded39ea7f0561981893c7fa4167eb50a95ac2aeca2dde2`、`spec-v4.pending.json` SHA-256 `20b400b3d10fe3076759528a275dfd34c26c59a587ff0f3956e3c974fe393384`、contract SHA-256 `f20b952d6e45aa5b53b8df4ed0e2842908650e61e05f912c48cabf79b0df3b73`。
 - 已据确认写出 `spec-v4.json`（同目录），SHA-256 `d84d86479e589115fbf58e5edfc0548c44d638952be32d6539a43dea8e757ae7`；与 pending 的差异仅为 `status: pending_human_confirmation → human_confirmed` 与 `approval: null → {decision: approved, …}` 两处，其余字节逐字不变（439 B 增量）。`approval.attestation` 明示这是活动内用户选择的记录，不是人的密码学签名。
 - 该确认只解除「v4 字节待确认」这一外部条件，不构成 AC4/AC5 通过：calibration policy search、一次 eval2 评分与 `--rebuild` 字节一致仍须实跑。v4 的 additive admission / metric consumers 仍待实现（`manifestStatus` 自带说明）。
+
+## Evidence — confirmed-v4 calibration feasibility (2027-01-01)
+
+以下为协调者提供的 worker 实测记录；本次 ABI 更新仅记录所提供事实，不代表本代理运行命令或独立复核。保留全部既有正文、审批、owner directives、AC/DoD 原文与勾选；本次只补三条 Touches 与本段证据及末尾裁定请求，不改变 ready status。
+
+- Worker 已核验实际 confirmed `spec-v4.json` 整文件 SHA-256 `d84d86479e589115fbf58e5edfc0548c44d638952be32d6539a43dea8e757ae7`、精确 recipe / inherited original / calibration pins 与 original source map。v4 字节确认已记录，无 approval barrier，不请求再次确认同一字节。
+- Additive consumer 只读取原始 calibration cache，以 placement labels 与冻结的 coverage-normalized 分母重算；target 分子与分母使用同一交集，独占 nonTarget 为 nonTarget placement 减去完整 target placement，而非减去 coverage-normalized target。整数样本计算的分母为 overall 312.24 s / P0 93.9 s。
+- 实际 CLI exit 1，`CAUSE=activity-calibration-rejection-support`，`selected=null`、`feasible=0/18`。最佳 SV overall `252.30/312.24 = 0.8080322828593389`，P0 `79.36/93.9 = 0.8451544195953141`，false keep 11.56 s；该 best-grid policy 为 window 1.5 / threshold 0.3 / hysteresis 0.05 / hangover 0.2，不是已获选的可行策略。
+- 描述性 diarization overall `276.8/312.24 = 0.8864975659748912`，P0 `81.26/93.9 = 0.8653887113951012`，false keep 13.96 s；这些读数不是 selection-arm replacement。floors 0.95/0.97、全部 30 条 owner-asserted target sources、grid 与 budgets 均保持不变。
+- 新增 7 项具名 red-first tests 因 `MODULE_NOT_FOUND` 先红，随后测试 14/14 pass；typecheck exit 0。独立 fresh-context review / rederivation 当前仍 pending，不声称已通过。详细记录位于 `/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-rejection-aware-calibration/docs/experiments/activity-gate-rejection-calibration.md`。
+- 本轮无新 inference、media / eval2-cache / history-cache 读取、private writes、lock、reservation、eval2 evaluation 或 rebuild。完整 v4 manifest / runner / checker / rebuild consumers 仍未完成，但当前也没有可合法进入 eval2 的冻结可行策略。本结果是 calibration-only `not_evaluable`，不是质量 `no_go`，更不是 AC4/AC5 pass；AC1/AC2/AC3/AC6 保持已勾，AC4/AC5 保持未勾，合计 4/6。
+
+- L_D confirmed-v4-calibration: feasible_candidates=0; grid_candidates=18; best_sv_recall=0.8080322828593389; best_sv_p0_recall=0.8451544195953141; eval2_evaluations=0
+
+## Needs-Human — confirmed-v4 policy feasibility decision
+
+- 需要 owner 裁定新的 model / registration / scoring design，或保持本轮停止：在已确认的新 denominator 合同下，冻结网格仍无可行策略，不能合法进入 eval2。当前不是缺少 v3/v4 approval、旧 cluster filter 或缺 source annotations 的阻断，不请求重新确认已确认的同一字节。
+- 执行者不得自行降低 floors、恢复 cluster filtering、切换 selection arm、改变冻结 grid/budgets 或运行 eval2 来取得 pass。AC4/AC5 原文与未勾状态不变，全部已有审批与 owner directives 保留。
+- 本次仅做 body-only 更新，status 保持 ready；独立最终验证尚待完成，status-only 停车须待该验证后另行明确请求，不在本次执行。不得据本结果标 done 或声称实验通过。
