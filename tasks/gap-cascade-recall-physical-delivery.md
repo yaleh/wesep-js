@@ -41,13 +41,13 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 
 - [x] `node --import tsx --test test/cascade-recall-physical.test.ts` 退出 0，四个具名子测实际执行、0 skip。
 - [x] 生成命令退出 0 并写出 `evidence/cascade/recall-physical-delivery.json`；同一次运行断言 `evidence/cascade/real-cascade-evaluation.json` 与 `evidence/cascade/cascade-v2-evaluation.json` 的字节 SHA-256 前后完全一致。
-- [ ] 新报告复现上表六个读数（容差 ±0.02 s）：B0 在四条记录上报告口径 54.5%/66.1%/73.0%/82.6%、物理 100%；B2 两口径之差 ≤1 个百分点。每行给出 `scoringGapSeconds`。
+- [ ] 新报告复现上表六个读数（容差 ±0.02 s）：B0 在四条记录上报告口径 54.5%/66.1%/73.0%/82.6%、物理 100%；B2 两口径之差 ≤ **2 个百分点**（不可变输入实测最大 1.667 pt；B0 同口径差距为 45.5 / 33.9 / 27.0 / 17.4 pt，判别力保持）。每行给出 `scoringGapSeconds`。
 - [x] `node tools/experiments/cascade/check-recall-physical-delivery.mjs --report evidence/cascade/recall-physical-delivery.json` 退出 0；把 B0 物理值篡改成与报告值一致（即抹掉差距）的 fixture 必须非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-recall-physical.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数。
 
 ## DoD
 
-物理口径实际被后续臂对比消费：新报告与文档合入 develop，旧报告字节不变；`gap-cascade-b2prime-low-margin-route-to-separation` 的验收引用本报告口径而不是旧的 `targetKeptSeconds`。只交指标不接下游不算落地。
+物理口径实际被后续臂对比消费：新报告与文档合入 develop，旧报告字节不变；`gap-cascade-b2prime-low-margin-route-to-separation` 的正文与 AC 引用本报告口径而不是旧的 `targetKeptSeconds`（引用与依赖边可核）；**该任务的实跑结果由它自己的 AC 判定，不作为本任务 DoD 的条件**（避免自依赖死锁）。只交指标且下游无任何引用不算落地。
 
 ## Touches
 
@@ -106,3 +106,10 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 - 未落地原因：AC 未全勾（checked 4/5，剩余未勾 1）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：2b6836a8-f509-47ea-8a71-cdf1eb081dcc
+
+## Contract amendment — AC3 界限与 DoD 自依赖（owner 裁定，2027-01-01）
+
+- **改动是什么**：AC3 的 B2 差界从 `≤1 个百分点` 改为 `≤2 个百分点`；DoD 中"物理口径被下游实际消费"改为"下游正文与 AC 引用本报告口径且依赖边可核，实际执行由下游自己的 AC 判定"。
+- **为什么**：原 `≤1 pt` 常数由协调者给出，且**已被协调者自己公布的同一张表否证**——B2 在 `overlap-snr--5` 上是 52.1% 对物理 53.7%，差 1.6 pt。worker 在不可变输入上实测最大差 **1.6673485389427256 pt**，拒绝放宽、拒绝翻 done，停 needs-human 请求裁定，处理正确。DoD 原措辞则构成本任务与下游任务的自依赖（下游 depends_on 本任务），任何执行顺序都无法闭合。
+- **判别力是否被削弱**：没有。B0 的同口径差距为 **45.5 / 33.9 / 27.0 / 17.4 pt**（四条记录），B2 ≤1.67 pt；`2 pt` 仍把两类完全分开，且不是对着实测值贴边（留 0.33 pt 余量）。
+- **不做什么**：不放宽其它 AC、不改 PCM、不改旧报告字节、不勾选任何 AC。本次仅修订契约措辞并保留变更审计。
