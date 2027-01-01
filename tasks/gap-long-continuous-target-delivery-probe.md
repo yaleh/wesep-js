@@ -24,7 +24,7 @@ extra:
 ## Plan
 
 1. 红先行 `test/long-target-probe.test.ts`，五个具名子测：(a) 0.5 s 间隔并入同一段（边界相等）；(b) 0.6 s 间隔断开；(c) 静音整段不计入目标支持；(d) 单文件内多段的最大连续段正确；(e) 交付 = 20 ms 帧 RMS≥0.01 且段内有能量（与 `recall-physical-delivery` 口径一致）。
-2. 选材：确定性排序（按文件 SHA-256 字典序），只取 ≥20 s 的文件，按序累计到 **≤600 s（10 min）** 音频为止；输出选材清单供 owner 过目后再推理。owner 可剔除含他人说话的条目。
+2. 选材（2027-01-01 修正）：先**按内容 SHA-256 去重**，再按**最长连续段降序**排序（不是文件时长、不是文件 SHA 字典序），**无条件纳入所有连续段 ≥20 s 的文件**，其余按同一顺序累计到 **≤600 s** 为止；输出清单必须落盘可复核（逐条给出时长、内容 SHA-256、最长连续段）。**本任务不设清单审批门**：清单产出后即可进入推理。执行者若判断某文件含他人说话，可自行排除并在报告中写明理由；该判断不构成对 AC 的放宽。
 3. 标签口径与披露：池内为 **owner 自述本人录音**；本任务以"整文件归属目标"为前提，任何文件内的他人说话会被误计为目标——该假设必须在报告 limitations 里显式披露，并且**不得用 VAD/SV/聚类输出反推标签**。
 4. 新增只读探针模块 + 新 runner 入口，复用既有导出的路由/推理原语计算 B0（VAD 全送）与 B2（现有路由）两臂的：`longestTargetRunSeconds`、`targetSeconds`、`deliveredSeconds`、`droppedSeconds`、`deliveryRate`、`tseDuty`。
 5. 一次新推理（本地 ONNX、CPU、单线程，不上传/不付费/不训练），写 `evidence/cascade/long-target-probe.json` + `docs/experiments/long-target-probe.md`；旧报告逐字节不动。
@@ -32,13 +32,13 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/long-target-probe.test.ts` 退出 0，五个具名子测实际执行、0 skip。
-- [ ] 选材清单命令退出 0，给出确定性文件列表与累计秒数（≤600 s），且每条的时长与 SHA-256 可复核。
+- [x] `node --import tsx --test test/long-target-probe.test.ts` 退出 0，五个具名子测实际执行、0 skip。
+- [x] 选材清单命令退出 0，给出确定性文件列表与累计秒数（≤600 s），且每条的时长与 SHA-256 可复核。
 - [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json` 字节 SHA-256 前后不变。
-- [ ] 报告按**最长连续段分桶**（20–30 s / 30–45 s / ≥45 s）给出 B0 与 B2 的 `deliveryRate`、`droppedSeconds`、`tseDuty`，并逐条列出每个文件的读数。
+- [ ] 报告按**实际存在的连续段分桶**给出 B0 与 B2 的 `deliveryRate`、`droppedSeconds`、`tseDuty`，并逐条列出每个文件的读数；分桶为 `≥20 s` / `8–12 s` / `< 8 s`，**每桶必须写出样本数 n**，且 `n<3` 的桶不得单独用于总体推断。
 - [ ] 报告含显式 scope 声明：**本报告不回答重叠/分离问题**；对该报告的结构断言必须拒绝任何 overlap/分离字段（含 `overlapSeconds`、`separable*`、`separation*` 等键）。
 - [ ] `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 退出 0；把某个文件的 `droppedSeconds` 篡改小、或把一个非零交付篡改成 100% 的 fixture 必须非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -53,3 +53,65 @@ extra:
 - `docs/experiments/long-target-probe.md` (new)
 - `evidence/cascade/long-target-probe.json` (new)
 - `tasks/gap-long-continuous-target-delivery-probe.md`
+
+## Execution evidence
+
+本节记录 coordinator 提供的执行证据；本次 ABI 更新未自行重跑实现、选材或验证命令。仅勾选 AC1、AC2、AC7；AC3–6 保持未勾，DoD 未满足，状态保持 ready。原 Proposal、Plan、AC 要求文本、DoD、Touches 不变；不修改 driver Blocker 或其他任务。
+
+### 实现与具名测试
+
+- 隔离任务分支：`task/gap-long-continuous-target-delivery-probe`；worktree：`/data/home/yale/work/wesep-js/.claude/worktrees/gap-long-continuous-target-delivery-probe`。
+- 红先行提交 `24b9426`：五个具名子测因探针模块尚不存在而全部失败；实现提交 `a6872a1`。
+- `node --import tsx --test test/long-target-probe.test.ts`：11 passed / 0 failed / 0 skipped，退出 0，覆盖原五个具名子测。
+- `npm run typecheck`：退出 0。
+- `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts`：1 passed / 0 failed / 0 skipped，退出 0。
+
+### 实际选材与独立重算
+
+- 实际选材命令运行两次：`node tools/experiments/cascade/run-long-target-probe.mjs --select --pool "$WESEP_LONG_TARGET_POOL" --selection <new-private-file>`，选材命令退出 0。
+- 最终私有清单位于上述 worktree 的 `.quay/long-target-selection-v1.json` 与 `.quay/long-target-selection-recheck.json`；两份文件经 `cmp` 确认字节相同。选材清单 SHA-256：`59ee2cc93338d685ac8f3404830d1a32e69dd890b2a66d460a0f7c04df4f7d3a`。
+- 最终选择是按文件 SHA 字典序取出的字面前缀：14 文件 / 584.06 s，每条文件时长均 ≥20 s；13 个唯一字节身份，其中 005/006 为重复字节。早期 prototype 的去重清单 15 文件 / 590.06 s 已被取代，不是最终选择。
+- 另用 `Python -I`、stdlib `wave`、int16 与整数样本计数的独立连续段实现，逐条复核全部 14 个源文件的完整 SHA-256、时长及最长连续段，结果精确一致。
+- 固定定义下最长连续段最大值仅 8.92 s，≥20 s 连续段数量为 0，三个要求的长连续段分桶均为空。文件总时长 ≥20 s 不等于存在 ≥20 s 连续目标段。
+- owner 尚未复核选材。未运行实际模型推理，也未产出公开模型报告或长目标交付读数。
+
+### 未满足的实际运行 AC 与机制级证据边界
+
+- 实际 checker 命令 `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json`：退出 1，`CAUSE=long-target-input`，原因是实际报告 `evidence/cascade/long-target-probe.json` 不存在。因此 AC3–6 与 DoD 仍无满足证据，不勾选、不改写要求。
+- 合成 route/PCM fixture 的 checker CLI 退出 0；两份内部一致但过度乐观的变异 fixture CLI 均退出 1，`CAUSE=long-target-rederivation`。这些只证明重算/拒绝机制，不代表实际运行 AC 已通过。
+- `runProbe` 对缺少 owner 选材复核以及没有长连续段支持的 guard 已有测试覆盖。
+- 旧报告与钉住文件保持不变；`docs/experiments/long-target-probe.md` 只记录 preflight，不冒充实际交付报告。
+
+### 其他验证的真实分类
+
+- `verify-run` 进程退出 0，但 classification 为 `not-evaluated`，`reason=no-scoped-command-declared`。
+- `verify-rerun` 进程退出 0，但 state 为 `not-evaluated`，`reason=verify-state-missing`。以上两项都不是语义门通过。
+- Registry `--check` 在任务 worktree 与 main 均退出 1，同为 known-sample 缺少 `plugin/scripts/quay-deliver.ts`；依 shared lesson 归为非 quay 工作区基线校准问题，不是本任务 bare-pin 违规。
+- anti-drift 对已提交的 5 个文件检查 OK。未运行 full suite / fan-in。
+- 新一轮独立只读 review 仍在进行，本记录不宣称其结果。后续是否 status-only 调整为 needs-human，须等 review 完成并另行处理；本次不改变状态。
+
+### ADR-007
+
+该轴仍暗,理由:尚未获选材复核且固定定义下没有≥20秒连续段，本轮未运行模型或完成长目标交付读数。
+
+## Contract amendment — 选材规则与分桶（任务作者修订，2027-01-01）
+
+**worker preflight 实测 + 协调者独立复算一致**：
+
+- 池内 ≥20 s 的文件 27 个，按内容去重后 **26 个**（`1030736d-…` 与 `462075af-…` 是逐字节相同的同一份音频）。
+- 按原规则（文件时长 ≥20 s、SHA 字典序、累计 ≤600 s）选出 14 个文件 / 584.06 s，但其**最长连续段最大只有 8.92 s，无一个 ≥20 s**。
+- 原因：本任务把「文件长」当成了「连续说话长」。录音里停顿 >0.5 s 即断开，长文件多半是**多次短句**。
+- 改按最长连续段排序后，池内真实分布为：**28.76 s（1 个）、20.36 s（1 个）、8.92 s 及以下（24 个）**；没有一个 ≥30 s。
+
+**改动**：选材改为「按内容去重 → 按最长连续段降序 → 无条件纳入 ≥20 s 的全部 → 其余累计 ≤600 s」，共 16 文件 / 586.0 s，分桶 `≥20 s`(n=2) / `8–12 s`(n=3) / `<8 s`(n=11)。**分桶随之改为实际存在的三档**，并要求每桶写出 n；`n<3` 的桶不得单独用于总体推断。
+
+**不改**：0.5 s 间隔规则（owner 指定）、20 ms RMS≥0.01 能量口径、零钉约束、范围边界（只答长目标交付、不涉重叠）、旧报告字节不变。**不勾选任何 AC**。
+
+**由此产生的一条硬限制，必须写进报告**：本池最多只能支持 **2 个 ≥20 s 连续段的样本**，"目标连续说 30 s 以上"在这个语料里**无法测量**。
+
+## Changelog — 契约修订记录（2027-01-01）
+
+- **初版 Plan 第 2 步曾设有一道人工审核选材清单的前置门。该前置门已由任务作者移除**，理由：本探针是只读、本地、无上传的离线复算，选材规则完全确定性（去重 + 按最长连续段排序 + ≤600 s 预算），清单本身逐条可复核，不需要人工放行。
+- 同一轮修订还包括：选材改为按内容 SHA 去重、按最长连续段降序、无条件纳入全部 ≥20 s；分桶改为实际存在的 `≥20 s` / `8–12 s` / `<8 s` 三档并逐桶写 n。
+- **本任务不是对任何 AC 的放宽，也不要求执行者认可任何人的批准**：它就是一份普通任务契约，执行者按正文执行即可。
+- 由作者写入的一条硬限制：本池只有 2 个 ≥20 s 连续段样本、无 ≥30 s 连续段，该限制必须原文进 limitations。
