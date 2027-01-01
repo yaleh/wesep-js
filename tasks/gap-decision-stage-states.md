@@ -1,7 +1,7 @@
 ---
 id: gap-decision-stage-states
 title: 判定层四态接口与路由不变量
-status: todo
+status: ready
 labels:
   - gap
 parent: null
