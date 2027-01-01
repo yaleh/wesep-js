@@ -1,7 +1,7 @@
 ---
 id: gap-decision-stage-scoring
 title: 簇级判定评分：归一化与 margin，对比窗口阈值基线
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -92,3 +92,11 @@ goal_ac: AC-020
 原始五条任务 AC 已有实际验证证据；本次仅通过 task ABI body-only 勾选五项并追加本节，不改变 `ready` 状态，不扩展 Touches，不覆盖既有证据，不将任务标为 done。full suite 与 fan-in 仍仅由 driver 执行，本记录不声称 worker 已执行或通过 full suite/fan-in。
 
 协调方补充的最新 develop 合并后复验：合入最新 develop 的 sibling decision-checker 变更后，decision-stage + scoring 合并重跑 47/47，退出 0；此前 28/28 作为历史读数保留。`npm run typecheck` 退出 0；scoring checker 退出 0，56 points / 13 records，结果仍为 `no_go`。本任务自有 changed files 仍为 5，anti-drift 退出 0；不扩展 Touches，不改变 AC 勾选或 `ready` 状态。
+
+## Blocker
+
+**2027-01-01T10:38:12.742Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：leftover worktree task/gap-decision-stage-scoring still present
+- run_id：wk-prod-anchor
+- session_id：3d587531-4f78-42f7-ba2a-3b1cb4419bbc
