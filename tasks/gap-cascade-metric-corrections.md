@@ -29,12 +29,12 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/cascade-metrics.test.ts` 退出 0，四个具名子测实际执行、0 skip。
-- [ ] 离线复算命令退出 0 并写出 `evidence/cascade/metric-corrections.json`；同一次运行断言 `evidence/cascade/real-cascade-evaluation.json` 的字节 SHA-256 前后完全一致（不重推理、不改写已批准报告）。
-- [ ] 新报告对 `return-source-1`、`return-source-2` 给出 `siSdriDb: null` 与显式 `exclusionReason`，并给出 `keptTargetSeconds` / `mutedWithinTargetSeconds`；对 4 条 `overlap-snr-*` 给出 GT 重叠窗口内 SI-SDRi。
-- [ ] 新报告独立复现三处实测（容差内）并在同一段并列旧值：`return-source-2` 上 B2 `mutedWithinTargetSeconds ≤ 0.25`、`SI-SDR(output,mixture) ≥ 30 dB`；B0/B1 输出/输入 RMS 比落在 0.085–0.20；旧报告的 −50.43 / −73.57 明标为伪影。
-- [ ] `node tools/experiments/cascade/check-metric-corrections.mjs --report evidence/cascade/metric-corrections.json` 退出 0；对被篡改 fixture（删 `exclusionReason`、或给无干扰记录塞数值 `siSdriDb`）非零拒绝。同一断言下 `node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/real-cascade-evaluation.json` 仍 exit 0（旧报告语义未被改变）。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-metrics.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数。
+- [x] `node --import tsx --test test/cascade-metrics.test.ts` 退出 0，四个具名子测实际执行、0 skip。
+- [x] 离线复算命令退出 0 并写出 `evidence/cascade/metric-corrections.json`；同一次运行断言 `evidence/cascade/real-cascade-evaluation.json` 的字节 SHA-256 前后完全一致（不重推理、不改写已批准报告）。
+- [x] 新报告对 `return-source-1`、`return-source-2` 给出 `siSdriDb: null` 与显式 `exclusionReason`，并给出 `keptTargetSeconds` / `mutedWithinTargetSeconds`；对 4 条 `overlap-snr-*` 给出 GT 重叠窗口内 SI-SDRi。
+- [x] 新报告独立复现三处实测（容差内）并在同一段并列旧值：`return-source-2` 上 B2 `mutedWithinTargetSeconds ≤ 0.25`、`SI-SDR(output,mixture) ≥ 30 dB`；B0/B1 输出/输入 RMS 比落在 0.085–0.20；旧报告的 −50.43 / −73.57 明标为伪影。
+- [x] `node tools/experiments/cascade/check-metric-corrections.mjs --report evidence/cascade/metric-corrections.json` 退出 0；对被篡改 fixture（删 `exclusionReason`、或给无干扰记录塞数值 `siSdriDb`）非零拒绝。同一断言下 `node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/real-cascade-evaluation.json` 仍 exit 0（旧报告语义未被改变）。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-metrics.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数。
 
 ## DoD
 
@@ -65,3 +65,20 @@ Runner CLI / checker 的改动需要在既有 `evidence/cascade/activity-root-re
 - ⇒ `run-real-cascade.mjs` 是**双重钉住**。本任务的实现因此**完全落在新增文件**：复算脚本、窗口化度量模块、checker、测试、文档、evidence。**不修改任何已钉文件，不刷新任何 receipt**。
 - 因此上一版 Execution Notes 里「刷新 `activity-root-reader-derivation.json` 的 reader hashes」**作废**：那会成为在 V2 迁移面（由 `gap-cascade-v2-report-only-verification` 拥有）之外另造一个 ad-hoc 迁移，且与 V2 `implementation-drift` 无关——后者只认 `run-real-cascade.mjs` 等文件的字节，只要不动它们就不会触发。
 - 若某功能确实无法在不改 `run-real-cascade.mjs` 的前提下实现（例如需要其未导出的内部函数），停止并报告，**不要**改钉、不要造第二份迁移；可把需要的纯函数复制进新脚本（只读复算，产出物才是被钉的东西）。
+
+## Evidence
+
+以下 AC1–6 实跑结果及独立复核由协调方提供，本次 ABI 记录者仅转录与读回核对，未自行执行这些命令。
+
+1. AC1：`node --import tsx --test test/cascade-metrics.test.ts` exit 0，7/7、0 skip，含四个算术子测、fractional rounding 与 schema-valid diagnostic tamper；后者必须命中 `metric-rederivation-drift`。
+2. AC2：`node tools/experiments/cascade/metric-corrections.mjs --all` exit 0，生成 96 rows，`newInferenceCalls=0`。已批准 baseline 整文件 SHA-256 before=after=`964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`。
+3. AC3：两个 return ID 均覆盖 3 arms × 2 refs，`siSdriDb: null`、显式 no-interferer exclusion reason 及 kept/muted 字段齐全；4 SNR × 3 arms × 2 refs 共 24 条数值 overlap rows，每条 15680 samples = 0.98 s。
+4. AC4：return-source-2 primary B2 `mutedWithinTargetSeconds=0.2075 s`、output/mixture SI-SDR=`36.46712275 dB`；B0/B1 输出/输入 RMS=`0.17814907` / `0.17814932`。旧伪影值 `−73.56539` / `−73.56501` / `−50.43147` 与修正值在报告及文档并列披露。
+5. AC5：`node tools/experiments/cascade/check-metric-corrections.mjs --report evidence/cascade/metric-corrections.json` exit 0；缺失 reason / 数值 siSdriDb fixture 被 schema 拒绝，schema-valid 数值诊断篡改被 rederivation 拒绝。`node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/real-cascade-evaluation.json` exit 0，保留 `no_go`、96 canonicalOutputs；V2 原负控 3/3 保留 label-source / unknown-replay 对应 CAUSE。
+6. AC6：`npm run typecheck` exit 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-metrics.test.ts` exit 0。无新增私有媒体、embeddings 或逐帧分数；仅 allowlist 四个既有 synthetic test assets。
+
+协调方另报独立 focused reviewer co-sign：由不同 agent 只读复核。冻结 runner / checker / receipt 已恢复至 develop 精确字节，diff 为空，SHA 记录于 `docs/experiments/cascade-metric-corrections.md`。worker 未运行 full suite；集成 DoD、full suite 与 done 由 driver 处理，本次保持 ready。
+
+该轴仍暗,理由:本任务仅离线度量重算，未运行有效的架构维数或依赖图探针，不以测试数冒充 L_D/L_G 读数。
+
+辅助工具结果不记为 pass：verify-run 为 `not-evaluated` / `no-scoped-command-declared`，rerun 为 `verify-state-missing`；registry `--check` 为 baseline known-sample missing、universe=0，`--scan` 为 0 refs / 37 carriers，均不声称通过。
