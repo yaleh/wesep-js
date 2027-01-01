@@ -22,6 +22,12 @@ samples, is canonical output **exactly nonzero**? It establishes signal
 availability, not audibility, target identity, separation quality, or privacy.
 Infinitesimal noise, the wrong speaker, or model artifacts can satisfy it.
 Neither physical nor RMS recall alone establishes superiority or deployment go.
+**Both arms are comparable within each column** when they share the same inputs,
+target support and denominator. The original B0 and B2 historical-RMS recalls
+also use the same scoring rule and are comparable to each other; the Proposal's
+claim that those historical arm scores were intrinsically incomparable was
+incorrect. Exact-nonzero delivery is an additional signal-availability proxy,
+not a replacement for audibility or speaker-identity evidence.
 Never subtract one arm's RMS recall from another arm's physical recall.
 
 ## Explicit columns and denominators
@@ -121,7 +127,12 @@ modules plus the existing `cascade-v2.mjs` as a **read-only dependency** carryin
 hash to this new report is not another historical reader migration. Existing
 producer/reader maps continue enforcing their own exact code bindings.
 
-## Acceptance conflict: do not tick AC3
+## Historical acceptance conflict: original AC3 bound of one percentage point
+
+This section preserves the evidence that blocked the **original** AC3. The
+current task contract was subsequently amended to two percentage points; see
+`Current contract and continuation verification` below. These historical
+readings and the report's one-percentage-point diagnostic are not rewritten.
 
 The immutable primary readings, recomputed before implementation, are:
 
@@ -132,13 +143,15 @@ The immutable primary readings, recomputed before implementation, are:
 | source-window-source-2 | 73.03030% | 100% | 1.7800000 | 98.48485% | 98.42330% | -.0040625 | -.061553 |
 | constructed-B-then-C | 82.64463% | 100% | .4200000 | 95.04132% | 95.64050% | .0145000 | +.599174 |
 
-The task itself lists B2 52.1% versus 53.7% at -5 dB but also requires every B2
-gap <= 1 percentage point. These requirements conflict on the frozen data:
-1.645145 > 1, and the .0398125 s difference also exceeds .02 s. No metric,
-canonical audio, threshold, AC wording, or old report is changed to force green.
+The original task listed B2 52.1% versus 53.7% at -5 dB but also required every
+B2 gap <= 1 percentage point. Those requirements conflicted on the frozen data:
+1.645145 > 1, and the .0398125 s difference also exceeded .02 s. No metric,
+canonical audio, threshold, or old report was changed to force green. The prior
+worker left AC3 unchecked and requested owner adjudication.
 `acceptanceReadings.b2WithinOnePercentagePoint` honestly remains false; checker
-exit 0 means **the report is correctly derived**, not that this acceptance bound
-passed. AC3 remains unchecked for owner adjudication.
+exit 0 means **the report is correctly derived**, not that the old one-point
+bound passed. The later contract amendment, not a change to these readings,
+resolved that historical blocker.
 
 ### Final generator readings with input-silence exclusions
 
@@ -163,12 +176,13 @@ zeros. `scoringGapSeconds` compares seconds without disguising that distinction.
 The report covers **96 rows**: 16 original records, three arms, two enrollments,
 including both calibration and heldout splits, with **zero new inference calls**.
 
-Actual downstream arm consumption and develop integration also cannot be
-claimed in this worker: the former is a dependent task, the latter belongs to
-the driver. This implementation supplies the metric contract and durable data,
-but does not treat those future steps as completed evidence.
+Actual downstream arm execution and develop integration are not claimed here:
+the former belongs to the dependent task, the latter to the driver. The current
+DoD explicitly accepts the downstream body/AC reference and dependency edge;
+it does **not** require that downstream run to finish first. This implementation
+supplies that metric contract and durable data without claiming future results.
 
-## Final verification and independent correction
+## Prior-round verification and independent correction
 
 The final focused test file passed **8/8 with zero skips**, including the four
 planned controls, arithmetic-rebound real-PCM tamper, all-silent/structural-overlap
@@ -197,3 +211,28 @@ the quay-only known-sample carrier is absent; `--scan` found 0 references in
 38 carriers, universe 0, and `--check-delta` exited 3 (not evaluated). These are
 not successful registry self-checks. The committed Touches gate passed; no full
 suite or fan-in workflow was run by this worker.
+
+## Current contract and continuation verification (2027-01-01)
+
+The current Provider-ABI task body includes the audited contract amendment:
+AC3 now requires the absolute B2 difference to be **<=2 percentage points**.
+It also requires the four B0 historical readings, 100% exact-nonzero physical
+recall, and explicit per-row `scoringGapSeconds`. The amendment is preserved in
+the task; this continuation does not change its wording or any metric threshold.
+
+Fresh offline verification rederived all 96 rows with zero new inference calls.
+The maximum B2 difference remains **1.6673485389427256 pp**, which satisfies the
+current two-point bound. Both the raw-GT version (1.6451446280991604 pp) and the
+input-silence-adjusted version satisfy it. The old one-point diagnostic remains
+false by design, and `acceptanceStatus` in the unchanged report retains its
+historical adjudication label; neither is the current task's acceptance gate.
+The .02 s reproduction tolerance does not require the two different scoring
+columns to equal each other: their signed difference is exactly the diagnostic
+being reported. In particular, the -5 dB B2 gap remains .0398125 s, not zero.
+
+The focused file passed 8/8 with zero skips, including real-PCM rederivation
+and rejection of an arithmetic-rebound gap-erasing fixture. The exact
+`scope-and-privacy` command passed 1/1 and `npm run typecheck` exited 0.
+The downstream task's current AC3 explicitly cites this report's physical column
+and its dependency names this task; its own run is still future work. Driver
+integration and full-suite acceptance are not claimed by this continuation.
