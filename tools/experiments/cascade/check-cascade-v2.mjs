@@ -3,18 +3,45 @@
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { privateDirectory } from '../continuous/run-activity-gates.mjs';
 import { digest, readWav, wavBytes } from './real-detectors.mjs';
 import { sha256 } from '../continuous/validate-manifest.mjs';
-import { ROOT, PUBLIC, ARMS, POLICY, fail, same, json, safeFile, codeBindings, loadSources, placementTruth, executeV2, scoreAudio, baselineOutput, inputAudio, makeReport } from './cascade-v2.mjs';
+import { ROOT, PUBLIC, ARMS, POLICY, fail, same, json, safeFile, codeBindings, loadSources, placementTruth, executeV2, scoreAudio, baselineOutput, inputAudio, makeReport, publish } from './cascade-v2.mjs';
+
+export function resolvePrivateRoot(explicit, env = process.env, home = homedir()) {
+  const root = explicit ?? env.WESEP_CASCADE_V2_PRIVATE ?? resolve(home, '.local/share/wesep-cascade-private/cascade-v2-e2e-20270101-v2');
+  if (typeof root !== 'string' || !root.trim()) fail('private-root');
+  return resolve(root);
+}
+// A finite migration of the accepted final run, not an arbitrary old-code allowlist.
+// Only this CLI/reader may differ; every inference-affecting source stays exact.
+const SEALED = Object.freeze({
+  cachedReportSha256: 'a08c25dd7700d7268d8feb264cefff59766351eed4bb1fef520ca70623ea9b06',
+  invocationSha256: '671fa3d03722b5c9b550c0e3fe32b2bb035be8b81435b3ef6d5be0e924738ae1',
+  outputsSha256: '041e7e81649f3cb9b4e03c30fc9645603767e0fdbef901222d195100bb351d4c',
+});
+const READER = 'tools/experiments/cascade/check-cascade-v2.mjs';
+const readerRecord = implementation => ({ schema:'cascade-v2-read-derivation@1', inferenceAllowed:false, ...SEALED, implementation });
+function verifyReader(record, producer, current) {
+  same(record, readerRecord(current), 'reader-binding');
+  same(Object.keys(producer).sort(), Object.keys(current).sort(), 'implementation-drift');
+  same(Object.keys(current).filter(p => producer[p] !== current[p]), [READER], 'implementation-drift');
+}
 export { placementTruth, executeV2, scoreAudio, compareArms, validateRoutes } from './cascade-v2.mjs';
 const exact = (v, keys) => { if (!v || typeof v !== 'object' || Array.isArray(v)) fail('public-shape'); same(Object.keys(v).sort(), [...keys].sort(), 'public-shape'); };
 const nonnegative = n => typeof n === 'number' && Number.isFinite(n) && n >= 0;
 const hash = n => typeof n === 'string' && /^[a-f0-9]{64}$/.test(n);
 export function assertPublicReport(r) {
-  exact(r, ['schema', 'stable', 'stableSha256']); if (r.schema !== 'cascade-v2@1') fail('public-shape');
+  exact(r, ['schema', 'stable', 'stableSha256', ...(Object.hasOwn(r, 'reader') ? ['reader'] : [])]); if (r.schema !== 'cascade-v2@1') fail('public-shape');
+  if (r.reader) {
+    exact(r.reader, ['schema','inferenceAllowed','cachedReportSha256','invocationSha256','outputsSha256','implementation']);
+    same({ ...r.reader, implementation: {} }, readerRecord({}), 'reader-binding');
+    exact(r.reader.implementation, Object.keys(r.stable.bindings.implementation));
+    if (!Object.values(r.reader.implementation).every(hash)) fail('public-shape');
+  }
   const s = r.stable;
   exact(s, ['schema', 'scope', 'policy', 'arms', 'table', 'groups', 'severeWrongPersonCases', 'comparison', 'bindings', 'inference', 'limitations']);
   if (s.schema !== 'cascade-v2-stable@1' || s.scope !== 'heldout-primary-exposed-pilot-not-deployment') fail('public-shape');
@@ -63,15 +90,19 @@ export function assertPublicReport(r) {
   if (!Array.isArray(s.limitations) || !s.limitations.every(x => typeof x === 'string' && /^[a-z0-9-]+$/.test(x))) fail('public-shape');
   if (!hash(r.stableSha256) || digest(s) !== r.stableSha256) fail('public-digest');
 }
-export async function checkCascadeV2({ reportPath, privateOut }) {
-  const report = await json(reportPath); assertPublicReport(report);
-  const dest = await privateDirectory(privateOut, false), invocation = JSON.parse(await safeFile(resolve(dest, 'invocation.json')));
+export async function checkCascadeV2({ reportPath, privateOut = resolvePrivateRoot(), deriveReader = false }) {
+  const dest = await privateDirectory(resolvePrivateRoot(privateOut), false);
+  const invocationRaw = await safeFile(resolve(dest, 'invocation.json')), invocation = JSON.parse(invocationRaw);
+  const current = await codeBindings();
+  const report = deriveReader ? { ...await json(resolve(dest,'cached-report.json')), reader:readerRecord(current) } : await json(reportPath);
+  assertPublicReport(report);
   same(invocation.policy, POLICY, 'policy');
-  const current = await codeBindings(); same(invocation.bindings.implementation, current, 'implementation-drift');
+  if (report.reader) verifyReader(report.reader, invocation.bindings.implementation, current);
+  else same(invocation.bindings.implementation, current, 'implementation-drift');
   const ctx = await loadSources(invocation.options);
   const outputRaw = await safeFile(resolve(dest, 'outputs.json')), saved = JSON.parse(outputRaw);
   const bindings = { ...ctx.bindings, manifestSha256: ctx.manifestSha256, specSha256: ctx.specSha256, canonicalSha256: ctx.canonicalSha256,
-    implementation: current, outputsSha256: sha256(outputRaw) };
+    implementation: invocation.bindings.implementation, outputsSha256: sha256(outputRaw) };
   same(bindings, report.stable.bindings, 'bindings');
   const { outputsSha256, ...sourceBindings } = bindings; same(sourceBindings, invocation.bindings, 'invocation-binding');
   const rows = [], records = ctx.old.content.manifest.filter(r => r.split === 'heldout'); let calls = 0;
@@ -114,7 +145,18 @@ export async function checkCascadeV2({ reportPath, privateOut }) {
     reverifyRuntime:calls ? {name:'sherpa-onnx',version:ctx.inference.inference.runtimeVersion,provider:'cpu',threads:1} : null,
     baselineWholeRunSeconds: Number(BigInt(baselineExecution.finishedNs)-BigInt(ctx.baselineInvocation.startedNs))/1e9};
   same(execution,saved.execution,'inference-counts');
-  same(makeReport(rows,bindings,execution),report,'report-rederivation');
+  const { reader, ...producerReport } = report;
+  same(makeReport(rows,bindings,execution),producerReport,'report-rederivation');
+  if (reader) {
+    // Check the immutable anchors after semantic replay, so rebound negative
+    // controls must still reach the actual label/route/calibration invariants.
+    same(sha256(await safeFile(resolve(dest,'cached-report.json'))), SEALED.cachedReportSha256, 'reader-producer-report');
+    same(sha256(invocationRaw), SEALED.invocationSha256, 'reader-producer-invocation');
+    same(sha256(outputRaw), SEALED.outputsSha256, 'reader-producer-outputs');
+    same(await json(resolve(dest,'cached-report.json')), producerReport, 'reader-producer-report');
+    same(await codeBindings(), current, 'implementation-drift');
+  }
+  if (deriveReader) await publish(reportPath, report);
   return {ok:true, arms:ARMS, records:records.length, labelSource:POLICY.labelSource, decision:report.stable.comparison.decision,
     stableSha256:report.stableSha256, rederivedOutputReverifications:calls, newInferenceCalls:0};
 }
@@ -139,9 +181,9 @@ export async function checkScope(injected) {
 }
 export async function main(args = process.argv.slice(2)) {
   try {
-    const {values:v} = parseArgs({args,strict:true,options:{report:{type:'string'},private:{type:'string'}}});
-    if (!v.report || !v.private) fail('arguments');
-    console.log(JSON.stringify(await checkCascadeV2({reportPath:resolve(v.report),privateOut:resolve(v.private)}))); return 0;
+    const {values:v} = parseArgs({args,strict:true,options:{report:{type:'string'},private:{type:'string'},'derive-reader':{type:'boolean'}}});
+    if (!v.report) fail('arguments');
+    console.log(JSON.stringify(await checkCascadeV2({reportPath:resolve(v.report),privateOut:resolvePrivateRoot(v.private),deriveReader:v['derive-reader']}))); return 0;
   } catch(e) { console.error(/^CAUSE=/.test(e.message) ? e.message : 'CAUSE=cascade-v2-check-input'); return 1; }
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main();

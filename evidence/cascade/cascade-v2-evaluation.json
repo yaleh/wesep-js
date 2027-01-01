@@ -1075,5 +1075,32 @@
       "severe-events-proxy-not-listening-confirmation"
     ]
   },
-  "stableSha256": "7c4da4d1995a139fd9dae514ea63b6ef8e922d7915ed7bdf161e56b86213bd06"
+  "stableSha256": "7c4da4d1995a139fd9dae514ea63b6ef8e922d7915ed7bdf161e56b86213bd06",
+  "reader": {
+    "schema": "cascade-v2-read-derivation@1",
+    "inferenceAllowed": false,
+    "cachedReportSha256": "a08c25dd7700d7268d8feb264cefff59766351eed4bb1fef520ca70623ea9b06",
+    "invocationSha256": "671fa3d03722b5c9b550c0e3fe32b2bb035be8b81435b3ef6d5be0e924738ae1",
+    "outputsSha256": "041e7e81649f3cb9b4e03c30fc9645603767e0fdbef901222d195100bb351d4c",
+    "implementation": {
+      "tools/experiments/cascade/run-real-cascade.mjs": "df19ce3a3b623f33e1fe4c1273104501671a2034b6dcf04fd929efc9e48e8903",
+      "tools/experiments/cascade/cascade-v2.mjs": "52532233d69db9172611d36647ec3e92156f1d1424468c6d7c562fe5e15978a8",
+      "tools/experiments/cascade/check-cascade-v2.mjs": "8410b5af14efc13a604f728a77bf9b877a0ba2f95d1700581011ad2a979b4ecc",
+      "tools/experiments/cascade/check-decision-scoring.mjs": "63f2401e7f5f211366830366a37ec204332f9b95ad8ed29b547701237a5f45b9",
+      "tools/experiments/cascade/score-clusters.mjs": "99a426a74cb6983d35f5302415731def9baaf7de3875ccc5d57b9032b27bab9a",
+      "tools/experiments/cascade/decision-stage.mjs": "76c77cec9e905f84f650b004195efa074b66c5536dfd43db95f46bea99763c10",
+      "tools/experiments/cascade/real-detectors.mjs": "59adf89a371b40edef3907f02db852b9e3c1f089e40607ef7f1f143d7cfe5e7b",
+      "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+      "tools/experiments/continuous/pilot-contract.mjs": "c6f9bffc0d76781e6281c3f02f88648716f0204525d603782c53567710b74570",
+      "tools/experiments/continuous/run-activity-gates.mjs": "4a2da26f52af77457e7dcd36cf7d8dfd270137ead021515f86ddfbb7c123676e",
+      "tools/experiments/continuous/activity-policy.mjs": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+      "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
+      "src/extractor.ts": "7c1a84f76754dd3055e734cabbed14796af9bd796ed17365379327279348278a",
+      "src/model.ts": "528654b27921b3690c3b7882ef9bef3d70cd42b32d06648839ab94cdf2745079",
+      "src/runtime/node.ts": "06b07faa53cc40b5bb309920fdf181dbfd2d3a3f1a5687c3e4e7b3cce9648089",
+      "src/audio.ts": "7505040941f35447070974984bfd0cfa248fe89eec6c153545521b2e13261b7c",
+      "src/errors.ts": "a381348fd562bb328184fb904828716582d7d7aba61bcf3cae2fb523f848a28f",
+      "src/quality.ts": "c5c4a702329fe0b17d722153bd703fcf10abeae1a5d655211ba55fa2ade2729d"
+    }
+  }
 }

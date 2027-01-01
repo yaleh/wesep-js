@@ -175,6 +175,72 @@ conditional routing validation and missing preprocessing fingerprint) and found
 no remaining issue within that bounded recheck. The final checker then passed
 on the new run; this statement does not claim independent model re-inference.
 
+## Report-only reader contract (2027-01-01)
+
+The goal's unchanged command is now supported verbatim:
+
+```sh
+node tools/experiments/cascade/check-cascade-v2.mjs --report evidence/cascade/cascade-v2-evaluation.json
+```
+
+Private-root precedence is explicit `--private`, then `WESEP_CASCADE_V2_PRIVATE`,
+then `$HOME/.local/share/wesep-cascade-private/cascade-v2-e2e-20270101-v2`.
+The default is resolved at invocation, so a temporary HOME works without a host
+fallback. An explicit empty private argument or empty environment override is an
+error, not permission to fall back. `--report` remains required. Missing,
+malformed, group/world-accessible, symlinked or otherwise inadmissible private
+inputs fail closed. Read-only checks never create/repair private directories.
+These are local authorized artifacts, not files fetched by the checker.
+
+### Sealed producer versus current reader
+
+Changing the checker changes one of the eighteen implementation fingerprints.
+The accepted inference invocation, outputs, PCM, timings, policy and original
+cached report are **not rewritten**. The additive public `reader` envelope has a
+closed schema and exact current implementation map; the stable producer report
+and its stable SHA stay byte-for-byte equivalent. Only
+`tools/experiments/cascade/check-cascade-v2.mjs` may differ from that producer.
+All seventeen other source fingerprints, including the runner and inference
+engine, must remain exact. This is a finite migration of the accepted final run,
+not a waiver for arbitrary historic code or outputs.
+
+The reader binds full-file SHA-256 anchors:
+
+- Producer cached report: `a08c25dd7700d7268d8feb264cefff59766351eed4bb1fef520ca70623ea9b06`.
+- Producer invocation: `671fa3d03722b5c9b550c0e3fe32b2bb035be8b81435b3ef6d5be0e924738ae1`.
+- Producer output receipts: `041e7e81649f3cb9b4e03c30fc9645603767e0fdbef901222d195100bb351d4c`.
+
+An explicit, deterministic derivation can be reproduced with:
+
+```sh
+node tools/experiments/cascade/check-cascade-v2.mjs --report evidence/cascade/cascade-v2-evaluation.json --derive-reader
+```
+
+This rederives **all four arms**, exact placement truth, output PCM, routing,
+three output-SV decisions, all aggregate metrics and historical timing receipts,
+then checks the sealed anchors and publishes only the canonical public V2 report.
+The reader envelope cannot bypass any inference-source, model, input, output,
+calibration selection or chronology invariant. A malformed/modified input aborts
+before publishing. Without this explicit flag the checker writes nothing.
+No inference, calibration, heldout selection, output embedding or new timing is
+performed. The old producer `--rebuild` invocation is intentionally not a reader
+migration path: it continues enforcing exact producer-code identity; use the
+explicit derivation command above for this reader revision.
+
+The new `report-only-cli` regression uses real-cache copies under an isolated
+HOME, including absent-default/override/explicit-precedence arms and failures.
+`real-private-three-negative-controls` first passes each unmodified real copy,
+then rebinds the mutation's outer metadata before invoking the actual checker:
+VAD-derived placement labels must fail `cascade-v2-label-source`, unknown replay
+must fail `cascade-v2-unknown-replay`, and a heldout-tuned/reordered scoring
+receipt must fail `scoring-order`. The last receipt has no enclosing
+file-hash binding in the scoring format: the semantic chronology/tunedOn check
+is its enforcement point. No parameter/missing-file/general-hash error counts
+as one of those three semantic negatives. All private temporary copies are
+0700/0600 and removed in `finally`; the sealed source is read-only throughout.
+The public report contains only aggregates, finite source hashes and reader
+provenance, never private absolute paths, audio, embeddings or frame scores.
+
 ## Worker handoff checks
 
 Both driver `--verify-run` and must-fix-only `--verify-rerun` exited 0 but
