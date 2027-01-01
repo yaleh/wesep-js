@@ -9,7 +9,7 @@ children: []
 extra:
   schema: execution
 depends_on:
-  - gap-cascade-offline-diagnosis
+  - gap-activity-gate-rejection-aware-calibration
 ---
 ## Proposal
 
@@ -429,3 +429,13 @@ Coordinator-relayed same-session readings; this agent did not rerun commands or 
 - 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：b9f0ff9a-274d-44fe-9663-fa3d51d18f47
+
+## Needs-Human — τ 的真实来源 (2027-01-01)
+
+本任务在 06:31–09:13Z 之间被机械重派约 12 次、每次 2/5 AC 后 `exited-not-landed`。根因不是执行质量，而是**根因链**：
+
+- 每次重派的真实原因是本任务的 τ 必须来自含干扰的 calibration；当前唯一可用的候选是 v3 EOT calibration，而它由 `gap-activity-gate-rejection-aware-calibration` 产出，该任务此刻仍在实现中（AC2/AC4/AC5 未完成）。
+- 在那之前本任务无法诚实产生 B2′ 的配对读数；执行者已在 worktree 完成门控实现与 2 条 AC。
+- 另一起因已修复：`author` 与 `develop` 在 01:22Z 时为 forked（ahead 43 / behind 12），doc→develop 同步连续 `not-ff`，导致 develop 上的状态读数长期停在 `ready`，机械重试翻成 `needs-human` 后又被读成 `ready` 重派。已于 01:24Z 合并修复，`docToDevelop:true`、behind 0。
+
+因上述，本任务显式依赖 `gap-activity-gate-rejection-aware-calibration`，并在其产出 v3 calibration 与 τ 之前保持 needs-human；不做"用 heldout 选 τ"的绕过。
