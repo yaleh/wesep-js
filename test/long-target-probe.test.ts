@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 // @ts-ignore Existing detector receipt contracts are runtime-validated.
 import { INFERENCE_PROGRAM, MODEL_IDENTITIES } from '../tools/experiments/continuous/run-activity-gates.mjs';
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 // @ts-ignore Existing offline inference/routing primitives have runtime contracts.
 import { SEGMENTATION, routeAudio, wavBytes } from '../tools/experiments/cascade/real-detectors.mjs';
 
@@ -94,6 +94,36 @@ test('amended selection deduplicates content, ranks longest runs, mandates long 
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test('review: continuous runs between 12 and 20 seconds retain their actual bucket', async () => {
+  const { bucket, assembleReport } = await probe();
+  assert.equal(bucket(15), '12-20s');
+  const r = assembleReport([{ bucket: bucket(15), arm: 'B0', ...Object.fromEntries(['fileSamples', 'targetSamples', 'deliveredSamples', 'droppedSamples', 'routedSamples', 'contextSamples', 'modelCalls', 'wallSeconds'].map(k => [k, 0])) }], { records: [], totalSeconds: 0 }, {}, {});
+  assert.equal(r.groups.find((g: { bucket: string; arm: string }) => g.bucket === '12-20s' && g.arm === 'B0')?.n, 1);
+});
+
+test('review: duplicate WAV data chunks are rejected before selection or inference', async () => {
+  const p = await probe(), dir = await workspace();
+  try {
+    const raw = pcm(audio([20, .25])), extra = raw.subarray(36);
+    const ambiguous = Buffer.concat([raw, extra]); ambiguous.writeUInt32LE(ambiguous.length - 8, 4);
+    assert.throws(() => p.decodeInput(ambiguous), /audio-chunks/);
+    await writeFile(resolve(dir, 'ambiguous.wav'), ambiguous);
+    await assert.rejects(p.selectFiles(dir), /audio-chunks/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('review: self-consistent selection subset cannot omit a mandatory long file', async () => {
+  const p = await probe(), dir = await workspace();
+  try {
+    await writeFile(resolve(dir, 'a.wav'), pcm(audio([25, .25])));
+    await writeFile(resolve(dir, 'b.wav'), pcm(audio([22, .2])));
+    const selected = await p.selectFiles(dir); await p.verifySelection(selected);
+    const subset = structuredClone(selected); subset.records.splice(1); subset.totalSamples = subset.records[0].frames; subset.totalSeconds = subset.totalSamples / RATE;
+    p.validateSelection(subset);
+    await assert.rejects(p.verifySelection(subset), /selection-completeness/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test('invalid audio, partial last frames and bucket boundaries are explicit', async () => {
   const { targetSupport, deliveryMetrics, bucket, summarize } = await probe();
   assert.throws(() => targetSupport(new Float32Array()), /samples/);
@@ -103,7 +133,7 @@ test('invalid audio, partial last frames and bucket boundaries are explicit', as
   assert.equal(targetSupport(new Float32Array(321).fill(.25)).targetSamples, 321);
   assert.equal(deliveryMetrics(new Float32Array([1]), new Float32Array([1]), 0).deliveredSeconds, 1 / RATE);
   assert.deepEqual([0, 7.99, 8, 12, 20, 30].map(bucket), ['<8s', '<8s', '8-12s', '8-12s', '>=20s', '>=20s']);
-  assert.throws(() => bucket(19.99), /unsupported-12-to-20s-bucket/);
+  assert.equal(bucket(19.99), '12-20s');
   assert.equal(summarize([]).deliveryRate, null); assert.equal(summarize([]).tseDuty, null);
 });
 
@@ -137,10 +167,10 @@ async function verifierFixture(dir: string, baselineReferenceRaw: string, policy
 // Synthetic transport fixture only: NEVER published as a real probe report.
 async function cacheFixture(dir: string) {
   const original = await probe();
-  const raw = pcm(audio([20, .25])), path = resolve(dir, 'input.wav'); await writeFile(path, raw);
+  const pool = resolve(dir, 'pool'); await mkdir(pool, { mode: 0o700 });
+  const raw = pcm(audio([20, .25])), path = resolve(pool, 'input.wav'); await writeFile(path, raw);
   const input = audio([20, .25]);
-  const selection = { schema: 'long-target-selection@1', status: 'selected', conventions: original.CONVENTIONS, totalSamples: input.length, totalSeconds: 20,
-    records: [{ id: 'file-001', path, sha256: hash(raw), frames: input.length, seconds: 20, longestTargetRunSeconds: 20 }] };
+  const selection = await original.selectFiles(pool);
   await original.put(resolve(dir, 'selection.json'), selection);
   const vec = Array(192).fill(0); vec[0] = 1;
   const references = { primaryId: 'source-3', sensitivityId: 'source-4', primary: vec, sensitivity: vec };
@@ -211,7 +241,7 @@ test('amended runner has no approval gate; malformed/startup input fails before 
     r = run('--selection', resolve(dir, 'selection.json')); assert.equal(r.status, 1); assert.match(r.stderr, /arguments/);
     const shortInput = pcm(audio([10, .25], [1, 0], [9, .25])); await writeFile(selection.records[0]!.path, shortInput);
     selection.records[0]!.sha256 = hash(shortInput); selection.records[0]!.longestTargetRunSeconds = 10;
-    const shortPath = resolve(dir, 'short-selection.json'); await p.put(shortPath, selection);
+    const shortPath = resolve(dir, 'short-selection.json'); await p.put(shortPath, await p.selectFiles(selection.pool));
     r = run('--selection', shortPath, '--private-out', resolve(dir, 'must-not-exist'));
     assert.equal(r.status, 1); assert.match(r.stderr, /no-long-run-support/);
     selection.records[0]!.frames = 0; assert.throws(() => p.validateSelection(selection), /selection/);
@@ -257,6 +287,23 @@ test('detector provenance rejects wrong policy, enrollment, runtime and input id
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test('review: all-VAD-miss stage with cached enrollment accepts zero SV calls and records zero delivery', async () => {
+  const dir = await workspace();
+  try {
+    const { p, selection, stage, segmentation, policy, baselineReferenceRaw } = await cacheFixture(dir);
+    const miss: any = structuredClone(stage); miss.inference.svCalls = 0; miss.records[0].vadRegions = [];
+    for (const w of miss.records[0].windows) { w.vad = false; w.embedding = null; }
+    await p.validateDetectorInputs(selection, miss, segmentation, policy, baselineReferenceRaw);
+    for (const arm of ['B0', 'B2']) {
+      const input = audio([20, .25]), routes = p.routesFor(selection.records[0], miss, segmentation, policy, input.length, arm);
+      const v = await routeAudio(input, routes, async () => { throw new Error('must-not-infer'); });
+      assert.equal(v.modelCalls, 0); assert.equal(p.deliveryMetrics(input, v.audio, 0).deliveryRate, 0);
+    }
+    const fake = structuredClone(miss); fake.records[0].windows[0].vad = true;
+    await assert.rejects(p.validateDetectorInputs(selection, fake, segmentation, policy, baselineReferenceRaw));
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test('exclusive publication does not replace an output created during publication', async () => {
   const dir = await workspace();
   try {
@@ -268,6 +315,41 @@ test('exclusive publication does not replace an output created during publicatio
     assert.equal(await readFile(out, 'utf8'), 'original');
     const fresh = resolve(dir, 'fresh.json'); await publishExclusive(fresh, 'complete');
     assert.equal(await readFile(fresh, 'utf8'), 'complete');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('local private output reserves only a fresh task-local mode0700 run', async () => {
+  // @ts-ignore Task-local offline filesystem boundary.
+  const { localPrivateDirectory } = await import('../tools/experiments/cascade/run-long-target-probe.mjs');
+  const path = resolve(ROOT, `.quay/long-target-run-test-${randomUUID()}`);
+  try {
+    assert.equal(await localPrivateDirectory(path), path);
+    assert.equal((await (await import('node:fs/promises')).stat(path)).mode & 0o777, 0o700);
+    await assert.rejects(localPrivateDirectory(path), /EEXIST/);
+    await assert.rejects(localPrivateDirectory(resolve(ROOT, '.quay/not-a-run')), /private-location/);
+    await assert.rejects(localPrivateDirectory(resolve(ROOT, 'long-target-run-outside')), /private-location/);
+  } finally { await rm(path, { recursive: true, force: true }); }
+});
+
+test('post-fan-in hash seal is explicit, detects tampering, and cannot hide a corrupt requested cache', async () => {
+  const dir = await workspace();
+  try {
+    const { p, reportPath, report, cli } = await cacheFixture(dir);
+    await assert.rejects(p.checkReport({ reportPath, privateOut: dir, expectedReportSha256: '0'.repeat(64) }), /report-snapshot-drift/);
+    const seal = await p.verifiedSeal({ reportPath, privateOut: dir });
+    assert.equal(seal.reportSha256, hash(await readFile(reportPath)));
+    const canonical = resolve(p.ROOT, p.PUBLIC), doc = resolve(p.ROOT, 'docs/experiments/long-target-probe.md');
+    await mkdir(dirname(doc), { recursive: true }); await writeFile(canonical, await readFile(reportPath));
+    await writeFile(doc, `# Verified fixture\n<!-- long-target-verified-seal:${JSON.stringify(seal)} -->\n`);
+    const run = (...args: string[]) => spawnSync(process.execPath, [cli, '--report', canonical, ...args], { encoding: 'utf8', timeout: 120000, env: { ...process.env, WESEP_LONG_TARGET_PRIVATE: '' } });
+    const green = run(); assert.equal(green.status, 0, green.stderr);
+    assert.equal(JSON.parse(green.stdout).mode, 'sealed-report-hashes'); assert.equal(JSON.parse(green.stdout).rawReplay, false);
+    const fake = structuredClone(report); fake.execution.totalWallSeconds += 1; await writeFile(canonical, JSON.stringify(fake));
+    const red = run(); assert.equal(red.status, 1); assert.match(red.stderr, /seal-hash/);
+    await writeFile(canonical, await readFile(reportPath));
+    await writeFile(resolve(dir, 'receipt.json'), '{}');
+    assert.equal(run('--private-out', dir).status, 1);
+    await writeFile(doc, '# No seal\n'); assert.equal(run().status, 1);
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

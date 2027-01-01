@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // Selection is model-free. The amended task authorizes inference without a list approval gate.
-import { readFile, writeFile, readdir, realpath, lstat, link, unlink } from 'node:fs/promises';
+import { readFile, writeFile, readdir, realpath, lstat, link, unlink, mkdir } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { INFERENCE_PROGRAM } from '../continuous/run-activity-gates.mjs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { sha256 } from '../continuous/validate-manifest.mjs';
 import { ROOT, PUBLIC, PRESERVED, IMPLEMENTATION, fail, same, json, hashes, put, selectFiles, selectedInput,
-  validateSelection, targetSupport, deliveryMetrics, bucket, assembleReport, assertReport, routesFor, checkReport, sealedBindings, detectorManifest, validateDetectorInputs } from './long-target-probe.mjs';
+  validateSelection, verifySelection, validateProbeInference, targetSupport, deliveryMetrics, bucket, assembleReport, assertReport, routesFor, checkReport, sealedBindings, detectorManifest, validateDetectorInputs } from './long-target-probe.mjs';
 import { wavBytes, routeAudio, inferOverlap } from './real-detectors.mjs';
 
 async function publicDestination(out) {
@@ -25,16 +27,35 @@ async function publish(out, report) {
   await publicDestination(out); assertReport(report);
   await publishExclusive(out, JSON.stringify(report, null, 2) + '\n');
 }
+export async function localPrivateDirectory(dest) {
+  const absolute = resolve(dest), parent = resolve(ROOT, '.quay');
+  if (dirname(absolute) !== parent || !/^long-target-run-[a-z0-9-]+$/.test(absolute.slice(parent.length + 1)) || await realpath(parent) !== parent) fail('private-location');
+  await mkdir(absolute, { mode: 0o700 }); // Exclusive reservation: no repeated inference in a used run.
+  const info = await lstat(absolute);
+  if (!info.isDirectory() || info.isSymbolicLink() || (info.mode & 0o077)) fail('private-permissions');
+  return absolute;
+}
+export function inferProbeStage({ frozen, models, widths, references }) {
+  // Reuse the exact inherited inference PROGRAM; only validation of a legitimate zero-call
+  // outcome differs. The pinned runner/validator files remain byte-identical.
+  const records = frozen.content.manifest.filter(r => r.split === 'long-target').map(r => ({ ...r, path: resolve(frozen.locations.assetRoot, r.asset) }));
+  const child = spawnSync(models.python, ['-I', '-c', INFERENCE_PROGRAM], {
+    cwd: ROOT, input: JSON.stringify({ models, records, enrollment: {}, split: 'long-target', widths, references, withSv: true, program: INFERENCE_PROGRAM }),
+    encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, timeout: 1800000,
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1', OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', MKL_NUM_THREADS: '1' },
+  });
+  if (child.error || child.status !== 0) fail('detector-runtime');
+  const stage = JSON.parse(child.stdout); validateProbeInference(stage, frozen, widths); return stage;
+}
 export async function runProbe(o) {
   // Fail before loading models, reading baseline caches, creating outputs or invoking anything.
   const selectionRaw = await readFile(o.selection), selection = JSON.parse(selectionRaw);
-  validateSelection(selection);
+  await verifySelection(selection);
   const selectionSha256 = sha256(selectionRaw);
   for (const r of selection.records) await selectedInput(r);
   if (!selection.records.some(r => r.longestTargetRunSeconds >= 20)) fail('no-long-run-support');
   await publicDestination(o.out);
-  const { privateDirectory, inferStage } = await import('../continuous/run-activity-gates.mjs');
-  const dest = await privateDirectory(o.privateOut, true);
+  const dest = await localPrivateDirectory(o.privateOut);
   if ((await readdir(dest)).length) fail('output-exists');
   const { admit, defaultPrivateOut } = await import('./run-real-cascade.mjs');
   const baseline = await json(resolve(o.baselinePrivate || defaultPrivateOut(), 'invocation.json'));
@@ -47,7 +68,7 @@ export async function runProbe(o) {
   const frozen = detectorManifest(selection, ctx.source.frozen);
   const baselineReferenceRaw = await readFile(resolve(ctx.o.activityPrivate, 'heldout-inference.json'), 'utf8');
   const detectorStart = performance.now();
-  const stage = inferStage({ frozen, models: ctx.registry, split: 'long-target', widths: [policy.windowSeconds], references: ctx.inferences.heldout.references });
+  const stage = inferProbeStage({ frozen, models: ctx.registry, widths: [policy.windowSeconds], references: ctx.inferences.heldout.references });
   const segmentation = inferOverlap({ python: ctx.registry.python, model: ctx.model, split: 'long-target',
     records: selection.records.map(r => ({ id: r.id, sha256: r.sha256, frames: r.frames, path: r.path })) });
   const detectorWallSeconds = (performance.now() - detectorStart) / 1000;

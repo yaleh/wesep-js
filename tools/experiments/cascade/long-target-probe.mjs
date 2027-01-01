@@ -10,6 +10,7 @@ import { validateInference } from '../continuous/run-activity-gates.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/long-target-probe.json';
+export const DEFAULT_PRIVATE = resolve(ROOT, '.quay/long-target-run-measurement-v1');
 export const SCOPE = '本报告不回答重叠/分离问题；只测长目标交付、丢失与计算负担。';
 export const LIMITATIONS = Object.freeze([
   'Owner self-reports these as their recordings. Whole-file target ownership is assumed, not independently verified.',
@@ -82,11 +83,13 @@ export function deliveryMetrics(input, output, routedSamples, contextSamples = 0
     droppedSeconds: (t.targetSamples - deliveredSamples) / 16000, deliveryRate: t.targetSamples ? deliveredSamples / t.targetSamples : null,
     routedSamples, tseDuty: routedSamples / input.length, contextSamples, tseContextDuty: contextSamples / input.length, modelCalls, wallSeconds };
 }
-export const BINS = ['>=20s', '8-12s', '<8s'];
+export const BINS = ['>=20s', '12-20s', '8-12s', '<8s'];
+// Preserve the three required bins, adding the open (12,20) interval only when present.
+const reportBins = rows => BINS.filter(bin => bin !== '12-20s' || rows.some(r => r.bucket === bin));
 export function bucket(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) fail('bucket');
   if (seconds >= 20) return '>=20s';
-  if (seconds > 12) fail('unsupported-12-to-20s-bucket');
+  if (seconds > 12) return '12-20s';
   return seconds >= 8 ? '8-12s' : '<8s';
 }
 const selectionOrder = (a, b) => b.longestTargetRunSeconds - a.longestTargetRunSeconds || a.sha256.localeCompare(b.sha256) || a.path.localeCompare(b.path);
@@ -97,6 +100,23 @@ export function summarize(rows) {
     deliveryRate: target ? sum('deliveredSamples') / target : null, tseDuty: file ? sum('routedSamples') / file : null,
     tseContextDuty: file ? sum('contextSamples') / file : null, modelCalls: sum('modelCalls'), wallSeconds: sum('wallSeconds') };
 }
+export function decodeInput(raw) {
+  // Both Python wave and the inherited decoder must see ONE unambiguous PCM stream.
+  if (raw.length < 44 || raw.toString('ascii', 0, 4) !== 'RIFF' || raw.toString('ascii', 8, 12) !== 'WAVE' || raw.readUInt32LE(4) + 8 !== raw.length) fail('audio-chunks');
+  let at = 12, fmt = 0, data = 0;
+  while (at < raw.length) {
+    if (at + 8 > raw.length) fail('audio-chunks');
+    const size = raw.readUInt32LE(at + 4), name = raw.toString('ascii', at, at + 4), end = at + 8 + size;
+    if (end + size % 2 > raw.length) fail('audio-chunks');
+    if (name === 'fmt ') {
+      if (++fmt !== 1 || data || size !== 16 || raw.readUInt16LE(at + 8) !== 1 || raw.readUInt16LE(at + 10) !== 1 || raw.readUInt32LE(at + 12) !== 16000 || raw.readUInt32LE(at + 16) !== 32000 || raw.readUInt16LE(at + 20) !== 2 || raw.readUInt16LE(at + 22) !== 16) fail('audio-chunks');
+    }
+    if (name === 'data' && (++data !== 1 || fmt !== 1 || !size || size % 2)) fail('audio-chunks');
+    at = end + size % 2;
+  }
+  if (fmt !== 1 || data !== 1) fail('audio-chunks');
+  return Float32Array.from(decodePcm16(raw));
+}
 export async function selectFiles(pool) {
   const base = await realpath(pool), found = [];
   // Do not inspect transcript sidecars or use SV to select ownership. No recursion/symlinks.
@@ -104,7 +124,7 @@ export async function selectFiles(pool) {
     if (!name.toLowerCase().endsWith('.wav')) continue;
     const path = resolve(base, name), st = await lstat(path);
     if (!st.isFile() || st.isSymbolicLink()) fail('pool-file');
-    const raw = await readFile(path), input = Float32Array.from(decodePcm16(raw));
+    const raw = await readFile(path), input = decodeInput(raw);
     if (input.length < CONVENTIONS.minimumFileSamples) continue;
     found.push({ path, sha256: sha256(raw), frames: input.length, seconds: input.length / 16000,
       longestTargetRunSeconds: targetSupport(input).longestTargetRunSeconds });
@@ -120,10 +140,10 @@ export async function selectFiles(pool) {
   }
   if (!records.length) fail('empty-selection');
   return { schema: 'long-target-selection@1', status: 'selected', conventions: CONVENTIONS,
-    totalSamples, totalSeconds: totalSamples / 16000, records };
+    pool: base, inventorySha256: sha256(JSON.stringify(unique)), totalSamples, totalSeconds: totalSamples / 16000, records };
 }
 export function validateSelection(s) {
-  if (s?.schema !== 'long-target-selection@1' || s.status !== 'selected' || !Array.isArray(s.records) || !s.records.length) fail('selection');
+  if (s?.schema !== 'long-target-selection@1' || s.status !== 'selected' || !Array.isArray(s.records) || !s.records.length || typeof s.pool !== 'string' || !s.pool.startsWith('/') || !hash(s.inventorySha256)) fail('selection');
   same(s.conventions, CONVENTIONS, 'selection-conventions');
   let total = 0; const seen = new Set();
   for (const [i, r] of s.records.entries()) {
@@ -135,16 +155,21 @@ export function validateSelection(s) {
   }
   if (total > 9600000 || total !== s.totalSamples || s.totalSeconds !== total / 16000) fail('selection-budget');
 }
+export async function verifySelection(selection) {
+  validateSelection(selection);
+  // A coherent truncated list is insufficient: re-read the complete bound pool.
+  same(selection, await selectFiles(selection.pool), 'selection-completeness');
+}
 export async function selectedInput(r) {
   const st = await lstat(r.path); if (!st.isFile() || st.isSymbolicLink()) fail('input');
   const raw = await readFile(r.path);
   if (sha256(raw) !== r.sha256) fail('input-sha');
-  const input = Float32Array.from(decodePcm16(raw));
+  const input = decodeInput(raw);
   if (input.length !== r.frames || targetSupport(input).longestTargetRunSeconds !== r.longestTargetRunSeconds) fail('input-support');
   return input;
 }
 export function assembleReport(rows, selection, bindings, execution) {
-  const groups = BINS.flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm,
+  const groups = reportBins(rows).flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm,
     ...summarize(rows.filter(r => r.bucket === bin && r.arm === arm)) })));
   return { schema: 'long-target-probe@1', scope: SCOPE, limitations: LIMITATIONS, conventions: CONVENTIONS,
     selection: { files: selection.records.length, totalSeconds: selection.totalSeconds,
@@ -203,7 +228,7 @@ export function assertReport(r) {
         row.deliveryRate !== (row.targetSamples ? row.deliveredSamples / row.targetSamples : null) || row.tseDuty !== row.routedSamples / row.fileSamples ||
         row.tseContextDuty !== row.contextSamples / row.fileSamples || row.contextSamples !== row.modelCalls * 32000 || !Number.isFinite(row.wallSeconds) || row.wallSeconds < 0) fail('measurement');
   }
-  const groups = BINS.flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm, ...summarize(r.records.filter(row => row.bucket === bin && row.arm === arm)) })));
+  const groups = reportBins(r.records).flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm, ...summarize(r.records.filter(row => row.bucket === bin && row.arm === arm)) })));
   same(r.groups, groups, 'groups');
 }
 export function detectorManifest(selection, admitted) {
@@ -215,6 +240,18 @@ export function detectorManifest(selection, admitted) {
   return { content: { manifest: [...enrollment, ...selection.records.map(r => ({ id: r.id, sha256: r.sha256,
     asset: r.path, durationSamples: r.frames, split: 'long-target' }))] }, locations: { assetRoot: '/' } };
 }
+export function validateProbeInference(stage, frozen, widths) {
+  // Supplied, already-bound enrollment permits zero SV calls when VAD misses everything.
+  // Do not fabricate a call or disable embedding validation on an active window.
+  const empty = stage.inference?.svCalls === 0;
+  validateInference(stage, frozen, 'long-target', widths, !empty);
+  const unit = v => Array.isArray(v) && v.length === 192 && v.every(Number.isFinite) && Math.abs(v.reduce((n, x) => n + x * x, 0) - 1) < 1e-5;
+  if (!unit(stage.references.primary) || !unit(stage.references.sensitivity) || !integer(stage.inference.svCalls)) fail('detector-embedding');
+  const active = stage.records.reduce((n, r) => n + r.windows.filter(w => w.vad).length, 0);
+  if ((empty && active) || stage.inference.svCalls > active) fail('detector-call-count');
+  const calls = frozen.content.manifest.filter(r => r.split === 'long-target').reduce((n, r) => n + Math.ceil(r.durationSamples / 512), 0);
+  if (stage.inference.vadCalls !== calls) fail('detector-call-count');
+}
 export async function validateDetectorInputs(selection, stage, segmentation, policy, baselineReferenceRaw) {
   const baseline = await json(resolve(ROOT, PRESERVED[0]));
   const activityRaw = await readFile(resolve(ROOT, 'evidence/continuous/activity-gate-evaluation.json'));
@@ -224,7 +261,7 @@ export async function validateDetectorInputs(selection, stage, segmentation, pol
   same(stage.references, JSON.parse(baselineReferenceRaw).references, 'baseline-references');
   same(policy, baseline.stable.activityPolicy, 'baseline-policy');
   const frozen = { content: { manifest: selection.records.map(r => ({ id: r.id, sha256: r.sha256, durationSamples: r.frames, split: 'long-target' })) } };
-  validateInference(stage, frozen, 'long-target', [policy.windowSeconds]);
+  validateProbeInference(stage, frozen, [policy.windowSeconds]);
   if (segmentation.split !== 'long-target' || segmentation.execution?.provider !== 'CPUExecutionProvider' || segmentation.execution.threads !== 1) fail('detector-runtime');
   same(segmentation.records.map(r => [r.id, r.inputSha256, r.frames]), selection.records.map(r => [r.id, r.sha256, r.frames]), 'detector-input-bindings');
   for (const r of segmentation.records) decodeOverlap(r);
@@ -233,14 +270,38 @@ export function routesFor(record, stage, segmentation, policy, frames, arm) {
   const gates = activityGates(stage.records.find(r => r.id === record.id), stage.references, policy, frames / 16000, 'primary');
   return makeRoutes({ frames, arm, gates, overlap: decodeOverlap(segmentation.records.find(r => r.id === record.id)) });
 }
-export async function checkReport({ reportPath, privateOut }) {
-  const report = await json(reportPath); assertReport(report);
+export async function verifiedSeal({ reportPath, privateOut }) {
+  const raw = await readFile(reportPath), r = JSON.parse(raw);
+  await checkReport({ reportPath, privateOut, expectedReportSha256: sha256(raw) });
+  return { schema: 'long-target-verified-seal@1', reportSha256: sha256(raw), receiptSha256: r.bindings.receiptSha256,
+    selectionSha256: r.bindings.selectionSha256, files: r.selection.files, rawReplayVerified: true };
+}
+export async function checkPublishedSeal(reportPath) {
+  // Owner's local-output amendment permits post-fan-in verification by sealed hashes.
+  // This is NOT a new raw replay, model execution, signature or independent attestation.
+  if (resolve(reportPath) !== resolve(ROOT, PUBLIC)) fail('seal-location');
+  const raw = await readFile(reportPath), r = JSON.parse(raw); assertReport(r);
+  const doc = await readFile(resolve(ROOT, 'docs/experiments/long-target-probe.md'), 'utf8');
+  const markers = [...doc.matchAll(/<!-- long-target-verified-seal:(\{[^\n]+\}) -->/g)];
+  if (markers.length !== 1) fail('seal-missing');
+  const seal = JSON.parse(markers[0][1]);
+  exact(seal, ['schema', 'reportSha256', 'receiptSha256', 'selectionSha256', 'files', 'rawReplayVerified']);
+  if (seal.schema !== 'long-target-verified-seal@1' || seal.rawReplayVerified !== true || seal.reportSha256 !== sha256(raw) || seal.receiptSha256 !== r.bindings.receiptSha256 || seal.selectionSha256 !== r.bindings.selectionSha256 || seal.files !== r.selection.files) fail('seal-hash');
+  same(await hashes(IMPLEMENTATION), r.bindings.implementation, 'implementation');
+  same(await sealedBindings(), r.bindings.sealedImplementation, 'sealed-implementation');
+  same(await hashes(PRESERVED), r.bindings.preservedAfter, 'preserved');
+  return { ok: true, files: r.selection.files, newInferenceCalls: 0, mode: 'sealed-report-hashes', rawReplay: false };
+}
+export async function checkReport({ reportPath, privateOut, expectedReportSha256 }) {
+  const reportRaw = await readFile(reportPath);
+  if (expectedReportSha256 && sha256(reportRaw) !== expectedReportSha256) fail('report-snapshot-drift');
+  const report = JSON.parse(reportRaw); assertReport(report);
   if (!privateOut) fail('private-receipt-required');
   const receiptRaw = await readFile(resolve(privateOut, 'receipt.json')), receipt = JSON.parse(receiptRaw);
   if (sha256(receiptRaw) !== report.bindings.receiptSha256) fail('receipt-sha');
   const selectionRaw = await readFile(resolve(privateOut, 'selection.json')), selection = JSON.parse(selectionRaw);
   if (sha256(selectionRaw) !== report.bindings.selectionSha256 || receipt.selectionSha256 !== report.bindings.selectionSha256) fail('selection-sha');
-  validateSelection(selection);
+  await verifySelection(selection);
   if (!selection.records.some(s => s.longestTargetRunSeconds >= 20)) fail('no-long-run-support');
   await validateDetectorInputs(selection, receipt.stage, receipt.segmentation, receipt.policy, receipt.baselineReferenceRaw);
   same(await hashes(IMPLEMENTATION), report.bindings.implementation, 'implementation');
