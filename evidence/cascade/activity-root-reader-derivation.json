@@ -28,7 +28,7 @@
   },
   "reader": {
     "implementation": {
-      "tools/experiments/cascade/run-real-cascade.mjs": "df19ce3a3b623f33e1fe4c1273104501671a2034b6dcf04fd929efc9e48e8903",
+      "tools/experiments/cascade/run-real-cascade.mjs": "91cb39d069c78b19c47f97bd4ec7aed4f8d4bd51828781bcf8e844c8d212b810",
       "tools/experiments/cascade/real-detectors.mjs": "59adf89a371b40edef3907f02db852b9e3c1f089e40607ef7f1f143d7cfe5e7b",
       "tools/experiments/cascade/read-derivation.mjs": "41216e3d2956bb9482f1baeee6897ac6317c38c47751836766360d90bf5fb8a7",
       "tools/experiments/continuous/activity-evidence-root.mjs": "28669d52aa99cf9d2c288b7b4ceda8361ecdb12555c957f501b1d31d88b6d1fa",
@@ -49,6 +49,6 @@
       "src/errors.ts": "a381348fd562bb328184fb904828716582d7d7aba61bcf3cae2fb523f848a28f",
       "src/quality.ts": "c5c4a702329fe0b17d722153bd703fcf10abeae1a5d655211ba55fa2ade2729d"
     },
-    "verifierSha256": "5975d3ff70bdeeed28fbe7bc58290c97762f9516ab11b44ab5aafa5b4fe8b5ab"
+    "verifierSha256": "ae94098944e973d9414f9dfb02ac078cc93f15264d9eba85769434e928d01eb9"
   }
 }

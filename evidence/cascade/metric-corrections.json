@@ -1,0 +1,2816 @@
+{
+  "schema": "cascade-metric-corrections@1",
+  "execution": {
+    "mode": "offline-canonical-recompute",
+    "newInferenceCalls": 0
+  },
+  "conventions": {
+    "sampleRate": 16000,
+    "intervals": "half-open; round to integer samples; merge union before counting",
+    "siSdri": "concatenate only GT target AND nonTarget samples; uncentered least-squares SI-SDR difference; no mean over records",
+    "retention": "squared cosine(output,target) on GT target support; global gain/polarity invariant; zero output=0; no clean target=null",
+    "mute": "exact-zero canonical output samples inside GT target support; nonzero is kept, not proof of audibility or correct speaker",
+    "unavailable": "no interferer / no GT overlap / absent target / missing clean stems / degenerate projection => SI-SDRi=null with reason",
+    "truth": "frozen 20ms energy-ownership proxy labels; not human frame truth; exposed pilot, not generalization evidence"
+  },
+  "bindings": {
+    "approvedReportSha256Before": "964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d",
+    "approvedReportSha256After": "964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d",
+    "cacheSha256": "14c341a3f70e927111ef2201f9abb1a58b94a544d5a686377b1f7eb9a6eea3e4",
+    "corpusSha256": "742fd4c6c2f6e123cb9774b2ea8faee42a9276a42b248d34b1a6e95026c3e29f",
+    "implementation": {
+      "tools/experiments/cascade/metric-corrections.mjs": "a27727d70252d1b5fd77628582de21e19910257df5945d71c8acc4dc003a4e3a",
+      "tools/experiments/continuous/windowed-source-metrics.mjs": "cfe956d357a056cac728033f8d8799c0e4ca9e37d1169e993f9a4319a9bf7ac8",
+      "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
+      "tools/experiments/cascade/run-real-cascade.mjs": "91cb39d069c78b19c47f97bd4ec7aed4f8d4bd51828781bcf8e844c8d212b810",
+      "tools/experiments/cascade/check-real-cascade.mjs": "ae94098944e973d9414f9dfb02ac078cc93f15264d9eba85769434e928d01eb9",
+      "evidence/cascade/activity-root-reader-derivation.json": "1cadfa9aadcf0ffe0304c0f163a89ec56a6e32fb29fabd30b0ff99a695b7e4e3"
+    }
+  },
+  "records": [
+    {
+      "recordId": "source-window-source-1",
+      "split": "calibration",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "a4dcaad0c392e2dde53647314628fae80c0c8b0c1d69d9fa012719d72a874b9b",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 56640,
+        "targetSeconds": 3.54,
+        "keptTargetSamples": 52800,
+        "keptTargetSeconds": 3.3,
+        "mutedWithinTargetSamples": 3840,
+        "mutedWithinTargetSeconds": 0.24,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.1732547140038628,
+        "outputMixtureSiSdrDb": 7.785954404025761
+      }
+    },
+    {
+      "recordId": "source-window-source-1",
+      "split": "calibration",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "0f4990ff0165007513278b7dd49424b61c6442dc90c7b04f3d22b39f9e2f0ebe",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 56640,
+        "targetSeconds": 3.54,
+        "keptTargetSamples": 46080,
+        "keptTargetSeconds": 2.88,
+        "mutedWithinTargetSamples": 10560,
+        "mutedWithinTargetSeconds": 0.66,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.16377283455714234,
+        "outputMixtureSiSdrDb": 4.927522463622811
+      }
+    },
+    {
+      "recordId": "source-window-source-1",
+      "split": "calibration",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "778f7d8e8136f24e52acbcbd35a4d11323992e7f84f00892a55b8f461c512e50",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 56640,
+        "targetSeconds": 3.54,
+        "keptTargetSamples": 52749,
+        "keptTargetSeconds": 3.2968125,
+        "mutedWithinTargetSamples": 3891,
+        "mutedWithinTargetSeconds": 0.2431875,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.9468434805891259,
+        "outputMixtureSiSdrDb": 9.376688128648832
+      }
+    },
+    {
+      "recordId": "source-window-source-1",
+      "split": "calibration",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "66372caafe9acfbb2d1b2fd9d76d710ac20a90cb8573a3c1ca1dd09c20de82a5",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 56640,
+        "targetSeconds": 3.54,
+        "keptTargetSamples": 52800,
+        "keptTargetSeconds": 3.3,
+        "mutedWithinTargetSamples": 3840,
+        "mutedWithinTargetSeconds": 0.24,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.17259989544513343,
+        "outputMixtureSiSdrDb": 8.388853355109756
+      }
+    },
+    {
+      "recordId": "source-window-source-1",
+      "split": "calibration",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "95e219cedf7fc0c4fae8943e8a9e3e454d8389defd16f343301376ffbb2e5a57",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 56640,
+        "targetSeconds": 3.54,
+        "keptTargetSamples": 49920,
+        "keptTargetSeconds": 3.12,
+        "mutedWithinTargetSamples": 6720,
+        "mutedWithinTargetSeconds": 0.42,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.16963021769009823,
+        "outputMixtureSiSdrDb": 7.243362809273051
+      }
+    },
+    {
+      "recordId": "source-window-source-1",
+      "split": "calibration",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "778f7d8e8136f24e52acbcbd35a4d11323992e7f84f00892a55b8f461c512e50",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 56640,
+        "targetSeconds": 3.54,
+        "keptTargetSamples": 52749,
+        "keptTargetSeconds": 3.2968125,
+        "mutedWithinTargetSamples": 3891,
+        "mutedWithinTargetSeconds": 0.2431875,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.9468434805891259,
+        "outputMixtureSiSdrDb": 9.376688128648832
+      }
+    },
+    {
+      "recordId": "digital-silence-calibration",
+      "split": "calibration",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-calibration",
+      "split": "calibration",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-calibration",
+      "split": "calibration",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-calibration",
+      "split": "calibration",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-calibration",
+      "split": "calibration",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-calibration",
+      "split": "calibration",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "return-source-1",
+      "split": "calibration",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "8571fc988b51a344d0449883fb3f9b67b063e1157280c1cd253b6a666f77fd71",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": 0.029279284285432472,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 113280,
+        "targetSeconds": 7.08,
+        "keptTargetSamples": 106560,
+        "keptTargetSeconds": 6.66,
+        "mutedWithinTargetSamples": 6720,
+        "mutedWithinTargetSeconds": 0.42,
+        "retentionScaleInvariant": 0.8434227825655407,
+        "outputInputRmsRatio": 0.17111190573841573,
+        "outputMixtureSiSdrDb": 8.093169038622644
+      }
+    },
+    {
+      "recordId": "return-source-1",
+      "split": "calibration",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "b762da11848bfab3c1314bea482b23d279c81da6e43e309067d8b3d4a137e090",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": 0.02579825604692076,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 113280,
+        "targetSeconds": 7.08,
+        "keptTargetSamples": 93120,
+        "keptTargetSeconds": 5.82,
+        "mutedWithinTargetSamples": 20160,
+        "mutedWithinTargetSeconds": 1.26,
+        "retentionScaleInvariant": 0.7479799891050244,
+        "outputInputRmsRatio": 0.16061835526153528,
+        "outputMixtureSiSdrDb": 5.051725644781606
+      }
+    },
+    {
+      "recordId": "return-source-1",
+      "split": "calibration",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "c271ce2c197a76546c39ee5f95979c432d63cd523ed60d5e34606c83e0ee90e1",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": 0.8999514296986022,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 113280,
+        "targetSeconds": 7.08,
+        "keptTargetSamples": 104393,
+        "keptTargetSeconds": 6.5245625,
+        "mutedWithinTargetSamples": 8887,
+        "mutedWithinTargetSeconds": 0.5554375,
+        "retentionScaleInvariant": 0.8879760925994054,
+        "outputInputRmsRatio": 0.9486576989086223,
+        "outputMixtureSiSdrDb": 9.540081843068274
+      }
+    },
+    {
+      "recordId": "return-source-1",
+      "split": "calibration",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "0b1b75dae851a6aa431943fdab8c857851c6df06a5b64e357a6a25b58cf434ef",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": 0.03108508003427413,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 113280,
+        "targetSeconds": 7.08,
+        "keptTargetSamples": 106560,
+        "keptTargetSeconds": 6.66,
+        "mutedWithinTargetSamples": 6720,
+        "mutedWithinTargetSeconds": 0.42,
+        "retentionScaleInvariant": 0.8836798277095851,
+        "outputInputRmsRatio": 0.17630961412887877,
+        "outputMixtureSiSdrDb": 9.579195240621353
+      }
+    },
+    {
+      "recordId": "return-source-1",
+      "split": "calibration",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "76bb090b750384cec447b46a3c8fe8053dc7c007566ff470787db0192994df36",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": 0.03003563837813612,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 113280,
+        "targetSeconds": 7.08,
+        "keptTargetSamples": 100480,
+        "keptTargetSeconds": 6.28,
+        "mutedWithinTargetSamples": 12800,
+        "mutedWithinTargetSeconds": 0.8,
+        "retentionScaleInvariant": 0.8590773661014369,
+        "outputInputRmsRatio": 0.17330792935736125,
+        "outputMixtureSiSdrDb": 8.223042989361208
+      }
+    },
+    {
+      "recordId": "return-source-1",
+      "split": "calibration",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "c271ce2c197a76546c39ee5f95979c432d63cd523ed60d5e34606c83e0ee90e1",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": 0.8999514296986022,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 113280,
+        "targetSeconds": 7.08,
+        "keptTargetSamples": 104393,
+        "keptTargetSeconds": 6.5245625,
+        "mutedWithinTargetSamples": 8887,
+        "mutedWithinTargetSeconds": 0.5554375,
+        "retentionScaleInvariant": 0.8879760925994054,
+        "outputInputRmsRatio": 0.9486576989086223,
+        "outputMixtureSiSdrDb": 9.540081843068274
+      }
+    },
+    {
+      "recordId": "source-window-source-2",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "99a0ac89de737be4e619dde6f366899a236dadede445ccb9eeebdc40c49da032",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 105600,
+        "targetSeconds": 6.6,
+        "keptTargetSamples": 105600,
+        "keptTargetSeconds": 6.6,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.18715200402077953,
+        "outputMixtureSiSdrDb": 19.384452142796388
+      }
+    },
+    {
+      "recordId": "source-window-source-2",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "525881b63ce039fe17a780b735c1f080704499f8d2b785eabebaf1354724bdbc",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 105600,
+        "targetSeconds": 6.6,
+        "keptTargetSamples": 105600,
+        "keptTargetSeconds": 6.6,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.1871521644841875,
+        "outputMixtureSiSdrDb": 19.385701639873453
+      }
+    },
+    {
+      "recordId": "source-window-source-2",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "d60d4adfe90a36ae90e880bb673feabe420518de3651929e2b601236e0095b65",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 105600,
+        "targetSeconds": 6.6,
+        "keptTargetSamples": 103935,
+        "keptTargetSeconds": 6.4959375,
+        "mutedWithinTargetSamples": 1665,
+        "mutedWithinTargetSeconds": 0.1040625,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.9998859554685259,
+        "outputMixtureSiSdrDb": 36.41821240680639
+      }
+    },
+    {
+      "recordId": "source-window-source-2",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "1bb876d6e567e9547b92b83f3e0d2dcaaa0ce5b8321c1bdf1682b0d702385709",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 105600,
+        "targetSeconds": 6.6,
+        "keptTargetSamples": 105600,
+        "keptTargetSeconds": 6.6,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.09264968435447626,
+        "outputMixtureSiSdrDb": -2.6956624804446747
+      }
+    },
+    {
+      "recordId": "source-window-source-2",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "6b2c91a839bab2310d94f4d6fdcf96159749d920be1eef3e5d35dc1be69b33cb",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 105600,
+        "targetSeconds": 6.6,
+        "keptTargetSamples": 105600,
+        "keptTargetSeconds": 6.6,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.09264988728344738,
+        "outputMixtureSiSdrDb": -2.695594985915448
+      }
+    },
+    {
+      "recordId": "source-window-source-2",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "d60d4adfe90a36ae90e880bb673feabe420518de3651929e2b601236e0095b65",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 105600,
+        "targetSeconds": 6.6,
+        "keptTargetSamples": 103935,
+        "keptTargetSeconds": 6.4959375,
+        "mutedWithinTargetSamples": 1665,
+        "mutedWithinTargetSeconds": 0.1040625,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.9998859554685259,
+        "outputMixtureSiSdrDb": 36.41821240680639
+      }
+    },
+    {
+      "recordId": "source-window-source-5",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "6401b48fc461e8a8c2966f6a8dbfd88fb7df50d51ae6ac41228ed2b5a7c5efd1",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.09877233861086349,
+        "outputMixtureSiSdrDb": -1.8884657354840382
+      }
+    },
+    {
+      "recordId": "source-window-source-5",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "b8136a35f0dea1da64545ebf74b8dc6a919aae8e211f6b090b3a8f45c29fc338",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.09523681796263485,
+        "outputMixtureSiSdrDb": -3.048935106319028
+      }
+    },
+    {
+      "recordId": "source-window-source-5",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "f9fa07897a30b59ecf2fcc2b2707ee68b39a92b98814b8fc14d1543f479620c8",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.7132647017842119,
+        "outputMixtureSiSdrDb": 0.15195837357204234
+      }
+    },
+    {
+      "recordId": "source-window-source-5",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "6a9d7583626505c708345c8dee8bcbf6d919b1dc142ab5350224f0691d551dd6",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.046670554946232685,
+        "outputMixtureSiSdrDb": -2.555433988754233
+      }
+    },
+    {
+      "recordId": "source-window-source-5",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "43fc892cf2848fbea3ac5e9b903fdd4183bc580fb8ebf115bfdf66c956abf35e",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.04615494791716765,
+        "outputMixtureSiSdrDb": -3.385565514398716
+      }
+    },
+    {
+      "recordId": "source-window-source-5",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "f9fa07897a30b59ecf2fcc2b2707ee68b39a92b98814b8fc14d1543f479620c8",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.7132647017842119,
+        "outputMixtureSiSdrDb": 0.15195837357204234
+      }
+    },
+    {
+      "recordId": "source-window-source-6",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "e71b4b65376cfc91fe364061ca14de32ba3ce0f2ead9e743fa64ec6d336e2812",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.18928532885608423,
+        "outputMixtureSiSdrDb": 25.503696663865032
+      }
+    },
+    {
+      "recordId": "source-window-source-6",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "e71b4b65376cfc91fe364061ca14de32ba3ce0f2ead9e743fa64ec6d336e2812",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.18928532885608423,
+        "outputMixtureSiSdrDb": 25.503696663865032
+      }
+    },
+    {
+      "recordId": "source-window-source-6",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "7d847807a825941e84a313b13a6203ac3a86e27a7790712d9d1c8342a1c1100e",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 36832,
+        "keptTargetSeconds": 2.302,
+        "mutedWithinTargetSamples": 1888,
+        "mutedWithinTargetSeconds": 0.118,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.8515298415794266,
+        "outputMixtureSiSdrDb": 1.8547573745085166
+      }
+    },
+    {
+      "recordId": "source-window-source-6",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "d1cff5c7fc9f875847d24bf3a0e624d51d69e2f7e123b36228a61492cdf136f5",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.18580395866575555,
+        "outputMixtureSiSdrDb": 27.99450630664554
+      }
+    },
+    {
+      "recordId": "source-window-source-6",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "d1cff5c7fc9f875847d24bf3a0e624d51d69e2f7e123b36228a61492cdf136f5",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.18580395866575555,
+        "outputMixtureSiSdrDb": 27.99450630664554
+      }
+    },
+    {
+      "recordId": "source-window-source-6",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "2e9269e1319a4c841132b08460ec5fcc6cdc348e29f854e01a0e1fc8cbcf668a",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 36832,
+        "keptTargetSeconds": 2.302,
+        "mutedWithinTargetSamples": 1888,
+        "mutedWithinTargetSeconds": 0.118,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.8514908852571963,
+        "outputMixtureSiSdrDb": 1.860264800118335
+      }
+    },
+    {
+      "recordId": "source-window-auxiliary-1",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "974e707507a7f1bdc361896c8483ce6d427d866c08729af6dbb0ae55851f2e07",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.012716804974007144,
+        "outputMixtureSiSdrDb": 3.493919615154488
+      }
+    },
+    {
+      "recordId": "source-window-auxiliary-1",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "8ba5868000890462f0115074bf06959cdfeb896ec85b1fc4229c1d9c4ddf0314",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "source-window-auxiliary-1",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "8ba5868000890462f0115074bf06959cdfeb896ec85b1fc4229c1d9c4ddf0314",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "source-window-auxiliary-1",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "db2880ec2ac0e415bff0ee12ee8d7447b4dd80f399b5445ae7e930a5c0b1db69",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.017826981219613965,
+        "outputMixtureSiSdrDb": 4.500651630944998
+      }
+    },
+    {
+      "recordId": "source-window-auxiliary-1",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "8ba5868000890462f0115074bf06959cdfeb896ec85b1fc4229c1d9c4ddf0314",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "source-window-auxiliary-1",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "8ba5868000890462f0115074bf06959cdfeb896ec85b1fc4229c1d9c4ddf0314",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-heldout",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-heldout",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-heldout",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-heldout",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-heldout",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "digital-silence-heldout",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": null,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "overlap-snr--5",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "596c72d395bd685a8491d267adaa43eba2c5092d865e9177170212c35e11f6d5",
+      "legacy": {
+        "siSdriDb": 4.129159026323734,
+        "retention": 0.07680532803206501,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 3.4283468285649015,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -9.125336346706783,
+        "overlapOutputSiSdrDb": -5.696989518141882,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.4586235261780382,
+        "outputInputRmsRatio": 0.1353711497613234,
+        "outputMixtureSiSdrDb": 9.313216786053598
+      }
+    },
+    {
+      "recordId": "overlap-snr--5",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "37d9ef4ae75a08c11136dad4ae2e38d41836e11fb2a4e224c307294f1b4f73e9",
+      "legacy": {
+        "siSdriDb": 3.2392374460854243,
+        "retention": 0.0734391767317486,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 1.2027553063569805,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -9.125336346706783,
+        "overlapOutputSiSdrDb": -7.922581040349803,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 32000,
+        "keptTargetSeconds": 2,
+        "mutedWithinTargetSamples": 6720,
+        "mutedWithinTargetSeconds": 0.42,
+        "retentionScaleInvariant": 0.40694378934164194,
+        "outputInputRmsRatio": 0.13237145520575452,
+        "outputMixtureSiSdrDb": 7.5923168137206
+      }
+    },
+    {
+      "recordId": "overlap-snr--5",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "e68a93c4902f004841651302cc4a6aa7c78d5993b33e86946511647cbf432a77",
+      "legacy": {
+        "siSdriDb": -3.739756941142952,
+        "retention": 3.2835724343917576,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -7.516009737983511,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -9.125336346706783,
+        "overlapOutputSiSdrDb": -16.641346084690294,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 20797,
+        "keptTargetSeconds": 1.2998125,
+        "mutedWithinTargetSamples": 17923,
+        "mutedWithinTargetSeconds": 1.1201875,
+        "retentionScaleInvariant": 0.12093629236738977,
+        "outputInputRmsRatio": 0.8851232402240383,
+        "outputMixtureSiSdrDb": 5.584355630267849
+      }
+    },
+    {
+      "recordId": "overlap-snr--5",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "5215326b23aee0c2791cc2834f0d144cf15b8c43ad728e6d85d52de0f68ce91d",
+      "legacy": {
+        "siSdriDb": 1.312859850674768,
+        "retention": 0.08277248266643794,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 0.32820130884519827,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -9.125336346706783,
+        "overlapOutputSiSdrDb": -8.797135037861585,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.32146006262333476,
+        "outputInputRmsRatio": 0.14053141985812398,
+        "outputMixtureSiSdrDb": 13.270551003990947
+      }
+    },
+    {
+      "recordId": "overlap-snr--5",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "55c309100faed00c64e809a1ce6733bd4b912bde9483722058f243653b3b0420",
+      "legacy": {
+        "siSdriDb": 0.9834227604138732,
+        "retention": 0.07705301951042867,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -1.3600318040730137,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -9.125336346706783,
+        "overlapOutputSiSdrDb": -10.485368150779797,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 32000,
+        "keptTargetSeconds": 2,
+        "mutedWithinTargetSamples": 6720,
+        "mutedWithinTargetSeconds": 0.42,
+        "retentionScaleInvariant": 0.28986538082693464,
+        "outputInputRmsRatio": 0.1355892550113568,
+        "outputMixtureSiSdrDb": 8.473953023142746
+      }
+    },
+    {
+      "recordId": "overlap-snr--5",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "e68a93c4902f004841651302cc4a6aa7c78d5993b33e86946511647cbf432a77",
+      "legacy": {
+        "siSdriDb": -3.739756941142952,
+        "retention": 3.2835724343917576,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -7.516009737983511,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -9.125336346706783,
+        "overlapOutputSiSdrDb": -16.641346084690294,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 20797,
+        "keptTargetSeconds": 1.2998125,
+        "mutedWithinTargetSamples": 17923,
+        "mutedWithinTargetSeconds": 1.1201875,
+        "retentionScaleInvariant": 0.12093629236738977,
+        "outputInputRmsRatio": 0.8851232402240383,
+        "outputMixtureSiSdrDb": 5.584355630267849
+      }
+    },
+    {
+      "recordId": "overlap-snr-0",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "8a223f013a5cd08804fa0b5f3b834b8d85b211548539c2bc2a0906a384242d9a",
+      "legacy": {
+        "siSdriDb": 4.988832979230474,
+        "retention": 0.04515191624243144,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 4.358430697778629,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -4.282059181414964,
+        "overlapOutputSiSdrDb": 0.07637151636366472,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.7649630228415129,
+        "outputInputRmsRatio": 0.1496454276586526,
+        "outputMixtureSiSdrDb": 9.327522198844536
+      }
+    },
+    {
+      "recordId": "overlap-snr-0",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "f5a67e5a0e2a59c5aacbbf946f41a8176b1dd1b37973b102e79d4f778749b71a",
+      "legacy": {
+        "siSdriDb": 4.768502202932047,
+        "retention": 0.044639614420120224,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 4.280158607231636,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -4.282059181414964,
+        "overlapOutputSiSdrDb": -0.0019005741833283416,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 33280,
+        "keptTargetSeconds": 2.08,
+        "mutedWithinTargetSamples": 5440,
+        "mutedWithinTargetSeconds": 0.34,
+        "retentionScaleInvariant": 0.7529466636034078,
+        "outputInputRmsRatio": 0.14879405374120064,
+        "outputMixtureSiSdrDb": 8.23191621851173
+      }
+    },
+    {
+      "recordId": "overlap-snr-0",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "b817dc3e3ed5e31e34d33537cb42d7c22c3dde7498323b1aa6182f8040c20b34",
+      "legacy": {
+        "siSdriDb": -0.7568214303547398,
+        "retention": 1.8310621862498218,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -2.4514490175677572,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -4.282059181414964,
+        "overlapOutputSiSdrDb": -6.7335081989827215,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 30392,
+        "keptTargetSeconds": 1.8995,
+        "mutedWithinTargetSamples": 8328,
+        "mutedWithinTargetSeconds": 0.5205,
+        "retentionScaleInvariant": 0.460589784286199,
+        "outputInputRmsRatio": 0.9529649014951459,
+        "outputMixtureSiSdrDb": 9.95037314842644
+      }
+    },
+    {
+      "recordId": "overlap-snr-0",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "af33913958bd2ba1a521096c87d01865a7bc76ec580c705bc0f4d664f049e944",
+      "legacy": {
+        "siSdriDb": 0.4916944654508307,
+        "retention": 0.03981720381211649,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -0.6816459321410644,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -4.282059181414964,
+        "overlapOutputSiSdrDb": -4.963705113556029,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.5610755799493966,
+        "outputInputRmsRatio": 0.14052731148508824,
+        "outputMixtureSiSdrDb": 9.207350281357638
+      }
+    },
+    {
+      "recordId": "overlap-snr-0",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "2c6a15c3abd5f7a774b2a205715be45952fc5d5f311ac954ecd24a51000d910a",
+      "legacy": {
+        "siSdriDb": 0.7887593215819106,
+        "retention": 0.03740309657359326,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -0.7711329757943641,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -4.282059181414964,
+        "overlapOutputSiSdrDb": -5.053192157209328,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 33280,
+        "keptTargetSeconds": 2.08,
+        "mutedWithinTargetSamples": 5440,
+        "mutedWithinTargetSeconds": 0.34,
+        "retentionScaleInvariant": 0.5493558456083014,
+        "outputInputRmsRatio": 0.1362006367039157,
+        "outputMixtureSiSdrDb": 7.469782035286711
+      }
+    },
+    {
+      "recordId": "overlap-snr-0",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "b817dc3e3ed5e31e34d33537cb42d7c22c3dde7498323b1aa6182f8040c20b34",
+      "legacy": {
+        "siSdriDb": -0.7568214303547398,
+        "retention": 1.8310621862498218,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -2.4514490175677572,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": -4.282059181414964,
+        "overlapOutputSiSdrDb": -6.7335081989827215,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 30392,
+        "keptTargetSeconds": 1.8995,
+        "mutedWithinTargetSamples": 8328,
+        "mutedWithinTargetSeconds": 0.5205,
+        "retentionScaleInvariant": 0.460589784286199,
+        "outputInputRmsRatio": 0.9529649014951459,
+        "outputMixtureSiSdrDb": 9.95037314842644
+      }
+    },
+    {
+      "recordId": "overlap-snr-5",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "f614099dc5ed45683f51a272520857327466e7562597163bed419968ae063d09",
+      "legacy": {
+        "siSdriDb": 5.181155483046583,
+        "retention": 0.03700779554373401,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 4.7767387986136365,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 0.6285154568084161,
+        "overlapOutputSiSdrDb": 5.405254255422053,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9154718719099395,
+        "outputInputRmsRatio": 0.16710007643576152,
+        "outputMixtureSiSdrDb": 10.737939339920693
+      }
+    },
+    {
+      "recordId": "overlap-snr-5",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "ba365168df1dd19c85479fad56ee184f483fdb3b7fad5451246ca416569ec0c8",
+      "legacy": {
+        "siSdriDb": 4.54140060543199,
+        "retention": 0.03677875359618716,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 4.635930144856334,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 0.6285154568084161,
+        "overlapOutputSiSdrDb": 5.26444560166475,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 33280,
+        "keptTargetSeconds": 2.08,
+        "mutedWithinTargetSamples": 5440,
+        "mutedWithinTargetSeconds": 0.34,
+        "retentionScaleInvariant": 0.9030178230399308,
+        "outputInputRmsRatio": 0.16658218110710443,
+        "outputMixtureSiSdrDb": 10.124893619079401
+      }
+    },
+    {
+      "recordId": "overlap-snr-5",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "83b92b5a3207a65488c4ab0159348e0bceaca444ec34f2676edc716cdd7991a3",
+      "legacy": {
+        "siSdriDb": -0.16877359665214797,
+        "retention": 1.2724399749759068,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -0.4334006393209826,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 0.6285154568084161,
+        "overlapOutputSiSdrDb": 0.19511481748743353,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 31680,
+        "keptTargetSeconds": 1.98,
+        "mutedWithinTargetSamples": 7040,
+        "mutedWithinTargetSeconds": 0.44,
+        "retentionScaleInvariant": 0.7543538952171773,
+        "outputInputRmsRatio": 0.9798253983082221,
+        "outputMixtureSiSdrDb": 13.808655249475045
+      }
+    },
+    {
+      "recordId": "overlap-snr-5",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "b1a348578086c84eb61b9b9ab2f5640c42dc60e6186e53d5a8050b15c25bb252",
+      "legacy": {
+        "siSdriDb": -2.0975582899641614,
+        "retention": 0.028042791157440895,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -2.781652576128016,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 0.6285154568084161,
+        "overlapOutputSiSdrDb": -2.1531371193196,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.680316974735749,
+        "outputInputRmsRatio": 0.14545902069244993,
+        "outputMixtureSiSdrDb": 6.539800708770997
+      }
+    },
+    {
+      "recordId": "overlap-snr-5",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "02976457449cdb75f9fcf71ccf23e2a1fa1fd46c78101231f92afdccb17e1a43",
+      "legacy": {
+        "siSdriDb": -2.366824865881345,
+        "retention": 0.027660415198913504,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -2.892331275612169,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 0.6285154568084161,
+        "overlapOutputSiSdrDb": -2.263815818803753,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 33280,
+        "keptTargetSeconds": 2.08,
+        "mutedWithinTargetSamples": 5440,
+        "mutedWithinTargetSeconds": 0.34,
+        "retentionScaleInvariant": 0.6661740329519156,
+        "outputInputRmsRatio": 0.1444639175854864,
+        "outputMixtureSiSdrDb": 6.1977756175827095
+      }
+    },
+    {
+      "recordId": "overlap-snr-5",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "83b92b5a3207a65488c4ab0159348e0bceaca444ec34f2676edc716cdd7991a3",
+      "legacy": {
+        "siSdriDb": -0.16877359665214797,
+        "retention": 1.2724399749759068,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -0.4334006393209826,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 0.6285154568084161,
+        "overlapOutputSiSdrDb": 0.19511481748743353,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 31680,
+        "keptTargetSeconds": 1.98,
+        "mutedWithinTargetSamples": 7040,
+        "mutedWithinTargetSeconds": 0.44,
+        "retentionScaleInvariant": 0.7543538952171773,
+        "outputInputRmsRatio": 0.9798253983082221,
+        "outputMixtureSiSdrDb": 13.808655249475045
+      }
+    },
+    {
+      "recordId": "overlap-snr-10",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "5d9f70fe6e1069bb75d3af7fcb486ad0cc3afa9a7874180c2658945d35fbfd73",
+      "legacy": {
+        "siSdriDb": 4.103211931796874,
+        "retention": 0.035741900061838416,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 4.20190667541393,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 5.577838057345129,
+        "overlapOutputSiSdrDb": 9.77974473275906,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9631130851165952,
+        "outputInputRmsRatio": 0.17983698614294993,
+        "outputMixtureSiSdrDb": 13.882462770782055
+      }
+    },
+    {
+      "recordId": "overlap-snr-10",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "3d1b06b7efc73c4180be847577fbf18f718b8da45eb6d12942bcb35920e84584",
+      "legacy": {
+        "siSdriDb": 2.919352421892844,
+        "retention": 0.035572182346325185,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": 4.015811036667909,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 5.577838057345129,
+        "overlapOutputSiSdrDb": 9.593649094013038,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 34880,
+        "keptTargetSeconds": 2.18,
+        "mutedWithinTargetSamples": 3840,
+        "mutedWithinTargetSeconds": 0.24,
+        "retentionScaleInvariant": 0.9519979855158842,
+        "outputInputRmsRatio": 0.1794095068963798,
+        "outputMixtureSiSdrDb": 12.797826077689141
+      }
+    },
+    {
+      "recordId": "overlap-snr-10",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "33fe0bc1b874182d17fbfbda72c37f89fb6b72c6f5121af887def485ae9e6cfe",
+      "legacy": {
+        "siSdriDb": 0.29911067013830994,
+        "retention": 1.096806052337826,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -0.05337520172810706,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 5.577838057345129,
+        "overlapOutputSiSdrDb": 5.524462855617022,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38033,
+        "keptTargetSeconds": 2.3770625,
+        "mutedWithinTargetSamples": 687,
+        "mutedWithinTargetSeconds": 0.0429375,
+        "retentionScaleInvariant": 0.9150535419790915,
+        "outputInputRmsRatio": 0.9962196798250393,
+        "outputMixtureSiSdrDb": 21.189733166682796
+      }
+    },
+    {
+      "recordId": "overlap-snr-10",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "9d5aef80f7834f571de6bc06cf2a7ec06963e15093d151049b166d84a1e5d102",
+      "legacy": {
+        "siSdriDb": -5.152692943497627,
+        "retention": 0.02388087512713079,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -4.13252635919777,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 5.577838057345129,
+        "overlapOutputSiSdrDb": 1.4453116981473597,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.7616002990760778,
+        "outputInputRmsRatio": 0.14699931685029183,
+        "outputMixtureSiSdrDb": 5.60236528473088
+      }
+    },
+    {
+      "recordId": "overlap-snr-10",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "320ff64677724473f8961380db17eda8a085e760f66a5350533e4d0060059895",
+      "legacy": {
+        "siSdriDb": -5.449049293579068,
+        "retention": 0.02363604598050296,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -4.208198492988849,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 5.577838057345129,
+        "overlapOutputSiSdrDb": 1.36963956435628,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 34880,
+        "keptTargetSeconds": 2.18,
+        "mutedWithinTargetSamples": 3840,
+        "mutedWithinTargetSeconds": 0.24,
+        "retentionScaleInvariant": 0.748670978797194,
+        "outputInputRmsRatio": 0.14624384964998688,
+        "outputMixtureSiSdrDb": 5.294204433394819
+      }
+    },
+    {
+      "recordId": "overlap-snr-10",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "33fe0bc1b874182d17fbfbda72c37f89fb6b72c6f5121af887def485ae9e6cfe",
+      "legacy": {
+        "siSdriDb": 0.29911067013830994,
+        "retention": 1.096806052337826,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": -0.05337520172810706,
+        "exclusionReason": null,
+        "overlapInputSiSdrDb": 5.577838057345129,
+        "overlapOutputSiSdrDb": 5.524462855617022,
+        "overlapSamples": 15680,
+        "overlapSeconds": 0.98,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38033,
+        "keptTargetSeconds": 2.3770625,
+        "mutedWithinTargetSamples": 687,
+        "mutedWithinTargetSeconds": 0.0429375,
+        "retentionScaleInvariant": 0.9150535419790915,
+        "outputInputRmsRatio": 0.9962196798250393,
+        "outputMixtureSiSdrDb": 21.189733166682796
+      }
+    },
+    {
+      "recordId": "non-target-two-source-overlap",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "ec96781647b6c01ecd175cf9a0844762a0e466c1c184b3ec762a385116a5f68e",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.17653234049906558,
+        "outputMixtureSiSdrDb": 9.723468440323318
+      }
+    },
+    {
+      "recordId": "non-target-two-source-overlap",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "non-target-two-source-overlap",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "non-target-two-source-overlap",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "ffe64f8885cd2ed5eed4cdfb1215b7b4b20a80ea796aefb60f63e68548ca72ae",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.176294776293047,
+        "outputMixtureSiSdrDb": 9.727816183568377
+      }
+    },
+    {
+      "recordId": "non-target-two-source-overlap",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "non-target-two-source-overlap",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "779adc9cbff430554910c3a44f31fcc5b56578aba9c58c84d65f98079f43b269",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "target-absent",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 0,
+        "targetSeconds": 0,
+        "keptTargetSamples": 0,
+        "keptTargetSeconds": 0,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0,
+        "outputMixtureSiSdrDb": null
+      }
+    },
+    {
+      "recordId": "constructed-B-then-C",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "3d315bf8a2ce93127510ae8656c733593b0a812088193db2715be23cf71b5a33",
+      "legacy": {
+        "siSdriDb": 1.2628993301505491,
+        "retention": 0.047119208383042906,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9969379554062054,
+        "outputInputRmsRatio": 0.1808766532843138,
+        "outputMixtureSiSdrDb": 10.491694989001477
+      }
+    },
+    {
+      "recordId": "constructed-B-then-C",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "2e435309309409644e4ffb7e15ca05a82f42db54a24c792015ab5f72c1360e47",
+      "legacy": {
+        "siSdriDb": 1.474130850938217,
+        "retention": 0.046565255399076015,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9969379554062054,
+        "outputInputRmsRatio": 0.17981027930408963,
+        "outputMixtureSiSdrDb": 9.98811491195484
+      }
+    },
+    {
+      "recordId": "constructed-B-then-C",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "47817d22eb417c225bbb4751650dc31d80dc8aa0f2f5b8715acebbdcdda89d66",
+      "legacy": {
+        "siSdriDb": 1.1878259290397488,
+        "retention": 1.3046946028486583,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 37032,
+        "keptTargetSeconds": 2.3145,
+        "mutedWithinTargetSamples": 1688,
+        "mutedWithinTargetSeconds": 0.1055,
+        "retentionScaleInvariant": 0.9868154404213402,
+        "outputInputRmsRatio": 0.9517830227938209,
+        "outputMixtureSiSdrDb": 9.707540336499644
+      }
+    },
+    {
+      "recordId": "constructed-B-then-C",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "859f7021272ce09eaaf1135b3f51f0d3d604e0079fb4e0f13cfd8346766dbf72",
+      "legacy": {
+        "siSdriDb": 0.9448305545779534,
+        "retention": 0.04581685126364054,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9957888226203305,
+        "outputInputRmsRatio": 0.17835945663152003,
+        "outputMixtureSiSdrDb": 10.402772202638653
+      }
+    },
+    {
+      "recordId": "constructed-B-then-C",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "f9c9e28d48b77b1b283841a1470f0fa482c5bb533844ea17b6d192636a3bbda6",
+      "legacy": {
+        "siSdriDb": 1.0690989786976677,
+        "retention": 0.04547883860083632,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 38720,
+        "keptTargetSeconds": 2.42,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9957888226203305,
+        "outputInputRmsRatio": 0.17770031749257975,
+        "outputMixtureSiSdrDb": 9.91974739843162
+      }
+    },
+    {
+      "recordId": "constructed-B-then-C",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "ed4c09ec5cd32c2675ce68343d81a044308b13e2cc40db74e9c1f1f605e7c161",
+      "legacy": {
+        "siSdriDb": 1.191784345030856,
+        "retention": 1.3046592587192345,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 37032,
+        "keptTargetSeconds": 2.3145,
+        "mutedWithinTargetSamples": 1688,
+        "mutedWithinTargetSeconds": 0.1055,
+        "retentionScaleInvariant": 0.9870495217972167,
+        "outputInputRmsRatio": 0.9517701308227432,
+        "outputMixtureSiSdrDb": 9.71563641510671
+      }
+    },
+    {
+      "recordId": "natural-B-to-C",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "6c360e2bfdc2df146d1d6b59d51f0bfde17abc55fc8381979e4fab88e5f9b2cf",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 34880,
+        "keptTargetSeconds": 2.18,
+        "mutedWithinTargetSamples": 3840,
+        "mutedWithinTargetSeconds": 0.24,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.15621623351525796,
+        "outputMixtureSiSdrDb": 3.8427496691257583
+      }
+    },
+    {
+      "recordId": "natural-B-to-C",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "8f44fd28e9398ceb483a92e1ae0d84f43134d6acae497e8009c3a3d7d3e4f61d",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 35840,
+        "keptTargetSeconds": 2.24,
+        "mutedWithinTargetSamples": 2880,
+        "mutedWithinTargetSeconds": 0.18,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.15560460625563682,
+        "outputMixtureSiSdrDb": 3.496939314555349
+      }
+    },
+    {
+      "recordId": "natural-B-to-C",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "0c2e9e3261e8f5a75cf8da5c01430dc3d6cdaaffc368bcf609f28de0bb632468",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 34663,
+        "keptTargetSeconds": 2.1664375,
+        "mutedWithinTargetSamples": 4057,
+        "mutedWithinTargetSeconds": 0.2535625,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.7052703687494182,
+        "outputMixtureSiSdrDb": -2.0042146958870126
+      }
+    },
+    {
+      "recordId": "natural-B-to-C",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "e45c2a4cce6656f8e4a5e91c552d4b9643e789f5b377b8b5ff643e0151f96f01",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 34880,
+        "keptTargetSeconds": 2.18,
+        "mutedWithinTargetSamples": 3840,
+        "mutedWithinTargetSeconds": 0.24,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.14821561480679227,
+        "outputMixtureSiSdrDb": 3.028462098504772
+      }
+    },
+    {
+      "recordId": "natural-B-to-C",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "bf4d161c2d52fb96d18b3f04af9dc0270655c546f039f9cbac3edcf0c0d88d29",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 35840,
+        "keptTargetSeconds": 2.24,
+        "mutedWithinTargetSamples": 2880,
+        "mutedWithinTargetSeconds": 0.18,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.14823525730945655,
+        "outputMixtureSiSdrDb": 2.9158076648025917
+      }
+    },
+    {
+      "recordId": "natural-B-to-C",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "6913e42c8dcb915bb261acbb6dc0a024e535c8705561d35234b0ccb5a5ba9664",
+      "legacy": {
+        "siSdriDb": null,
+        "retention": null,
+        "siSdriInterpretation": "historical-whole-record"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-GT-overlap",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 38720,
+        "targetSeconds": 2.42,
+        "keptTargetSamples": 34663,
+        "keptTargetSeconds": 2.1664375,
+        "mutedWithinTargetSamples": 4057,
+        "mutedWithinTargetSeconds": 0.2535625,
+        "retentionScaleInvariant": null,
+        "outputInputRmsRatio": 0.7050551088843785,
+        "outputMixtureSiSdrDb": -1.97410098898867
+      }
+    },
+    {
+      "recordId": "return-source-2",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "2bef20fd20d1129f67af3296d2edd4d2ffd3598031e7daa8fd3c3c62030a355a",
+      "legacy": {
+        "siSdriDb": -73.56538972429126,
+        "retention": 0.0317370880321225,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 211200,
+        "targetSeconds": 13.2,
+        "keptTargetSamples": 211200,
+        "keptTargetSeconds": 13.2,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9556473525317363,
+        "outputInputRmsRatio": 0.17814907190523285,
+        "outputMixtureSiSdrDb": 13.333222054856652
+      }
+    },
+    {
+      "recordId": "return-source-2",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "71e9dbb179cd97f8c86f19278cdbd17723e22edb17bbf720fe7984c6a797680f",
+      "legacy": {
+        "siSdriDb": -73.5650086745274,
+        "retention": 0.031737176630336865,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 211200,
+        "targetSeconds": 13.2,
+        "keptTargetSamples": 211200,
+        "keptTargetSeconds": 13.2,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.9556473525317363,
+        "outputInputRmsRatio": 0.1781493205682266,
+        "outputMixtureSiSdrDb": 13.333603195677956
+      }
+    },
+    {
+      "recordId": "return-source-2",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "primary",
+      "canonicalWavSha256": "40d27994e1ee44094281e121c3abb0069dc2e5dc26de5864206398d1aa33b44a",
+      "legacy": {
+        "siSdriDb": -50.43147457127203,
+        "retention": 0.9997743582084829,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 211200,
+        "targetSeconds": 13.2,
+        "keptTargetSamples": 207880,
+        "keptTargetSeconds": 12.9925,
+        "mutedWithinTargetSamples": 3320,
+        "mutedWithinTargetSeconds": 0.2075,
+        "retentionScaleInvariant": 0.9997881714562603,
+        "outputInputRmsRatio": 0.9998872324193553,
+        "outputMixtureSiSdrDb": 36.46712274969472
+      }
+    },
+    {
+      "recordId": "return-source-2",
+      "split": "heldout",
+      "arm": "B0",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "21661ba075d756e5c1b7dc853223ac7dc6074470e9c2a39a4f04f41eeec24476",
+      "legacy": {
+        "siSdriDb": -89.66897303125297,
+        "retention": 0.006789883731981691,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 211200,
+        "targetSeconds": 13.2,
+        "keptTargetSamples": 211200,
+        "keptTargetSeconds": 13.2,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.345712925843067,
+        "outputInputRmsRatio": 0.08240075571568001,
+        "outputMixtureSiSdrDb": -2.7703643781603438
+      }
+    },
+    {
+      "recordId": "return-source-2",
+      "split": "heldout",
+      "arm": "B1",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "b3e9dfd885aa836aca4153e0206be82a00ca737d31782ae52b19846e549bca8b",
+      "legacy": {
+        "siSdriDb": -89.66890561073004,
+        "retention": 0.0067899170059254315,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 211200,
+        "targetSeconds": 13.2,
+        "keptTargetSamples": 211200,
+        "keptTargetSeconds": 13.2,
+        "mutedWithinTargetSamples": 0,
+        "mutedWithinTargetSeconds": 0,
+        "retentionScaleInvariant": 0.345712925843067,
+        "outputInputRmsRatio": 0.08240095761860346,
+        "outputMixtureSiSdrDb": -2.77029694419482
+      }
+    },
+    {
+      "recordId": "return-source-2",
+      "split": "heldout",
+      "arm": "B2",
+      "referenceRole": "sensitivity",
+      "canonicalWavSha256": "40d27994e1ee44094281e121c3abb0069dc2e5dc26de5864206398d1aa33b44a",
+      "legacy": {
+        "siSdriDb": -50.43147457127203,
+        "retention": 0.9997743582084829,
+        "siSdriInterpretation": "artifact-no-interferer-not-quality-loss"
+      },
+      "corrected": {
+        "siSdriDb": null,
+        "exclusionReason": "no-interferer",
+        "overlapInputSiSdrDb": null,
+        "overlapOutputSiSdrDb": null,
+        "overlapSamples": 0,
+        "overlapSeconds": 0,
+        "targetSamples": 211200,
+        "targetSeconds": 13.2,
+        "keptTargetSamples": 207880,
+        "keptTargetSeconds": 12.9925,
+        "mutedWithinTargetSamples": 3320,
+        "mutedWithinTargetSeconds": 0.2075,
+        "retentionScaleInvariant": 0.9997881714562603,
+        "outputInputRmsRatio": 0.9998872324193553,
+        "outputMixtureSiSdrDb": 36.46712274969472
+      }
+    }
+  ]
+}
