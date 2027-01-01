@@ -275,3 +275,15 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## ApprovalChangeLog
 
 - 2027-01-01 / separability-preflight：owner 依据实测余弦分布与簇结构，判定空网格源于目标池一致性与打分方式，授权一次性可分性预检（不跑 TSE/eval2、不降 floor、不改网格），并规定 v4 需重新确认字节后才可跑 AC4。
+
+## Owner addendum — label granularity vs window (2027-01-01)
+
+预检必须同时解释第二个事实：独立 audit 的 VAD baseline 在 calibration 上只有 overall 0.936 / P0 0.919，**比 SV 臂还高但仍低于 0.95/0.97**。查 manifest 可见原因：`p0-target-montage` 的 target 标注总长只有 58.24 s（不是 130 s 的 montage 时长），且由大量极短片段组成（如 `[2.60,2.64]`、`[2.72,2.84]`）。
+
+这意味着：**在 1.5 s 窗 + 0.3 阈值的门控下，召回率的天花板由标注粒度决定，而不是由 SV 决定**——任何 0.5–1.5 s 窗口都不可能"保住" 0.04 s 的目标片段的边界。因此 v3 的 floors 在当前标注下**结构性不可达**，空网格有两个独立原因：目标片段过碎 + 目标池不单一人。
+
+预检报告必须额外给出：
+
+1. calibration 上 target 标注片段的长度分布（p50/p90/max、<0.5 s 的片段占比与它们占总 target 时长的比例）；
+2. **VAD-all 召回天花板**（即最宽松臂能到多少），作为"该语料是否可能满足 floors"的准入闸；若天花板 < floor，直接判 `labels-incompatible-with-window`，不再做 SV 网格搜索；
+3. 修法建议（二选一或并列）：按预注册的 0.2 s 合并规则合并 target 片段后重算；或只保留 ≥0.5 s 的目标片段并在报告中披露覆盖率损失。两者都属于 v4 冻结内容，需 owner 确认后才可执行。
