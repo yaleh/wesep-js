@@ -1,11 +1,17 @@
 ---
 id: GOAL-008
 title: 三段式目标语音过滤：判定优先、分离只用于重叠
-status: active
+status: achieved
 kind: goal
 origin: 用户 2027-01-01 明示接受三段式架构并要求按"AC 先建、goal 后激活"落地；基于 2026-12-31 至 2027-01-01
   的候选模型、真实级联、PIT 探针与标签口径实验证据。
 activatedAt: 2027-01-01T09:38:02.378Z
+statusLog:
+  - at: 2027-01-01T13:39:48.046Z
+    from: active
+    to: achieved
+    actor: goal-driver
+    reason: "I2: all ACs achieved + sufficiency covered"
 ---
 ## 背景
 
