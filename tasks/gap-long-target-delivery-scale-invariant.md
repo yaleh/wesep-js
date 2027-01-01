@@ -1,7 +1,7 @@
 ---
 id: gap-long-target-delivery-scale-invariant
 title: 长目标交付改尺度无关判据：固定 0.01 RMS 阈值把 WeSep 的 0.18× 输出增益误判成丢 85% 目标
-status: ready
+status: done
 labels:
   - gap
   - defect
