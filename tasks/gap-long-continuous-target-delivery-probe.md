@@ -24,7 +24,7 @@ extra:
 ## Plan
 
 1. 红先行 `test/long-target-probe.test.ts`，五个具名子测：(a) 0.5 s 间隔并入同一段（边界相等）；(b) 0.6 s 间隔断开；(c) 静音整段不计入目标支持；(d) 单文件内多段的最大连续段正确；(e) 交付 = 20 ms 帧 RMS≥0.01 且段内有能量（与 `recall-physical-delivery` 口径一致）。
-2. 选材：确定性排序（按文件 SHA-256 字典序），只取 ≥20 s 的文件，按序累计到 **≤600 s（10 min）** 音频为止；输出选材清单供 owner 过目后再推理。owner 可剔除含他人说话的条目。
+2. 选材（2027-01-01 修正）：先**按内容 SHA-256 去重**，再按**最长连续段降序**排序（不是文件时长、不是文件 SHA 字典序），**无条件纳入所有连续段 ≥20 s 的文件**，其余按同一顺序累计到 **≤600 s** 为止；输出清单供 owner 过目后再推理。owner 可剔除含他人说话的条目。
 3. 标签口径与披露：池内为 **owner 自述本人录音**；本任务以"整文件归属目标"为前提，任何文件内的他人说话会被误计为目标——该假设必须在报告 limitations 里显式披露，并且**不得用 VAD/SV/聚类输出反推标签**。
 4. 新增只读探针模块 + 新 runner 入口，复用既有导出的路由/推理原语计算 B0（VAD 全送）与 B2（现有路由）两臂的：`longestTargetRunSeconds`、`targetSeconds`、`deliveredSeconds`、`droppedSeconds`、`deliveryRate`、`tseDuty`。
 5. 一次新推理（本地 ONNX、CPU、单线程，不上传/不付费/不训练），写 `evidence/cascade/long-target-probe.json` + `docs/experiments/long-target-probe.md`；旧报告逐字节不动。
@@ -35,7 +35,7 @@ extra:
 - [x] `node --import tsx --test test/long-target-probe.test.ts` 退出 0，五个具名子测实际执行、0 skip。
 - [x] 选材清单命令退出 0，给出确定性文件列表与累计秒数（≤600 s），且每条的时长与 SHA-256 可复核。
 - [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json` 字节 SHA-256 前后不变。
-- [ ] 报告按**最长连续段分桶**（20–30 s / 30–45 s / ≥45 s）给出 B0 与 B2 的 `deliveryRate`、`droppedSeconds`、`tseDuty`，并逐条列出每个文件的读数。
+- [ ] 报告按**实际存在的连续段分桶**给出 B0 与 B2 的 `deliveryRate`、`droppedSeconds`、`tseDuty`，并逐条列出每个文件的读数；分桶为 `≥20 s` / `8–12 s` / `< 8 s`，**每桶必须写出样本数 n**，且 `n<3` 的桶不得单独用于总体推断。
 - [ ] 报告含显式 scope 声明：**本报告不回答重叠/分离问题**；对该报告的结构断言必须拒绝任何 overlap/分离字段（含 `overlapSeconds`、`separable*`、`separation*` 等键）。
 - [ ] `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 退出 0；把某个文件的 `droppedSeconds` 篡改小、或把一个非零交付篡改成 100% 的 fixture 必须非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
@@ -93,3 +93,18 @@ extra:
 ### ADR-007
 
 该轴仍暗,理由:尚未获选材复核且固定定义下没有≥20秒连续段，本轮未运行模型或完成长目标交付读数。
+
+## Contract amendment — 选材规则与分桶（owner 授权「基于既有样本推进」，2027-01-01）
+
+**worker preflight 实测 + 协调者独立复算一致**：
+
+- 池内 ≥20 s 的文件 27 个，按内容去重后 **26 个**（`1030736d-…` 与 `462075af-…` 是逐字节相同的同一份音频）。
+- 按原规则（文件时长 ≥20 s、SHA 字典序、累计 ≤600 s）选出 14 个文件 / 584.06 s，但其**最长连续段最大只有 8.92 s，无一个 ≥20 s**。
+- 原因：本任务把「文件长」当成了「连续说话长」。录音里停顿 >0.5 s 即断开，长文件多半是**多次短句**。
+- 改按最长连续段排序后，池内真实分布为：**28.76 s（1 个）、20.36 s（1 个）、8.92 s 及以下（24 个）**；没有一个 ≥30 s。
+
+**改动**：选材改为「按内容去重 → 按最长连续段降序 → 无条件纳入 ≥20 s 的全部 → 其余累计 ≤600 s」，共 16 文件 / 586.0 s，分桶 `≥20 s`(n=2) / `8–12 s`(n=3) / `<8 s`(n=11)。**分桶随之改为实际存在的三档**，并要求每桶写出 n；`n<3` 的桶不得单独用于总体推断。
+
+**不改**：0.5 s 间隔规则（owner 指定）、20 ms RMS≥0.01 能量口径、零钉约束、范围边界（只答长目标交付、不涉重叠）、旧报告字节不变。**不勾选任何 AC**。
+
+**由此产生的一条硬限制，必须写进报告**：本池最多只能支持 **2 个 ≥20 s 连续段的样本**，"目标连续说 30 s 以上"在这个语料里**无法测量**。
