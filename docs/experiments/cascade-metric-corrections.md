@@ -12,7 +12,15 @@
 964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d
 ```
 
-原始缓存仍经旧 checker 验证全部 SHA、预测、路由重建、输出与旧分数。只更新 `activity-root-reader-derivation.json` 的 reader 侧 runner/verifier 哈希，producer、invocation 与 route-lock 的身份均不改。旧 `continuous/metrics.mjs` 完整字节（包括所有导出语义）保持不变；新算术在旁边的 `windowed-source-metrics.mjs`，新报告编排在 `cascade/metric-corrections.mjs`。
+原始缓存仍经旧 checker 验证全部 SHA、预测、路由重建、输出与旧分数。producer、invocation、route-lock 与既有 `activity-root-reader-derivation.json` 均不改。既有 runner、checker、`continuous/metrics.mjs` 完整字节（包括所有导出语义）保持不变；新算术在旁边的 `windowed-source-metrics.mjs`，新报告编排在独立 `cascade/metric-corrections.mjs`，新断言入口为独立 `cascade/check-metric-corrections.mjs`。不另造迁移 receipt，也不进入 V2 report-only verification 任务拥有的迁移面。
+
+独立复核发现原先修改 runner 会触发 V2 的整文件 codeBindings；最终已撤回该中间方案。恢复判据同时满足：`git diff develop -- <以下路径>` 为空，且工作树与 develop 字节 SHA-256 相等（同样核对 V2 runner/checker 与旧 metrics 六个文件均无 delta）。三个关键恢复哈希为：
+
+```text
+df19ce3a3b623f33e1fe4c1273104501671a2034b6dcf04fd929efc9e48e8903  tools/experiments/cascade/run-real-cascade.mjs
+5975d3ff70bdeeed28fbe7bc58290c97762f9516ab11b44ab5aafa5b4fe8b5ab  tools/experiments/cascade/check-real-cascade.mjs
+ed808543b1cc1746fa50b4ac188149c7965df3e7bfc88ccaabfabc62f7dc6e44  evidence/cascade/activity-root-reader-derivation.json
+```
 
 ## 三个缺陷与新口径
 
@@ -50,13 +58,14 @@ B2 muted=0.2075≤0.25 s、SI-SDR(output,mixture)=36.467≥30 dB；B0/B1 RMS 均
 从当前 checkout 运行，默认私有 run 位置由既有 `defaultPrivateOut()` 提供，也可显式 `--private-out`。私有路径和媒体不写入公开报告。
 
 ```sh
-node tools/experiments/cascade/run-real-cascade.mjs --metric-corrections
-node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/metric-corrections.json
+node tools/experiments/cascade/metric-corrections.mjs --all
+node tools/experiments/cascade/check-metric-corrections.mjs --report evidence/cascade/metric-corrections.json
+node tools/experiments/cascade/check-real-cascade.mjs --report evidence/cascade/real-cascade-evaluation.json
 node --import tsx --test test/cascade-metrics.test.ts
 node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-metrics.test.ts
 npm run typecheck
 ```
 
-新 checker 不只验自报 hash：先做封闭位置 schema 与无干扰/重叠语义断言，再从原始缓存重算**整份**新报告并严格比较，包括旧值、新值、源文件绑定、原报告前后 SHA。删 exclusionReason、无干扰塞数值 SI-SDRi、或改 kept 数值的 fixture 都必须非零拒绝。缺缓存不降级为新推理；拒绝把 `--out` 指向原报告或任意其他目的地；metric-corrections 模式不允许混入 inference 模式参数。
+新 checker 不只验自报 hash：先做封闭位置 schema 与无干扰/重叠语义断言，再从原始缓存重算**整份**新报告并严格比较，包括旧值、新值、源文件绑定、原报告前后 SHA。删 exclusionReason、无干扰塞数值 SI-SDRi、或改 schema 合法的 SI-SDR diagnostic 数值的 fixture 都必须非零拒绝。缺缓存不降级为新推理；拒绝把 `--out` 指向原报告或任意其他目的地；独立离线脚本的参数解析不接受任何 inference 模式参数。
 
 四个红先行具名算术测试涵盖：无干扰排除、构造重叠值 20 dB 且不受额外静音/solo padding 影响、常数增益正控与局部真实缺失负控、1 样本半开边界。另有真实复算/CLI 篡改反例、缺输入/互斥参数/输出别名失败路径、仓库媒体与嵌入/逐帧分数隐私守卫。全量 suite 与最终 develop 上的 checker 由 worker-driver 的机械 fan-in 执行；本 worker 不自行宣称已合入或已 done。

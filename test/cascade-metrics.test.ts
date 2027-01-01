@@ -53,6 +53,9 @@ test('mutedWithinTargetSeconds: half-open integer masks count the one-sample bou
   const r = windowedSourceMetrics({ ...fixture(), targetIntervals: [[0, .5], [.25, .75]], output: [1, -1, 0, 0] });
   assert.equal(r.targetSamples, 3); assert.equal(r.keptTargetSamples, 2); assert.equal(r.mutedWithinTargetSamples, 1);
   assert.equal(r.mutedWithinTargetSeconds, .25); assert.equal(r.keptTargetSeconds + r.mutedWithinTargetSeconds, r.targetSeconds);
+  const fractional = windowedSourceMetrics({ output: new Float32Array(16000).fill(1), mixture: new Float32Array(16000).fill(1),
+    target: new Float32Array(16000).fill(1), targetIntervals: [[.10001, .20001]], nonTargetIntervals: [] });
+  assert.equal(fractional.targetSamples, 1600); assert.equal(fractional.targetSeconds, .1);
 });
 
 test('metric-corrections-checker: real rederivation and tampered no-interferer fixtures', async t => {
@@ -79,10 +82,12 @@ test('metric-corrections-checker: real rederivation and tampered no-interferer f
     const r = structuredClone(original), row = r.records.find((v: any) => v.recordId === 'return-source-2' && v.arm === 'B2');
     if (mutation === 'reason') delete row.corrected.exclusionReason;
     if (mutation === 'numeric') row.corrected.siSdriDb = -50.43;
-    if (mutation === 'recomputed-value') row.corrected.keptTargetSeconds += .01;
+    // This is schema-valid, so only full canonical rederivation may reject it.
+    if (mutation === 'recomputed-value') row.corrected.outputMixtureSiSdrDb += .01;
     const bad = join(dir, `${mutation}.json`); await writeFile(bad, JSON.stringify(r));
-    const child = spawnSync(process.execPath, ['tools/experiments/cascade/check-real-cascade.mjs', '--report', bad], { cwd: root, encoding: 'utf8' });
-    assert.notEqual(child.status, 0, mutation); assert.match(child.stderr, /CAUSE=cascade-metric-/);
+    const child = spawnSync(process.execPath, ['tools/experiments/cascade/check-metric-corrections.mjs', '--report', bad], { cwd: root, encoding: 'utf8' });
+    assert.notEqual(child.status, 0, mutation);
+    assert.match(child.stderr, mutation === 'recomputed-value' ? /CAUSE=cascade-metric-rederivation-drift/ : /CAUSE=cascade-metric-public-schema/);
   }
 });
 
@@ -91,7 +96,7 @@ test('offline-failure-paths: missing cache, conflicting modes and baseline-outpu
   await assert.rejects(() => writeMetricCorrections({ out: resolve(root, 'evidence/cascade/real-cascade-evaluation.json') }), /CAUSE=cascade-metric-destination/);
   const empty = await mkdtemp(join(tmpdir(), 'cascade-metric-absent-')); t.after(() => rm(empty, { recursive: true, force: true }));
   await assert.rejects(() => writeMetricCorrections({ privateOut: join(empty, 'missing') }));
-  const child = spawnSync(process.execPath, ['tools/experiments/cascade/run-real-cascade.mjs', '--metric-corrections', '--phase', 'wesep-baseline'], { cwd: root, encoding: 'utf8' });
+  const child = spawnSync(process.execPath, ['tools/experiments/cascade/metric-corrections.mjs'], { cwd: root, encoding: 'utf8' });
   assert.notEqual(child.status, 0); assert.match(child.stderr, /CAUSE=cascade-metric-arguments/);
 });
 

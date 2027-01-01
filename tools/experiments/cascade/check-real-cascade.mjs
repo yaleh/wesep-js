@@ -65,12 +65,7 @@ async function checkSplit(ctx, dest, split, prediction) {
   same(cached.rows,rows,'scores-drift');return {rows,outputs};
 }
 export async function checkRealCascade({reportPath,privateOut=defaultPrivateOut()}) {
-  const report=await json(reportPath);
-  if (report?.schema === 'cascade-metric-corrections@1') {
-    const { checkMetricCorrections } = await import('./metric-corrections.mjs');
-    return checkMetricCorrections({ reportPath, privateOut });
-  }
-  assertPublicReport(report);
+  const report=await json(reportPath);assertPublicReport(report);
   if(report.stable.outputs.length<6||report.stable.support.heldoutRecords<1)fail('required-arms');
   const {dest,invocation,lock}=await validateCache(privateOut,report),ctx=await admit(invocation.options);
   same(ctx.source.audit.bindings,lock.corpusBindings,'corpus-lock');same(digest(ctx.activityLock),lock.activityLockSha256,'activity-lock');
@@ -115,4 +110,4 @@ export async function main(args=process.argv.slice(2)) {
     process.stdout.write(JSON.stringify(await checkRealCascade({reportPath:resolve(values.report),privateOut:values['private-out']||defaultPrivateOut()}))+'\n');return 0;
   }catch(e){process.stderr.write(`CAUSE=${e.causeCode||'cascade-checker-input'}\n`);return 1;}
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().then(code => { process.exitCode = code; });
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=await main();

@@ -10,9 +10,9 @@ function mask(intervals, length, rate) {
   const result = new Uint8Array(length);
   for (const [a, b] of mergeIntervals(intervals)) {
     const start = Math.round(a * rate), end = Math.round(b * rate);
-    if (end > length || Math.abs(start - a * rate) > 1e-6 || Math.abs(end - b * rate) > 1e-6 || end <= start) {
-      throw new TypeError('interval must have positive integer-sample support inside the timeline');
-    }
+    if (b > length / rate || end > length) throw new TypeError('interval must be inside the timeline');
+    // The public convention quantizes endpoints, rather than requiring callers
+    // to have quantized them already. Sub-sample intervals may round to empty.
     result.fill(1, start, end);
   }
   return result;

@@ -2,7 +2,8 @@
 import { readFile, writeFile, mkdir, lstat, realpath, rename, unlink } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { isDeepStrictEqual } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
+import { fileURLToPath } from 'node:url';
 import { sha256 } from '../continuous/validate-manifest.mjs';
 import { windowedSourceMetrics } from '../continuous/windowed-source-metrics.mjs';
 import { readWav, fail, digest } from './real-detectors.mjs';
@@ -18,7 +19,8 @@ export const METRIC_CONVENTIONS = Object.freeze({
   unavailable: 'no interferer / no GT overlap / absent target / missing clean stems / degenerate projection => SI-SDRi=null with reason',
   truth: 'frozen 20ms energy-ownership proxy labels; not human frame truth; exposed pilot, not generalization evidence',
 });
-const SOURCES = ['tools/experiments/cascade/metric-corrections.mjs', 'tools/experiments/continuous/windowed-source-metrics.mjs',
+const SOURCES = ['tools/experiments/cascade/metric-corrections.mjs', 'tools/experiments/cascade/check-metric-corrections.mjs',
+  'tools/experiments/continuous/windowed-source-metrics.mjs',
   'tools/experiments/continuous/metrics.mjs', 'tools/experiments/cascade/run-real-cascade.mjs',
   'tools/experiments/cascade/check-real-cascade.mjs', 'evidence/cascade/activity-root-reader-derivation.json'];
 async function implementation() {
@@ -133,3 +135,17 @@ export async function writeMetricCorrections({ privateOut = defaultPrivateOut(),
   finally { await unlink(tmp).catch(() => {}); }
   return report;
 }
+
+export async function main(args = process.argv.slice(2)) {
+  try {
+    const { values: v } = parseArgs({ args, strict: true, options: {
+      all: { type: 'boolean' }, 'private-out': { type: 'string' }, out: { type: 'string' },
+    } });
+    if (!v.all) fail('metric-arguments');
+    const report = await writeMetricCorrections({ privateOut: v['private-out'] || defaultPrivateOut(), ...(v.out ? { out: v.out } : {}) });
+    process.stdout.write(JSON.stringify({ schema: report.schema, records: report.records.length, ...report.execution,
+      approvedReportUnchanged: report.bindings.approvedReportSha256Before === report.bindings.approvedReportSha256After }) + '\n');
+    return 0;
+  } catch (e) { process.stderr.write(`CAUSE=${e.causeCode || 'cascade-metric-input'}\n`); return 1; }
+}
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().then(code => { process.exitCode = code; });

@@ -319,15 +319,7 @@ async function publicDestination(out) {
 }
 export async function main(args=process.argv.slice(2)) {
   try {
-    const {values:v}=parseArgs({args,strict:true,options:{phase:{type:'string'},manifest:{type:'string'},'pilot-contract':{type:'string'},'activity-report':{type:'string'},'private-out':{type:'string'},out:{type:'string'},rebuild:{type:'boolean'},'candidate-report':{type:'string'},'decision-stage':{type:'string'},'output-reverify':{type:'boolean'},'metric-corrections':{type:'boolean'}}});
-    if (v['metric-corrections']) {
-      if (v.phase || v.manifest || v['pilot-contract'] || v['activity-report'] || v.rebuild || v['candidate-report'] || v['decision-stage'] || v['output-reverify']) fail('metric-arguments');
-      const { writeMetricCorrections } = await import('./metric-corrections.mjs');
-      const report = await writeMetricCorrections({ privateOut: v['private-out'] || defaultPrivateOut(), ...(v.out ? { out: v.out } : {}) });
-      process.stdout.write(JSON.stringify({ schema: report.schema, records: report.records.length, ...report.execution,
-        approvedReportUnchanged: report.bindings.approvedReportSha256Before === report.bindings.approvedReportSha256After }) + '\n');
-      return 0;
-    }
+    const {values:v}=parseArgs({args,strict:true,options:{phase:{type:'string'},manifest:{type:'string'},'pilot-contract':{type:'string'},'activity-report':{type:'string'},'private-out':{type:'string'},out:{type:'string'},rebuild:{type:'boolean'},'candidate-report':{type:'string'},'decision-stage':{type:'string'},'output-reverify':{type:'boolean'}}});
     if(v.phase!=='wesep-baseline'||v['candidate-report'])fail('phase-not-run');
     if (v['decision-stage'] === 'v2') {
       if (!v['output-reverify'] || !v.manifest || !v['pilot-contract'] || !v['private-out'] || !v.out) fail('arguments');
