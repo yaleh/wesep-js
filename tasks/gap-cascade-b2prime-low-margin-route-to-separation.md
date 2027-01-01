@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-b2prime-low-margin-route-to-separation
 title: B2′：低 margin 分支由静音改为送 WeSep（duty 上限照旧 0.10–0.20）
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
