@@ -90,3 +90,5 @@ goal_ac: AC-020
 - 已加入 atomic publication，以及显式、verified-private 的 `--publish` recovery；正常 checker 保持 readonly。
 
 原始五条任务 AC 已有实际验证证据；本次仅通过 task ABI body-only 勾选五项并追加本节，不改变 `ready` 状态，不扩展 Touches，不覆盖既有证据，不将任务标为 done。full suite 与 fan-in 仍仅由 driver 执行，本记录不声称 worker 已执行或通过 full suite/fan-in。
+
+协调方补充的最新 develop 合并后复验：合入最新 develop 的 sibling decision-checker 变更后，decision-stage + scoring 合并重跑 47/47，退出 0；此前 28/28 作为历史读数保留。`npm run typecheck` 退出 0；scoring checker 退出 0，56 points / 13 records，结果仍为 `no_go`。本任务自有 changed files 仍为 5，anti-drift 退出 0；不扩展 Touches，不改变 AC 勾选或 `ready` 状态。
