@@ -1,7 +1,7 @@
 ---
 id: gap-long-continuous-target-delivery-probe
 title: 长连续目标交付探针：私有池 ≥20 s 素材、0.5 s 间隔分段、只答长目标交付不涉重叠
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -180,14 +180,6 @@ extra:
 - 2027-01-01 review 状态更新：上一条的 review 待结果为历史快照；独立 review 现已完成，四项未解决问题详见紧前的 Independent Review Follow-up，并已由 coordinator 只读独立复现。任务仍为 needs-human，代码不能称为 ready。
 - 2027-01-01 续做补充条件：精确外部私有目录边界获用户明确授权且正常权限机制允许后，后续 ready/recovered continuation 还必须先解决上述四项 review findings 并验证，再进行真实运行；不是仅获得目录授权就直接推理。本次不恢复派发、不改状态、不加勾，不放宽原始 AC/DoD，不修改任何钉住文件；若确需修改钉住文件，仍须按既有 Plan 停下等待 owner 对显式迁移的决定。
 
-## Blocker
-
-**2027-01-01T15:57:34.113Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 3/7，剩余未勾 4）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：fb4ad7f0-0739-4be3-8e77-e4e30680be59
-
 ## Private output root — 作者指定的契约参数（2027-01-01 授权，2027-01-02 生效）
 
 - 本任务的私有产物（原始推理输出、逐帧分数、receipts、私有清单副本等）**只**写入：`/home/yale/.local/share/wesep-continuous-private/long-target-probe-20270101-v1/`。该目录已创建，**mode 0700**（父目录 `/home/yale/.local/share/wesep-continuous-private` 同为 0700），文件写 0600。
@@ -295,3 +287,11 @@ owner 指令原文：「那就把样本等文件拷到项目目录下，并在�
 - Worker 未运行 full suite 或 fan-in；本记录不声称这些已通过。
 
 该轴仍暗,理由:本轮只验证长目标交付与证据完整性，未进行结构或重复度测量。
+
+## Blocker
+
+**2027-01-01T16:52:46.486Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：leftover worktree task/gap-long-continuous-target-delivery-probe still present
+- run_id：wk-prod-anchor
+- session_id：ae559f25-cf3f-4cfd-b6bb-5b32513ef3f7
