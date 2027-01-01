@@ -32,13 +32,13 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/long-target-probe.test.ts` 退出 0，五个具名子测实际执行、0 skip。
-- [ ] 选材清单命令退出 0，给出确定性文件列表与累计秒数（≤600 s），且每条的时长与 SHA-256 可复核。
+- [x] `node --import tsx --test test/long-target-probe.test.ts` 退出 0，五个具名子测实际执行、0 skip。
+- [x] 选材清单命令退出 0，给出确定性文件列表与累计秒数（≤600 s），且每条的时长与 SHA-256 可复核。
 - [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json` 字节 SHA-256 前后不变。
 - [ ] 报告按**最长连续段分桶**（20–30 s / 30–45 s / ≥45 s）给出 B0 与 B2 的 `deliveryRate`、`droppedSeconds`、`tseDuty`，并逐条列出每个文件的读数。
 - [ ] 报告含显式 scope 声明：**本报告不回答重叠/分离问题**；对该报告的结构断言必须拒绝任何 overlap/分离字段（含 `overlapSeconds`、`separable*`、`separation*` 等键）。
 - [ ] `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 退出 0；把某个文件的 `droppedSeconds` 篡改小、或把一个非零交付篡改成 100% 的 fixture 必须非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -53,3 +53,43 @@ extra:
 - `docs/experiments/long-target-probe.md` (new)
 - `evidence/cascade/long-target-probe.json` (new)
 - `tasks/gap-long-continuous-target-delivery-probe.md`
+
+## Execution evidence
+
+本节记录 coordinator 提供的执行证据；本次 ABI 更新未自行重跑实现、选材或验证命令。仅勾选 AC1、AC2、AC7；AC3–6 保持未勾，DoD 未满足，状态保持 ready。原 Proposal、Plan、AC 要求文本、DoD、Touches 不变；不修改 driver Blocker 或其他任务。
+
+### 实现与具名测试
+
+- 隔离任务分支：`task/gap-long-continuous-target-delivery-probe`；worktree：`/data/home/yale/work/wesep-js/.claude/worktrees/gap-long-continuous-target-delivery-probe`。
+- 红先行提交 `24b9426`：五个具名子测因探针模块尚不存在而全部失败；实现提交 `a6872a1`。
+- `node --import tsx --test test/long-target-probe.test.ts`：11 passed / 0 failed / 0 skipped，退出 0，覆盖原五个具名子测。
+- `npm run typecheck`：退出 0。
+- `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts`：1 passed / 0 failed / 0 skipped，退出 0。
+
+### 实际选材与独立重算
+
+- 实际选材命令运行两次：`node tools/experiments/cascade/run-long-target-probe.mjs --select --pool "$WESEP_LONG_TARGET_POOL" --selection <new-private-file>`，选材命令退出 0。
+- 最终私有清单位于上述 worktree 的 `.quay/long-target-selection-v1.json` 与 `.quay/long-target-selection-recheck.json`；两份文件经 `cmp` 确认字节相同。选材清单 SHA-256：`59ee2cc93338d685ac8f3404830d1a32e69dd890b2a66d460a0f7c04df4f7d3a`。
+- 最终选择是按文件 SHA 字典序取出的字面前缀：14 文件 / 584.06 s，每条文件时长均 ≥20 s；13 个唯一字节身份，其中 005/006 为重复字节。早期 prototype 的去重清单 15 文件 / 590.06 s 已被取代，不是最终选择。
+- 另用 `Python -I`、stdlib `wave`、int16 与整数样本计数的独立连续段实现，逐条复核全部 14 个源文件的完整 SHA-256、时长及最长连续段，结果精确一致。
+- 固定定义下最长连续段最大值仅 8.92 s，≥20 s 连续段数量为 0，三个要求的长连续段分桶均为空。文件总时长 ≥20 s 不等于存在 ≥20 s 连续目标段。
+- owner 尚未复核选材。未运行实际模型推理，也未产出公开模型报告或长目标交付读数。
+
+### 未满足的实际运行 AC 与机制级证据边界
+
+- 实际 checker 命令 `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json`：退出 1，`CAUSE=long-target-input`，原因是实际报告 `evidence/cascade/long-target-probe.json` 不存在。因此 AC3–6 与 DoD 仍无满足证据，不勾选、不改写要求。
+- 合成 route/PCM fixture 的 checker CLI 退出 0；两份内部一致但过度乐观的变异 fixture CLI 均退出 1，`CAUSE=long-target-rederivation`。这些只证明重算/拒绝机制，不代表实际运行 AC 已通过。
+- `runProbe` 对缺少 owner 选材复核以及没有长连续段支持的 guard 已有测试覆盖。
+- 旧报告与钉住文件保持不变；`docs/experiments/long-target-probe.md` 只记录 preflight，不冒充实际交付报告。
+
+### 其他验证的真实分类
+
+- `verify-run` 进程退出 0，但 classification 为 `not-evaluated`，`reason=no-scoped-command-declared`。
+- `verify-rerun` 进程退出 0，但 state 为 `not-evaluated`，`reason=verify-state-missing`。以上两项都不是语义门通过。
+- Registry `--check` 在任务 worktree 与 main 均退出 1，同为 known-sample 缺少 `plugin/scripts/quay-deliver.ts`；依 shared lesson 归为非 quay 工作区基线校准问题，不是本任务 bare-pin 违规。
+- anti-drift 对已提交的 5 个文件检查 OK。未运行 full suite / fan-in。
+- 新一轮独立只读 review 仍在进行，本记录不宣称其结果。后续是否 status-only 调整为 needs-human，须等 review 完成并另行处理；本次不改变状态。
+
+### ADR-007
+
+该轴仍暗,理由:尚未获选材复核且固定定义下没有≥20秒连续段，本轮未运行模型或完成长目标交付读数。
