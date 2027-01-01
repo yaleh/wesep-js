@@ -84,6 +84,11 @@ test('amended selection deduplicates content, ranks longest runs, mandates long 
     await writeFile(resolve(dir, 'duplicate.wav'), await readFile(a.records[0].path));
     const d = await selectFiles(dir); validateSelection(d);
     assert.equal(d.records.filter((r: { sha256: string }) => r.sha256 === a.records[0].sha256).length, 1);
+    // Mandatory support must never be silently truncated to satisfy the listening budget.
+    const oversized = resolve(dir, 'mandatory-over-budget.wav');
+    await writeFile(oversized, pcm(audio([601, .25])));
+    await assert.rejects(selectFiles(dir), /mandatory-budget/);
+    await rm(oversized);
     await symlink(resolve(dir, 'clip-1.wav'), resolve(dir, 'alias.wav'));
     await assert.rejects(selectFiles(dir), /pool-file/);
   } finally { await rm(dir, { recursive: true, force: true }); }
