@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, mkdir, mkdtemp, writeFile, rm, symlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 // @ts-ignore Additive offline measurement is runtime-validated.
 import { frameMeasurements, metrics, measuredGain, contractCounterexample, compareDerivedReport } from '../tools/experiments/cascade/long-target-scale-invariant.mjs';
@@ -11,13 +11,18 @@ import { frameMeasurements, metrics, measuredGain, contractCounterexample, compa
 const audio = (...levels: number[]) => Float32Array.from(levels.flatMap(x => Array(320).fill(x)));
 const measure = (x: Float32Array, y: Float32Array) => metrics(frameMeasurements(x, y));
 
-test('constant-gain invariance required by Plan(a) — red-first literal assertion', () => {
+test('constant-gain invariance: author-ruling primary gainNormalizedDelivery', () => {
   const x = audio(.125, .125), y = audio(.125, .125);
-  assert.equal(measure(x, y).inputReferencedSurvival,
-    measure(x, Float32Array.from(y, v => v * .25)).inputReferencedSurvival);
+  assert.equal(measure(x, y).gainNormalizedDelivery,
+    measure(x, Float32Array.from(y, v => v * .25)).gainNormalizedDelivery);
+  // The old ratio remains descriptive: the ruling does not pretend it is invariant.
+  assert.equal(measure(x, y).inputReferencedSurvival, 1);
+  assert.equal(measure(x, Float32Array.from(y, v => v * .25)).inputReferencedSurvival, 0);
 });
-test('real-loss sensitivity: zeroing half the target frames halves literal survival', () => {
+test('real-loss sensitivity: zeroing half the target frames halves primary delivery', () => {
   const x = audio(.125, .125, .125, .125);
+  assert.equal(measure(x, x).gainNormalizedDelivery, 1);
+  assert.equal(measure(x, audio(.125, .125, 0, 0)).gainNormalizedDelivery, .5);
   assert.equal(measure(x, x).inputReferencedSurvival, 1);
   assert.equal(measure(x, audio(.125, .125, 0, 0)).inputReferencedSurvival, .5);
 });
@@ -59,6 +64,14 @@ test('zero median and empty support are not promoted to delivery; malformed samp
   assert.equal(measure(x, audio(0, 0, 0)).inputReferencedSurvival, 0);
   assert.equal(measure(audio(0), audio(.125)).inputReferencedSurvival, null);
   assert.equal(measure(audio(0), audio(.125)).gainNormalizedDelivery, null);
+  assert.equal(measure(audio(0), audio(.125)).gainNormalizedDeliveryReason, 'empty-target-support');
+  for (const gain of [null, 0, -1, NaN, Infinity]) {
+    const m = metrics(frameMeasurements(x, x), gain);
+    assert.equal(m.gainNormalizedDelivery, null);
+    assert.equal(m.normalizedDeliveredSamples, null);
+    assert.equal(m.gainNormalizedDeliveryReason, 'invalid-arm-gain');
+  }
+  assert.equal(measure(x, x).gainNormalizedDeliveryReason, null);
   assert.throws(() => measure(audio(.125), audio(.125, .125)), /samples/);
   assert.throws(() => measure(audio(NaN), audio(.125)), /samples/);
   const partial = measure(new Float32Array(321).fill(.125), new Float32Array(321).fill(.125));
@@ -67,8 +80,10 @@ test('zero median and empty support are not promoted to delivery; malformed samp
 
 test('published old per-file and group values exactly match the frozen report', async () => {
   const r = await published(), old = JSON.parse(await readFile(resolve(ROOT, 'evidence/cascade/long-target-probe.json'), 'utf8'));
-  assert.equal(r.newInferenceCalls, 0); assert.equal(r.status, 'blocked-contract');
-  assert.equal(r.counterexample.invariantSatisfied, false);
+  assert.equal(r.newInferenceCalls, 0); assert.equal(r.status, 'complete');
+  assert.equal(r.conventions.primaryMetric, 'gainNormalizedDelivery');
+  assert.equal(r.counterexample.inputReferencedInvariantSatisfied, false);
+  assert.equal(r.counterexample.gainNormalizedInvariantSatisfied, true);
   for (const [i, row] of r.records.entries()) {
     assert.equal(row.id, old.records[i].id); assert.equal(row.arm, old.records[i].arm);
     assert.equal(row.targetSamples, old.records[i].targetSamples);
@@ -93,7 +108,7 @@ test('checker CLI rejects gain=1, missing/merged columns and missing cache witho
       ['gain-one', (r: any) => { r.arms[0].medianGain = 1; }, /gain/],
       ['old-column-removed', (r: any) => { delete r.records[0].oldFixedThresholdDelivery; }, /metric-columns/],
       ['merged-metrics', (r: any) => { delete r.records[0].gainNormalizedDelivery; r.records[0].delivery = .9; }, /metric-columns/],
-      ['claimed-complete', (r: any) => { r.status = 'complete'; }, /schema/],
+      ['claimed-blocked', (r: any) => { r.status = 'blocked-contract'; }, /schema/],
     ] as const) {
       const report = await published(); mutate(report); const path = resolve(dir, `${name}.json`);
       await writeFile(path, JSON.stringify(report)); const result = check(path);
@@ -131,16 +146,23 @@ test('CLI entry points execute and reject invalid requests through a symlinked c
 test('scope-and-privacy: public report has no raw media, embeddings, frame scores or private locations', async () => {
   const r = await published();
   // @ts-ignore Runtime schema has deliberate privacy guards.
-  const { assertReport } = await import('../tools/experiments/cascade/long-target-scale-invariant.mjs');
+  const { assertReport, verifyPrivacy, assertAddedPaths } = await import('../tools/experiments/cascade/long-target-scale-invariant.mjs');
   assertReport(r);
-  for (const bad of [{ frames: [1, 2] }, { embeddings: [1] }, { path: '/data/PRIVATE_SENTINEL' }]) {
+  for (const bad of [{ frames: [1, 2] }, { frameScores: [1] }, { embeddings: [1] }, { path: '/data/PRIVATE_SENTINEL' }]) {
     assert.throws(() => assertReport({ ...r, privateData: bad }), /privacy/);
   }
   assert.equal(r.populationInferenceAllowed, false);
   for (const g of r.groups) assert.equal(g.populationInferenceAllowed, false);
-  const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8' }).split('\0');
-  assert.equal(tracked.filter(p => /(?:^|\/)(?:long-target-outputs|long-target-pool)(?:\/|$)/.test(p)).length, 0);
-  assert.equal(tracked.filter(p => /\.(?:wav|flac|mp3|npy|npz)$/i.test(p)).length, 0);
+  assert.deepEqual(await verifyPrivacy(), r.privacy);
+  assert.deepEqual(Object.keys(r.privacy.baselineFixtures), [
+    'test/fixtures/audio/mixture-1s.wav', 'test/fixtures/audio/reference-3s.wav',
+  ]);
+  const fixtures = Object.keys(r.privacy.baselineFixtures);
+  assertAddedPaths([...fixtures, 'tasks/gap-wesep-multireference-embedding-eval.md'], fixtures);
+  for (const path of ['test/new-private.wav', 'evidence/embedding.npy', 'evidence/frame-scores.json',
+    '.quay/long-target-outputs/raw.wav']) assert.throws(() => assertAddedPaths([...fixtures, path], fixtures), /privacy/);
+  const changedPin = structuredClone(r); changedPin.privacy.baselineFixtures[fixtures[0]!] = '0'.repeat(64);
+  assert.throws(() => assertReport(changedPin), /privacy/);
 });
 
 test('protected prior report, task and pinned implementation hashes remain byte-identical', async () => {

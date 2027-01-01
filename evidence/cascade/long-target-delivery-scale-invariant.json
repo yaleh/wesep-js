@@ -1,28 +1,40 @@
 {
-  "schema": "long-target-delivery-scale-derivation@1",
-  "status": "blocked-contract",
+  "schema": "long-target-delivery-scale-derivation@2",
+  "status": "complete",
   "newInferenceCalls": 0,
   "populationInferenceAllowed": false,
   "conventions": {
     "frameSamples": 320,
     "sampleRate": 16000,
     "inputRmsFloor": 0.01,
-    "primaryRatioFloor": 0.5,
+    "descriptiveRatioFloor": 0.5,
     "oldOutputRmsFloor": 0.01,
-    "primary": "literal outputRms/inputRms>=0.5; scale-sensitive, NOT a scale-invariant metric",
+    "primaryMetric": "gainNormalizedDelivery",
+    "primary": "outputRms/g_arm>=0.01 over inputRms>=0.01; invariant to uniform positive whole-arm output gain",
+    "secondaryMetric": "inputReferencedSurvival",
+    "secondary": "literal outputRms/inputRms>=0.5; descriptive and scale-sensitive, NOT an acceptance metric",
     "medianPopulation": "all input-active 20ms frames pooled per arm, including zero output; even median averages middle pair",
     "aggregation": "input-active samples pooled, never mean of per-file rates; partial final frame weighted by its sample count",
     "normalization": "one median gain per arm across all files; uniform whole-arm scaling only",
-    "zeroMedian": "gainNormalizedDelivery=null (not evaluable), never epsilon-clamped or treated as perfect delivery",
-    "emptySupport": "rates and median=null"
+    "invalidGain": "empty support or non-finite/non-positive g_arm gives gainNormalizedDelivery=null with reason, never 0",
+    "emptySupport": "rates and median=null; gainNormalizedDeliveryReason=empty-target-support"
   },
   "limitations": [
-    "Primary formula conflicts with the requested output-only scale invariance; task requires adjudication, not done.",
+    "Author ruling 2027-01-02: gainNormalizedDelivery is primary; inputReferencedSurvival is descriptive, not scale-invariant.",
     "Energy support is inherited owner-assumed target speech, not identity, intelligibility or human frame truth.",
     "Old fixed-threshold readings are gain-confounded; normalization alone does not establish that every loss is a gain artifact.",
     "Only two files have >=20s continuous runs. Every result is descriptive; n<3 cannot support population inference.",
     "One arm-global median cannot remove time-varying gain or undo routing losses. No overlap/separation conclusion."
   ],
+  "privacy": {
+    "policy": "no newly tracked private media, embeddings, frame scores or private absolute paths",
+    "baselineRef": "c5ada664ef976857688d9c035bef036029e6668a",
+    "baselineFixtures": {
+      "test/fixtures/audio/mixture-1s.wav": "0d68c44b31f9b1f6ff444b9dc583084ae2c06205e682590d5f38eaf537760d8d",
+      "test/fixtures/audio/reference-3s.wav": "12183b1b4b16e7e9365f594a1f4aa47146ab4e2fcf8ecfa73d54a0747ecf57f9"
+    },
+    "addedSensitiveFiles": 0
+  },
   "counterexample": {
     "inputRms": 0.125,
     "outputRmsBefore": 0.125,
@@ -32,16 +44,17 @@
     "inputReferencedSurvivalAfter": 0,
     "gainNormalizedDeliveryBefore": 1,
     "gainNormalizedDeliveryAfter": 1,
-    "invariantSatisfied": false
+    "inputReferencedInvariantSatisfied": false,
+    "gainNormalizedInvariantSatisfied": true
   },
   "bindings": {
     "baselineSha256": "6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908",
     "selectionSha256": "7ba8b91377126a061adc2a17e0b2e11ca3d6b9088954f9c4df6afac5cb16b010",
     "receiptSha256": "080ab3ec0468c1402684fd502a882d0738b4a1e52cb6a8ccb07c2a1f2c2adc9d",
     "implementation": {
-      "tools/experiments/cascade/long-target-scale-invariant.mjs": "5d6bc7669a6204deebf8ad3cdd8ad2af6ea572aa76ecfef46ab8168d517dcf43",
-      "tools/experiments/cascade/run-long-target-scale-invariant.mjs": "bd83dcb1121c4243ef6184696edcd3436287163ba7d08ce60db87a0949dd2164",
-      "tools/experiments/cascade/check-long-target-scale-invariant.mjs": "60a7dcb9cd971745b4c414cda7e4712ea549cac0ba3cbda91330e6cbad7a6e9a"
+      "tools/experiments/cascade/long-target-scale-invariant.mjs": "137af8b47a19d0b34f89fdc2550732f458056cc6eace5d8a50047129d1fad391",
+      "tools/experiments/cascade/run-long-target-scale-invariant.mjs": "c03ead2a5a2642621df913c1aeee6328779cea171f09a1cbc21e22be0e0170fa",
+      "tools/experiments/cascade/check-long-target-scale-invariant.mjs": "ebf50a89543e4c6aba79b2a4b7ce337b56f508be8fb92a91d0182574574a7c3f"
     },
     "protected": {
       "evidence/cascade/activity-root-reader-derivation.json": "ed808543b1cc1746fa50b4ac188149c7965df3e7bfc88ccaabfabc62f7dc6e44",
@@ -108,6 +121,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 446080,
       "gainNormalizedDelivery": 0.8941629249518922,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 26560
     },
     {
@@ -123,6 +137,7 @@
       "inputReferencedSurvival": 0.828094932649134,
       "normalizedDeliveredSamples": 418560,
       "gainNormalizedDelivery": 0.8389993585631815,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 72960
     },
     {
@@ -138,6 +153,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 302720,
       "gainNormalizedDelivery": 0.8127147766323024,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 43520
     },
     {
@@ -153,6 +169,7 @@
       "inputReferencedSurvival": 0.8780068728522337,
       "normalizedDeliveredSamples": 327360,
       "gainNormalizedDelivery": 0.8788659793814433,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 44800
     },
     {
@@ -168,6 +185,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 217600,
       "gainNormalizedDelivery": 0.6470028544243578,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 4800
     },
     {
@@ -183,6 +201,7 @@
       "inputReferencedSurvival": 0.9714557564224549,
       "normalizedDeliveredSamples": 327040,
       "gainNormalizedDelivery": 0.972407231208373,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 8960
     },
     {
@@ -198,6 +217,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 178880,
       "gainNormalizedDelivery": 0.5469667318982387,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 30080
     },
     {
@@ -213,6 +233,7 @@
       "inputReferencedSurvival": 0.5675146771037182,
       "normalizedDeliveredSamples": 185280,
       "gainNormalizedDelivery": 0.5665362035225049,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 140480
     },
     {
@@ -228,6 +249,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 161280,
       "gainNormalizedDelivery": 0.5260960334029228,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 32000
     },
     {
@@ -243,6 +265,7 @@
       "inputReferencedSurvival": 0.8789144050104384,
       "normalizedDeliveredSamples": 269440,
       "gainNormalizedDelivery": 0.8789144050104384,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 36480
     },
     {
@@ -258,6 +281,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 382080,
       "gainNormalizedDelivery": 0.796,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 40320
     },
     {
@@ -273,6 +297,7 @@
       "inputReferencedSurvival": 0.8886666666666667,
       "normalizedDeliveredSamples": 426880,
       "gainNormalizedDelivery": 0.8893333333333333,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 52160
     },
     {
@@ -288,6 +313,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 129920,
       "gainNormalizedDelivery": 0.533508541392904,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 28800
     },
     {
@@ -303,6 +329,7 @@
       "inputReferencedSurvival": 0.859395532194481,
       "normalizedDeliveredSamples": 208960,
       "gainNormalizedDelivery": 0.8580814717477004,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 33280
     },
     {
@@ -318,6 +345,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 165120,
       "gainNormalizedDelivery": 0.7371428571428571,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 5440
     },
     {
@@ -333,6 +361,7 @@
       "inputReferencedSurvival": 0.44142857142857145,
       "normalizedDeliveredSamples": 100480,
       "gainNormalizedDelivery": 0.44857142857142857,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 112320
     },
     {
@@ -348,6 +377,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 112320,
       "gainNormalizedDelivery": 0.7923250564334086,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 0
     },
     {
@@ -363,6 +393,7 @@
       "inputReferencedSurvival": 0.34085778781038373,
       "normalizedDeliveredSamples": 60160,
       "gainNormalizedDelivery": 0.42437923250564336,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 65600
     },
     {
@@ -378,6 +409,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 281920,
       "gainNormalizedDelivery": 0.9412393162393162,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 0
     },
     {
@@ -393,6 +425,7 @@
       "inputReferencedSurvival": 0.9658119658119658,
       "normalizedDeliveredSamples": 291840,
       "gainNormalizedDelivery": 0.9743589743589743,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 6720
     },
     {
@@ -408,6 +441,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 109440,
       "gainNormalizedDelivery": 0.7292110874200426,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 0
     },
     {
@@ -423,6 +457,7 @@
       "inputReferencedSurvival": 0.997867803837953,
       "normalizedDeliveredSamples": 149760,
       "gainNormalizedDelivery": 0.997867803837953,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 0
     },
     {
@@ -438,6 +473,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 167680,
       "gainNormalizedDelivery": 0.9307282415630551,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 1600
     },
     {
@@ -453,6 +489,7 @@
       "inputReferencedSurvival": 0.9538188277087034,
       "normalizedDeliveredSamples": 171840,
       "gainNormalizedDelivery": 0.9538188277087034,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 7680
     },
     {
@@ -468,6 +505,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 231040,
       "gainNormalizedDelivery": 0.987688098495212,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 0
     },
     {
@@ -483,6 +521,7 @@
       "inputReferencedSurvival": 0.9917920656634747,
       "normalizedDeliveredSamples": 232640,
       "gainNormalizedDelivery": 0.9945280437756497,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 1280
     },
     {
@@ -498,6 +537,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 116800,
       "gainNormalizedDelivery": 0.7572614107883817,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 32640
     },
     {
@@ -513,6 +553,7 @@
       "inputReferencedSurvival": 0.7074688796680498,
       "normalizedDeliveredSamples": 109440,
       "gainNormalizedDelivery": 0.7095435684647303,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 44800
     },
     {
@@ -528,6 +569,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 207680,
       "gainNormalizedDelivery": 0.8309859154929577,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 1920
     },
     {
@@ -543,6 +585,7 @@
       "inputReferencedSurvival": 0.9807938540332907,
       "normalizedDeliveredSamples": 245440,
       "gainNormalizedDelivery": 0.9820742637644047,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 4480
     },
     {
@@ -558,6 +601,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 97600,
       "gainNormalizedDelivery": 0.38125,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 1600
     },
     {
@@ -573,6 +617,7 @@
       "inputReferencedSurvival": 0.9875,
       "normalizedDeliveredSamples": 252480,
       "gainNormalizedDelivery": 0.98625,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 2880
     }
   ],
@@ -589,6 +634,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 748800,
       "gainNormalizedDelivery": 0.8593463092177746,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 70080
     },
     {
@@ -603,6 +649,7 @@
       "inputReferencedSurvival": 0.8494307748806463,
       "normalizedDeliveredSamples": 745920,
       "gainNormalizedDelivery": 0.8560411311053985,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 117760
     },
     {
@@ -617,6 +664,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 939840,
       "gainNormalizedDelivery": 0.6482012800706246,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 107200
     },
     {
@@ -631,6 +679,7 @@
       "inputReferencedSurvival": 0.8333701169719708,
       "normalizedDeliveredSamples": 1208640,
       "gainNormalizedDelivery": 0.833590818803796,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 238080
     },
     {
@@ -645,6 +694,7 @@
       "inputReferencedSurvival": 0,
       "normalizedDeliveredSamples": 1619520,
       "gainNormalizedDelivery": 0.7592259225922592,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 72000
     },
     {
@@ -659,6 +709,7 @@
       "inputReferencedSurvival": 0.8468346834683468,
       "normalizedDeliveredSamples": 1823040,
       "gainNormalizedDelivery": 0.8546354635463547,
+      "gainNormalizedDeliveryReason": null,
       "exactZeroOutputSamples": 279040
     }
   ]

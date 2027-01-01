@@ -1,4 +1,4 @@
-// Read-only derivation. The task's literal primary formula is NOT output-scale invariant.
+// Read-only derivation under the 2027-01-02 author ruling: normalized primary, descriptive ratio.
 import { readFile } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,17 +20,25 @@ export const IMPLEMENTATION = ['tools/experiments/cascade/long-target-scale-inva
 export const fail = cause => { throw new Error(`CAUSE=long-target-scale-${cause}`); };
 export const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const equal = (a, b, cause) => { if (!isDeepStrictEqual(a, b)) fail(cause); };
+export const PRIVACY_BASE = 'c5ada664ef976857688d9c035bef036029e6668a';
+export const BASELINE_FIXTURES = Object.freeze({
+  'test/fixtures/audio/mixture-1s.wav': '0d68c44b31f9b1f6ff444b9dc583084ae2c06205e682590d5f38eaf537760d8d',
+  'test/fixtures/audio/reference-3s.wav': '12183b1b4b16e7e9365f594a1f4aa47146ab4e2fcf8ecfa73d54a0747ecf57f9',
+});
 export const CONVENTIONS = Object.freeze({ frameSamples: 320, sampleRate: 16000, inputRmsFloor: .01,
-  primaryRatioFloor: .5, oldOutputRmsFloor: .01,
-  primary: 'literal outputRms/inputRms>=0.5; scale-sensitive, NOT a scale-invariant metric',
+  descriptiveRatioFloor: .5, oldOutputRmsFloor: .01,
+  primaryMetric: 'gainNormalizedDelivery',
+  primary: 'outputRms/g_arm>=0.01 over inputRms>=0.01; invariant to uniform positive whole-arm output gain',
+  secondaryMetric: 'inputReferencedSurvival',
+  secondary: 'literal outputRms/inputRms>=0.5; descriptive and scale-sensitive, NOT an acceptance metric',
   medianPopulation: 'all input-active 20ms frames pooled per arm, including zero output; even median averages middle pair',
   aggregation: 'input-active samples pooled, never mean of per-file rates; partial final frame weighted by its sample count',
   normalization: 'one median gain per arm across all files; uniform whole-arm scaling only',
-  zeroMedian: 'gainNormalizedDelivery=null (not evaluable), never epsilon-clamped or treated as perfect delivery',
-  emptySupport: 'rates and median=null',
+  invalidGain: 'empty support or non-finite/non-positive g_arm gives gainNormalizedDelivery=null with reason, never 0',
+  emptySupport: 'rates and median=null; gainNormalizedDeliveryReason=empty-target-support',
 });
 export const LIMITATIONS = Object.freeze([
-  'Primary formula conflicts with the requested output-only scale invariance; task requires adjudication, not done.',
+  'Author ruling 2027-01-02: gainNormalizedDelivery is primary; inputReferencedSurvival is descriptive, not scale-invariant.',
   'Energy support is inherited owner-assumed target speech, not identity, intelligibility or human frame truth.',
   'Old fixed-threshold readings are gain-confounded; normalization alone does not establish that every loss is a gain artifact.',
   'Only two files have >=20s continuous runs. Every result is descriptive; n<3 cannot support population inference.',
@@ -55,15 +63,16 @@ export function frameMeasurements(input, output) {
 }
 export const measuredGain = frames => median(frames.map(f => f.outputRms / f.inputRms));
 export function metrics(frames, gain = measuredGain(frames)) {
-  if (gain !== null && (!Number.isFinite(gain) || gain < 0)) fail('gain');
+  const validGain = Number.isFinite(gain) && gain > 0;
   const count = predicate => frames.reduce((n, f) => n + (predicate(f) ? f.samples : 0), 0);
   const targetSamples = count(() => true), oldDeliveredSamples = count(f => f.outputRms >= .01);
   const inputReferencedSurvivingSamples = count(f => f.outputRms / f.inputRms >= .5);
-  const normalizedDeliveredSamples = gain > 0 ? count(f => f.outputRms / gain >= .01) : null;
+  const normalizedDeliveredSamples = targetSamples && validGain ? count(f => f.outputRms / gain >= .01) : null;
+  const gainNormalizedDeliveryReason = !targetSamples ? 'empty-target-support' : validGain ? null : 'invalid-arm-gain';
   const rate = n => targetSamples && n !== null ? n / targetSamples : null;
   return { targetSamples, oldDeliveredSamples, oldFixedThresholdDelivery: rate(oldDeliveredSamples),
     inputReferencedSurvivingSamples, inputReferencedSurvival: rate(inputReferencedSurvivingSamples),
-    normalizedDeliveredSamples, gainNormalizedDelivery: rate(normalizedDeliveredSamples),
+    normalizedDeliveredSamples, gainNormalizedDelivery: rate(normalizedDeliveredSamples), gainNormalizedDeliveryReason,
     exactZeroOutputSamples: count(f => f.outputRms === 0) };
 }
 export function contractCounterexample() {
@@ -73,7 +82,8 @@ export function contractCounterexample() {
   return { inputRms: .125, outputRmsBefore: .125, outputOnlyScalar: .25, outputRmsAfter: .03125,
     inputReferencedSurvivalBefore: before.inputReferencedSurvival, inputReferencedSurvivalAfter: after.inputReferencedSurvival,
     gainNormalizedDeliveryBefore: before.gainNormalizedDelivery, gainNormalizedDeliveryAfter: after.gainNormalizedDelivery,
-    invariantSatisfied: before.inputReferencedSurvival === after.inputReferencedSurvival };
+    inputReferencedInvariantSatisfied: before.inputReferencedSurvival === after.inputReferencedSurvival,
+    gainNormalizedInvariantSatisfied: before.gainNormalizedDelivery === after.gainNormalizedDelivery };
 }
 export function defaultCache() {
   const common = execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -81,6 +91,25 @@ export function defaultCache() {
 }
 export async function fileHashes(paths) {
   return Object.fromEntries(await Promise.all(paths.map(async p => [p, sha(await readFile(resolve(ROOT, p)))])));
+}
+export function assertAddedPaths(paths, baselinePaths) {
+  const baseline = new Set(baselinePaths);
+  for (const p of paths) if (!baseline.has(p) &&
+    (/\.(?:wav|flac|mp3|ogg|m4a|mp4|webm|npy|npz|bin)$/i.test(p) ||
+     /(?:^|\/)(?:long-target-outputs|long-target-pool)(?:\/|$)|(?:embedding|frame[-_]?scores?)[^/]*\.(?:json|jsonl)$/i.test(p))) fail('privacy-added-path');
+}
+export async function verifyPrivacy() {
+  const git = args => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+  const baseline = git(['ls-tree', '-rz', '--name-only', PRIVACY_BASE]).split('\0').filter(Boolean);
+  const current = git(['ls-files', '--cached', '--others', '--exclude-standard', '-z']).split('\0').filter(Boolean);
+  assertAddedPaths(current, baseline);
+  const baselineFixtures = await fileHashes(Object.keys(BASELINE_FIXTURES));
+  equal(baselineFixtures, BASELINE_FIXTURES, 'privacy-baseline-fixtures');
+  for (const [p, digest] of Object.entries(BASELINE_FIXTURES)) {
+    if (sha(execFileSync('git', ['show', `${PRIVACY_BASE}:${p}`], { cwd: ROOT })) !== digest) fail('privacy-baseline-ref');
+  }
+  return { policy: 'no newly tracked private media, embeddings, frame scores or private absolute paths',
+    baselineRef: PRIVACY_BASE, baselineFixtures, addedSensitiveFiles: 0 };
 }
 export async function deriveReport(privateOut = defaultCache()) {
   const baselinePath = resolve(ROOT, BASELINE), raw = await readFile(baselinePath);
@@ -120,8 +149,9 @@ export async function deriveReport(privateOut = defaultCache()) {
   }));
   const protectedPaths = [...new Set([BASELINE, PRIOR_TASK, ...Object.keys(old.bindings.implementation),
     ...Object.keys(old.bindings.sealedImplementation), ...Object.keys(old.bindings.preservedAfter)])].sort();
-  const report = { schema: 'long-target-delivery-scale-derivation@1', status: 'blocked-contract',
+  const report = { schema: 'long-target-delivery-scale-derivation@2', status: 'complete',
     newInferenceCalls: 0, populationInferenceAllowed: false, conventions: CONVENTIONS, limitations: LIMITATIONS,
+    privacy: await verifyPrivacy(),
     counterexample: contractCounterexample(),
     bindings: { baselineSha256: BASELINE_SHA, selectionSha256: sha(selectionRaw), receiptSha256: sha(receiptRaw),
       implementation: await fileHashes(IMPLEMENTATION), protected: await fileHashes(protectedPaths) },
@@ -132,10 +162,12 @@ export async function deriveReport(privateOut = defaultCache()) {
   return report;
 }
 export function assertReport(report) {
-  if (report?.schema !== 'long-target-delivery-scale-derivation@1' || report.status !== 'blocked-contract' ||
+  if (report?.schema !== 'long-target-delivery-scale-derivation@2' || report.status !== 'complete' ||
       report.newInferenceCalls !== 0 || report.populationInferenceAllowed !== false) fail('schema');
   equal(report.conventions, CONVENTIONS, 'conventions'); equal(report.limitations, LIMITATIONS, 'limitations');
   equal(report.counterexample, contractCounterexample(), 'counterexample');
+  equal(report.privacy, { policy: 'no newly tracked private media, embeddings, frame scores or private absolute paths',
+    baselineRef: PRIVACY_BASE, baselineFixtures: BASELINE_FIXTURES, addedSensitiveFiles: 0 }, 'privacy');
   if (!Array.isArray(report.arms) || report.arms.length !== 2 || !Array.isArray(report.records) || report.records.length !== 32 ||
       !Array.isArray(report.groups) || report.groups.length !== 6) fail('coverage');
   for (const [i, arm] of report.arms.entries()) {
@@ -146,6 +178,8 @@ export function assertReport(report) {
     for (const k of ['oldFixedThresholdDelivery', 'inputReferencedSurvival', 'gainNormalizedDelivery']) {
       if (!Object.hasOwn(row, k) || row[k] !== null && (!Number.isFinite(row[k]) || row[k] < 0 || row[k] > 1)) fail('metric-columns');
     }
+    const reason = row.gainNormalizedDeliveryReason;
+    if (row.gainNormalizedDelivery === null ? !['empty-target-support', 'invalid-arm-gain'].includes(reason) : reason !== null) fail('metric-reason');
   }
   const expected = { '>=20s': [2, .164524, .856041], '8-12s': [4, .132863, .833591], '<8s': [10, .270177, .854635] };
   for (const [i, row] of report.groups.entries()) {
@@ -156,7 +190,7 @@ export function assertReport(report) {
   const walk = value => {
     if (Array.isArray(value)) return value.forEach(walk);
     if (value && typeof value === 'object') return Object.entries(value).forEach(([k, v]) => {
-      if (/^(frames|embeddings|path|pool|references|stage|segmentation)$/.test(k)) fail('privacy'); walk(v);
+      if (/^(frames|frame[-_]?scores?|embeddings?|speakerEmbedding|path|pool|references|stage|segmentation)$/i.test(k)) fail('privacy'); walk(v);
     });
     if (typeof value === 'string' && /(?:\/home\/|\/data\/|file:\/|PRIVATE_SENTINEL)/.test(value)) fail('privacy');
     if (typeof value === 'number' && !Number.isFinite(value)) fail('schema');
@@ -167,5 +201,5 @@ export const compareDerivedReport = (actual, expected) => equal(actual, expected
 export async function verifyReport(reportPath, privateOut = defaultCache()) {
   const actual = JSON.parse(await readFile(reportPath, 'utf8')); assertReport(actual);
   compareDerivedReport(actual, await deriveReport(privateOut));
-  return { ok: true, status: actual.status, taskAcceptance: false, files: 16, newInferenceCalls: 0, mode: 'raw-cache-rederivation' };
+  return { ok: true, status: actual.status, measurementVerified: true, files: 16, newInferenceCalls: 0, mode: 'raw-cache-rederivation' };
 }
