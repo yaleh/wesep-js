@@ -80,3 +80,15 @@ goal_ac: AC-019
 - 独立 re-audit 已完成，结论 CLEAR，无剩余已验证的 correctness defects。
 - 四条原始 AC 根据上述修复后证据恢复勾选，原 wording/DoD/Touches 不变；任务保持 ready，不执行 done 翻转。
 - Full suite 未运行；最终 fan-in 由 driver 负责。
+
+### Final v3 durability follow-up
+
+以下为 coordinator 提供的最终 v3 耐久性修复与验证证据；本次 ABI 记录操作未自行重跑。此 follow-up 取代 v2 作为最终证据，保留全部历史记录。
+
+- Runtime durable snapshot 修复提交 `40dbc91`；realpath alias/path canonicalization 修正提交 `4461353`。
+- 生成时将 activity report 字节以 `wx`、权限 `0600` 快照到 disposable worktree 外的私有目录，避免 worktree 清理使来源消失；effective paths 已冻结。最终使用默认私有 decision-contract-v3。
+- 最终 reportSha256 为 `2e791c319e13065bbbed6e44a148d8435eae5acc732dd5f75945b324fcd1853a`；segment hash 保持 `937ebb6958834a0eba79a190c135f89354c770c941cedf04d0a2a7c5389c80d9` 不变。
+- 产物计数不变：32 records / 400 segments / 4217600 active samples；各态样本数仍为 target=3425290、other=352000、overlap=58000、unknown=382310；八项 violations 均为 0，new model calls=0。
+- 独立最终审计结论 CLEAR；独立 reviewer 在路径 canonicalization 修正后重跑全部 12/12 decision tests，退出 0。Parent `npm run typecheck` 退出 0；scope-and-privacy 退出 0、1/1 通过；checker 退出 0。
+- 最终 iterative verify-run / verify-rerun 均退出 0，但分别为 not-evaluated（no-scoped-command-declared）与 not-evaluated（verify-state-missing），均不记作测试通过。
+- Worker 未运行 full suite 或最终 fan-in，交由 driver 负责；任务保持 ready，四条 AC 勾选不变，不执行 done 翻转。
