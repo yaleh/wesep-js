@@ -14,8 +14,10 @@ import { placementTruth } from './cascade-v2.mjs';
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/recall-physical-delivery.json';
 const PRESERVED = ['evidence/cascade/real-cascade-evaluation.json', 'evidence/cascade/cascade-v2-evaluation.json'];
-const IMPLEMENTATION = ['tools/experiments/cascade/recall-physical.mjs', 'tools/experiments/cascade/check-recall-physical-delivery.mjs'];
-const ALLOWED = [...IMPLEMENTATION, PUBLIC, 'test/cascade-recall-physical.test.ts',
+const NEW_MODULES = ['tools/experiments/cascade/recall-physical.mjs', 'tools/experiments/cascade/check-recall-physical-delivery.mjs'];
+// Read-only dependency pin: placementTruth is not in the baseline verifier's map.
+const IMPLEMENTATION = [...NEW_MODULES, 'tools/experiments/cascade/cascade-v2.mjs'];
+const ALLOWED = [...NEW_MODULES, PUBLIC, 'test/cascade-recall-physical.test.ts',
   'docs/experiments/cascade-recall-physical.md', 'tasks/gap-cascade-recall-physical-delivery.md'];
 const RATE = 16000;
 const fail = cause => { throw new Error(`CAUSE=recall-physical-${cause}`); };
@@ -26,12 +28,12 @@ export const CONVENTIONS = Object.freeze({
   physical: 'exact nonzero output on target support with exact-zero input samples excluded from the denominator; not speaker identity or audibility',
   digitalSilence: 'input PCM === 0 on target support; excluded and counted, never a dropped target sample',
   intervals: 'half-open seconds, round endpoints to integer samples, union before counting',
-  historicalTruth: 'immutable pilot-energy-ownership@1 labels; used only for same-denominator historical reconciliation',
+  historicalTruth: 'immutable pilot-energy-ownership@1 support; historical RMS uses original denominator, physical excludes counted input-silent samples',
   placementTruth: 'exact-placement-ownership@1; separate placement column, never substituted for historical GT',
   targetRoutedSeconds: 'compatibility name requested by task: historical output 20ms RMS>=0.01 kept seconds, NOT a route-declaration measurement',
   actualTargetRoutedSeconds: 'target support intersect frozen solo OR tse routes, excluding input digital silence',
   scoringGapSeconds: 'targetDeliveredSeconds minus targetRoutedSeconds; signed, not clamped',
-  overlapUnavailable: 'target-absent, input-digital-silence, no-interferer or no-GT-overlap => overlap recall null with reason; whole-target recall remains applicable',
+  overlapUnavailable: 'target-absent, input-digital-silence, no-interferer, no-GT-overlap or overlap-input-digital-silence => overlap recall null with reason; historical denominator remains independent',
   comparison: 'future arms use placement.targetDeliveredRecall with identical input and placement support; historical reconciliation uses top-level physical column on frozen historical GT',
 });
 function samples(v, length) {
@@ -51,11 +53,12 @@ export function physicalDelivery({ input, output, targetIntervals, nonTargetInte
   if (!Number.isFinite(targetRoutedSeconds) || targetRoutedSeconds < 0 || targetRoutedSeconds > input.length / RATE + 1e-9) fail('reported-seconds');
   const target = mask(targetIntervals, input.length), other = mask(nonTargetIntervals, input.length), route = mask(routedIntervals, input.length);
   let referenceTargetSamples = 0, inputSilentTargetSamples = 0, targetDeliveredSamples = 0, actualTargetRoutedSamples = 0;
-  let otherSamples = 0, overlapTargetSamples = 0, overlapTargetDeliveredSamples = 0;
+  let otherSamples = 0, referenceOverlapTargetSamples = 0, overlapTargetSamples = 0, overlapTargetDeliveredSamples = 0;
   for (let i = 0; i < input.length; i++) {
     otherSamples += other[i];
     if (!target[i]) continue;
     referenceTargetSamples++;
+    if (other[i]) referenceOverlapTargetSamples++;
     if (input[i] === 0) { inputSilentTargetSamples++; continue; }
     if (output[i] !== 0) targetDeliveredSamples++;
     if (route[i]) actualTargetRoutedSamples++;
@@ -64,13 +67,14 @@ export function physicalDelivery({ input, output, targetIntervals, nonTargetInte
   const targetSamples = referenceTargetSamples - inputSilentTargetSamples, targetDroppedSamples = targetSamples - targetDeliveredSamples;
   const targetDeliveredSeconds = targetDeliveredSamples / RATE;
   const overlapExclusionReason = !referenceTargetSamples ? 'target-absent' : !targetSamples ? 'input-digital-silence' :
-    !otherSamples ? 'no-interferer' : !overlapTargetSamples ? 'no-GT-overlap' : null;
+    !otherSamples ? 'no-interferer' : !referenceOverlapTargetSamples ? 'no-GT-overlap' :
+      !overlapTargetSamples ? 'overlap-input-digital-silence' : null;
   return { referenceTargetSamples, inputSilentTargetSamples, targetSamples, targetSeconds: targetSamples / RATE,
     targetDeliveredSamples, targetDeliveredSeconds, targetDroppedSamples, targetDroppedSeconds: targetDroppedSamples / RATE,
     targetDeliveredRecall: targetSamples ? targetDeliveredSamples / targetSamples : null,
-    targetRoutedSeconds, reportedTargetRecall: targetSamples ? targetRoutedSeconds / (referenceTargetSamples / RATE) : null,
+    targetRoutedSeconds, reportedTargetRecall: referenceTargetSamples ? targetRoutedSeconds / (referenceTargetSamples / RATE) : null,
     scoringGapSeconds: targetDeliveredSeconds - targetRoutedSeconds, actualTargetRoutedSeconds: actualTargetRoutedSamples / RATE,
-    overlapTargetSamples, overlapTargetDeliveredSamples, overlapTargetDroppedSeconds: (overlapTargetSamples - overlapTargetDeliveredSamples) / RATE,
+    referenceOverlapTargetSamples, overlapTargetSamples, overlapTargetDeliveredSamples, overlapTargetDroppedSeconds: (overlapTargetSamples - overlapTargetDeliveredSamples) / RATE,
     overlapTargetDeliveredRecall: overlapExclusionReason === null ? overlapTargetDeliveredSamples / overlapTargetSamples : null,
     overlapExclusionReason };
 }
@@ -159,7 +163,7 @@ export function assertReport(r) {
     const key = [row.recordId, row.split, row.referenceRole, row.arm].join(':'); if (seen.has(key)) bad(); seen.add(key);
     for (const m of [row, row.placement]) for (const k of metricKeys) {
       const v = m[k];
-      if (k === 'overlapExclusionReason') { if (![null, 'target-absent', 'input-digital-silence', 'no-interferer', 'no-GT-overlap'].includes(v)) bad(); }
+      if (k === 'overlapExclusionReason') { if (![null, 'target-absent', 'input-digital-silence', 'no-interferer', 'no-GT-overlap', 'overlap-input-digital-silence'].includes(v)) bad(); }
       else if (v === null) { if (!['targetDeliveredRecall', 'reportedTargetRecall', 'overlapTargetDeliveredRecall'].includes(k)) bad(); }
       else if (typeof v !== 'number' || !Number.isFinite(v) || (k !== 'scoringGapSeconds' && v < 0) || (k.endsWith('Samples') && !Number.isSafeInteger(v))) bad();
     }

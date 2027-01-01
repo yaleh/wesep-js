@@ -50,7 +50,12 @@ Every arm/record/reference has all of the following:
   GT overlap makes overlap recall null with respectively `target-absent`,
   `input-digital-silence`, `no-interferer`, or `no-GT-overlap`. These applicability
   rules do **not** null whole-target recall for a valid target-only record.
-  No SI-SDRi or clean-stem quality result is invented here.
+  `referenceOverlapTargetSamples` counts structural GT overlap before silence
+  exclusion. When that support exists but every overlapping input sample is
+  zero, the reason is `overlap-input-digital-silence`, not `no-GT-overlap`.
+  Historical recall retains its original denominator even if all eligible
+  physical target samples are silent; physical recall can be null while
+  historical recall is 0. No SI-SDRi or clean-stem quality result is invented here.
 
 Intervals are half-open, endpoints rounded to integer samples, and overlapping
 intervals unioned before counting. NaN, unequal sample lengths and out-of-range
@@ -110,9 +115,11 @@ frame-score arrays, private paths or media-location index. Only aggregate rows,
 record IDs already used by existing public metrics, and integrity hashes appear.
 
 The same derivation captures full-file SHA-256 for both old reports **before and
-after** and refuses publication on any change. It fingerprints only its own two
-new modules; it neither edits nor creates another historical reader migration.
-Existing producer/reader maps continue enforcing their own exact code bindings.
+after** and refuses publication on any change. It fingerprints its two new
+modules plus the existing `cascade-v2.mjs` as a **read-only dependency** carrying
+`placementTruth`. That file and all historical maps are unchanged; adding its
+hash to this new report is not another historical reader migration. Existing
+producer/reader maps continue enforcing their own exact code bindings.
 
 ## Acceptance conflict: do not tick AC3
 
@@ -160,3 +167,33 @@ Actual downstream arm consumption and develop integration also cannot be
 claimed in this worker: the former is a dependent task, the latter belongs to
 the driver. This implementation supplies the metric contract and durable data,
 but does not treat those future steps as completed evidence.
+
+## Final verification and independent correction
+
+The final focused test file passed **8/8 with zero skips**, including the four
+planned controls, arithmetic-rebound real-PCM tamper, all-silent/structural-overlap
+edge cases, source dependency binding and privacy/scope. Typecheck exited 0;
+the exact `scope-and-privacy` invocation passed 1/1. The final generator and
+exact report-only checker both exited 0 with 96 rows and zero new inference.
+The two original report hashes remain the values recorded in the report.
+Invalid/missing CLI input and attempts to target either old report were rejected
+with exit 1; no fallback inference or publication occurred.
+
+A fresh-context auditor independently verified the initial report, unchanged old
+bytes and genuine arithmetic-rebound tamper rejection. The auditor found two
+silence-edge bugs and a missing placement-source fingerprint. Those were fixed
+only in the new module, with the historical all-silent guard and silent-overlap
+fixture first reproduced red. The report was then regenerated. The auditor's
+bounded recheck co-signed those three fixes plus the denominator wording, ran
+two selected regressions and the exact checker successfully, and found no
+remaining defect **within that bounded recheck**. This is not a claim of
+independent neural inference or a passed AC3.
+
+Driver `--verify-run` and `--verify-rerun` exited 0 but were **not evaluated**:
+`no-scoped-command-declared`, then `verify-state-missing` with fallback to the
+undeclared scoped command. No green scoped cache was written. The required
+registry `--check` exited 1 on both this worktree and pristine develop because
+the quay-only known-sample carrier is absent; `--scan` found 0 references in
+38 carriers, universe 0, and `--check-delta` exited 3 (not evaluated). These are
+not successful registry self-checks. The committed Touches gate passed; no full
+suite or fan-in workflow was run by this worker.

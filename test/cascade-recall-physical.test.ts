@@ -4,6 +4,7 @@ import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 // @ts-ignore Offline research module validates inputs at runtime.
 import { physicalDelivery, checkReport, checkScope } from '../tools/experiments/cascade/recall-physical.mjs';
 
@@ -48,6 +49,19 @@ test('半开区间与 1 样本边界', () => {
   assert.equal(absent.targetDeliveredRecall, null); assert.equal(absent.overlapExclusionReason, 'target-absent');
 });
 
+test('silent input preserves historical denominator and distinguishes structural GT overlap', () => {
+  const silent = physicalDelivery({ input: new Float32Array(rate), output: new Float32Array(rate),
+    targetIntervals: [[0, 1]], nonTargetIntervals: [], targetRoutedSeconds: 0 });
+  assert.equal(silent.targetDeliveredRecall, null);
+  assert.equal(silent.reportedTargetRecall, 0, 'historical denominator exists even when eligible physical target is empty');
+  const overlap = physicalDelivery({ input: new Float32Array([0, 1]), output: new Float32Array([0, 1]),
+    targetIntervals: [[0, 2 / rate]], nonTargetIntervals: [[0, 1 / rate]], targetRoutedSeconds: 0 });
+  assert.equal(overlap.referenceOverlapTargetSamples, 1);
+  assert.equal(overlap.overlapTargetSamples, 0);
+  assert.equal(overlap.overlapTargetDeliveredRecall, null);
+  assert.equal(overlap.overlapExclusionReason, 'overlap-input-digital-silence');
+});
+
 const reportPath = new URL('../evidence/cascade/recall-physical-delivery.json', import.meta.url).pathname;
 test('real canonical report rederives and gap-erasing fixture fails closed', async () => {
   const result = await checkReport({ reportPath });
@@ -72,6 +86,14 @@ test('real canonical report rederives and gap-erasing fixture fails closed', asy
     const p = spawnSync(process.execPath, [cli, '--report', fake], { encoding: 'utf8', timeout: 120000 });
     assert.equal(p.signal, null); assert.equal(p.status, 1); assert.match(p.stderr, /recall-physical-rederivation/);
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('placement source dependency is fingerprinted without altering its sealed source', async () => {
+  const report = JSON.parse(await readFile(reportPath, 'utf8'));
+  const source = new URL('../tools/experiments/cascade/cascade-v2.mjs', import.meta.url);
+  const digest = createHash('sha256').update(await readFile(source)).digest('hex');
+  assert.equal(report.bindings.implementation['tools/experiments/cascade/cascade-v2.mjs'], digest);
+  assert.equal(Object.keys(report.bindings.implementation).length, 3);
 });
 
 test('scope-and-privacy', async () => {
