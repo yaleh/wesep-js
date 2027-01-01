@@ -35,6 +35,7 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 4. 新增 checker `check-recall-physical-delivery.mjs`：断言两口径并列、`scoringGapSeconds` 显式、无干扰/无重叠记录按既有 unavailable 规则为 null 并带 reason。
 5. `docs/experiments/cascade-recall-physical.md` 写清不可比点与"后续臂对比必须用哪个口径"。
 6. ⚠️ **不得修改任何钉住文件**：`cascade-v2.mjs:187` 的 `codeBindings()` 钉 18 文件、`activity-root-reader-derivation.json` 的 reader map 钉 20 文件。实现全部落在新增文件（与 `gap-cascade-metric-corrections` 相同的零钉做法）。
+7. **钉住文件被改动时的处置（owner 裁定，2027-01-01）**：若某功能非改 `real-detectors.mjs` / `run-real-cascade.mjs` / `continuous/metrics.mjs` 等钉住文件不可 —— 停止并报告，**等 owner 批准一次显式迁移**；不得自行改钉，不得另造第二份 reader/receipt 迁移。允许把需要的纯函数复制进新模块（只读复算，被钉的是产出物而非实现复用）。未获批准前只做离线仿真。
 
 ## Acceptance Criteria
 
@@ -56,3 +57,7 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 - `docs/experiments/cascade-recall-physical.md` (new)
 - `evidence/cascade/recall-physical-delivery.json` (new)
 - `tasks/gap-cascade-recall-physical-delivery.md`
+
+## Owner constraint — 零钉方案（2027-01-01）
+
+人 yale 明确：本任务按**新文件方案**实现，不碰钉住文件（`codeBindings()` 的 18 文件 + `activity-root-reader-derivation.json` reader map 的 20 文件）。若确实必须改钉住文件，**停下报告，等 owner 批准一次显式迁移**，不许自造第二份迁移。此约束优先于 Plan 中任何与之冲突的表述。
