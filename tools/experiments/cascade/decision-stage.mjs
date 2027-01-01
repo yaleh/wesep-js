@@ -1,5 +1,6 @@
 // Four-state routing contract, not a quality model. All coordinates are half-open 16kHz samples.
-import { readFile, writeFile, readdir, lstat, realpath, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, lstat, realpath, mkdir, rename, unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
@@ -12,7 +13,7 @@ export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/decision-contract.json';
 export const STATES = Object.freeze(['target', 'other', 'overlap', 'unknown']);
 export const BUFFER_SAMPLES = 24000;
-export const defaultPrivateOut = () => process.env.WESEP_DECISION_PRIVATE || resolve(homedir(), '.local/share/wesep-cascade-private/decision-contract-v1');
+export const defaultPrivateOut = () => process.env.WESEP_DECISION_PRIVATE || resolve(homedir(), '.local/share/wesep-cascade-private/decision-contract-v2');
 export const fail = cause => { const e = new Error(`CAUSE=decision-${cause}`); e.causeCode = `decision-${cause}`; throw e; };
 export const same = (a, b, cause) => { if (!isDeepStrictEqual(a, b)) fail(cause); };
 export const json = async path => JSON.parse(await readFile(path, 'utf8'));
@@ -130,15 +131,43 @@ function fromGates(frames, gates, decoded) {
   }
   return contractRecord({ frames, activity, segments: decideSegments({ frames, activity, judgments }) });
 }
+export async function effectiveOptions(options) {
+  const { defaults, defaultPrivateOut: baselineDefault } = await import('./run-real-cascade.mjs');
+  const result = defaults(options);
+  result.baselinePrivate = options.baselinePrivate || baselineDefault();
+  for (const key of ['manifestPath', 'specPath', 'activityReport', 'activityPrivate', 'modelDir', 'segmentationDir', 'baselinePrivate', 'privateOut', 'out']) {
+    if (typeof result[key] !== 'string' || !result[key]) fail('arguments');
+    result[key] = resolve(result[key]);
+  }
+  return result;
+}
+export function verifySourceLock({ invocation, lock, baselineReport, ctx, calibrationHash }) {
+  same(lock.implementation, invocation.implementation, 'source-lock');
+  same(lock.conventions, CONVENTIONS, 'source-lock');
+  same(digest(lock), baselineReport.stable.routeLockSha256, 'source-lock');
+  same(lock.corpusBindings, ctx.source.audit.bindings, 'source-corpus');
+  same(lock.activityLockSha256, digest(ctx.activityLock), 'source-activity');
+  same(lock.activityReportSha256, ctx.activityReportSha256, 'source-activity');
+  same(invocation.activityReportSha256, ctx.activityReportSha256, 'source-activity');
+  same(lock.model, ctx.source.model, 'source-model');
+  same(lock.referencePolicy, CONVENTIONS.references, 'source-reference');
+  same(lock.selection, CONVENTIONS.selection, 'source-selection');
+  same(lock.calibrationPredictionSha256, calibrationHash, 'source-calibration-lock');
+  if (invocation.candidatePhase2 !== 'not_run') fail('source-selection');
+}
 export async function deriveSource(options) {
-  // Read already-authorized local predictions only. admit validates corpus/spec,
-  // upstream activity lock and models; neither it nor this branch runs inference.
-  const { admit, defaultPrivateOut: baselineDefault, inferenceInputs } = await import('./run-real-cascade.mjs');
+  // Validate the immutable cache/reader receipt and lock before consuming any
+  // prediction. No inference, route execution or rescoring is performed here.
+  const { admit, inferenceInputs, validateCache, assertPublicReport } = await import('./run-real-cascade.mjs');
   const { validatePrediction } = await import('./check-real-cascade.mjs');
-  const baseline = await privateDestination(options.baselinePrivate || baselineDefault());
+  const effective = await effectiveOptions(options);
+  const baseline = await privateDestination(effective.baselinePrivate);
   const baselineReportPath = resolve(ROOT, 'evidence/cascade/real-cascade-evaluation.json');
   const baselineBytes = await readFile(baselineReportPath), baselineReport = JSON.parse(baselineBytes);
-  const ctx = await admit({ ...options, phase: 'wesep-baseline', activityReport: resolve(options.activityReport) });
+  assertPublicReport(baselineReport);
+  const { invocation, lock } = await validateCache(baseline, baselineReport);
+  const ctx = await admit({ ...effective, phase: 'wesep-baseline' });
+  verifySourceLock({ invocation, lock, baselineReport, ctx, calibrationHash: sha256(await readFile(resolve(baseline, 'calibration-overlap.json'))) });
   const bindings = { baselineReportSha256: sha256(baselineBytes), activityReportSha256: ctx.activityReportSha256,
     corpusSha256: digest(ctx.source.frozen.content), activityLockSha256: digest(ctx.activityLock), predictions: {} };
   const records = [];
@@ -157,12 +186,20 @@ export async function deriveSource(options) {
     }
   }
   if (!records.length) fail('source-empty');
-  return { records, bindings };
+  return { records, bindings, options: effective };
 }
 export async function privateJson(path) {
   const st = await lstat(path);
   if (!st.isFile() || st.isSymbolicLink() || st.nlink !== 1 || (st.mode & 0o077)) fail('private-permissions');
   return readFile(path);
+}
+export async function publishReport(out, report, publish = rename) {
+  assertPublicReport(report);
+  const temp = `${out}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temp, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    await publish(temp, out);
+  } finally { await unlink(temp).catch(e => { if (e.code !== 'ENOENT') throw e; }); }
 }
 export async function runContract(options) {
   const out = resolve(options.out);
@@ -173,13 +210,13 @@ export async function runContract(options) {
   if (old) { if (!old.isFile() || old.isSymbolicLink() || old.nlink !== 1) fail('public-location'); assertPublicReport(await json(out)); }
   const dest = await privateDestination(options.privateOut, true);
   if ((await readdir(dest)).length) fail('output-exists');
-  const { records, bindings } = await deriveSource(options);
-  const inputs = JSON.stringify({ schema: 'decision-inputs@1', options, bindings }) + '\n';
+  const { records, bindings, options: effective } = await deriveSource(options);
+  const inputs = JSON.stringify({ schema: 'decision-inputs@1', options: effective, bindings }) + '\n';
   const segments = JSON.stringify({ schema: 'decision-segments@1', records }) + '\n';
   const report = publicReport(records, { inputsSha256: sha256(inputs), segmentsSha256: sha256(segments) });
   await writeFile(resolve(dest, 'inputs.json'), inputs, { flag: 'wx', mode: 0o600 });
   await writeFile(resolve(dest, 'segments.json'), segments, { flag: 'wx', mode: 0o600 });
   // No canonical cascade writer is reachable in contract mode.
-  await writeFile(out, JSON.stringify(report, null, 2) + '\n');
+  await publishReport(out, report);
   return report;
 }

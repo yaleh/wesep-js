@@ -33,9 +33,12 @@ buffer occupancy. A synthetic long-unknown positive exercises the capacity bound
 any normal experiment/rebuild writer. It reads the already-authorized local pilot,
 activity policy and real cached overlap predictions; admission checks corpus/spec,
 upstream activity evidence, and model identities without invoking a model. The
-cached overlap bytes are bound to the untouched canonical cascade report and their
-execution/coverage/timeline metadata are validated. Both calibration and heldout,
-primary and sensitivity references are included, in fixed source order.
+cached overlap bytes are bound to the untouched canonical cascade report. The
+immutable cache, invocation/reader receipt and route lock are validated before
+consumption, including calibration prediction hash and admitted corpus, activity,
+model, reference and selection bindings. Execution/coverage/timeline metadata are
+validated. Both calibration and heldout, primary and sensitivity references are
+included, in fixed source order.
 
 Activity support is the existing VAD gate. Missing diarization decisions are
 unknown; rejected cluster matches are other; accepted target matches become target
@@ -51,7 +54,11 @@ outside **all** Git worktrees. Existing nonempty private destinations are refuse
 use a fresh destination to repeat generation. Private input locations and per-record
 activity/segments/routes never enter the public closed aggregate schema. Set
 `WESEP_DECISION_PRIVATE` to locate the same private run during later verification;
-the default is the local `wesep-cascade-private/decision-contract-v1` directory.
+the default is the local `wesep-cascade-private/decision-contract-v2` directory.
+Effective source locations are resolved once and persisted privately, so checking
+from another working directory or with changed default environment variables
+reads the same admitted sources. Public publication uses an exclusive temporary
+file and atomic rename; failed publication preserves the prior report.
 No private path index, audio, embeddings or per-frame scores are committed.
 
 ```sh
@@ -83,8 +90,11 @@ forgery even after rebinding all public hashes.
 - State samples: target=3,425,290; other=352,000; overlap=58,000; unknown=382,310.
 - Maximum unknown occupancy=5,840 samples, capacity=24,000.
 - All eight contract violation counts=0; new model invocations=0.
-- Decision tests: 9/9 pass (including four subprocess negative controls).
-- Decision plus legacy cascade/offline-diagnosis tests: 46/46 pass.
+- Final decision tests: 12/12 pass (including four subprocess negative controls
+  and three independent-audit regression tests); independent re-audit reran all
+  12 and typecheck successfully, with no remaining verified correctness defects.
+- Legacy cascade/offline-diagnosis tests: 37/37 pass (separate scoped run).
+- Earlier combined run before the three audit regressions: 46/46 pass.
 - Typecheck and named scope-and-privacy criterion: exit 0.
 
 The required runner CLI addition changes the frozen-cache *reader* byte hash.

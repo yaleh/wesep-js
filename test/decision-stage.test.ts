@@ -89,6 +89,47 @@ test('scope-and-privacy: closed aggregate schema rejects private payload and all
   assert.equal(await main([...required, '--decision-stage', 'contract', '--rebuild']), 1);
 });
 
+test('audit-regression: source prediction hash must agree with the frozen route lock and admitted inputs', async () => {
+  const { verifySourceLock, digest } = await core();
+  const { CONVENTIONS } = await import(new URL('../tools/experiments/cascade/real-detectors.mjs', import.meta.url).href);
+  const ctx = { source: { audit: { bindings: { corpus: 'fixed' } }, model: { sha256: 'model' } }, activityLock: { policy: 'fixed' }, activityReportSha256: 'a'.repeat(64) };
+  const invocation = { implementation: { reader: 'fixed' }, activityReportSha256: ctx.activityReportSha256, candidatePhase2: 'not_run' };
+  const lock = { implementation: invocation.implementation, conventions: CONVENTIONS, corpusBindings: ctx.source.audit.bindings,
+    activityLockSha256: digest(ctx.activityLock), activityReportSha256: ctx.activityReportSha256, model: ctx.source.model,
+    referencePolicy: CONVENTIONS.references, selection: CONVENTIONS.selection, calibrationPredictionSha256: 'b'.repeat(64) };
+  const context = { invocation, lock, baselineReport: { stable: { routeLockSha256: digest(lock) } }, ctx, calibrationHash: lock.calibrationPredictionSha256 };
+  verifySourceLock(context);
+  assert.throws(() => verifySourceLock({ ...context, calibrationHash: 'c'.repeat(64) }), /decision-source-calibration-lock/);
+  for (const change of [
+    (v: any) => { v.ctx.source.audit.bindings.corpus = 'changed'; },
+    (v: any) => { v.ctx.activityReportSha256 = 'd'.repeat(64); },
+    (v: any) => { v.ctx.source.model.sha256 = 'changed'; },
+    (v: any) => { v.invocation.implementation = { reader: 'changed' }; },
+  ]) { const changed = structuredClone(context); change(changed); assert.throws(() => verifySourceLock(changed), /decision-source-/); }
+});
+
+test('audit-regression: persisted effective inputs survive a different cwd and poisoned default environment', async t => {
+  const { defaultPrivateOut } = await checker();
+  const dir = await mkdtemp(join(tmpdir(), 'decision-cwd-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const inputs = JSON.parse(await readFile(join(defaultPrivateOut(), 'inputs.json'), 'utf8'));
+  for (const key of ['manifestPath', 'specPath', 'activityReport', 'activityPrivate', 'modelDir', 'segmentationDir', 'baselinePrivate', 'privateOut', 'out']) assert.equal(inputs.options[key].startsWith('/'), true, key);
+  const result = spawnSync(process.execPath, [resolve(root, 'tools/experiments/cascade/check-decision-contract.mjs'), '--report', resolve(root, 'evidence/cascade/decision-contract.json'), '--private', defaultPrivateOut()], {
+    cwd: dir, encoding: 'utf8', env: { ...process.env, WESEP_PRIVATE_CASCADE_RUN: join(dir, 'absent'), WESEP_ACTIVITY_PRIVATE: join(dir, 'absent'), WESEP_CASCADE_MODEL: join(dir, 'absent'), WESEP_SEGMENTATION_DIR: join(dir, 'absent') },
+  });
+  assert.equal(result.status, 0, result.stderr); assert.equal(JSON.parse(result.stdout).ok, true);
+});
+
+test('audit-regression: atomic publication preserves old report when rename fails and cleans its temp file', async t => {
+  const { publishReport, publicReport } = await core();
+  const { readdir } = await import('node:fs/promises');
+  const dir = await mkdtemp(join(tmpdir(), 'decision-atomic-')); t.after(() => rm(dir, { recursive: true, force: true }));
+  const path = join(dir, 'report.json'), old = 'old report bytes'; await writeFile(path, old);
+  const report = publicReport([await fixture()], { inputsSha256: 'a'.repeat(64), segmentsSha256: 'b'.repeat(64) });
+  await assert.rejects(() => publishReport(path, report, async () => { throw Error('rename-failed'); }), /rename-failed/);
+  assert.equal(await readFile(path, 'utf8'), old); assert.deepEqual(await readdir(dir), ['report.json']);
+  await publishReport(path, report); assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), report);
+});
+
 test('real-private-recomputation: aggregate rebuilt from actual segments and rebound segment tamper rejected', async t => {
   const { checkDecisionContract, defaultPrivateOut } = await checker();
   const reportPath = resolve(root, 'evidence/cascade/decision-contract.json');
