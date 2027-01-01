@@ -23,7 +23,7 @@ Duty is routed samples / input samples, not CPU time. Context duty includes full
 | <8s | B0 | 10 | 133.32 | 0.270177 | 97.3 | 0.775797 | 1.011149 | 156 | 192.052 |
 | <8s | B2 | 10 | 133.32 | 0.854635 | 19.38 | 0.009231 | 0.051854 | 8 | 10.024 |
 
-Shared detector wall: **75.463 s**. Total offline wall: **457.512 s**. Exact non-rounded timings and every group are in JSON.
+Shared detector wall: **75.463 s**. Timed offline phase: **457.512 s**, starting after input/baseline/model admission and ending before final raw replay/publication; admission, post-run verification and documentation time are excluded. Exact non-rounded timings and every group are in JSON.
 
 ## Per-file readings
 
