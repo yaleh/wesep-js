@@ -101,3 +101,11 @@ depends_on:
 - 所需选材裁定：请 owner 明确 14 个几何上不满足 placement 条件的文件如何处理，是采用确定性 eligible subset，还是保留全清单并定义全文件输出的处理语义；worker 不自行挑选或扩大素材。
 - 恢复条件：等待 owner 明确修正上述定义后再恢复执行；在此之前不实施、不运行模型、不勾选任何 AC、不标记 done。
 - 阻碍原因：需要人类对任务定义作出裁定，协调 AC4 与 AC6 的互斥要求，并定义 14 个几何上不合格文件的处理方式；owner 修正之前不得恢复执行。
+
+## Blocker
+
+**2027-01-01T16:59:25.649Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 0/8，剩余未勾 8）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：cde01b88-7752-4fff-ad57-895f5ebe7a72
