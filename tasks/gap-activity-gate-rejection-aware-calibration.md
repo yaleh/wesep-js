@@ -402,3 +402,18 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：39be35dd-0a5a-4153-8123-e70eeff7bb32
+
+## Owner decision — 取消参考簇过滤 (2027-01-01)
+
+`v4 label convention and target filtering` 一节中的**参考簇过滤规则作废**，随之作废的还有「凡是剔除后 P0 目标内容不足 130 s 即 `insufficient-target-support` 停车」这一条。理由：按簇过滤等于让模型（聚类）决定谁算目标，与「标签必须来自数据源」冲突；实测也证明它会把池子砍到 2 条 / 44.66 s，属自我伤害。
+
+新规则，覆盖旧条款：
+
+- **目标池取 v4 目标池全部 30 条录音，不做任何按模型输出的过滤或加权**；身份依据为用户本人的明确标注（owner 声明这些录音是其本人），在报告中记为 `identityBasis=owner-asserted`，不得写成模型验证。
+- 已知的簇结构（30 条分成 9 簇、参考簇仅 2 条）作为**披露风险**写进报告，不作为剔除或重排依据。
+- 标签仍取 placement 精确区间（见 `placement-truth labels` 一节）：target 为该录音在场景中的 placement 区间，nonTarget 为 EOT placement 区间，overlap 取二者交集；`unlabeled-within-clip` 从 recall 分母排除并披露。
+- 其余不变：floors 0.95/0.97、evaluation 只评一次、不做 eval 调参、旧 heldout 不读、v4 仍需产出 recipe-v4/spec-v4.pending 并**由人确认字节**后才可执行 AC4。
+
+## ApprovalChangeLog
+
+- 2027-01-01 / drop-cluster-filter：用户明确要求取消参考簇过滤，改用全部 30 条目标录音 + 本人标注；同时确认 placement 标签口径不变、floors 不变。取消该规则不改变任何 AC/DoD 措辞。
