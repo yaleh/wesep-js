@@ -46,3 +46,28 @@ goal_ac: AC-020
 - evidence/cascade/decision-scoring.json (new)
 - docs/experiments/decision-scoring.md (new)
 - tasks/gap-decision-stage-scoring.md
+
+## Verification — 2027-01-01 scoring worker
+
+以下为 scoring worker 提供的执行事实记录；独立代码审查仍在进行，本次只追加验证记录，不改变状态、不勾选任何 AC/DoD，也不扩展 Touches。
+
+- 实现在 `task/gap-decision-stage-scoring` 隔离 worktree，implementation commits：`c10ee0f`、`d3347ce`、`d56b747`。红先行因 import 缺失退出 1；窄域 scoring 测试 11/11，decision-stage + scoring 合并测试 23/23；`npm run typecheck` 退出 0；提交后 `scope-and-privacy` 单测实际执行 1 条，退出 0。
+- calibration 命令退出 0；在原始 calibration 与 108 个 centroid EOT calibration-P1 cohort 上，从 54 个 candidate policies 中完成选择；calibration 期间 heldout inference reads 为 0。冻结 config 的 full-file SHA-256 为 `1247a1c48d3e833a32b7f0269fa53ddc60164394347c4d152890159e26534fd1`。
+- 单次独占预留的 fixed-heldout evaluation 退出 0，13 records，共 121.2s。两法读数如下，顺序为 baseline / cluster：
+
+| Metric | Baseline | Cluster |
+| --- | --- | --- |
+| targetRecall | 0.979314099074578 | 0.8823489384866625 |
+| nonTargetAcceptedSeconds | 8.32 | 5.323749999999999 |
+| nonTargetAcceptedEvents | 15 | 10 |
+| unknownRate | 0.012376237623762375 | 0.07628403465346537 |
+| severe | 15 | 10 |
+
+- 结果为 `no_go`，`deploymentGo=false`；eval 后没有调参。选中的 `marginFloor=0`，不构成正 margin 阈值有效的证据。既有 heldout 先前已经暴露；本轮是一次 NEW scoring pass，不是 lifetime untouched blind test；没有新增 model calls。
+- checker 显式 `--private` 与 report-only criterion 均退出 0；从 upstream-private、SHA-bound inputs 重建 56 个分数点与 13 个最终选择。在复制的 private scored 数据中将 margin 加 0.1 后，tamper CLI 退出 1，`CAUSE=scoring-private-score-recompute`。
+- public report 只有聚合读数；所有 embeddings 与 raw scores 保持私有、位于仓库外，正文不记录私有绝对路径。证据详情见 `docs/experiments/decision-scoring.md` 与 `evidence/cascade/decision-scoring.json`。
+- worker `--verify-run` 退出 0，classification 为 `not-evaluated`，原因 `no-scoped-command-declared`；`--verify-rerun` 退出 0，state 为 `not-evaluated`，原因 `verify-state-missing`，均不记为 pass。full suite 已委派 driver，worker 未运行。
+- Registry `--check` 退出 1，原因为 consumer repo 缺少 known-sample carrier `plugin/scripts/quay-deliver.ts`；`--check-delta` 退出 3，`not-evaluated` / `no-plugin/scripts-universe`；`--scan` 读数为 refs=0、universe=0、carriers=34，不称为 pass。
+- committed Touches 的 anti-drift 退出 0，5 actual files / 6 patterns；已执行 premerge develop，worker 最终退出前仍将刷新，此处不冒充最终刷新已完成。
+
+该轴仍暗,理由:未执行 L_D/L_G 架构量测；本任务的评分与测试读数不冒充架构轴读数。
