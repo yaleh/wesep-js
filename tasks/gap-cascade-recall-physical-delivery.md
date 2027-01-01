@@ -41,7 +41,7 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 
 - [x] `node --import tsx --test test/cascade-recall-physical.test.ts` 退出 0，四个具名子测实际执行、0 skip。
 - [x] 生成命令退出 0 并写出 `evidence/cascade/recall-physical-delivery.json`；同一次运行断言 `evidence/cascade/real-cascade-evaluation.json` 与 `evidence/cascade/cascade-v2-evaluation.json` 的字节 SHA-256 前后完全一致。
-- [ ] 新报告复现上表六个读数（容差 ±0.02 s）：B0 在四条记录上报告口径 54.5%/66.1%/73.0%/82.6%、物理 100%；B2 两口径之差 ≤ **2 个百分点**（不可变输入实测最大 1.667 pt；B0 同口径差距为 45.5 / 33.9 / 27.0 / 17.4 pt，判别力保持）。每行给出 `scoringGapSeconds`。
+- [x] 新报告复现上表六个读数（容差 ±0.02 s）：B0 在四条记录上报告口径 54.5%/66.1%/73.0%/82.6%、物理 100%；B2 两口径之差 ≤ **2 个百分点**（不可变输入实测最大 1.667 pt；B0 同口径差距为 45.5 / 33.9 / 27.0 / 17.4 pt，判别力保持）。每行给出 `scoringGapSeconds`。
 - [x] `node tools/experiments/cascade/check-recall-physical-delivery.mjs --report evidence/cascade/recall-physical-delivery.json` 退出 0；把 B0 物理值篡改成与报告值一致（即抹掉差距）的 fixture 必须非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-recall-physical.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数。
 
@@ -129,3 +129,17 @@ worker 的源码诊断推翻了我写在 Proposal 里的机制解释，我独立
 4. **最重要的更正**：既然两臂用的是**同一个** `kept` 判定，那么 B2 的 .7748 与 B0 的 .6653 **是可比的**。我先前说的"两者不可比"是本任务立项时的错误前提。真正的问题不是口径不可比，而是 **`0.01` 这个物理阈值把 B0 的读数压在了阈值边缘**（max 0.00996）——阈值取 0.009 时 B0 该记录召回会从 54.5% 跳到 100%。这才是需要披露的敏感性。
 5. **本任务仍然有效的产出**：`targetDeliveredSeconds`（精确非零）与 `targetRoutedSeconds`（historical RMS）两列并列 + `scoringGapSeconds`。它们回答不同的问题——"是否被主动置零" vs "是否可听"——**但必须在文档里明确：两臂在每一列内部是可比的，不可把不同列交叉相减**。
 6. 不修改任何 AC、不改 PCM、不勾选；AC3 的界限按 owner 2027-01-01 裁定改为 ≤2 pt 不变（实测 1.667 pt）。
+
+## Continuation Evidence — current contract verified (2027-01-01)
+
+以下新运行与独立数值审计证据由 main continuation worker/coordinator 提供；本任务编辑代理只通过 ABI 记录，未亲自执行这些命令。下游依赖与引用由本代理通过只读 task_get 独立确认。本次只勾选当前契约的 AC3 并追加本节，不修改任何 AC/DoD 要求，不写 status，不翻 done，不停车，不修改其它任务。
+
+- 复用/重新供给既有 worktree `/data/home/yale/work/wesep-js-worktrees/gap-cascade-recall-physical-delivery`；develop `05636ee` 已以 `58089e2` 合并；文档澄清已提交为 `8433fa8`。
+- 精确 checker `node tools/experiments/cascade/check-recall-physical-delivery.mjs --report evidence/cascade/recall-physical-delivery.json` 新运行退出 0；`records=96`、`newInferenceCalls=0`、`maxAbsoluteB2GapPercentagePoints=1.6673485389427256`，满足当前 AC3 的 ≤2 个百分点界限。`b2WithinOnePercentagePoint=false` 保留为历史 ≤1 界限的读数，不作为当前契约门。
+- 新运行 `node tools/experiments/cascade/recall-physical.mjs --all` 退出 0，`preservedReportsUnchanged=true`，`evidence/cascade` diff 为空。新报告 SHA-256 仍为 `dc8a7ea70d91d4bc3b58fb4723b826b1feb3a72d0ac8c10a41327c8018791baa`；旧 baseline SHA-256 仍为 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`；旧 V2 SHA-256 仍为 `b52f6f930a692668e394818b6f790f522ee905b01612f48e1f0124ab3cce947f`，均未改变。
+- 新运行 `node --import tsx --test test/cascade-recall-physical.test.ts` 退出 0，8/8 通过、0 skip；精确 privacy 命令 `node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-recall-physical.test.ts` 退出 0、选中用例 1/1 通过；`npm run typecheck` 退出 0。
+- fresh-context 只读数值审计员独立运行精确 checker，退出 0，并独立复算当前 AC3。按原表四条记录顺序，B0 historical 为 `54.545455 / 66.115702 / 73.030303 / 82.644628%`，物理值均为 `100%`；historical kept seconds 为 `1.32 / 1.60 / 4.82 / 2.00`，在要求容差内复现；B0 `scoringGapSeconds` 为 `1.099 / 0.818875 / 1.777125 / 0.419125`。B2 gap percentage points 为 `1.667349 / 0.015845 / -0.018661 / 0.633767`，绝对值均 ≤2；B2 `scoringGapSeconds` 为 `0.0398125 / -0.0005 / -0.0040625 / 0.0145`。各行均显式给出有限的 `scoringGapSeconds`。审计结论：当前 AC3 满足，无阻断性数值或文档发现。
+- 下游 `gap-cascade-b2prime-low-margin-route-to-separation` 的 ABI 读数为 `status=todo`、`depends_on=[gap-cascade-recall-physical-delivery]`，其 AC3 明确写有“口径取自 `gap-cascade-recall-physical-delivery` 的物理列”，正文也使用物理交付/丢弃读数。本次未编辑下游，不声称下游已实跑。
+- 文档现明确：每一列在两臂内部可比，历史 B0/B2 RMS 指标可比，不得跨列相减；精确非零不证明可听性或目标身份。先前 Needs-Human 与 ≤1 界限阻碍由已记录的当前契约修订及本次新证据取代，原段落保留为历史，不据旧界限再次停车。
+- `verify-run` / `verify-rerun` 进程均退出 0，但分别为 `not-evaluated`，reason 为 `no-scoped-command-declared` / `verify-state-missing`，不记为通过；未写绿色 gate cache。registry `--check` 退出 1，原因是非 quay 形状仓库缺失 known-sample；`--scan` 为 0 refs、38 carriers、universe 0，`--check-delta` 退出 3、`not-evaluated`，均不冒充绿色验收。
+- 已提交历史上的 anti-drift 为 OK，5 actual / 6 globs；钉住代码与旧报告未改变。原有行首 dark-axis 声明完整保留。full suite 与 driver 集成仍由 driver 负责，本次未运行、不声称已完成；当前 AC 全勾不等于整体 DoD 或集成已完成。
