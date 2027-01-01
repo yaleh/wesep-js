@@ -359,3 +359,19 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：5b54ac00-6d78-4f22-a4a6-01c62ea059e6
+
+## Owner directive — 标签必须来自数据源，不得用 VAD 派生 (2027-01-01)
+
+上一版 v4 口径（0.2 s 合并 / <0.5 s 丢弃 / 0.25 s 网格对齐）**作废**。它仍然是在用 VAD 派生标签自我对齐，属于绕路。
+
+新口径，覆盖先前 v4 label 决定：
+
+- **target / nonTarget / overlap 区间一律取 recipe placement 的精确样本区间**（`offsetSamples` 与 `durationSamples`），身份取数据源自带的 `speaker_id` / 已确认来源；**不得用任何模型输出（VAD、SV、聚类）生成、合并、对齐或修正标签**。
+- VAD 只是被评估臂的输入，永远不进标签。片段内部的静音/停顿不加标签：若某区间无源标签，记为 `unlabeled-within-clip` 并从 recall 分母排除，同时在报告披露其秒数与占比。
+- 由此 recall 只在精确 placement 的目标区间上计算，VAD-all 的天花板在结构上可达 1.0；v3 那种 0.12 s 碎片是 VAD 标签器的产物，换口径后自然消失，不需要合并规则。
+- 需要重算：新 manifest（标签来自 placement）、新 spec（写明标签来源与 `unlabeled-within-clip` 规则），并由人确认字节后才可执行 AC4。AC/DoD/floors 0.95/0.97 不变。
+- 目标池仍按 v3 的确定性规则选取；是否按簇过滤仅作披露，不作为标签依据。
+
+## ApprovalChangeLog
+
+- 2027-01-01 / placement-truth-labels：owner 明确要求用数据源标签而非 VAD 派生标签；撤销合并/网格对齐口径，改以 placement 精确区间为真值，VAD 仅作被测臂输入。该项不降低 floors，不改变 AC/DoD。
