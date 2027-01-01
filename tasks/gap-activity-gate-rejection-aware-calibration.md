@@ -308,3 +308,17 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## Needs-Human — v4 label/coverage design decision after stage zero (2027-01-01)
 
 尚无已接受并确认的 v4 字节；未变的实测冻结 VAD mask 无法满足现有 floors。需要 owner 在 eval2 前选择并重新确认 v4 label/coverage design；本次仅按明确请求停泊 needs-human，不是 done，不得为勾 AC4/AC5 自动重派。全部 30 条目标录音聚类与 raw/centroid/AS-norm 三方式比较仍未执行，不能宣称完整预检完成。本次实测准入失败无剩余源码缺陷待修；不得自行改变 labels、coverage、floors/grid/spec 或弱化 AC/DoD。保留 4/6 ticks、AC4/AC5 未勾与全部历史 owner decisions；无 full suite/fan-in/scoped-green-cache。
+
+## Human Decision — v4 label convention and target filtering (2027-01-01)
+
+用户在被问及 v4 标注口径时明确选择「合并 + 网格对齐，保住 floors」。据此确定 v4 设计，作为本轮唯一合法的口径变更：
+
+- **target 区间口径**：先按 ≤0.2 s 间隔合并相邻 target 区间；合并后仍 <0.5 s 的区间丢弃；每条区间边界对齐到 0.25 s 网格（向最近的 0.25 s 取整，且不得越过场景 extent）。**floors 0.95/0.97 保持不变**。
+- 必须报告：丢弃的区间条数与总秒数、其占原 target 时长的比例、对齐造成的边界位移分布；以及**用新口径重算的 VAD-all 召回天花板**（overall 与 P0），作为准入闸。若新口径下天花板仍低于 floor，按 `labels-incompatible-with-window` 停车，不得再改口径或降 floor。
+- **目标池**：沿用 v3 的确定性选择规则；构建时对 30 条目标录音做 CAM++ 聚类，**凡不包含注册参考（source-3）所在簇的录音，从 v4 目标池剔除**并在报告逐条披露（条数、时长、簇 id）。剔除只按聚集结构，不得依据任何评分或 eval 结果挑选。若剔除后 P0 目标内容不足 130 s，按 `insufficient-target-support` 停车。
+- 干扰仍为 EOT（英文），limitations 三条不变；旧 heldout 仍不得读取。
+- v4 必须产出新的 `recipe-v4.json` 与 `spec-v4.pending.json` 并计算整文件 SHA-256，**由人再次确认字节后**才可置 `human_confirmed` 并执行 AC4；在此之前 AC4/AC5 保持未勾。
+
+## ApprovalChangeLog
+
+- 2027-01-01 / v4-label-convention：owner 选择「合并+网格对齐、floors 不变」，并预注册目标池的簇过滤规则；要求 v4 以新口径重算 VAD-all 天花板作为准入闸，且 v4 字节需重新确认。不改 AC/DoD/Touches 与既有 owner decisions。
