@@ -1,7 +1,7 @@
 ---
 id: gap-goal-008-evidence-sufficiency-proposal
 title: GOAL-008 充分性提案：三段式真实证据合取验收 AC（仅供人工裁定）
-status: todo
+status: needs-human
 labels:
   - gap
   - proposal
