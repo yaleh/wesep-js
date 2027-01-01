@@ -92,7 +92,9 @@ extra:
 
 ### ADR-007
 
-该轴仍暗,理由:尚未获选材复核且固定定义下没有≥20秒连续段，本轮未运行模型或完成长目标交付读数。
+该轴仍暗,理由:本轮未运行结构或重复度测量；仅验证长目标探针与私有输出授权边界。
+
+历史声明（已被作者修订及本轮证据取代，不是当前阻碍）：原为「该轴仍暗,理由:尚未获选材复核且固定定义下没有≥20秒连续段，本轮未运行模型或完成长目标交付读数。」；清单审批门现已移除，修订选材实际含 2 个 ≥20 s 连续段样本。
 
 ## Contract amendment — 选材规则与分桶（任务作者修订，2027-01-01）
 
@@ -149,7 +151,7 @@ extra:
 - 相对 develop 的完整文件字节 SHA 比较通过，共 29 文件；包括旧报告、reader map 与 25 个钉住实现文件的并集，均未改变。
 - anti-drift：7 个声明 Touches 内的 5 个实际变更文件检查 OK。
 - `verify-run` / `verify-rerun` 均退出 0，但均为 NOT-EVALUATED，原因分别为 `no-scoped-command-declared` / `verify-state-missing`，不得称为语义通过。
-- Registry `--check` 退出 1：本非 quay 仓库缺少 known-sample `plugin/scripts/quay-deliver.ts`；不是通过，未添加 stub 或 waiver。
+- Registry `--check` 在任务 worktree 与 `--root /data/home/yale/work/wesep-js` 均退出 1，出现相同的 missing `supervisor-bus-identity.sh` / `plugin/scripts/quay-deliver.ts` self-calibration RED；`git ls-tree develop plugin/scripts/quay-deliver.ts` 为空。本非 quay 仓库的 scanner 基线不适用，分类为 not-evaluated，不是 task bare-pin，不是 green 或通过，未添加 stub 或 waiver。
 - Full suite 与 fan-in 未运行。独立只读 review 仍 pending，本记录不声称已有 review 结果。
 
 ### ADR-007 当前记录
