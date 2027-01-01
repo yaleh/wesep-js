@@ -44,7 +44,7 @@ depends_on:
 - [x] 构造器命令退出 0，对每个文件输出叠加后混合音与精确 placement 标签；断言**区间外目标样本与输入逐样本相同**、**声明 SNR 与实测 RMS 比一致**（±0.1 dB）。
 - [x] 选材清单复用 `gap-long-continuous-target-delivery-probe` 的报告并记录其清单 SHA；不得自行另选或扩大素材。
 - [x] 干扰素材清单命令退出 0：按内容 SHA 去重后列出每个说话人的唯一音频时长与 clip 数，断言中文说话人 **≥4 个实际被使用**、`interfererSpeakerId` 逐记录写入报告；同一说话人跨记录复用次数必须披露。
-- [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-overlay-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json`、`long-target-probe.json` 字节 SHA-256 前后不变。
+- [x] 实跑命令退出 0，写出 `evidence/cascade/long-target-overlay-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json`、`long-target-probe.json` 字节 SHA-256 前后不变。
 - [x] 报告按 zh / en 分开列表，每条给 GT 重叠窗口 SI-SDRi、交付率、重叠内丢弃秒数、错人、duty；**zh 臂必须显式声明实际使用的干扰者数量、每个说话人的唯一音频时长与单段时长上限**（素材实况：11 个中文说话人，每人约 16 s 唯一音频、单段约 4 s；若拼接须披露拼接点，若同一说话人跨记录复用须披露次数）；en 臂必须显式声明"语言差异导致偏乐观"。
 - [x] `node tools/experiments/cascade/check-long-target-overlay-probe.mjs --report evidence/cascade/long-target-overlay-probe.json` 退出 0；对篡改 fixture（把某条 SI-SDRi 抬高、把错人清零、把 zh/en 两组合并成一个数）非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-overlay.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
@@ -170,5 +170,40 @@ depends_on:
 - Driver verify-run/rerun process exit 0，但分别为 `not-evaluated/no-scoped-command-declared` 与 `not-evaluated/verify-state-missing`，不是 passed gates。
 - Registry `--check` exit 1：非 quay 基线缺少 known sample；实质 `--scan` 为 0 refs / 39 carriers / universe 0，不称绿色 registry gate。
 - Worker 未运行 full suite 或 fan-in。本次 ABI 写入不证明报告/文档已经合入 develop，也不把测试通过当 DoD 全部满足；未执行 lifecycle/status transition。
+
+该轴仍暗,理由:本次仅测离线音频交付与路由，未测量 L_D/L_G 架构轴，测试通过不替代架构读数。
+
+## Evidence — real-run continuation and final AC5 verification
+
+本节补充 coordinator 提供的最终恢复证据，续做实现 commit 为 `0fcdcfd`（coordinator 确认其祖先为 `b81623a`）。本次 ABI 记录者只读核对了工作树内 runner、checker、原始 execution checkpoint 与两份实际日志，未亲自运行命令、重推理、重算文件 SHA 或验证 git 祖先；退出码及最终文件哈希由 coordinator 的实际执行证据提供。本节保留且明确区分原始 exit 13、后续 `--rebuild` exit 0 与最终 `--run --resume` exit 0，不删改此前真实历史。
+
+### Remaining AC5 adjudication
+
+- 正式实跑续做命令为 `node /data/home/yale/work/wesep-js-worktrees/gap-long-target-overlap-overlay-probe/tools/experiments/cascade/run-long-target-overlay.mjs --run --resume`，coordinator 实际执行 **exit 0**。实际输出记录 `ok=true`、`mode=resumed-completed-real-run`、`records=72`、`newInferenceCalls=0`，content SHA 与下列最终报告一致。
+- 这是同一个已经物理完成推理的真实 run 的 checkpoint-aware continuation，不是新的 inference run，也不是把原始 exit 13 追写成成功。AC5 未要求第二次新推理或禁止合法断点续做；现有实际 run 的续做命令成功退出并验证/完成同一报告发布，因此其“实跑命令退出 0”现有证据满足。四份 protected reports 的哈希不变条件仍满足。
+- 本次仅将剩余 **AC5** 从未勾改为勾选；其余七条勾选保留，**8/8**。AC5 原文字句不变，没有豁免、降低要求或改写状态。前节 7/8 与 AC5 待满足的记载保留为续做能力到位之前的历史，不再代表当前验收读数。
+
+### Checkpoint validation and fail-closed behavior
+
+- 直接读取 runner 的 `execute({resume})`：resume 分支先要求真实 `execution.json`，随后进入 `rebuild()` 的完整 `deriveRaw`，在返回成功前重放并验证全部 **72** 条 arm outputs、模型块、冻结 veto、输出字节、call counts、source/report bindings 与 preserved hashes；该分支先于模型 admission 返回，没有恢复失败后转入新推理的 fallback。
+- 直接读取原始 execution checkpoint：provider **cpu**、threads **1**、actualSeparationCalls **512**、reverifyCalls **382**；这些计数由 checker 与缓存实际 block/receipt 集合核对，resume 没有伪称新产生 512 次调用。
+- 普通 `--run` 仍拒绝已发布结果；`--resume` 不可单独使用或与 inventory/construct/rebuild 混用。
+- Coordinator 实测 fresh export 下 missing checkpoint / incomplete receipts 均 **exit 1**、无新输出/新模型调用；present-corrupt cache 不回退到 public seal。独立 reviewer 检查 resume delta 未发现 blocker，确认 recovery 无路径进入 inference 且 incomplete receipts 不能通过。此处是静态/负控证据，不是独立新模型执行。
+
+### Final envelope, tests and hash provenance
+
+- 最终公开 report 完整文件 SHA-256：`7a45bc46372c156667dc8ce4c343b44620e37fce200fd68c64951c1fa7e327d6`；content SHA-256：`d38384c346a002a1965014e2f152c9f0cce186a8953aca33e733a11d3e386876`。
+- 先前完整文件 SHA `24eb8e2ff580eb984031f9c95236263d95e6f2fd2f551c8cf0bd02d56a487363` 的首版已作为 `first-verified-report-before-resume.json` 私有保留。Coordinator 逐字段比较确认只有 `bindings.implementation` 与 enclosing content hash 改变；records/groups/selection/inventory/policy/execution/model outputs/counters 全部一致。因此原测量读数和结论未变，没有重新拟合、重选素材或重跑模型。
+- 前一独立 reviewer 的 raw checker 验证针对 **旧 SHA**；不声称其独立复算/认证了新的最终 SHA。最终 envelope 的主 worker raw checker 实际 **exit 0**，日志为 `rawReplay=true`、72 records、`newInferenceCalls=0`，验证最终 source bindings 与同一 raw analytics。
+- 最终完整 focused tests **15/15 pass、0 fail、0 skip**，包含 completed-run resume 与 resume mode conflict 测试；privacy **1/1 pass、0 skip**；typecheck exit 0；最终 raw checker exit 0。ABI 记录者直接读取最终日志而未自行执行测试。
+- 最终 **25 个历史 source pins + 3 个 additive dependency pins** 及四份 protected report hashes 继续不变；coordinator 的 clean new export 在无 raw receipts 条件下通过最终 sealed SHA mode exit 0，明确 `rawReplay=false`，不冒充 raw replay。
+- Registry 最新 substantive scan 为 **40 carriers / 0 refs / universe 0**；`--check` 仍因相同 known-sample baseline 返回 1，不称通过。此前 39 carriers 的记录保留为旧扫描快照。
+
+### Read evidence and unchanged integration boundary
+
+- 续做输出日志：`/data/home/yale/work/wesep-js-worktrees/gap-long-target-overlap-overlay-probe/.quay/overlay-real-run-resume.txt`。
+- 最终测试/typecheck/raw-checker 日志：`/data/home/yale/work/wesep-js-worktrees/gap-long-target-overlap-overlay-probe/.quay/overlay-final-tests.txt`。
+- 原执行 checkpoint：`/data/home/yale/work/wesep-js-worktrees/gap-long-target-overlap-overlay-probe/.quay/long-target-overlay-run-v1/execution.json`。这些是工作树私有核验定位，不写入公开 report 的媒体 locators。
+- 本次 body-only ABI 写入保留 Proposal/Plan/全部 AC 措辞/DoD/Touches/Author ruling 与全部历史 audit；不执行 status/lifecycle，不声称 full suite、fan-in、develop integration 或 DoD 整体已通过。`not-restored-in-this-probe`、非通用因果长度不变性、proxy 指标与非自然重叠局限均不变。
 
 该轴仍暗,理由:本次仅测离线音频交付与路由，未测量 L_D/L_G 架构轴，测试通过不替代架构读数。
