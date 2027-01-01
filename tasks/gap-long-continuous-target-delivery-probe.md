@@ -158,6 +158,17 @@ extra:
 
 该轴仍暗,理由:本轮未运行结构或重复度测量；仅验证长目标探针与私有输出授权边界。
 
+## Independent Review Follow-up — 2027-01-01
+
+来源：coordinator 报告独立 reviewer 已完成，并由 coordinator 以只读、内存内反例独立复现以下四项；本次 ABI 更新仅记录该结果，未自行运行反例或开始实现。前文 review pending 是当时快照，已被本节取代。四项均未解决，不能因既有测试绿而声称代码已就绪。
+
+1. `tools/experiments/cascade/long-target-probe.mjs:85-90,116-119`：`bucket(15)` 抛出 `CAUSE=long-target-unsupported-12-to-20s-bucket`，但选材资格仅要求文件时长 ≥20 s，未排除最长连续段处于此间隙的文件。当前实际池没有此类样本，实际选材未受影响；该输入域与分桶处理仍需修复或澄清，不得自行放宽原始 AC。
+2. `tools/experiments/cascade/run-long-target-probe.mjs:50`：把现有 references 传给 `inferStage`；继承的 `validateInference` 会把合法的 all-VAD-miss、`svCalls=0` 阶段拒为 `CAUSE=activity-inference-receipt`，而不是允许记录真实零交付结果。
+3. `tools/experiments/cascade/long-target-probe.mjs:107,142`：依赖继承的 `decodePcm16`；对于含等长重复 data chunks 的 WAV，JS 解码为 `[0.25]`，Python `wave` 为 `[0.125]`，帧数却相同。此类歧义 WAV 应在任何推理前被拒绝。
+4. `tools/experiments/cascade/long-target-probe.mjs:125-136` 的 `validateSelection`：把原选材截成仅首个 mandatory 文件并重算 totals 后仍被接受，`selected=1` 而实际 `mandatory=2`；runner/checker 未从完整池重推去重、排序与完整 prefix，自洽子集可以漏掉必须纳入的长连续段支持。
+
+代码/测试/文档提交记录为 `738c71a`、`a209ae5`、`d807ca2`；coordinator 提供的当时 worktree HEAD 为 `b666a8e`（merge store edits）。聚焦测试仍为 13/13，typecheck 与 anti-drift 为绿，但这些不覆盖或消除上述四项。独立 review 只读；未进行真实推理或 full suite。任务已停车，未在停车后开始新实现；四项是恢复真实运行前必须处理的修复/澄清，且仍需精确外部私有目录授权。第一条行首暗轴声明已保持当前真实表述。
+
 ## Needs-Human
 
 - 日期：2027-01-01。
@@ -165,3 +176,5 @@ extra:
 - 所需人工决定：用户在目标会话中明确授权上述 durable external mode0700 private warehouse 的具体绝对路径及对应写入权限；本条仅请求决定，不构成已经取得授权。
 - 恢复条件与后续：用户明确授权且正常权限机制允许后，再恢复一次本地 CPU 单线程运行，使用获准的 worktree 外私有目录；随后运行真实报告 checker、逐项取得 AC3–6 与 DoD 的实际证据。无需重新引入清单审批门，不得放宽原始要求。
 - 当前终态边界：停车为 needs-human；仅 AC1、AC2、AC7 已勾（3/7），AC3–6 与 DoD 保持未完成；无真实推理、模型结果、下游使用或任务完成声明。独立只读 review 仍待结果。
+- 2027-01-01 review 状态更新：上一条的 review 待结果为历史快照；独立 review 现已完成，四项未解决问题详见紧前的 Independent Review Follow-up，并已由 coordinator 只读独立复现。任务仍为 needs-human，代码不能称为 ready。
+- 2027-01-01 续做补充条件：精确外部私有目录边界获用户明确授权且正常权限机制允许后，后续 ready/recovered continuation 还必须先解决上述四项 review findings 并验证，再进行真实运行；不是仅获得目录授权就直接推理。本次不恢复派发、不改状态、不加勾，不放宽原始 AC/DoD，不修改任何钉住文件；若确需修改钉住文件，仍须按既有 Plan 停下等待 owner 对显式迁移的决定。
