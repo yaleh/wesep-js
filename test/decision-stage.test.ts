@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm, cp, chmod, readdir, stat, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const core = () => import(new URL('../tools/experiments/cascade/decision-stage.mjs', import.meta.url).href);
 const checker = () => import(new URL('../tools/experiments/cascade/check-decision-contract.mjs', import.meta.url).href);
@@ -131,6 +132,132 @@ test('audit-regression: atomic publication preserves old report when rename fail
   await assert.rejects(() => publishReport(path, report, async () => { throw Error('rename-failed'); }), /rename-failed/);
   assert.equal(await readFile(path, 'utf8'), old); assert.deepEqual(await readdir(dir), ['report.json']);
   await publishReport(path, report); assert.deepEqual(JSON.parse(await readFile(path, 'utf8')), report);
+});
+
+const reportPath = resolve(root, 'evidence/cascade/decision-contract.json');
+const runChecker = (args: string[], env: NodeJS.ProcessEnv = process.env) => spawnSync(process.execPath,
+  [resolve(root, 'tools/experiments/cascade/check-decision-contract.mjs'), ...args],
+  { cwd: root, encoding: 'utf8', env, timeout: 120000 });
+const assertRealReading = (r: ReturnType<typeof runChecker>) => {
+  assert.equal(r.error, undefined); assert.equal(r.status, 0, r.stderr);
+  const { ok, report } = JSON.parse(r.stdout); assert.equal(ok, true);
+  for (const key of ['records', 'segments', 'activeSamples']) assert.ok(report[key] > 0, key);
+  for (const state of ['target', 'other', 'overlap', 'unknown']) assert.ok(report.samples[state] > 0, state);
+  assert.equal(Object.values(report.samples).reduce((a: number, b: any) => a + b, 0), report.activeSamples);
+  assert.equal(Object.values(report.invariantViolations).every(v => v === 0), true);
+  return report;
+};
+async function artifactSnapshot(privateRoot: string) {
+  const paths = [reportPath, resolve(root, 'evidence/cascade/real-cascade-evaluation.json')];
+  const walk = async (dir: string) => {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) await walk(path); else paths.push(path);
+    }
+  };
+  await walk(privateRoot);
+  return Promise.all(paths.sort().map(async path => {
+    const info = await stat(path);
+    return [path, createHash('sha256').update(await readFile(path)).digest('hex'), info.size, info.mtimeMs, info.mode];
+  }));
+}
+
+test('report-only-cli: real default, environment override, explicit private and fail-closed argument/input paths', async t => {
+  const { checkDecisionContract, defaultPrivateOut } = await checker();
+  const source = defaultPrivateOut();
+  const before = await artifactSnapshot(source);
+  t.after(async () => assert.deepEqual(await artifactSnapshot(source), before, 'authorized artifacts must remain byte/metadata unchanged'));
+  // Validate the real source before copying; no generator or stale output can supply a success.
+  const baseline = await checkDecisionContract({ reportPath, privateOut: source });
+  assert.equal(baseline.ok, true);
+  const dir = await mkdtemp(join(tmpdir(), 'decision-cli-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const cache = join(dir, 'cache'); await cp(source, cache, { recursive: true }); await chmod(cache, 0o700);
+  const home = join(dir, 'home'), fallback = join(home, '.local/share/wesep-cascade-private/decision-contract-v3');
+  await mkdir(resolve(fallback, '..'), { recursive: true, mode: 0o700 });
+  await cp(source, fallback, { recursive: true }); await chmod(fallback, 0o700);
+  const emptyHome = join(dir, 'empty-home'); await mkdir(emptyHome, { mode: 0o700 });
+  const noOverride: NodeJS.ProcessEnv = { ...process.env, HOME: home }; delete noOverride.WESEP_DECISION_PRIVATE;
+  await t.test('report-only default private root', () => {
+    assert.deepEqual(assertRealReading(runChecker(['--report', reportPath], noOverride)), baseline.report);
+  });
+  await t.test('report-only WESEP_DECISION_PRIVATE override', () => {
+    assert.deepEqual(assertRealReading(runChecker(['--report', reportPath], { ...noOverride, HOME: emptyHome, WESEP_DECISION_PRIVATE: cache })), baseline.report);
+  });
+  await t.test('explicit private wins over missing environment root', () => {
+    assert.deepEqual(assertRealReading(runChecker(['--report', reportPath, '--private', cache],
+      { ...noOverride, WESEP_DECISION_PRIVATE: join(dir, 'absent') })), baseline.report);
+  });
+  for (const [name, args] of [
+    ['missing report', []], ['private without report', ['--private', cache]],
+    ['empty report', ['--report', '']], ['empty private', ['--report', reportPath, '--private', '']],
+    ['missing private value', ['--report', reportPath, '--private']],
+    ['segments cannot combine with report', ['--segments', join(cache, 'segments.json'), '--report', reportPath]],
+    ['segments cannot combine with empty private', ['--segments', join(cache, 'segments.json'), '--private', '']],
+  ] as [string, string[]][]) await t.test(name, () => {
+    const r = runChecker(args, noOverride); assert.equal(r.status, 1); assert.equal(r.stdout, '');
+    assert.match(r.stderr, /^CAUSE=decision-(arguments|checker-input)\n$/);
+  });
+  await t.test('missing environment root does not fall back to valid default', () => {
+    const r = runChecker(['--report', reportPath], { ...noOverride, WESEP_DECISION_PRIVATE: join(dir, 'absent') });
+    assert.equal(r.status, 1); assert.equal(r.stdout, ''); assert.match(r.stderr, /^CAUSE=/);
+  });
+  await t.test('invalid private input schema', async () => {
+    const path = join(cache, 'inputs.json'), original = await readFile(path);
+    const inputs = JSON.parse(original.toString()); inputs.schema = 'invalid';
+    try {
+      await writeFile(path, JSON.stringify(inputs), { mode: 0o600 });
+      const r = runChecker(['--report', reportPath], { ...noOverride, WESEP_DECISION_PRIVATE: cache });
+      assert.equal(r.status, 1); assert.equal(r.stdout, ''); assert.match(r.stderr, /^CAUSE=decision-private-schema\n$/);
+    } finally { await writeFile(path, original); }
+  });
+  await t.test('private input permissions remain enforced', async () => {
+    const path = join(cache, 'inputs.json');
+    try {
+      await chmod(path, 0o644);
+      const r = runChecker(['--report', reportPath], { ...noOverride, WESEP_DECISION_PRIVATE: cache });
+      assert.equal(r.status, 1); assert.match(r.stderr, /^CAUSE=decision-private-permissions\n$/);
+    } finally { await chmod(path, 0o600); }
+  });
+});
+
+test('real-private-four-negative-controls: real copied artifacts reject semantic mutations before hash checks', async t => {
+  const { defaultPrivateOut } = await checker();
+  const source = defaultPrivateOut(), before = await artifactSnapshot(source);
+  t.after(async () => assert.deepEqual(await artifactSnapshot(source), before, 'original private and public artifacts untouched'));
+  const baseline = assertRealReading(runChecker(['--report', reportPath, '--private', source]));
+  const dir = await mkdtemp(join(tmpdir(), 'decision-real-controls-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const cache = join(dir, 'cache'); await cp(source, cache, { recursive: true }); await chmod(cache, 0o700);
+  assert.deepEqual(assertRealReading(runChecker(['--report', reportPath, '--private', cache])), baseline);
+  const path = join(cache, 'segments.json'), original = await readFile(path);
+  const controls: [string, (v: any) => void, string][] = [
+    ['unknown replay', v => {
+      const row = v.records.find((r: any) => r.segments.some((s: any) => s.state === 'unknown')); assert.ok(row);
+      row.routes[row.segments.findIndex((s: any) => s.state === 'unknown')].replay = true;
+    }, 'decision-route'],
+    ['target sent to separation', v => {
+      const row = v.records.find((r: any) => r.segments.some((s: any) => s.state === 'target')); assert.ok(row);
+      row.routes[row.segments.findIndex((s: any) => s.state === 'target')].separation = true;
+    }, 'decision-route'],
+    ['overlapping intervals', v => {
+      const row = v.records.find((r: any) => r.segments.length > 1); assert.ok(row);
+      row.segments[1].start = row.segments[0].end - 1;
+    }, 'decision-timeline'],
+    ['missing state', v => {
+      const row = v.records.find((r: any) => r.segments.length); assert.ok(row); delete row.segments[0].state;
+    }, 'decision-state'],
+  ];
+  for (const [name, mutate, cause] of controls) await t.test(name, async () => {
+    const data = JSON.parse(original.toString()); mutate(data);
+    try {
+      await writeFile(path, JSON.stringify(data) + '\n', { mode: 0o600 });
+      const r = runChecker(['--report', reportPath, '--private', cache]);
+      assert.equal(r.error, undefined); assert.equal(r.status, 1); assert.equal(r.stdout, '');
+      assert.equal(r.stderr, `CAUSE=${cause}\n`, 'must fail on the intended semantics, not arguments/files/hashes');
+      t.diagnostic(`${name}: exit=1 CAUSE=${cause}`);
+    } finally { await writeFile(path, original); }
+  });
 });
 
 test('real-private-recomputation: aggregate rebuilt from actual segments and rebound segment tamper rejected', async t => {
