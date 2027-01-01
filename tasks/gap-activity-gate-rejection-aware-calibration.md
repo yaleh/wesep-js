@@ -58,6 +58,9 @@ extra:
 - tools/experiments/continuous/activity-v4-preflight.mjs (new)
 - test/activity-v4-preflight.test.ts (new)
 - evidence/continuous/activity-v4-preflight.json (new)
+- tools/experiments/continuous/activity-placement-label-preflight.mjs (new)
+- test/activity-placement-label-preflight.test.ts (new)
+- evidence/continuous/activity-placement-label-preflight.json (new)
 
 ## 边界与已披露局限
 
@@ -375,3 +378,9 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## ApprovalChangeLog
 
 - 2027-01-01 / placement-truth-labels：owner 明确要求用数据源标签而非 VAD 派生标签；撤销合并/网格对齐口径，改以 placement 精确区间为真值，VAD 仅作被测臂输入。该项不降低 floors，不改变 AC/DoD。
+
+## Implementation scope — placement-source preflight (2027-01-01)
+
+为落实最新 source-label directive，新增有界、可复现的 metadata-only diagnostic；使用独立 additive module，保留原始 v3 source-binding map 与 sealed historical v4 producer hash。仅检查既有元数据及其完整性，禁止媒体读取、模型推理、approval/status 改写或生成模型派生真值；不构建或批准新的实验输入，不执行 AC4/AC5，不声称其通过。新 manifest/spec 的精确字节仍须人工确认，既有 owner decisions、AC/DoD/floors 与 4/6 勾选均不变，task status 保持 ready。
+
+协调者提供的 metadata audit 发现：全部 30 条目标来源的 source intervals 为空、identity unknown、无 confirmed target identity；30 份 hash-verified sidecars 是 dashscope/sensevoice ASR 输出，segments 只有 index/audioFile/text/tokens，无 timing/speaker 字段；99 条 EOT rows 的 pause/turn hints 明示 `no target/overlap truth`。本代理仅记录该发现，不声称重新运行或独立核验；诊断须可复现地明确 source-label 可用性，不能将旧 2/30 cluster-support 结果冒充新口径结论，不能把缺少源标签改成整段有声/目标真值。

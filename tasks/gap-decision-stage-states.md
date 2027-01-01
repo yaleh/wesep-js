@@ -45,3 +45,4 @@ goal_ac: AC-019
 - evidence/cascade/decision-contract.json (new)
 - docs/experiments/decision-stage.md (new)
 - tasks/gap-decision-stage-states.md
+- evidence/cascade/activity-root-reader-derivation.json
