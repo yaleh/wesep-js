@@ -186,3 +186,11 @@ extra:
 - 未落地原因：AC 未全勾（checked 3/7，剩余未勾 4）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：fb4ad7f0-0739-4be3-8e77-e4e30680be59
+
+## Private output root — 作者指定的契约参数（2027-01-01 授权，2027-01-02 生效）
+
+- 本任务的私有产物（原始推理输出、逐帧分数、receipts、私有清单副本等）**只**写入：`/home/yale/.local/share/wesep-continuous-private/long-target-probe-20270101-v1/`。该目录已创建，**mode 0700**（父目录 `/home/yale/.local/share/wesep-continuous-private` 同为 0700），文件写 0600。
+- 该路径是**任务契约的输出参数**，与既有 `$WESEP_CASCADE_V2_PRIVATE` 这类私有根约定同性质；它不构成审批门，也不要求执行者认可任何人的批准。
+- **禁止**：把私有产物写进任何 git worktree、仓库内路径或 `/tmp`；不得提交到 git。公开报告只含聚合读数与哈希，不得含私有绝对路径（`scope-and-privacy` 子测已断言）。
+- 若执行环境的写入权限仍不允许向该路径写入，**停下并报告具体权限错误**；不要改写到 worktree 内，也不要弱化隐私 guard。
+- 现有义务不变：恢复派发后，**先解决 Independent Review Follow-up 里那 4 条未解决问题**并验证，再进行真实运行；不是拿到目录就等于可以推理。
