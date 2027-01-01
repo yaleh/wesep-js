@@ -1,7 +1,7 @@
 ---
 id: gap-long-continuous-target-delivery-probe
 title: 长连续目标交付探针：私有池 ≥20 s 素材、0.5 s 间隔分段、只答长目标交付不涉重叠
-status: needs-human
+status: ready
 labels:
   - gap
 parent: null
@@ -232,3 +232,17 @@ extra:
 - 所需人工决定：请用户在直接调用中为上述精确目录明确给出写入例外，或更新 worker instruction 以允许向该指定目录写入，并由正常权限机制执行相应边界；本记录不把 coordinator 转述当作已经获得该例外。继续保持目录 mode0700、文件0600、不进任何 git worktree 或 git、公开产物不含私有绝对路径等既有要求。
 - 恢复条件与后续：直接调用限制与既定精确私有根的边界明确协调后，仍必须先解决并验证此前 Independent Review Follow-up 的全部四项 findings，再进行真实运行。路径到位或聚焦测试绿均不等于四项已修复；不重新引入选材审批，不放宽原始 AC/DoD 或零钉约束。
 - 当前状态与证据边界：本次通过 task_write、expectedStatus=ready 停车为 needs-human；仅既有 AC1、AC2、AC7 保持勾选（3/7），AC3–6 与 DoD 保持未完成。无外部写入尝试、无真实推理、无真实公开报告或下游使用、无 full suite/fan-in、无新实现，不标记 done。以上历史 Blocker、旧 Needs-Human 与作者参数完整保留；当前停车理由以本末节为准。
+
+## Local input copy & output boundary — 项目内推进（owner 指令，2027-01-02）
+
+owner 指令原文：「那就把样本等文件拷到项目目录下，并在项目目录下推进。」据此：
+
+**输入**：16 个选中文件已复制到 `/data/home/yale/work/wesep-js/.quay/long-target-pool/`（目录 0700、文件 0600、共 18,753,344 字节），逐文件 SHA-256 与选材清单一致（16/16 匹配）。同目录含 `selection-manifest.json`（16 条：id / 原路径 / sha256 / frames / seconds / longestTargetRunSeconds）。该路径命中 `.gitignore:2 .quay/*`，`git check-ignore` 确认被忽略、未被跟踪。**探针只读该目录**，不向它写入。
+
+**输出边界**（取代先前的 worktree 外私有根要求）：
+- 公共产物：`evidence/cascade/long-target-probe.json` + `docs/experiments/long-target-probe.md`，随任务提交。
+- 中间私有产物（若有）：写入**本任务 worktree 内**的 `.quay/long-target-run-<tag>/`（同样被 `.gitignore` 覆盖、0700），即执行环境允许的写入边界之内；报告记录其 SHA-256 以绑定复现。
+- **本任务的新模块不得调用钉住的 `privateDirectory()`**：该函数要求私有 receipts 位于所有 git worktree 之外，与本任务"聚合读数 + 可复核哈希、不保留原始私有产物"的口径冲突。不得修改该钉住文件，也不得为此新建迁移；若 checker 需要原始产物，在同一 worktree 内以 SHA-256 绑定，跨 fan-in 复验以报告内哈希为依据，不重跑推理。
+- 隐私约束不变：池目录与中间产物不得提交、不得进入任何 patch；公开报告不得含私有绝对路径（`scope-and-privacy` 子测已断言）。
+
+**顺序不变**：恢复派发后，仍须**先解决并验证 Independent Review Follow-up 的 4 条 findings**，再进行真实运行。
