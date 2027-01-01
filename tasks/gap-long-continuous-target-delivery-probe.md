@@ -178,3 +178,11 @@ extra:
 - 当前终态边界：停车为 needs-human；仅 AC1、AC2、AC7 已勾（3/7），AC3–6 与 DoD 保持未完成；无真实推理、模型结果、下游使用或任务完成声明。独立只读 review 仍待结果。
 - 2027-01-01 review 状态更新：上一条的 review 待结果为历史快照；独立 review 现已完成，四项未解决问题详见紧前的 Independent Review Follow-up，并已由 coordinator 只读独立复现。任务仍为 needs-human，代码不能称为 ready。
 - 2027-01-01 续做补充条件：精确外部私有目录边界获用户明确授权且正常权限机制允许后，后续 ready/recovered continuation 还必须先解决上述四项 review findings 并验证，再进行真实运行；不是仅获得目录授权就直接推理。本次不恢复派发、不改状态、不加勾，不放宽原始 AC/DoD，不修改任何钉住文件；若确需修改钉住文件，仍须按既有 Plan 停下等待 owner 对显式迁移的决定。
+
+## Blocker
+
+**2027-01-01T15:57:34.113Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 3/7，剩余未勾 4）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：fb4ad7f0-0739-4be3-8e77-e4e30680be59
