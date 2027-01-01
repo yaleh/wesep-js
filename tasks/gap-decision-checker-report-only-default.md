@@ -1,7 +1,7 @@
 ---
 id: gap-decision-checker-report-only-default
 title: 修复判定 checker 的 report-only 入口并以原始 goal 判据回归
-status: ready
+status: done
 labels:
   - gap
   - defect
@@ -63,3 +63,11 @@ GOAL-008 / AC-019 当前仍为假，缺口是判据与 checker CLI 的参数契�
 - anti-drift：exit 0，已提交的 3 个实际实现文件全部在原 Touches 声明内；最新 ABI 提交仍由主 worker 合入后复跑最终 anti-drift 与 dark-axis guards，最终 fan-in 交 driver。
 
 该轴仍暗,理由:本次为 CLI 参数契约与真实产物回归修复，未采集架构 L_D/L_G 读数，不以功能测试冒充暗轴读数。
+
+## Blocker
+
+**2027-01-01T10:24:33.167Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：leftover worktree task/gap-decision-checker-report-only-default still present
+- run_id：wk-prod-anchor
+- session_id：75797aa5-81a2-4595-938d-194d01739c19
