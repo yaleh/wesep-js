@@ -22,9 +22,7 @@ B2 在 4 条 `overlap-snr-*` 记录上 **WeSep 调用 0 次**，并把 GT 重叠
 ## Plan
 
 1. 红先行 `test/cascade-b2prime-routing.test.ts`，五个具名子测：margin<τ 必须路由到分离器而**不是**静音；margin≥τ 仍直通；`unknown` 状态路由；`overlap` 状态路由；仅给 GT 标签、不给 margin 时不得触发（负控，标签不得进路由）。
-2. 路由实现优先**新增文件**：新 route 模块 + 新的 runner 入口，从既有导出原语组装，**不改钉住文件**。
-0
-0`real-detectors.mjs` 与 `run-real-cascade.mjs` 同时被 `cascade-v2.mjs:187` 的 `codeBindings()`（18 文件）与 `activity-root-reader-derivation.json` 的 reader map（20 文件）字节钉住。
+2. 路由实现优先**新增文件**：新 route 模块 + 新的 runner 入口，从既有导出原语组装，**不改钉住文件**。`real-detectors.mjs` 与 `run-real-cascade.mjs` 同时被 `cascade-v2.mjs:187` 的 `codeBindings()`（18 文件）与 `activity-root-reader-derivation.json` 的 reader map（20 文件）字节钉住。
 3. 若在不改钉住文件的前提下无法实现，**停止并报告，不改钉、不造第二份迁移**；由 owner 决定是否批准一次显式只读迁移（沿用 `activity-root-reader-derivation.json` 的既有机制）并明确 V2 报告 pin 的处理方式。未获批前只做离线仿真。
 4. 一次新推理（本地 ONNX、CPU、单线程，不上传/不付费/不训练），写 `evidence/cascade/b2prime-routing.json`；旧报告不动。
 5. 报告给出：duty、4 条 overlap 记录的 modelCalls、GT 重叠内物理丢弃秒数、恢复段窗口 SI-SDRi（口径取自 `evidence/cascade/metric-corrections.json`）、误收与严重错人。
@@ -33,8 +31,8 @@ B2 在 4 条 `overlap-snr-*` 记录上 **WeSep 调用 0 次**，并把 GT 重叠
 
 - [x] `node --import tsx --test test/cascade-b2prime-routing.test.ts` 退出 0，五个具名子测实际执行、0 skip。
 - [x] 实跑命令退出 0 并写出 `evidence/cascade/b2prime-routing.json`；**4 条 `overlap-snr-*` 记录上 B2′ 的 WeSep 调用次数均 ≥ 1**（当前为 0）。
-- [x] GT 重叠内被物理丢弃（输出精确为零）的目标秒数从 **1.10 s 降到 < 0.35 s**；4 条记录的目标交付率从 **78.1% 升到 > 95%**（口径取自 `gap-cascade-recall-physical-delivery` 的物理列）。
-- [x] heldout duty 落在预注册区间 `[0.10, 0.20]`，扫参表全额披露；若该区间内无可行阈值或交付率无改善，结论写 `no_go` 并保留全部读数，**不调参凑优**。
+- [ ] GT 重叠内被物理丢弃（输出精确为零）的目标秒数从 **1.10 s 降到 < 0.35 s**；4 条记录的目标交付率从 **78.1% 升到 > 95%**（口径取自 `gap-cascade-recall-physical-delivery` 的物理列）。
+- [ ] heldout duty 落在预注册区间 `[0.10, 0.20]`，扫参表全额披露；若该区间内无可行阈值或交付率无改善，结论写 `no_go` 并保留全部读数，**不调参凑优**。
 - [ ] 恢复段的窗口内 SI-SDRi 增量 > 0（与 B2 的当前值对照）。
 - [ ] 误收不劣化于 B2（公开口径 ≤ 5.22 s；`wrongPerson` 条目 ≤ 11），严重错人不增加（≤ 7）。
 - [x] 同一命令加 `--rebuild` 退出 0，stable 摘要与执行版逐字节一致，无第二次推理；`evidence/cascade/real-cascade-evaluation.json` 字节 SHA 前后不变。
@@ -104,3 +102,7 @@ B2′ 的读数是在分离器**真的被调用**之后取得的，且与 B2、B
 ### Human adjudication required
 
 AC5/AC6 是真实未满足的质量约束，不是仅缺证据；当前任务不得 done。需要 owner 裁定：将负结果交付单独接受、预注册新的质量实验，或拒绝 candidate。当前请求是保留原 AC 与未满足复选框，并单独将任务 park 为 `needs-human`；不修改任何 AC threshold，不把 `no_go` 当作 AC5/AC6 通过。
+
+### Correction — supersedes prior duty claim; pending corrected readouts
+
+复核原契约后确认 duty=tse validModelSamples/listeningSamples（run-oracle-routing.mjs:38）；此前 0.1976124 是 routedSampleFraction，不能声称 τ=4 在 duty 预算内。旧 stable SHA 16e46... 对应的 duty 标签已作废，当前从同一43个 sealed contexts 无推理重导出，等待最终读数。AC3/AC4 暂保持未勾。
