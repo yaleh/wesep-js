@@ -53,6 +53,7 @@ extra:
 - `docs/experiments/long-target-probe.md` (new)
 - `evidence/cascade/long-target-probe.json` (new)
 - `tasks/gap-long-continuous-target-delivery-probe.md`
+- `docs/experiments/real-cascade-comparison.md`
 
 ## Execution evidence
 
@@ -246,3 +247,12 @@ owner 指令原文：「那就把样本等文件拷到项目目录下，并在�
 - 隐私约束不变：池目录与中间产物不得提交、不得进入任何 patch；公开报告不得含私有绝对路径（`scope-and-privacy` 子测已断言）。
 
 **顺序不变**：恢复派发后，仍须**先解决并验证 Independent Review Follow-up 的 4 条 findings**，再进行真实运行。
+
+## Execution update — 2027-01-02 local-boundary implementation
+
+来源：coordinator 提供的本地续做实现与验证结果；本次 ABI 更新者仅重读 task/task_check、记录所提供证据，未自行重跑测试或推理。以上全部契约、修订、历史证据及 Local input copy & output boundary 原文保留，AC 文本与勾选不变，status 保持 ready。
+
+- 据 coordinator 报告，Independent Review Follow-up 的四项 findings 已在未钉住的 long-target 模块内以加法实现修复：分桶输入域间隙、合法 all-VAD-miss 零交付、歧义重复 WAV data chunks、以及完整池选材重推与 mandatory/prefix 完整性。对应四个新增回归测试先红后绿，聚焦测试达到 17/17；本记录不将该实现报告等同于独立 review 通过。
+- 随后加入 local-output 与显式 sealed-hash mode 两项测试，聚焦测试总计 19/19，`npm run typecheck` 通过。sealed mode 的独立 review 仍在进行，不声称其已通过。
+- 为履行既有 DoD 的实际下游引用要求，Touches 新增既有文档 `docs/experiments/real-cascade-comparison.md`（非新建）：该 baseline comparison 文档将消费新的 long-target 报告与读数，并显式停止把旧短 pilot 外推到长连续语音；旧 JSON 报告仍保持不变。此处声明交付计划，不声称已完成下游引用或 DoD。
+- AC3–6 仍全部未勾，等待约定的单次真实运行及相应报告/checker 证据；仅 AC1、AC2、AC7 保持已勾（3/7）。不声称已运行真实推理、取得真实模型读数或完成任务；不修改 status/lifecycle 或其他字段。
