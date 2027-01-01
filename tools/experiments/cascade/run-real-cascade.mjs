@@ -319,8 +319,16 @@ async function publicDestination(out) {
 }
 export async function main(args=process.argv.slice(2)) {
   try {
-    const {values:v}=parseArgs({args,strict:true,options:{phase:{type:'string'},manifest:{type:'string'},'pilot-contract':{type:'string'},'activity-report':{type:'string'},'private-out':{type:'string'},out:{type:'string'},rebuild:{type:'boolean'},'candidate-report':{type:'string'},'decision-stage':{type:'string'}}});
+    const {values:v}=parseArgs({args,strict:true,options:{phase:{type:'string'},manifest:{type:'string'},'pilot-contract':{type:'string'},'activity-report':{type:'string'},'private-out':{type:'string'},out:{type:'string'},rebuild:{type:'boolean'},'candidate-report':{type:'string'},'decision-stage':{type:'string'},'output-reverify':{type:'boolean'}}});
     if(v.phase!=='wesep-baseline'||v['candidate-report'])fail('phase-not-run');
+    if (v['decision-stage'] === 'v2') {
+      if (!v['output-reverify'] || !v.manifest || !v['pilot-contract'] || !v['private-out'] || !v.out) fail('arguments');
+      const { runV2 } = await import('./cascade-v2.mjs');
+      const report = await runV2({ phase:v.phase, manifestPath:resolve(v.manifest), specPath:resolve(v['pilot-contract']), privateOut:resolve(v['private-out']), out:resolve(v.out), rebuild:Boolean(v.rebuild) });
+      process.stdout.write(JSON.stringify({ decision:report.stable.comparison.decision, stableSha256:report.stableSha256, mode:v.rebuild?'cache-rebuild':'inference' })+'\n');
+      return 0;
+    }
+    if (v['output-reverify']) fail('decision-mode');
     if(!v.manifest||!v['pilot-contract']||!v['activity-report']||!v['private-out']||!v.out)fail('arguments');
     if (Object.hasOwn(v, 'decision-stage')) {
       if (v['decision-stage'] !== 'contract' || v.rebuild) fail('decision-mode');
