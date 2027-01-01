@@ -78,7 +78,7 @@ depends_on:
 以下工作树核验事实由 coordinator 转交执行 worker 的读数；本次 ABI 记录者未独立执行这些命令。核验工作树为 `/data/home/yale/work/wesep-js-worktrees/gap-long-target-overlap-overlay-probe`，基于 `develop 68ca79d`。
 
 - 写前经 `task_get` 重读，正文与此前快照一致，状态仍为 `ready`，`updatedAt=1798822391388.4531`；随后 `task_check` 返回 `ok=false`、`acTotal=8`、`acChecked=0`、`depsReady=true`。本次仅追加核验记录与人工裁定请求，原 Proposal / Plan / Acceptance Criteria / DoD / Touches / Coordinator correction 全文保留，8 条 AC 全部不勾选、不改写、不豁免。
-- 定义矛盾：AC4 要求中文说话人 ≥4 个实际被使用；AC6 要求 zh 臂显式声明实际局限为“单一干扰者、重复使用 12.5 s 素材”。已有 Coordinator correction 明确说明“单一干扰者”的局限已不成立，同时声明不改变 AC。执行者无法诚实地同时满足这两种实际素材描述，不得自行选择一条、改写验收或把不真实描述写入报告。
+- 定义冲突：当前 AC4 原文要求中文说话人 ≥4 个实际被使用；当前 AC6 原文仍要求 zh 臂显式声明“单一干扰者、重复使用 12.5 s 素材”。已有 Coordinator correction 明确说明“单一干扰者”的局限已不成立，其末句原文是“此修正不改变任务范围、不勾选任何 AC。”，并非“不修改 AC”的声明。尚未解决的是现行字面 AC 与 correction 的冲突：执行者无法诚实地同时把 ≥4 个实际使用的说话人与单一干扰者作为实际素材描述，不得自行选择一条、改写验收或把不真实描述写入报告。
 - 来源报告 SHA-256：`6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908`。
 - 选材清单 SHA-256：`7ba8b91377126a061adc2a17e0b2e11ca3d6b9088954f9c4df6afac5cb16b010`；清单共 16 个文件、586.02 s。按两侧各 ≥5 s 干净目标及最短 3 s 叠加计算，连续目标 run 至少需要 `5+3+5=13 s`。只有 `file-001`（28.76 s）与 `file-002`（20.36 s）存在 ≥13 s 的 run；其余 14 个文件的最长 run 均 ≤9.86 s。因此“复用完整同一清单”与“对每个文件输出满足 placement 条件的叠加音频”不能全部同时实现；尚未由 worker 自选 eligible subset 或自行决定不合格文件的输出语义。
 - 执行边界：未实施、未运行推理、未编辑或上传音频、未生成本任务报告；worker 报告所有受保护源文件保持不变。
@@ -87,6 +87,10 @@ depends_on:
 - `verify-rerun`：exit 0，但 state 为 `not-evaluated/verify-state-missing`，不是验收通过。
 - 合并 develop 的结果为 `Already up to date`。
 - registry `--check`：exit 1；未改动的 develop 树缺少 known-sample `plugin/scripts/quay-deliver.ts`，属于既有样本自检不适用，不是 bare-pin finding，也不是 pass。
+- Coordinator 补充的退出核验：ABI 修改前工作树 `HEAD == develop == 68ca79d2cda12d178a721d15af434935e0d8c8e6` 且 `git status` clean，因此 registry 校准 RED 复现在完全相同的 pristine base 上。
+- registry `--check-delta 68ca79d...`：exit 3、`NOT-EVALUATED`；没有 `plugin/scripts` universe，`changed=0/scanned=0/refs=0`，不是 pass。
+- Required anti-drift：exit 0，0 actual files / 7 Touches；此读数发生在 ABI 任务提交同步前，coordinator 将在同步后重跑，当前不声称同步后检查已执行。
+- 继承来源 checker：worker 以工作树绝对路径执行 `check-long-target-probe.mjs --report <WT>/evidence/cascade/long-target-probe.json`，exit 0，结果为 `{"ok":true,"files":16,"newInferenceCalls":0,"mode":"sealed-report-hashes","rawReplay":false}`。该读数仅确认公开封存快照，不是 raw replay，也不是本任务叠加推理的验收证据。
 
 该轴仍暗,理由:任务验收定义互斥，尚未实施或运行模型，未测量结构或架构漂移。
 
