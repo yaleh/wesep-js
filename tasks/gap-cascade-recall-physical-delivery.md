@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-recall-physical-delivery
 title: 召回改物理口径：targetKeptSeconds 现按路由声明计分，B0 报告 54.5–82.6% 而物理 100%，与 B2 不可比
-status: ready
+status: done
 labels:
   - gap
   - defect
