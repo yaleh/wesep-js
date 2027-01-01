@@ -106,6 +106,31 @@ test('fixed-floors: go at inclusive floors; false acceptance regression and miss
   assert.equal(POLICY.floors.P0, .97);
 });
 
+test('inclusive-floors: exact .95 overall and .97 P0 pass, one sample below either fails', () => {
+  const { scored, frozen } = fixture();
+  frozen.content.manifest.forEach(r => { r.durationSamples = 1600000; });
+  frozen.content.labels.forEach((r, i) => { r.target = i < 2 ? [[0, 100]] : []; r.nonTarget = []; });
+  frozen.content.manifest[1]!.scene = 'P3';
+  scored.records.forEach((r, i) => {
+    r.baseline = { kept: [[0, 100]], unknown: [] };
+    r.contract = { frames: 1600000, sampleRate: 16000, segments: i < 2
+      ? [{ start: 8000, end: (i === 0 ? 96.5 : 92.5) * 16000, state: 'target' }] : [] };
+  });
+  frozen.contentSha256 = digest(frozen.content);
+  const exact = makeToleranceReport(scored, frozen, bindings);
+  assert.equal(exact.comparison.clusterNormalized.toleranceRecall, .95);
+  assert.equal(exact.comparison.clusterNormalized.toleranceRecallP0, .97);
+  assert.equal(exact.decision, 'go');
+  scored.records[1]!.contract.segments[0]!.end--;
+  assert.equal(makeToleranceReport(scored, frozen, bindings).decision, 'no_go');
+  scored.records[1]!.contract.segments[0]!.end += 2;
+  scored.records[0]!.contract.segments[0]!.end--;
+  const belowP0 = makeToleranceReport(scored, frozen, bindings);
+  assert.equal(belowP0.floorReadings.clusterNormalized.overall, true);
+  assert.equal(belowP0.floorReadings.clusterNormalized.P0, false);
+  assert.equal(belowP0.decision, 'no_go');
+});
+
 test('malformed-input: duplicate/missing records, duration mismatch and changed frozen labels fail closed', () => {
   const { scored, frozen } = fixture();
   assert.throws(() => computeTolerance({ ...scored, records: [] }, frozen), /coverage/);
@@ -143,7 +168,7 @@ test('eval-selection-negative: rehashed selection claim and evaluation tuning fl
 test('private-recomputation: forged aggregate with valid digest cannot pass; absence is not public-only success', async () => sandbox(async dir => {
   const { scored, frozen } = fixture();
   const report = makeToleranceReport(scored, frozen, bindings);
-  report.comparison.clusterNormalized.toleranceRecall = 1;
+  report.comparison.clusterNormalized.toleranceRecall = .9;
   assert.throws(() => verifyToleranceReport(rehash(report), scored, frozen, bindings), /recompute/);
   const valid = makeToleranceReport(scored, frozen, bindings);
   await writeFile(resolve(dir, 'report.json'), JSON.stringify(valid));

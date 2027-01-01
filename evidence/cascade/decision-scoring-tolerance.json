@@ -1,0 +1,134 @@
+{
+  "schema": "decision-scoring-tolerance@1",
+  "scope": "offline-exploratory-not-deployment",
+  "status": "complete",
+  "source": "sealed-scored-cache-and-frozen-labels",
+  "newInferenceCalls": 0,
+  "untouchedBlindtest": false,
+  "policy": {
+    "tauSeconds": 0.5,
+    "floors": {
+      "overall": 0.95,
+      "P0": 0.97
+    },
+    "selection": "fixed-owner-listening-adjudication-not-eval-search",
+    "tauSource": "owner-listened-to-all-21-losses-before-this-derivation",
+    "recall": "target-intersect-union-of-bilaterally-expanded-kept-clamped-per-record",
+    "P0": "frozen-manifest-scene-P0-duration-weighted",
+    "decision": "candidate-tolerance-floors-and-nonworse-exclusive-false-accept-seconds",
+    "falseAcceptance": "original-kept-only-no-tolerance-expansion"
+  },
+  "ownerReview": {
+    "source": "task-proposal-owner-adjudication-not-new-worker-listening",
+    "lostFragments": 21,
+    "lostSeconds": 3.56,
+    "longestSeconds": 0.58,
+    "otherLossDbBelowPrecedingTarget": [
+      10,
+      23
+    ],
+    "acceptedFragments": [
+      {
+        "record": "overlap-snr-0",
+        "start": 1.42,
+        "end": 1.5,
+        "reason": "suspected-interferer-onset-labelled-target",
+        "relativeDb": 7.7
+      },
+      {
+        "record": "overlap-snr-10",
+        "start": 3.2,
+        "end": 3.78,
+        "reason": "speech-level-utterance-tail"
+      },
+      {
+        "record": "source-window-source-2",
+        "start": 9.5,
+        "end": 9.8,
+        "reason": "utterance-tail"
+      },
+      {
+        "record": "return-source-2",
+        "start": 36.9,
+        "end": 37.06,
+        "reason": "first-syllable-on-return"
+      }
+    ],
+    "labelsChanged": false,
+    "manualRecallWaivers": false
+  },
+  "comparison": {
+    "windowThreshold": {
+      "recordSupport": 13,
+      "p0RecordSupport": 2,
+      "listeningSeconds": 121.2,
+      "targetSeconds": 36.74000000000001,
+      "p0TargetSeconds": 9.02,
+      "rawKeptSeconds": 35.980000000000004,
+      "toleranceKeptSeconds": 36.74000000000001,
+      "rawRecall": 0.979314099074578,
+      "toleranceRecall": 1,
+      "rawRecallP0": 1,
+      "toleranceRecallP0": 0.9999999999999998,
+      "nonTargetExclusiveSeconds": 16.14,
+      "falseAcceptSeconds": 8.32,
+      "falseAcceptEvents": 15,
+      "unknownSeconds": 1.5,
+      "unknownRate": 0.012376237623762375,
+      "severeWrongPersonCases": 15
+    },
+    "clusterNormalized": {
+      "recordSupport": 13,
+      "p0RecordSupport": 2,
+      "listeningSeconds": 121.2,
+      "targetSeconds": 36.74000000000001,
+      "p0TargetSeconds": 9.02,
+      "rawKeptSeconds": 32.41749999999999,
+      "toleranceKeptSeconds": 36.180000000000014,
+      "rawRecall": 0.8823489384866625,
+      "toleranceRecall": 0.9847577572128472,
+      "rawRecallP0": 0.933342572062084,
+      "toleranceRecallP0": 0.9999999999999998,
+      "nonTargetExclusiveSeconds": 16.14,
+      "falseAcceptSeconds": 5.323749999999999,
+      "falseAcceptEvents": 10,
+      "unknownSeconds": 9.245625000000002,
+      "unknownRate": 0.07628403465346537,
+      "severeWrongPersonCases": 10
+    }
+  },
+  "floorReadings": {
+    "windowThreshold": {
+      "overall": true,
+      "P0": true
+    },
+    "clusterNormalized": {
+      "overall": true,
+      "P0": true
+    }
+  },
+  "nonworseFalseAcceptance": true,
+  "rawRecallDelta": {
+    "candidateMinusBaseline": -0.09696516058791549,
+    "percentagePoints": -9.696516058791548,
+    "P0CandidateMinusBaseline": -0.06665742793791596,
+    "P0PercentagePoints": -6.665742793791596
+  },
+  "decision": "go",
+  "deploymentGo": false,
+  "bindings": {
+    "scoredSha256": "671a960589e069ca3faa8248fe40383956682df55bd00f586b43eefe40f6f3d1",
+    "labelsSha256": "bfc16ce6865062b77d552ccbb7e9315f74474c16623e7018b4ac4c4b5c963139",
+    "originalReportSha256": "b6f1d8cb4af68f1c213b3e4521ff4b3465c90d3fe088a4e0971eeca4cdb2ab48"
+  },
+  "limitations": [
+    "previously-exposed-fixed-eval-not-blind",
+    "owner-informed-post-hoc-metric-not-prospective-validation",
+    "coarse-tool-assisted-ownership-not-frame-truth",
+    "small-nonindependent-support",
+    "tolerance-credit-is-not-restored-audio",
+    "activity-routing-not-clean-output-quality",
+    "no-new-inference-or-parameter-selection"
+  ],
+  "reportSha256": "1859c6a088b5d32062259f003e3b0bd50b77d43771811f9757d95e6f41f7b4f8"
+}

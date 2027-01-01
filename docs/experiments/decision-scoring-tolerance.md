@@ -63,3 +63,37 @@ report. Full expected report comparison rejects rehashed aggregate tampering,
 τ changes, and claims of evaluation-based selection. Output is a closed,
 aggregate-only schema except the four owner-approved, task-supplied fragments.
 The original decision-scoring.json and decision-contract.json remain unchanged.
+
+## Cached recomputation result (2027-01-01)
+
+The policy and tests were committed at `1911d84` before any tolerance-score run.
+The first cached recomputation under that fixed policy gives **go** for this
+exploratory decision only. It does not supersede the original raw-metric no_go
+and is not deployment approval. No parameters, labels, or model outputs changed.
+
+| Reading | Window threshold | Cluster normalized |
+| --- | ---: | ---: |
+| Raw overall recall | 0.9793140991 | 0.8823489385 |
+| Tolerance overall recall | 1.0000000000 | 0.9847577572 |
+| Raw P0 recall | 1.0000000000 | 0.9333425721 |
+| Tolerance P0 recall | 1.0000000000 | 1.0000000000 |
+| Exclusive non-target false acceptance (s) | 8.320000 | 5.323750 |
+| False-accept events | 15 | 10 |
+| Unknown seconds | 1.500000 | 9.245625 |
+| Unknown rate | 0.0123762376 | 0.0762840347 |
+| Severe wrong-person cases | 15 | 10 |
+
+Both methods cover 13 records / 121.2 s, with 36.74 s target support.
+P0 has 2 records / 9.02 s target support. Candidate-minus-baseline raw recall
+is **−9.696516059 percentage points** overall and **−6.665742794 percentage
+points** in P0. Candidate tolerance leaves **0.56 s** of target support
+uncredited; no manual waiver removes it. The P0 ratio's full floating-point
+representation is 0.9999999999999998, not an exact 1; displayed values are rounded
+only here, not in the machine report or decision rule.
+
+The checker independently rederived all 13 records for each method. Unit
+coverage includes clipping/union, record isolation, duration-weighted P0,
+zero target support, raw/tolerant side-by-side values, decision fail-closed
+behavior, forged aggregates, and nonzero CLI rejection of τ/eval tuning.
+Before/after SHA-256 checks passed for all 8 sealed scoring JSON files, the
+frozen manifest, and both original public reports. New inference calls: **0**.
