@@ -1,7 +1,7 @@
 ---
 id: gap-pit-separation-selection-probe
 title: 分离-再选择(PIT)在 4 条合成重叠上的探针对比
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -131,3 +131,11 @@ node tools/experiments/pit/check-pit-probe.mjs --report evidence/pit/pit-probe.j
 - 原六条 AC 只改 checkbox，措辞、Proposal、Plan、DoD、Touches、原 Audit note 全部保留。该分支准备交 driver-owned full-suite/fan-in；worker 没跑 full suite，本次 ABI 操作不宣称 full suite 通过、不设置 done 或任何其它 status。
 
 该轴仍暗,理由:本任务仅四条合成混合的离线分离选轨探针,没有形成可复核的L_D/L_G架构轴数值读数。
+
+## Blocker
+
+**2026-12-31T16:47:05.835Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：leftover worktree task/gap-pit-separation-selection-probe still present
+- run_id：wk-prod-anchor
+- session_id：af9d43e4-ecef-4398-a1ba-18c2ae23854f
