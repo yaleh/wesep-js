@@ -71,3 +71,9 @@ goal_ac: AC-020
 - committed Touches 的 anti-drift 退出 0，5 actual files / 6 patterns；已执行 premerge develop，worker 最终退出前仍将刷新，此处不冒充最终刷新已完成。
 
 该轴仍暗,理由:未执行 L_D/L_G 架构量测；本任务的评分与测试读数不冒充架构轴读数。
+
+### Independent audit — changes requested; fixes pending
+
+协调方随后报告独立审计结果为 `changes requested`，待修复项为：cohort inference ↔ manifest 绑定 guard 缺失、overlap dataset 绑定 guard 缺失，以及 integer sample duration boundary bug。协调方将先修复，再考虑勾选 AC；本记录不声称这些修复已完成或已复验。
+
+以上 worker 执行读数与证据记录原样保留，但不构成独立验收通过；独立验收尚未通过，仍待修复与复核。任务保持 `ready`，全部 AC 保持未勾选，DoD 与 Touches 不变。
