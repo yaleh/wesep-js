@@ -10,7 +10,6 @@ extra:
   schema: execution
 depends_on:
   - gap-decision-stage-scoring
-  - gap-activity-gate-rejection-aware-calibration
 goal_ac: AC-021
 ---
 ## Proposal
@@ -52,3 +51,11 @@ goal_ac: AC-021
 - evidence/cascade/cascade-v2-evaluation.json (new)
 - docs/experiments/cascade-v2.md (new)
 - tasks/gap-cascade-v2-e2e.md
+
+
+
+## Dependency decoupled from the activity-gate rejection line (2027-01-01)
+
+- 人 yale 裁定：退役 rejection-aware 活动门这条线（机制 no_go），并把本任务解耦后实跑。原 `depends_on` 中的 `gap-activity-gate-rejection-aware-calibration` 已移除，只保留 `gap-decision-stage-scoring`（已 done）。
+- 依据：该任务在已确认 v4 口径下 18 个冻结网格候选 **0 可行**；最佳 SV conditional recall overall 0.8080 / P0 0.8452，对门槛 0.95/0.97；误收 11.56 s 对允许 2.70 s（0.5 s/min × 5.41 min），事件预算 6/h × 0.0901 h = **0.54 个**，即任何一次误收都超预算；最优解落在网格最松最长角（1.5 s 窗 / thr 0.3），说明该机制在召回与误收上被同一阈值绑死。
+- 因此本任务不再等待它产出的 τ：目标判定改用已实测的簇级归一化判定层（tolerance recall .9848 / P0 1.0 / 误收 5.32 s，见 `evidence/cascade/decision-scoring-tolerance.json` 与 AC-022）。本任务的验收原文、AC 与 DoD 均未改动。
