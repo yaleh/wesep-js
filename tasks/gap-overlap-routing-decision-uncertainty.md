@@ -61,3 +61,12 @@ B2 的 P3 读数测的是直通，不是分离。4 条 `overlap-snr-*` 记录上
 已接受的 baseline / V2 证据封存了原 detector、runner、checker 的整文件哈希：`tools/experiments/cascade/real-detectors.mjs`、`tools/experiments/cascade/run-real-cascade.mjs`、`tools/experiments/cascade/check-cascade-v2.mjs`。本任务不得修改这些冻结原文件，也不得改写旧证据或其哈希绑定；原 Touches 条目保留以保持正文既有声明，本节明确其只读实现边界。
 
 Plan 第 2 步的 `decisionUncertainty` 路由行为改由 additive `makeUncertaintyRoutes` 在 `tools/experiments/cascade/overlap-uncertainty.mjs` 中实现，并由新增入口 `tools/experiments/cascade/run-overlap-uncertainty.mjs` 调用既有 legacy routing executor 执行，而不是修改冻结的原 detector / runner / checker。该实现边界只调整承载位置，保留 Proposal、Plan、全部 Acceptance Criteria、DoD 与 Input provenance 原文及其质量、预算、隐私、重建和旧报告不变要求；本次不勾选任何 AC，不改变任务状态。
+
+
+
+## Superseded — 并入 gap-cascade-b2prime-low-margin-route-to-separation (2027-01-01)
+
+- 人 yale 明确执行：本任务按 superseded 并入 `gap-cascade-b2prime-low-margin-route-to-separation`。
+- 理由：两者改的是同一处路由，但本任务只规定"触发信号从 Pyannote 换成判定层不确定度"，未规定把 **mute 分支**从静音改为送分离；而 2027-01-01 的逐样点核对证明损失正发生在 mute 分支（4 条 overlap 记录 WeSep 调用 0 次、GT 重叠内 1.10 s 目标被静音，`unknownRejected=0`）。两条任务 Touches 不同，调度器不会串行化，会同时派发改同一处，因此合并为一个执行者。
+- 本任务原内容中**唯一独有**的是 duty 扫参闭环，已由承接任务覆盖（预注册 `[0.10, 0.20]`、扫参全披露、不可行写 no_go 不调参凑优）。
+- AC 6 条全部保持未勾，正文与既有裁定逐字保留；不声称任何一条通过。承接任务的 AC 才是验收面。
