@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-v2-e2e
 title: 三段式级联端到端对比（精确标签、四臂同表）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
