@@ -104,6 +104,18 @@ test('single-evaluation: reservation is exclusive even before evaluation succeed
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
+test('report-only-default: missing private source is rejected rather than trusting public aggregates', async () => {
+  const dir = await mkdtemp(resolve(tmpdir(), 'decision-scoring-'));
+  try {
+    const result = spawnSync(process.execPath, ['tools/experiments/cascade/check-decision-scoring.mjs', '--report', 'evidence/cascade/decision-scoring.json'], {
+      encoding: 'utf8', env: { ...process.env, WESEP_SCORING_PRIVATE: resolve(dir, 'missing') },
+    });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /activity-rebuild-missing/);
+    assert.doesNotMatch(result.stderr, /scoring-arguments/);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
 test('scope-and-privacy: closed aggregate schema excludes vectors, per-frame scores and private paths', async () => {
   const scored = scoreDataset(dataset('heldout'), policy, .3);
   const report = makeReport(scored, { configSha256: 'a'.repeat(64), calibrationSha256: 'b'.repeat(64), evaluationSha256: 'c'.repeat(64) });
