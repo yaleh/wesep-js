@@ -119,6 +119,21 @@ test('published result refuses accidental new inference before model admission',
   const child=spawnSync(process.execPath,['tools/experiments/cascade/run-long-target-overlay.mjs','--run'],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:10000});
   assert.ifError(child.error);assert.equal(child.status,1);assert.match(child.stderr,/CAUSE=overlay-published-output-exists-use-rebuild/);
 });
+test('completed real-run checkpoint resumes without repeating model calls', async () => {
+  const checkpoint=new URL('../.quay/long-target-overlay-run-v1/execution.json',import.meta.url);
+  let before: Buffer;
+  try{before=await readFile(checkpoint);}catch(e){if((e as NodeJS.ErrnoException).code==='ENOENT')return;throw e;}
+  const child=spawnSync(process.execPath,['tools/experiments/cascade/run-long-target-overlay.mjs','--run','--resume'],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:300000});
+  assert.ifError(child.error);assert.equal(child.status,0,child.stderr);
+  const result=JSON.parse(child.stdout);assert.equal(result.mode,'resumed-completed-real-run');assert.equal(result.newInferenceCalls,0);assert.equal(result.records,72);
+  assert.deepEqual(await readFile(checkpoint),before,'completion checkpoint and actual call counters remain unchanged');
+});
+test('resume flag cannot authorize a different mode', () => {
+  for(const args of [['--resume'],['--run','--resume','--construct']]) {
+    const child=spawnSync(process.execPath,['tools/experiments/cascade/run-long-target-overlay.mjs',...args],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:10000});
+    assert.ifError(child.error);assert.equal(child.status,1);assert.match(child.stderr,/CAUSE=overlay-resume-(requires-run|mode-conflict)/);
+  }
+});
 test('scope-and-privacy: committed artifacts contain no private media or locators', async () => {
   const root = new URL('../', import.meta.url);
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0');

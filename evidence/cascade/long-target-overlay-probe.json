@@ -423,7 +423,7 @@
   "bindings": {
     "implementation": {
       "tools/experiments/cascade/long-target-overlay.mjs": "0f21f1990258882820510019ed1c02034ac15bda6d8fbcc55ea7ea3726a83643",
-      "tools/experiments/cascade/run-long-target-overlay.mjs": "4eb15b434fc18884e59da0c0843bed3d9cc65d33bfcee26de7b48d7ac91a48c3",
+      "tools/experiments/cascade/run-long-target-overlay.mjs": "e672079b6799eb9c73a06ac1f3d168f192ec55be9bab9bb53b19a59509464b44",
       "tools/experiments/cascade/check-long-target-overlay-probe.mjs": "96290547d000811d9b7ff5fa4f88271f4f532c043c0b8d0d51ca134ab77691f1"
     },
     "producerImplementation": {
@@ -6199,5 +6199,5 @@
     "B2prime tau=2 diagnostic only; duty outside [0.10,0.20] remains infeasible, no new selected threshold",
     "raw replay verifies cached predictions/blocks, not independent model reinference; sealed-hash mode after cache deletion only attests retained bytes"
   ],
-  "contentSha256": "ee4f7ed778db48ea571ddae8727b6410b71fbac04fd726c0780b6f11f48c8bbe"
+  "contentSha256": "d38384c346a002a1965014e2f152c9f0cce186a8953aca33e733a11d3e386876"
 }

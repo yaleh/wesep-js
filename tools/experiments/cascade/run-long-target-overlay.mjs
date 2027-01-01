@@ -84,7 +84,13 @@ export async function loadContext() {
   same(evaluation.references,[ctx.inferences.heldout.references.primary],'reference');
   return {ctx,scoring:{policy:config.policy,references:evaluation.references,cohort:evaluation.cohort},scoringBindings:report.bindings};
 }
-export async function execute() {
+export async function execute({resume=false}={}) {
+  if(resume) {
+    // Resume this actual run only after its final execution checkpoint exists.
+    // rebuild replays all 72 arm outputs and verifies call counts before success.
+    await json(resolve(PRIVATE,'execution.json'));
+    return {...await rebuild(),mode:'resumed-completed-real-run',newInferenceCalls:0};
+  }
   const existing=await lstat(resolve(ROOT,PUBLIC)).catch(e=>{if(e.code!=='ENOENT')throw e;return null;});
   if(existing)fail('published-output-exists-use-rebuild');
   const inv=await json(resolve(PRIVATE,'construction.json'));
@@ -144,11 +150,13 @@ export async function rebuild() {
 }
 export async function main(args=process.argv.slice(2)) {
   try {
-    const {values:v}=parseArgs({args,strict:true,options:{inventory:{type:'boolean'},construct:{type:'boolean'},run:{type:'boolean'},rebuild:{type:'boolean'},selection:{type:'string'},zh:{type:'string'},en:{type:'string'}}});
+    const {values:v}=parseArgs({args,strict:true,options:{inventory:{type:'boolean'},construct:{type:'boolean'},run:{type:'boolean'},resume:{type:'boolean'},rebuild:{type:'boolean'},selection:{type:'string'},zh:{type:'string'},en:{type:'string'}}});
     let result;
+    if(v.resume&&!v.run)fail('resume-requires-run');
+    if(v.resume&&(v.inventory||v.construct||v.rebuild))fail('resume-mode-conflict');
     if(v.inventory)result=(await inventory(resolve(v.zh),resolve(v.en))).public;
     else if(v.construct)result=await construct({selection:resolve(v.selection),zh:resolve(v.zh),en:resolve(v.en)});
-    else if(v.run)result=await execute();
+    else if(v.run)result=await execute({resume:v.resume??false});
     else if(v.rebuild)result=await rebuild();
     else fail('arguments');
     process.stdout.write(JSON.stringify(result,null,2)+'\n');return 0;
