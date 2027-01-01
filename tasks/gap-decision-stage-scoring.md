@@ -1,7 +1,7 @@
 ---
 id: gap-decision-stage-scoring
 title: 簇级判定评分：归一化与 margin，对比窗口阈值基线
-status: todo
+status: ready
 labels:
   - gap
 parent: null
