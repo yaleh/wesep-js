@@ -336,3 +336,18 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## Needs-Human — v4 compatible target support decision (2027-01-01)
 
 需要 owner 提供或明确授权足量且兼容的 target sources，或明确裁定新的设计。当前规定的 reference-cluster 过滤只保留 2 条，calibration 完整 source 时长 44.66 s、eval2 0 s，无法满足未变的每侧 130 s 支撑要求；这是 design/resource 裁定请求，不是凭 scoped tests 即可勾选的剩余实现。执行者不得自行降低 floors、扩大 target pool、重调 cluster 或改变 labels 来取得 pass，也不得改写既有 approvals、冻结输入或 AC/DoD。AC4/AC5 保持未勾；本次仅记录请求，status 仍为 ready，未执行停车，等待最终检查及另行明确的 status-only CAS 请求。
+
+## Evidence — 2027-01-01 v4 final regression and independent audit addendum
+
+以下是协调者在首轮 ABI 证据写入后提供的最终检查结果，本代理仅记录，不声称亲自运行或独立核验。前段 final rerun pending 为当时快照，由本段补充：code/report/docs 修复已提交 `c793497`，位于 one-shot checkpoint `0a0ffd9` 之后；最终 documentation commit `f6cdd1a` 补充独立审计及 not-evaluated gate classifications。
+
+- 最终 scoped regression 52/52、privacy 3/3，全为 pass，零 skip/fail；typecheck exit 0。独立 reviewer 确认新文件 7/7，并核验修订只有两项 ratios 与 derivation 发生变化，execution/cluster 字段逐项相同、所有 hashes 通过；旧 v3 inference source map 仍匹配。无新增 inference。
+- Mandatory verify-run / verify-rerun 仍为 `not-evaluated/no-scoped-command-declared` / `not-evaluated/verify-state-missing`。Registry `--check` exit 1（known-sample absent），`--scan` 为 0 refs / 35 carriers / universe 0，`--check-delta` exit 3、not-evaluated；均不冒充 green gate。无 suite、fan-in 或 green cache。
+- 协调者报告 ABI Touches 同步前的 anti-drift 仅点名三条新增 v4 文件，无其它 violation；本次三条 Touches 已加入。任务文件同步进 worktree 后的最终 anti-drift 与 dark-axis 检查由主 worker 执行，本代理未执行，不在此声称最终已通过。
+- Support failure 与 AC4/AC5 不满足均不变；literal checker exit 1 `activity-locator-report-mismatch`，original-root checker exit 1 `activity-report-incomplete` 的失败证据不被 scoped regression 绿替代。全部 AC 原文与 4/6 ticks、DoD、owner sections、approvals 与 limitations 保持不变。
+
+## Needs-Human — final v4 compatible target support adjudication (2027-01-01)
+
+- 阻碍原因：需要 owner 提供或明确授权足量且兼容的目标 sources / 新 composition，或明确裁定新的设计。当前规定的 reference-cluster 过滤只保留 2 条，calibration/eval2 完整可用 source 时长为 44.66 s / 0 s，P0 placements 为 22.76 s / 0 s，达不到不变的每侧 130 s 支撑要求；执行者不能凭源码或控制测试消除这一目标素材与设计裁定阻断。
+- 请求裁定：请 owner 提供足量兼容目标来源或明确授权新的 composition/design；不得由执行者降低 floors、扩大 pool、重调 cluster 或改变 labels 来取得 pass。未完成三方式比较、最终 filtered-v4 ceiling、可批准 recipe-v4/spec-v4.pending 或人工字节确认；AC4/AC5 原文及未勾状态保持不变。
+- 按协调者最终明确请求，在本段写入并读回后另行执行 status-only `expectedStatus=ready` CAS 至 needs-human；不是 done、不调用 lifecycle、不放宽合同。旧段落的 ready/未停车表述仅记录首轮写入时的快照，实际 status 以随后的 ABI read-back 为准。
