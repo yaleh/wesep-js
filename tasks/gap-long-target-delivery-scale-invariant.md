@@ -1,7 +1,7 @@
 ---
 id: gap-long-target-delivery-scale-invariant
 title: 长目标交付改尺度无关判据：固定 0.01 RMS 阈值把 WeSep 的 0.18× 输出增益误判成丢 85% 目标
-status: needs-human
+status: ready
 labels:
   - gap
   - defect
@@ -89,3 +89,24 @@ extra:
 - 修复后仅重新生成本任务的新报告以重绑 source hashes，全部 numeric records/groups 不变，没有新增推理。最终 focused 文件 12 tests、10 pass / 2 fail / 0 skip，exit 1；两个失败仍为原契约 primary `1 !== 0` 与 baseline audio `2 !== 0`，断言未改。checker exit 0、`status=blocked-contract`、`taskAcceptance=false`、模式 `raw-cache-rederivation`、`newInferenceCalls=0`；typecheck exit 0。
 - 旧报告、前序任务和全部 34 个 protected pins 不变；请求的 verify wrappers 仍为前文记录的 not-evaluated，不记 pass。Hard Touches premerge gate 通过 6/6 implementation paths。未运行 full suite，未 fan-in，未完成任务。
 - 独立 reviewer 的 narrow fix-confirmation 仍在运行；此处不声称该复核已完成。
+
+## Blocker
+
+**2027-01-01T17:40:32.503Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 5/7，剩余未勾 2）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：33890de7-ee09-42d6-877d-879de664d901
+
+## Author ruling — 主判据的数学矛盾与 AC6 的基线例外（任务作者，2027-01-02）
+
+worker 的两条 red 都是对的，且都是我的缺陷：
+
+**1. 主判据自相矛盾。** 我把主判据写成 `outputRms/inputRms >= 0.5`，又要求它「把输出乘任意正标量后不变」——这两个要求数学上不可能同时成立（比值本身就对输出的单边缩放敏感）。修正：
+
+- **主判据改为 `gainNormalizedDelivery`**：先按该臂的中位增益 `g_arm` 归一化输出，再套原绝对阈值。`g_arm` = 在**本报告同一记录集、且 `inputRms >= 0.01` 的目标帧**上取 `outputRms/inputRms` 的**中位数**；总体为空或 `g_arm` 非有限正数时，该记录读数记 `null` 并带 reason（**不得记 0**）。判定：`outputRms_i / g_arm >= 0.01` 且 `inputRms_i >= 0.01`。此式对输出施加任意正标量不变。
+- **`inputReferencedSurvival`（比值 ≥0.5）降级为描述性次判据**，仍须逐条报告，但**不再是 AC**，也不再要求它尺度不变。
+
+**2. AC6 与基线 fixture 冲突。** AC6 字面写「仓内无音频」，而基线已追踪两个合成 fixture（`test/fixtures/audio/mixture-1s.wav`、`test/fixtures/audio/reference-3s.wav`），导致 scoped privacy 命令 `2 !== 0` 恒红。修正：AC6 的语义明确为**无「新增」私有音频/嵌入/逐帧分数/私有绝对路径**；上述两个基线合成 fixture 为**既有例外**，privacy 断言只统计新增文件，并把这两个路径在报告中列出以证明它们未被改动。
+
+**不变**：不重跑推理（`newInferenceCalls=0`）、必须并列旧判据读数、B0 增益实测必须落在 0.15–0.22、B2 0.95–1.05、旧报告与钉住文件字节不变、无 `n<3` 推断。**不勾选任何 AC**，本次只修契约。
