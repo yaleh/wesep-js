@@ -319,13 +319,21 @@ async function publicDestination(out) {
 }
 export async function main(args=process.argv.slice(2)) {
   try {
-    const {values:v}=parseArgs({args,strict:true,options:{phase:{type:'string'},manifest:{type:'string'},'pilot-contract':{type:'string'},'activity-report':{type:'string'},'private-out':{type:'string'},out:{type:'string'},rebuild:{type:'boolean'},'candidate-report':{type:'string'}}});
+    const {values:v}=parseArgs({args,strict:true,options:{phase:{type:'string'},manifest:{type:'string'},'pilot-contract':{type:'string'},'activity-report':{type:'string'},'private-out':{type:'string'},out:{type:'string'},rebuild:{type:'boolean'},'candidate-report':{type:'string'},'decision-stage':{type:'string'}}});
     if(v.phase!=='wesep-baseline'||v['candidate-report'])fail('phase-not-run');
     if(!v.manifest||!v['pilot-contract']||!v['activity-report']||!v['private-out']||!v.out)fail('arguments');
+    if (Object.hasOwn(v, 'decision-stage')) {
+      if (v['decision-stage'] !== 'contract' || v.rebuild) fail('decision-mode');
+      const { runContract } = await import('./decision-stage.mjs');
+      const report = await runContract({ phase: v.phase, manifestPath: v.manifest, specPath: v['pilot-contract'],
+        activityReport: v['activity-report'], privateOut: v['private-out'], out: v.out });
+      process.stdout.write(JSON.stringify({ mode: report.mode, records: report.records, reportSha256: report.reportSha256 }) + '\n');
+      return 0;
+    }
     const out=await publicDestination(v.out), options={phase:v.phase,manifestPath:v.manifest,specPath:v['pilot-contract'],activityReport:v['activity-report'],privateOut:v['private-out']};
     const report=await(v.rebuild?rebuild(options):runExperiment(options)),tmp=out+`.${randomUUID()}.tmp`;
     try{await writeFile(tmp,JSON.stringify(report,null,2)+'\n',{mode:0o600,flag:'wx'});await rename(tmp,out);}finally{await unlink(tmp).catch(()=>{});}
     process.stdout.write(JSON.stringify({experimentStatus:report.experimentStatus,pilotDecision:report.stable.pilotDecision,stableSha256:report.stableSha256,mode:report.execution.mode})+'\n');return 0;
   }catch(e){process.stderr.write(`CAUSE=${e.causeCode||'cascade-input'}\n`);return 1;}
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=await main();
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().then(code => { process.exitCode = code; });

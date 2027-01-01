@@ -1,0 +1,37 @@
+{
+  "schema": "decision-contract@1",
+  "mode": "contract",
+  "scope": "interface-and-routing-only-not-quality",
+  "sampleRate": 16000,
+  "unknownBufferSamples": 24000,
+  "states": [
+    "target",
+    "other",
+    "overlap",
+    "unknown"
+  ],
+  "records": 32,
+  "segments": 400,
+  "activeSamples": 4217600,
+  "samples": {
+    "target": 3425290,
+    "other": 352000,
+    "overlap": 58000,
+    "unknown": 382310
+  },
+  "maxBufferedSamples": 5840,
+  "invariantViolations": {
+    "coverage": 0,
+    "exclusivity": 0,
+    "monotonicity": 0,
+    "targetToSeparation": 0,
+    "otherOutput": 0,
+    "unknownReplay": 0,
+    "unknownUnbounded": 0,
+    "overlapBypass": 0
+  },
+  "modelInvocations": 0,
+  "inputsSha256": "cc5b6feb38a6dce366211262fc7f4935e3388ece2a8772a4042e94ccfeef8e05",
+  "segmentsSha256": "937ebb6958834a0eba79a190c135f89354c770c941cedf04d0a2a7c5389c80d9",
+  "reportSha256": "41b8954e8f201958ece880f723edeba9a0eaff458946f12824997af903845b15"
+}

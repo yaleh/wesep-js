@@ -1,0 +1,99 @@
+# Four-state decision contract
+
+This is an offline **interface and routing contract**, not a claim about speaker
+classification quality, streaming latency, or improved audio. It does not change
+the existing B0/B1/B2 inference, separation context, or scored audio outputs.
+
+## Interface
+
+`decision-stage.mjs` accepts `frames`, disjoint activity intervals, and caller
+judgments `{start,end,state}`. Coordinates are integer half-open samples at 16 kHz.
+The exported frozen `STATES` enumeration is `target`, `other`, `overlap`, `unknown`.
+Judgments must be ordered, disjoint and in bounds; uncovered activity is explicitly
+`unknown`. Inactive time has no segment. Segment union equals activity support,
+with ordered, disjoint intervals and exactly one explicit state per segment.
+
+Each segment has a matching route instruction:
+
+| State | Code | Output instruction | Separation | Unknown handling |
+| --- | --- | --- | --- | --- |
+| target | 1 | input, exact pass-through | false | none |
+| other | 2 | zero | false | none |
+| overlap | 3 | separated output | true | none |
+| unknown | 4 | zero | false | buffer at most 24,000 samples, discard all, never replay |
+
+These are contract instructions, not calls to the audio executor. In particular,
+no contract route is passed into the legacy `makeRoutes` code vocabulary. Unknown
+has no replay action, and the checker derives both discarded duration and maximum
+buffer occupancy. A synthetic long-unknown positive exercises the capacity bound.
+
+## Real-data adapter and provenance
+
+`run-real-cascade.mjs --decision-stage contract` is an isolated CLI branch before
+any normal experiment/rebuild writer. It reads the already-authorized local pilot,
+activity policy and real cached overlap predictions; admission checks corpus/spec,
+upstream activity evidence, and model identities without invoking a model. The
+cached overlap bytes are bound to the untouched canonical cascade report and their
+execution/coverage/timeline metadata are validated. Both calibration and heldout,
+primary and sensitivity references are included, in fixed source order.
+
+Activity support is the existing VAD gate. Missing diarization decisions are
+unknown; rejected cluster matches are other; accepted target matches become target
+on solo detector support and overlap on two-speaker support. Detector silence or
+unobserved edges within accepted activity become unknown. This is a provisional
+mapping of existing predictions, not proof of target presence in mixtures. No new
+score computation, threshold tuning, heldout selection, model inference, or audio
+rendering is added.
+
+The only public output destination is `evidence/cascade/decision-contract.json`.
+Private `inputs.json` and `segments.json` are mode 0600 in a mode 0700 directory
+outside **all** Git worktrees. Existing nonempty private destinations are refused;
+use a fresh destination to repeat generation. Private input locations and per-record
+activity/segments/routes never enter the public closed aggregate schema. Set
+`WESEP_DECISION_PRIVATE` to locate the same private run during later verification;
+the default is the local `wesep-cascade-private/decision-contract-v1` directory.
+No private path index, audio, embeddings or per-frame scores are committed.
+
+```sh
+node tools/experiments/cascade/run-real-cascade.mjs \
+  --phase wesep-baseline --decision-stage contract \
+  --manifest "$WESEP_PILOT_MANIFEST" \
+  --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" \
+  --activity-report evidence/continuous/activity-gate-evaluation.json \
+  --private-out "$WESEP_DECISION_PRIVATE" \
+  --out evidence/cascade/decision-contract.json
+node tools/experiments/cascade/check-decision-contract.mjs \
+  --report evidence/cascade/decision-contract.json \
+  --private "$WESEP_DECISION_PRIVATE"
+node --import tsx --test test/decision-stage.test.ts
+npm run typecheck
+```
+
+The checker validates actual private segments/routes first, reconstructs decisions
+from admitted source predictions, then recomputes every public count. A public
+self-digest is never sufficient authority. Tests reject unknown replay, target
+separation, interval overlap and missing state with actual checker subprocess exit
+1. Additional tests reject missing coverage, other output, overlap bypass, reordered
+intervals, unbounded buffering, altered public counts, and a state/route/aggregate
+forgery even after rebinding all public hashes.
+
+## Measured run (2027-01-01)
+
+- 32 records; 400 segments; active support 4,217,600 samples.
+- State samples: target=3,425,290; other=352,000; overlap=58,000; unknown=382,310.
+- Maximum unknown occupancy=5,840 samples, capacity=24,000.
+- All eight contract violation counts=0; new model invocations=0.
+- Decision tests: 9/9 pass (including four subprocess negative controls).
+- Decision plus legacy cascade/offline-diagnosis tests: 46/46 pass.
+- Typecheck and named scope-and-privacy criterion: exit 0.
+
+The required runner CLI addition changes the frozen-cache *reader* byte hash.
+`activity-root-reader-derivation.json` updates only that reader hash after the
+legacy compatibility checks. Its producer hashes, original invocation/route-lock
+hashes and canonical output report stay unchanged; this is not authority to change
+models, scores or separation. Canonical cascade report SHA-256 remains
+`964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`.
+
+The worker-driver iterative verifier reports `not-evaluated` with
+`no-scoped-command-declared`, not a test pass. Full suite and final fan-in belong
+to the supervising driver, not this worker.
