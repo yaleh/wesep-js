@@ -184,3 +184,13 @@ Duty 定义为 `validModelSamples/listeningSamples`，来源 `run-oracle-routing
 - 未落地原因：AC 未全勾（checked 4/8，剩余未勾 4）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：1b3ed68f-11cf-4507-b111-9586836cd137
+
+
+
+## Owner disposition — 暂不结案，等两个探针结果（2027-01-01）
+
+- 人 yale 裁定：**先不处置本任务的 no_go 结论**，等下列两个任务的结果出来再定：
+  - `gap-long-continuous-target-delivery-probe`（长连续目标交付，≥20 s 素材、0.5 s 间隔分段）
+  - `gap-long-target-overlap-overlay-probe`（长录音 + 持续重叠叠加）
+- 理由：本任务的 no_go 建立在 4 条 5 s 合成记录、每条重叠 0.98 s 的证据上；若长录音下 B2 恢复，则本任务是**短记录伪影**，其 no_go 需重新解读；若照样失败，则机制与记录长度无关，本结论可定案。
+- 因此本任务**保持 needs-human、4/8 不变**：不 superseded、不 done、不重试、不改 AC/预算/阈值。等两个探针落地后由 owner 重新裁定。
