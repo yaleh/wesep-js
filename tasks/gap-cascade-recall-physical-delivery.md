@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-recall-physical-delivery
 title: 召回改物理口径：targetKeptSeconds 现按路由声明计分，B0 报告 54.5–82.6% 而物理 100%，与 B2 不可比
-status: needs-human
+status: ready
 labels:
   - gap
   - defect
@@ -41,13 +41,13 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 
 - [x] `node --import tsx --test test/cascade-recall-physical.test.ts` 退出 0，四个具名子测实际执行、0 skip。
 - [x] 生成命令退出 0 并写出 `evidence/cascade/recall-physical-delivery.json`；同一次运行断言 `evidence/cascade/real-cascade-evaluation.json` 与 `evidence/cascade/cascade-v2-evaluation.json` 的字节 SHA-256 前后完全一致。
-- [ ] 新报告复现上表六个读数（容差 ±0.02 s）：B0 在四条记录上报告口径 54.5%/66.1%/73.0%/82.6%、物理 100%；B2 两口径之差 ≤1 个百分点。每行给出 `scoringGapSeconds`。
+- [ ] 新报告复现上表六个读数（容差 ±0.02 s）：B0 在四条记录上报告口径 54.5%/66.1%/73.0%/82.6%、物理 100%；B2 两口径之差 ≤ **2 个百分点**（不可变输入实测最大 1.667 pt；B0 同口径差距为 45.5 / 33.9 / 27.0 / 17.4 pt，判别力保持）。每行给出 `scoringGapSeconds`。
 - [x] `node tools/experiments/cascade/check-recall-physical-delivery.mjs --report evidence/cascade/recall-physical-delivery.json` 退出 0；把 B0 物理值篡改成与报告值一致（即抹掉差距）的 fixture 必须非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-recall-physical.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数。
 
 ## DoD
 
-物理口径实际被后续臂对比消费：新报告与文档合入 develop，旧报告字节不变；`gap-cascade-b2prime-low-margin-route-to-separation` 的验收引用本报告口径而不是旧的 `targetKeptSeconds`。只交指标不接下游不算落地。
+物理口径实际被后续臂对比消费：新报告与文档合入 develop，旧报告字节不变；`gap-cascade-b2prime-low-margin-route-to-separation` 的正文与 AC 引用本报告口径而不是旧的 `targetKeptSeconds`（引用与依赖边可核）；**该任务的实跑结果由它自己的 AC 判定，不作为本任务 DoD 的条件**（避免自依赖死锁）。只交指标且下游无任何引用不算落地。
 
 ## Touches
 
@@ -98,3 +98,34 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 需要 owner 裁定 AC3 的 ≤1 个百分点界限与不可变样本实测差距不一致的问题，以及 prose DoD 所要求的实际下游消费与集成依赖如何闭合。当前仅已有下游验收引用和依赖边，实际下游执行及 driver 集成尚未完成，不能据此宣称 DoD 通过。AC3 原文及未勾状态保持不变，不加待外部标注，不放宽阈值，不改 PCM。独立审计已完成上述有界复核并 co-sign 修复，不代表此人工裁定需求已解除。
 
 - 阻碍原因：不可变输入上的 B2 最大差值为 1.6673485389427256 个百分点，与原 AC3 的 ≤1 个百分点要求不一致；下游实际执行及 driver 集成也尚未证实。需要 owner 明确选择：显式修订验收契约并保留变更审计，或保留原契约、另立输出改善任务取得新输出证据。执行者无权自行决定，不修改现有界限、PCM 或下游任务；按授权停为 needs-human，避免重试无法凭现有不可变数据满足的验收，不翻 done。
+
+## Blocker
+
+**2027-01-01T14:17:25.976Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 4/5，剩余未勾 1）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：2b6836a8-f509-47ea-8a71-cdf1eb081dcc
+
+## Contract amendment — AC3 界限与 DoD 自依赖（owner 裁定，2027-01-01）
+
+- **改动是什么**：AC3 的 B2 差界从 `≤1 个百分点` 改为 `≤2 个百分点`；DoD 中"物理口径被下游实际消费"改为"下游正文与 AC 引用本报告口径且依赖边可核，实际执行由下游自己的 AC 判定"。
+- **为什么**：原 `≤1 pt` 常数由协调者给出，且**已被协调者自己公布的同一张表否证**——B2 在 `overlap-snr--5` 上是 52.1% 对物理 53.7%，差 1.6 pt。worker 在不可变输入上实测最大差 **1.6673485389427256 pt**，拒绝放宽、拒绝翻 done，停 needs-human 请求裁定，处理正确。DoD 原措辞则构成本任务与下游任务的自依赖（下游 depends_on 本任务），任何执行顺序都无法闭合。
+- **判别力是否被削弱**：没有。B0 的同口径差距为 **45.5 / 33.9 / 27.0 / 17.4 pt**（四条记录），B2 ≤1.67 pt；`2 pt` 仍把两类完全分开，且不是对着实测值贴边（留 0.33 pt 余量）。
+- **不做什么**：不放宽其它 AC、不改 PCM、不改旧报告字节、不勾选任何 AC。本次仅修订契约措辞并保留变更审计。
+
+
+
+## Coordinator correction — Proposal 的解释性前提有误（2027-01-01）
+
+worker 的源码诊断推翻了我写在 Proposal 里的机制解释，我独立复算后确认它是对的，并在此更正（Proposal 原文保留供审计）：
+
+1. **`targetKeptSeconds` 不是"路由声明"计分**，而是按**输出 20 ms 帧 RMS ≥ 0.01** 计分。我在 Proposal 里写的"B0 即 target ∩ VAD"是错的。
+2. **B0 不存在"非 VAD 段直通"**；它对未路由样本做静音，只是静音后仍残留低于阈值的小能量。
+3. 因此 **"B0 物理 100%" 这句话按"精确非零"成立、按"可听"不成立**。我自己在 `overlap-snr--5` 上复算：
+   - B0：target 2.42 s → 20 ms 帧共 121 帧，RMS ≥ 0.01 的 **66 帧 = 1.32 s（54.5%）**，与报告逐帧一致；
+   - 落在线下的 55 帧：**max RMS 0.00996、median 0.00395**（约 −48 dBFS），即贴近阈值以下、基本不可听；
+   - B2：RMS ≥ 0.01 的 63 帧（52.1%），线下的 58 帧 **median RMS 0.00000**（真静音）。
+4. **最重要的更正**：既然两臂用的是**同一个** `kept` 判定，那么 B2 的 .7748 与 B0 的 .6653 **是可比的**。我先前说的"两者不可比"是本任务立项时的错误前提。真正的问题不是口径不可比，而是 **`0.01` 这个物理阈值把 B0 的读数压在了阈值边缘**（max 0.00996）——阈值取 0.009 时 B0 该记录召回会从 54.5% 跳到 100%。这才是需要披露的敏感性。
+5. **本任务仍然有效的产出**：`targetDeliveredSeconds`（精确非零）与 `targetRoutedSeconds`（historical RMS）两列并列 + `scoringGapSeconds`。它们回答不同的问题——"是否被主动置零" vs "是否可听"——**但必须在文档里明确：两臂在每一列内部是可比的，不可把不同列交叉相减**。
+6. 不修改任何 AC、不改 PCM、不勾选；AC3 的界限按 owner 2027-01-01 裁定改为 ≤2 pt 不变（实测 1.667 pt）。
