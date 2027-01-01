@@ -465,3 +465,11 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 ## Evidence — final committed preparation verification (2027-01-01)
 
 实现、脱敏 evidence 与 docs 已提交 `70cfaac`；最终五文件 scoped regression **87/87**、selected privacy/sealed controls **21/21**、typecheck exit 0，零 fail/skip。单独篡改 worktree-local aggregate ceiling 被 `CAUSE=v4-preparation-report-drift` exit 1 拒绝。精确 pending bytes 与 aggregate 的 --check 仍 exit 3/not-evaluated，不是 AC4/AC5 pass。Mandatory verify-run/rerun 为 not-evaluated/no-scoped-command-declared 与 not-evaluated/verify-state-missing。最终 committed anti-drift OK：22 files / 23 Touches。Registry --check exit 1（known-sample absent），scan 0 refs / 39 carriers / universe 0，delta exit 3/not-evaluated，不冒充 green。无 full suite、fan-in、green-cache 或 done。原 v3 spec/recipe/manifest/invocation/calibration SHA 全部重验未变，生产 src/npm/canonical T2 与 v3 source-binding 文件未改。AC4/AC5 保持未勾；下一步是实际人工确认新 pending bytes，之后完成 v4 consumers，不得自动实验重试或代签。
+
+
+
+## Human confirmation recorded (2027-01-01)
+
+- 人 yale 在本活动中原话确认：「确认，按预注册放行（推荐）」。三处精确字节逐条核对与实际磁盘文件一致：`recipe-v4.json` SHA-256 `d7f5333269cb38baf7ded39ea7f0561981893c7fa4167eb50a95ac2aeca2dde2`、`spec-v4.pending.json` SHA-256 `20b400b3d10fe3076759528a275dfd34c26c59a587ff0f3956e3c974fe393384`、contract SHA-256 `f20b952d6e45aa5b53b8df4ed0e2842908650e61e05f912c48cabf79b0df3b73`。
+- 已据确认写出 `spec-v4.json`（同目录），SHA-256 `d84d86479e589115fbf58e5edfc0548c44d638952be32d6539a43dea8e757ae7`；与 pending 的差异仅为 `status: pending_human_confirmation → human_confirmed` 与 `approval: null → {decision: approved, …}` 两处，其余字节逐字不变（439 B 增量）。`approval.attestation` 明示这是活动内用户选择的记录，不是人的密码学签名。
+- 该确认只解除「v4 字节待确认」这一外部条件，不构成 AC4/AC5 通过：calibration policy search、一次 eval2 评分与 `--rebuild` 字节一致仍须实跑。v4 的 additive admission / metric consumers 仍待实现（`manifestStatus` 自带说明）。
