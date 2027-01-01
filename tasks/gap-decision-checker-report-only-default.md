@@ -1,0 +1,38 @@
+---
+id: gap-decision-checker-report-only-default
+title: 修复判定 checker 的 report-only 入口并以原始 goal 判据回归
+status: todo
+labels:
+  - gap
+  - defect
+parent: null
+children: []
+extra:
+  schema: execution
+goal_ac: AC-019
+---
+## Proposal
+
+GOAL-008 / AC-019 当前仍为假，缺口是判据与 checker CLI 的参数契约不一致，不是四态质量调参。2027-01-01 在主检出逐字执行 `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json`，exit 1，stderr 为 `CAUSE=decision-arguments`。`main()` 同时强制要求 report 和 private；但 `checkDecisionContract()` 已提供 `privateOut = defaultPrivateOut()`，支持 WESEP_DECISION_PRIVATE 或现有默认仓外私有根。直接调用无参数函数已真实重算通过：ok=true、32 records、400 segments、4217600 activeSamples。这证明修复可由仓内 CLI 与回归测试完成，不需新推理或放宽判据。
+
+<!-- dedup-ref --> 历史任务 gap-decision-stage-states 已 done 且顶层 goal_ac=AC-019，其 AC 与审计测试运行的 checker 命令均显式传了 --private，未覆盖 goal 实际使用的 report-only 子进程入口；因此旧任务通过未能保证 AC-019 的裸 criterion 可执行。旧完成记录不等于当前 goal 判据成立，故本次重新立案。gap-decision-stage-scoring 属 AC-020 的评分工作，gap-cascade-v2-e2e 属 AC-021 的端到端工作，均不修该入口。
+
+保留 --report 必填、--segments 独立模式与显式 --private 兼容；仅在未传 --private 时采用现有受控默认解析，仍调用同一个真实私有产物重算路径。显式空参数、缺失/不可读私有产物、无效 provenance 或不变量必须非零，不得吞异常、回退 fixture 或只验公开字段。不得改 AC-019 的 criterion/expect、放宽来源锁/哈希/权限/四态检查，不改 B0/B1/B2 输出或增加模型调用。合并候选检查：none found；task-granularity-advice 实测 evaluated=true、peers=[]、mentions=[]，本任务是单一 CLI 契约修复及对应真实判据回归。
+
+## AC
+
+- [ ] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json` exit 0；逐字使用 AC-019 命令、不额外拼接 --private，从真实私有 inputs/segments/source predictions 重算并输出 ok=true，records、segments、activeSamples 均大于 0；核对四态计数与 activity 支撑，不得以 fixture、文件存在或公开报告字段存在充当通过。
+- [ ] `node --import tsx --test --test-name-pattern='report-only-cli' test/decision-stage.test.ts` exit 0 且实际执行具名回归；测试以子进程运行 --report-only 形式（只传 --report 参数），覆盖默认私有根、WESEP_DECISION_PRIVATE 覆盖、显式 --private 兼容；缺 report、显式空 private、缺失或无效私有根均非零；正臂使用真实已授权产物且不受陈旧输出假绿影响。
+- [ ] `node --import tsx --test --test-name-pattern='real-private-four-negative-controls' test/decision-stage.test.ts` exit 0 且四个具名子测实际执行；从通过 checker 的真实运行产物制作隔离仓外副本，分别改成 unknown 被回放、target 被送分离、区间重叠、缺 state；每次运行真实 checker 子进程均非零，逐项断言 decision-route / decision-timeline / decision-state 等对应语义原因，不能以参数缺失、缺文件或哈希失配提前失败冒充负控通过。原始私有产物及公开报告保持不变。
+- [ ] `node --import tsx --test test/decision-stage.test.ts` 与 `npm run typecheck` 均 exit 0；保留 target 直通不送分离、other 静音、unknown 有界且不回放、overlap 必送分离，以及覆盖全部 activity、区间互斥、时间单调的原有断言和篡改来源/公开聚合拒绝测试，不删断言以换绿。
+
+## DoD
+
+真实交付是修复后的 CLI 及可重复执行的回归测试，不是参数设计说明或任务状态。必须逐字运行 AC-019 criterion 得到真实重算 exit 0，并记录命令、退出码、非空计数和四条真实产物变异的具名拒绝原因；撤回该 CLI 修复时 report-only 回归应重现 decision-arguments 红臂。文档同步默认/覆盖/显式参数语义与失败边界。原始私有 inputs/segments、旧 canonical cascade 报告与公开 decision 报告不得被验收测试覆盖；私有路径、媒体、embedding、逐帧分数、逐段产物不进仓，临时副本需受控权限且有界清理。缺任何必需真实证据则保留未完成，不以 not_evaluable、计划或 fixture 顶替。
+
+## Touches
+
+- tools/experiments/cascade/check-decision-contract.mjs
+- test/decision-stage.test.ts
+- docs/experiments/decision-stage.md
+- tasks/gap-decision-checker-report-only-default.md
