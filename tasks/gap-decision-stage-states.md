@@ -27,10 +27,10 @@ goal_ac: AC-019
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/decision-stage.test.ts` 退出 0；具名子测实际执行：四态穷尽与区间覆盖/互斥正控通过，"unknown 回放""target 送分离""区间重叠""缺 state"四条负控非零拒绝。
-- [ ] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --decision-stage contract --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_DECISION_PRIVATE" --out evidence/cascade/decision-contract.json` 退出 0；只产生四态 segments 与路由，不改变 B0/B1/B2 既有输出，不覆盖 canonical 级联报告。
-- [ ] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json --private "$WESEP_DECISION_PRIVATE"` 退出 0；checker 从私有 segments 重算四态覆盖、互斥、单调与四条路由不变量，并对篡改一条 segment 的负控非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-stage.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引。
+- [x] `node --import tsx --test test/decision-stage.test.ts` 退出 0；具名子测实际执行：四态穷尽与区间覆盖/互斥正控通过，"unknown 回放""target 送分离""区间重叠""缺 state"四条负控非零拒绝。
+- [x] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --decision-stage contract --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_DECISION_PRIVATE" --out evidence/cascade/decision-contract.json` 退出 0；只产生四态 segments 与路由，不改变 B0/B1/B2 既有输出，不覆盖 canonical 级联报告。
+- [x] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json --private "$WESEP_DECISION_PRIVATE"` 退出 0；checker 从私有 segments 重算四态覆盖、互斥、单调与四条路由不变量，并对篡改一条 segment 的负控非零拒绝。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-stage.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引。
 
 ## DoD
 
@@ -46,3 +46,21 @@ goal_ac: AC-019
 - docs/experiments/decision-stage.md (new)
 - tasks/gap-decision-stage-states.md
 - evidence/cascade/activity-root-reader-derivation.json
+
+## Verification
+
+以下为 coordinator 提供的实际执行证据记录；本次 ABI 记录操作未自行重跑测试，独立代码审计仍待完成，不声称审计通过。
+
+- 红先行：实现前 decision test 因缺失模块退出 1。
+- 最终 `node --import tsx --test test/decision-stage.test.ts` 退出 0，9/9 通过；含四条具名子进程负控 unknown 回放 / target 送分离 / 区间重叠 / 缺 state，各自 checker 退出 1。
+- 真实 contract runner 的 AC 命令退出 0，使用已授权冻结 manifest/spec 与位于 worktrees 外的默认私有 decision-contract-v1 输出目录。运行产物为 32 records / 400 segments / 4217600 active samples；各态样本数 target=3425290、other=352000、overlap=58000、unknown=382310；max buffer=5840 <=24000；八项 violations 均为 0；new model calls=0。
+- Checker 的 AC 命令退出 0，从私有 segments 与 source predictions 重算。重绑哈希后的 segment 篡改负控退出 1，拒绝原因为 decision-route；自洽伪造 state/routes/aggregate hashes 仍被 decision-source-segments 拒绝。
+- `npm run typecheck` 退出 0；具名 scope-and-privacy 命令退出 0，1/1 通过。
+- 相关 scoped legacy+decision tests 退出 0，46/46 通过；冻结 cache hash 检查通过，覆盖 573 artifacts / 96 outputs；canonical report SHA `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d` 保持不变。
+- 提交记录：implementation `70b6df8`，merge `e02f7d2`，docs `865672f`。
+- Full suite 未运行，由 driver 负责。
+- Iterative verify-run 退出 0，但 classification 为 not-evaluated，原因 no-scoped-command-declared；verify-rerun 退出 0，但 state 为 not-evaluated，原因 verify-state-missing。两者均不是测试通过。
+- Required registry `--check` 退出 1，原因为缺失 Quay known carrier（develop 亦缺失）；scan 为 0 refs / universe 0；delta 退出 3、not-evaluated，不能记作通过。
+- Hard anti-drift 退出 0，7 个 actual files 均在 8 条 Touches 内。
+
+该轴仍暗,理由:本任务只验证四态接口与路由不变量，未测量 L_D/L_G 架构轴，不以测试通过冒充架构读数。
