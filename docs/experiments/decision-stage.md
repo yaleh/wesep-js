@@ -129,3 +129,39 @@ exits 3 (not evaluated), not pass. No scanner stub or waiver is added.
 Committed-history anti-drift Touches check passes. All 573 frozen private cascade
 artifacts (including 96 output receipts) still match the canonical cache hashes.
 Full suite and final fan-in belong to the supervising driver, not this worker.
+
+## Report-only CLI regression (2027-01-01)
+
+The earlier explicit-private checks did not exercise the goal's report-only CLI.
+Before the fix, that exact criterion failed with `CAUSE=decision-arguments` even
+though the function-level recomputation succeeded. The new subprocess regression
+also reproduced that failure in both default and environment-override positive
+arms before the CLI change. The fix only defaults an **omitted** private option;
+all source, hash, permission and semantic checks are unchanged.
+
+Verified commands (each exit 0, no skipped tests):
+
+```sh
+node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json
+node --import tsx --test --test-name-pattern='report-only-cli' test/decision-stage.test.ts
+node --import tsx --test --test-name-pattern='real-private-four-negative-controls' test/decision-stage.test.ts
+node --import tsx --test test/decision-stage.test.ts
+npm run typecheck
+```
+
+- Original criterion: `ok=true`, records=32, segments=400, activeSamples=4217600;
+  state sample totals remain those listed above, all eight violations=0.
+- CLI regression: 14/14 pass, including real default/environment/explicit-private
+  positives and missing/empty arguments, missing root, schema and permissions negatives.
+- Real-artifact controls: 5/5 pass (parent plus four named subtests). Unknown replay
+  and target separation each produce checker exit 1 `CAUSE=decision-route`;
+  overlapping intervals produce `decision-timeline`; missing state produces
+  `decision-state`. Exact causes are asserted, so argument/file/hash errors cannot
+  masquerade as the intended rejection. Both original and copied real inputs pass
+  recomputation before mutations are applied.
+- Whole decision file: 31/31 pass, retaining the original routing, activity coverage,
+  provenance and public-aggregate tamper assertions; typecheck passes.
+- Temporary copies live outside the worktrees in mode-0700 directories and are
+  cleaned up with test teardown. Snapshot guards compare SHA-256, size, mtime and
+  mode for original decision-private files and both public decision/canonical
+  cascade reports before/after; no generator or model invocation runs in tests.

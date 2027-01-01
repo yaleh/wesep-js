@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mkdtemp, readFile, writeFile, rm, cp, chmod, readdir, stat } from 'node:fs/promises';
-import { tmpdir, homedir } from 'node:os';
+import { mkdtemp, readFile, writeFile, rm, cp, chmod, readdir, stat, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
@@ -135,7 +135,6 @@ test('audit-regression: atomic publication preserves old report when rename fail
 });
 
 const reportPath = resolve(root, 'evidence/cascade/decision-contract.json');
-const literalDefaultPrivate = () => resolve(homedir(), '.local/share/wesep-cascade-private/decision-contract-v3');
 const runChecker = (args: string[], env: NodeJS.ProcessEnv = process.env) => spawnSync(process.execPath,
   [resolve(root, 'tools/experiments/cascade/check-decision-contract.mjs'), ...args],
   { cwd: root, encoding: 'utf8', env, timeout: 120000 });
@@ -164,8 +163,8 @@ async function artifactSnapshot(privateRoot: string) {
 }
 
 test('report-only-cli: real default, environment override, explicit private and fail-closed argument/input paths', async t => {
-  const { checkDecisionContract } = await checker();
-  const source = literalDefaultPrivate();
+  const { checkDecisionContract, defaultPrivateOut } = await checker();
+  const source = defaultPrivateOut();
   const before = await artifactSnapshot(source);
   t.after(async () => assert.deepEqual(await artifactSnapshot(source), before, 'authorized artifacts must remain byte/metadata unchanged'));
   // Validate the real source before copying; no generator or stale output can supply a success.
@@ -174,12 +173,16 @@ test('report-only-cli: real default, environment override, explicit private and 
   const dir = await mkdtemp(join(tmpdir(), 'decision-cli-'));
   t.after(() => rm(dir, { recursive: true, force: true }));
   const cache = join(dir, 'cache'); await cp(source, cache, { recursive: true }); await chmod(cache, 0o700);
-  const noOverride = { ...process.env }; delete noOverride.WESEP_DECISION_PRIVATE;
+  const home = join(dir, 'home'), fallback = join(home, '.local/share/wesep-cascade-private/decision-contract-v3');
+  await mkdir(resolve(fallback, '..'), { recursive: true, mode: 0o700 });
+  await cp(source, fallback, { recursive: true }); await chmod(fallback, 0o700);
+  const emptyHome = join(dir, 'empty-home'); await mkdir(emptyHome, { mode: 0o700 });
+  const noOverride: NodeJS.ProcessEnv = { ...process.env, HOME: home }; delete noOverride.WESEP_DECISION_PRIVATE;
   await t.test('report-only default private root', () => {
     assert.deepEqual(assertRealReading(runChecker(['--report', reportPath], noOverride)), baseline.report);
   });
   await t.test('report-only WESEP_DECISION_PRIVATE override', () => {
-    assert.deepEqual(assertRealReading(runChecker(['--report', reportPath], { ...noOverride, WESEP_DECISION_PRIVATE: cache })), baseline.report);
+    assert.deepEqual(assertRealReading(runChecker(['--report', reportPath], { ...noOverride, HOME: emptyHome, WESEP_DECISION_PRIVATE: cache })), baseline.report);
   });
   await t.test('explicit private wins over missing environment root', () => {
     assert.deepEqual(assertRealReading(runChecker(['--report', reportPath, '--private', cache],
