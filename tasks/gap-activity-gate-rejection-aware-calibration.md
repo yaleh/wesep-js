@@ -495,3 +495,14 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 需要 owner 裁定新的 model / registration / scoring design，或保持本轮停止：在已确认的新 denominator 合同下，冻结网格仍无可行策略，不能合法进入 eval2。当前不是缺少 v3/v4 approval、旧 cluster filter 或缺 source annotations 的阻断，不请求重新确认已确认的同一字节。
 - 执行者不得自行降低 floors、恢复 cluster filtering、切换 selection arm、改变冻结 grid/budgets 或运行 eval2 来取得 pass。AC4/AC5 原文与未勾状态不变，全部已有审批与 owner directives 保留。
 - 本次仅做 body-only 更新，status 保持 ready；独立最终验证尚待完成，status-only 停车须待该验证后另行明确请求，不在本次执行。不得据本结果标 done 或声称实验通过。
+
+
+
+## Owner decision — retire this line (2027-01-01)
+
+- 人 yale 在本活动中裁定：「退役这条线，解耦并跑 e2e」。本任务以 **superseded** 结案，理由是对机制本身实测判定 no_go，**不是** AC4/AC5 通过，也不是降门槛后的假绿。AC4（calibration policy search + 一次 eval2）与 AC5（`--rebuild` 字节一致）**保持未勾**，正文、AC/DoD 原文与全部既有审批、owner directives 逐字保留；4/6 ticks 不变。
+- 结案依据（confirmed-v4，coverage-normalized 分母，placement 标签，calibration-only，0 次 eval2、0 次新推理）：18 个冻结网格候选 **feasible=0**，`CAUSE=activity-calibration-rejection-support`；最佳 SV overall 252.30/312.24 = 0.8080、P0 79.36/93.9 = 0.8452，对 selection floors 0.95/0.97；最佳 SV 误收 11.56 s 对允许 2.70 s（0.5 s/min × 324.5 s/60）；描述性 diarization overall 0.8865 / P0 0.8654 / 误收 13.96 s。
+- 两条不可行相互独立，必须分开记：(i) **机制**——最优解恰落在网格最松最长角（窗 1.5 s / thr 0.3 / hyst 0.05 / hangover 0.2），即搜索被网格下边界卡住，且提高召回与压低误收由同一阈值绑定、无法同时满足；(ii) **合同缺陷**——事件预算 6/h × (324.5 s = 0.0901 h) = **0.54 个事件**，任何一次误收即超预算，等于零容忍；该缺陷自 2026-12 分析（当时支撑 16.14 s）起原样带入 v3、v4。
+- 不采取的动作：不降 floors、不扩网格、不恢复参考簇过滤、不换 selection arm、不跑 eval2 取 pass、不改 budgets。以上任一动作都会使本轮读数失去预注册效力，故一律不做。
+- 证据保全：实质读数与推导在任务分支 `task/gap-activity-gate-rejection-aware-calibration` 的 `docs/experiments/activity-gate-rejection-calibration.md`（第 43 行起「Confirmed-v4 calibration search」）与 `test/activity-rejection-calibration.test.ts`（14/14）；分支与 worktree 均保留、未删除、未合入 develop。注意 `evidence/continuous/activity-gate-rejection-calibration.json` 是本轮 refusal 投影（`experimentStatus: not_evaluable`、`executedArms: []`），网格读数不在该文件内，只有 md 与任务正文保存。
+- 后续：`gap-cascade-v2-e2e` 已解耦（`depends_on` 只剩 `gap-decision-stage-scoring`）并进入 ready 实跑；`gap-output-sv-gate-cascade` 因所需的 τ 本线产不出而 superseded。
