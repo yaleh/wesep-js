@@ -94,3 +94,55 @@ npm run typecheck
 
 The old `real-cascade-evaluation.json` is never a write destination. Capture its
 full-file SHA before and after execution and rebuild as an independent assertion.
+
+## Measured result (2027-01-01)
+
+The preregistered method was committed as `e3c7ec5` before new V2 inference.
+**Decision: no_go.** No threshold, cohort, policy or recall denominator was
+selected or adjusted from these results.
+
+All four arms cover the same 13 heldout records / 121.2 s, using the primary
+enrollment. Exact placement target support is 50.7 s, exclusive non-target
+support 30 s, and unlabeled-within-clip support 40.5 s. These denominators differ
+from the old tool-assisted activity-label report and must not be interchanged.
+Per-scene rows and every severe proxy event are in the aggregate JSON.
+
+| Reading | B0 | B1 | B2 | V2 |
+| --- | ---: | ---: | ---: | ---: |
+| Raw target recall | .5234714 | .5199211 | .6639053 | .6339250 |
+| Fixed-tolerance recall | .9455621 | .9431953 | .9388560 | .9274162 |
+| Exclusive false accept seconds | 3.40 | 2.26 | 5.22 | 5.06 |
+| False accept / severe proxy events | 15 | 11 | 7 | 7 |
+| Routed separation duty | .4678218 | .4042904 | .0149546 | .0149546 |
+| Padded context duty | .8085809 | .6270627 | .0495050 | .0495050 |
+| Unknown discarded seconds | 0 | 0 | .038125 | 7.745625 |
+
+V2-minus-B2 raw recall is **-0.0299802761** (-2.99803 percentage points), false
+accept seconds **-0.16 s**, severe cases **0**, and separation duty **0**. The
+false-accept improvement does not compensate for the recall regression under
+the frozen decision rule. Do not claim superiority or deployment approval.
+
+There were **3 actual WeSep calls and 3 actual CAM++ output re-verifications**;
+B0/B1/B2, overlap and decision neural inference calls were all **0 new calls**.
+New V2 separation time was 4.85667 s and re-verification compute time .063024 s
+(excludes child/model startup, not a full-pipeline latency claim). The original
+baseline's whole-run historical elapsed time is 463.631 s; per-arm times are
+unavailable/null rather than fabricated estimates.
+
+The read-only checker rederived all four outputs and three output-verification
+bindings. Both rebound real-cache negative controls exited 1 for their semantic
+cause: `cascade-v2-label-source` and `cascade-v2-unknown-replay`. Focused V2 tests
+passed 8/8 with no skips; the adjacent original-cascade/four-state regressions
+passed 63/63 before the final evidence publication. Typecheck passed.
+
+Cache-only rebuild returned the same stable SHA and byte-identical full report,
+with **all 19 private cache files unchanged**. Stable SHA-256:
+`3fec697ce33b34c399582d7ffbacf3bc1d13c05493eb2bcc7cda0d7ede3ec20f`.
+The independent canonical full-file SHA before execution, after execution and
+after rebuild was unchanged:
+`964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`.
+
+The original baseline producer/lock/verifier remain untouched. The collateral
+`activity-root-reader-derivation.json` change updates only its reader SHA for the
+additive CLI dispatch; all legacy inference/detector implementations are the
+same, and exact negative drift checks remain enforced.
