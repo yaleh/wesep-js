@@ -174,3 +174,17 @@ The independent reviewer rechecked all four original findings (including
 conditional routing validation and missing preprocessing fingerprint) and found
 no remaining issue within that bounded recheck. The final checker then passed
 on the new run; this statement does not claim independent model re-inference.
+
+## Worker handoff checks
+
+Both driver `--verify-run` and must-fix-only `--verify-rerun` exited 0 but
+reported **not-evaluated: no-scoped-command-declared**, not a green scoped gate.
+Only the named focused tests were run in this worker; full-suite execution and
+final fan-in belong to the worker-driver.
+
+The required registry `--check` exited 1 because its quay-only known-sample
+carrier `plugin/scripts/quay-deliver.ts` is absent in both this project and
+`develop`, not because this change introduces a bare-pinned script. `--scan`
+reported 0 references / 36 carriers / universe 0; `--check-delta develop` exited
+**3, not-evaluated: no plugin/scripts universe**. Neither reading is mislabeled
+a successful registry self-check. No dummy quay carrier or waiver was added.
