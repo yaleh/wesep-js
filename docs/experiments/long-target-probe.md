@@ -130,6 +130,10 @@ All 25 files in the pinned implementation union also remain byte-identical; no m
 
 Post-run verification: the real report checker exited 0 with files=16 and newInferenceCalls=0. An independent Python stdlib RIFF/PCM/RMS implementation checked all **32 actual file/arm rows**, including complete input/output hashes, longest runs, target/delivered/dropped samples, seconds and rates: **zero numeric mismatches**, zero model calls. On the actual partial-delivery file-001/B0 row, both coherent optimistic mutations (reduced loss and perfect delivery, with all dependent public aggregates rebound) were rejected by the real CLI with exit 1 and `CAUSE=long-target-rederivation`.
 
+A separate read-only reviewer independently reran the actual raw checker (exit 0, files=16, newInferenceCalls=0), computed the same complete report SHA, and co-signed the report's scope, group readings and actual downstream citation. This was verification, not independent model re-inference or integration adjudication.
+
+A fresh `git archive` of committed evidence (with no ignored private intermediates) passed the real checker from a different root: files=16, newInferenceCalls=0, mode=sealed-report-hashes, rawReplay=false. The original task worktree's same command passed full raw replay. Post-commit checks again confirmed all 29 protected files (25 pinned implementation files) unchanged and zero tracked private-run files.
+
 The requested iterative driver commands returned process exit 0 but **not-evaluated**, respectively `no-scoped-command-declared` and `verify-state-missing`; these are not semantic passes. Registry `--check` returned exit 1 on its absent quay-only known-sample carrier; substantive scan reported 0 references / universe 0. This is non-applicable baseline calibration, not a green gate or a newly introduced bare pin.
 
 Downstream citation is carried by [the baseline comparison](real-cascade-comparison.md), which actually consumes the report hash and measured long-target delivery/loss/duty values rather than extrapolating the older short pilot. Full suite, final fan-in and integration belong to the worker-driver, not this implementation worker.
