@@ -52,6 +52,9 @@ extra:
 - evidence/continuous/activity-gate-rejection-calibration.json (new)
 - docs/experiments/activity-gate-rejection-calibration.md (new)
 - tasks/gap-activity-gate-rejection-aware-calibration.md
+- tools/experiments/continuous/activity-separability-preflight.mjs (new)
+- test/activity-separability-preflight.test.ts (new)
+- evidence/continuous/activity-separability-preflight.json (new)
 
 ## 边界与已披露局限
 
