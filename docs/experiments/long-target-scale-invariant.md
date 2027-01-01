@@ -122,3 +122,21 @@ run or merge. Those remain worker-driver responsibilities. No full suite or fan-
 run by this worker. Requested iterative verification has no scoped command configured;
 its not-evaluated result is not claimed as a passing gate. The registry scan's quay-only
 known-sample calibration is inapplicable here and is likewise not claimed as a pass.
+
+## Verification after the author ruling
+
+- Red-first approved-contract tests: 8 pass / 4 fail, then 12 pass / 0 fail / 0 skip after
+  implementation and report refresh. The separate privacy selection passed 1/1, 0 skips.
+- Runner `--refresh`, subsequent unmodified runner command, raw-cache checker and final
+  `npm run typecheck` each exited 0. An intermediate TS2538 test-index type error was
+  fixed before the successful final typecheck; it was not counted as a pass.
+- Actual checker CLI mutations: gain=1.0 rejected with `CAUSE=long-target-scale-gain`;
+  gain=0.2 rejected with `CAUSE=long-target-scale-rederivation`; missing old or normalized
+  columns rejected with `CAUSE=long-target-scale-metric-columns`. Each exited 1.
+- A fresh read-only reviewer independently reran the 12 focused tests (12/12, zero skips)
+  and raw-cache checker (exit 0), confirmed protected pins and fixture hashes, and reviewed
+  the formula, pooling, privacy and runner refresh guards. No concrete correctness defect
+  was found. Their refresh review was static; the implementation worker executed refresh.
+- Post-commit Touches check passed all six implementation paths against seven declared
+  Touches. Full-suite execution, integration and any done transition remain unperformed
+  by this worker and are delegated to the worker-driver, not inferred from these results.
