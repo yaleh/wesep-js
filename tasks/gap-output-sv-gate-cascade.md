@@ -420,3 +420,12 @@ Coordinator-relayed same-session readings; this agent did not rerun commands or 
 - 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：5c519308-4619-442f-8c6c-1a32ae74e176
+
+## Needs-Human
+
+**执行 2027-01-01T01:13:37.400Z — 连续修满重试上限仍不合格（标 needs-human）**
+
+- 阻碍原因：worker-driver 连续 3 次 exited-not-landed 未落地（重试上限）
+- 失败步/判词：AC 未全勾（checked 2/5，剩余未勾 3）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：b9f0ff9a-274d-44fe-9663-fa3d51d18f47
