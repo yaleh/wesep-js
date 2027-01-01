@@ -202,7 +202,12 @@ and its stable SHA stay byte-for-byte equivalent. Only
 `tools/experiments/cascade/check-cascade-v2.mjs` may differ from that producer.
 All seventeen other source fingerprints, including the runner and inference
 engine, must remain exact. This is a finite migration of the accepted final run,
-not a waiver for arbitrary historic code or outputs.
+not a waiver for arbitrary historic code or outputs. The old checker SHA is
+`f10f75caa6fa4117e68d1c2fc1158465f4ea6b3b89596309658ffb56ea36166b`;
+the reader checker SHA is
+`8410b5af14efc13a604f728a77bf9b877a0ba2f95d1700581011ad2a979b4ecc`.
+Both full maps are preserved in the public artifact, rather than replacing the
+producer's original map with current hashes.
 
 The reader binds full-file SHA-256 anchors:
 
@@ -235,8 +240,16 @@ VAD-derived placement labels must fail `cascade-v2-label-source`, unknown replay
 must fail `cascade-v2-unknown-replay`, and a heldout-tuned/reordered scoring
 receipt must fail `scoring-order`. The last receipt has no enclosing
 file-hash binding in the scoring format: the semantic chronology/tunedOn check
-is its enforcement point. No parameter/missing-file/general-hash error counts
-as one of those three semantic negatives. All private temporary copies are
+is its enforcement point. Its unmodified full-V2 positive precedes copying and
+redirecting the scoring locator; because the producer invocation is byte-sealed,
+a relocated locator alone is not a successful end-to-end counterfactual. The
+test additionally runs the **real scoring checker on the unchanged scoring
+copy**, requiring nonempty recomputed points/selections before mutating that
+copy's receipt. The negative must still reach `scoring-order`, not the later
+immutable-invocation anchor. This is stage-matched semantic coverage, not a claim
+of an identical relocated end-to-end positive/negative pair. No
+parameter/missing-file/general-hash error counts as one of those three semantic
+negatives. All private temporary copies are
 0700/0600 and removed in `finally`; the sealed source is read-only throughout.
 The public report contains only aggregates, finite source hashes and reader
 provenance, never private absolute paths, audio, embeddings or frame scores.
@@ -249,6 +262,9 @@ The unchanged report-only criterion exited 0 with `ok=true`, four arms,
 The stable SHA remains `7c4da4d1995a139fd9dae514ea63b6ef8e922d7915ed7bdf161e56b86213bd06`;
 all tables, 28 per-arm scene rows, negative deltas and original timings remain
 unchanged. The reader envelope is additional provenance, not a rescored run.
+The derived public full-file SHA is
+`b52f6f930a692668e394818b6f790f522ee905b01612f48e1f0124ab3cce947f`;
+repeating the explicit derivation produced byte-identical output with that SHA.
 
 The exact focused commands passed: `report-only-cli` **10/10**, including nine
 named subprocess arms; `real-private-three-negative-controls` **4/4**, including
@@ -271,6 +287,19 @@ The old canonical remains
 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`,
 and `git diff --exit-code -- evidence/cascade/real-cascade-evaluation.json`
 exited 0. No original inference/policy/PCM was overwritten.
+
+A fresh-context read-only auditor independently ran the exact report-only
+criterion at `c8ad2e9` and co-signed the bounded production diff: exact current
+18-source reader map, only the checker changed, all three sealed anchors correct,
+all 52 arm/record outputs and three SV receipts replayed, and all 19 sealed
+files' hashes/modes/sizes/mtimes unchanged across that run. The auditor found no
+production correctness defect, but noted the eval-tuning counterfactual boundary
+above. The copied-scoring-stage positive was subsequently encoded in the test;
+no production code or migration rule was altered in response. A supplemental
+attempt to validate a temporary in-worktree scoring copy was correctly rejected
+by `activity-private-output-in-repo` and cleaned; the admitted outside-worktree
+copy passed with 56 recomputed points and 13 selections. No source cache was
+modified by either attempt.
 
 For this follow-up, driver `--verify-run` exited 0 but classified the work as
 `not-evaluated: no-scoped-command-declared`. `--verify-rerun` also exited 0,

@@ -204,6 +204,16 @@ test('real-private-three-negative-controls', async t => {
         report.stable.bindings.outputsSha256 = hashBytes(bytes);
       } else {
         const scoring = resolve(dir,'scoring'); await privateCopy(invocation.options.scoringPrivate,scoring);
+        // Also verify the unchanged copied scoring stage before its receipt is
+        // mutated. The V2 producer invocation is sealed byte-for-byte, so moving
+        // its locator alone cannot be a successful full-CLI counterfactual.
+        const env: NodeJS.ProcessEnv = {...process.env,HOME:dir};
+        delete env.WESEP_SCORING_PRIVATE; delete env.WESEP_CASCADE_V2_PRIVATE;
+        const control = spawnSync(process.execPath,[new URL('../tools/experiments/cascade/check-decision-scoring.mjs',import.meta.url).pathname,
+          '--report',new URL('../evidence/cascade/decision-scoring.json',import.meta.url).pathname,'--private',scoring],{encoding:'utf8',timeout:120000,env});
+        assert.equal(control.signal,null); assert.equal(control.status,0,control.stderr);
+        const verified = JSON.parse(control.stdout); assert.equal(verified.ok,true); assert.ok(verified.recomputedPoints > 0); assert.ok(verified.recomputedSelections > 0);
+        t.diagnostic(`eval-tuning copied-scoring positive=0 points=${verified.recomputedPoints} selections=${verified.recomputedSelections}`);
         invocation.options.scoringPrivate = scoring;
         const receiptPath = resolve(scoring,'receipt.json'); const receipt = JSON.parse(await readFile(receiptPath,'utf8'));
         receipt.tunedOn = 'heldout'; receipt.events = ['calibration-only-selected','config-frozen','heldout-scored-once','evaluation-reserved'];
