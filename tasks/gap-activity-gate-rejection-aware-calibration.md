@@ -46,6 +46,8 @@ extra:
 - tools/experiments/continuous/run-activity-gates.mjs
 - tools/experiments/continuous/check-activity-gates.mjs
 - test/activity-rejection-calibration.test.ts (new)
+- tools/experiments/continuous/manifest.schema.json
+- tools/experiments/continuous/validate-manifest.mjs
 - test/target-activity-gates.test.ts
 - evidence/continuous/activity-gate-rejection-calibration.json (new)
 - docs/experiments/activity-gate-rejection-calibration.md (new)
@@ -201,3 +203,18 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 未落地原因：AC 未全勾（checked 3/6，剩余未勾 3）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：66bca4d3-9ad8-43fd-ad76-89a89115706c
+
+## Human Decision — v3 admission extension (2027-01-01)
+
+执行者指出的是真冲突：现有 `manifest.schema.json` 把 `schema` 钉在 `wesep-continuous/manifest@1`，且 `validate-manifest.mjs:84` 要求 target 与 nonTarget 区间**互斥**——这两条都无法表达已批准的 v3（EOT identity unknown、P3 里目标与干扰在同一时间轴上重叠）。这不是 v3 数据有问题，是校验器只支持旧版。
+
+裁定：
+
+- **授权窄范围、按版本分派的 admission 扩展**：新增 `manifest@2` 分支，允许 (a) `identityConfirmed=false` 且必须携带显式 `identityBasis` 标签（EOT unknown），(b) `annotations.target` 与 `annotations.nonTarget` 在 @2 下可以重叠（P3 合成重叠），(c) 允许 `speakerIds` 为空。**`manifest@1` 的严格分支逐字保留、不得放宽**，legacy 负控仍然必须非零拒绝。
+- 不得编造 identity/session id，不得删除 overlap 标注，不得为迁就校验器改动已冻结的 v3 recipe/spec 字节。校验器扩展只做"能否表达"，不做"是否够好"。
+- **关于旧 heldout 缓存**：允许对已记录缓存做 **integrity-only 的字节读取**（重算 hash、核对字节），但必须显式标注为 integrity check，且不得据此重新评分、重新推理或重新曝光 heldout 内容；AC3 的"确认早于任何 eval2 评分"陈述不受影响。除此之外不得声称"从未读取旧 heldout 缓存"。
+- 上述两项不改变 AC/DoD/预算/冻结输入，也不构成对 v3 字节的重新批准。
+
+## ApprovalChangeLog
+
+- 2027-01-01 / v3-admission-extension：用户要求推进；owner 裁定授权 manifest@2 版本分派扩展（legacy @1 不变）、允许 integrity-only 旧缓存字节校验。对应把 `manifest.schema.json` 与 `validate-manifest.mjs` 加入本任务 Touches；AC2 仍需真实 builder+validator 通过，AC4/AC5 仍需真实运行与 rebuild。
