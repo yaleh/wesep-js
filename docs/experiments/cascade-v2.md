@@ -241,7 +241,48 @@ as one of those three semantic negatives. All private temporary copies are
 The public report contains only aggregates, finite source hashes and reader
 provenance, never private absolute paths, audio, embeddings or frame scores.
 
-## Worker handoff checks
+### Report-only verification readings
+
+The unchanged report-only criterion exited 0 with `ok=true`, four arms,
+`records=13`, `labelSource=exact-placement-ownership@1`,
+`rederivedOutputReverifications=3`, `newInferenceCalls=0`, `decision=no_go`.
+The stable SHA remains `7c4da4d1995a139fd9dae514ea63b6ef8e922d7915ed7bdf161e56b86213bd06`;
+all tables, 28 per-arm scene rows, negative deltas and original timings remain
+unchanged. The reader envelope is additional provenance, not a rescored run.
+
+The exact focused commands passed: `report-only-cli` **10/10**, including nine
+named subprocess arms; `real-private-three-negative-controls` **4/4**, including
+all three named real-cache mutations; full `test/cascade-v2.test.ts` **27/27**;
+`scope-and-privacy` **1/1**; and `npm run typecheck` exit 0. Every test run had zero
+skips. The four additional tamper arms rejected a forged reader hash, changed
+producer code binding, rebound output-PCM edit, and policy edit with respectively
+`reader-binding`, `implementation-drift`, `output-route-reverify`, and `policy`.
+The initial red-first CLI run failed both missing-`--private` positive arms with
+`CAUSE=cascade-v2-arguments`, while its explicit-private positive arm passed.
+An intermediate test assertion used the wrong spelling for the existing scoring
+error; it was corrected to the actual `CAUSE=scoring-order` (no product invariant
+was relaxed), and all exact commands were rerun successfully.
+
+All 19 sealed private cache files retain their full-file SHA values and private
+permissions across the tests. SHA-256 of the JSON-serialized sorted
+`[basename, fullFileSha256]` entries is
+`f37fae8bd718cac033bd62a9d674996da76a3bc5fb88ae0d89962299dbb58004`.
+The old canonical remains
+`964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`,
+and `git diff --exit-code -- evidence/cascade/real-cascade-evaluation.json`
+exited 0. No original inference/policy/PCM was overwritten.
+
+For this follow-up, driver `--verify-run` exited 0 but classified the work as
+`not-evaluated: no-scoped-command-declared`. `--verify-rerun` also exited 0,
+with `state=not-evaluated`, `reason=verify-state-missing`, and
+`fellBackToScopedGate=true`; no scoped command or green cache was invented.
+Registry `--check` exited 1 on both the worktree and a pristine `develop` archive
+for the missing quay-only known-sample carrier. The actual scan read 0 references
+in 37 carriers / universe 0; `--check-delta develop` exited 3 (not-evaluated).
+Neither is a successful registry self-check. Full-suite execution and mechanical
+fan-in remain exclusively the worker-driver's responsibility.
+
+## Original V2 worker handoff checks
 
 Both driver `--verify-run` and must-fix-only `--verify-rerun` exited 0 but
 reported **not-evaluated: no-scoped-command-declared**, not a green scoped gate.
