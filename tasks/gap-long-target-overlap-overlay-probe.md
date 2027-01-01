@@ -92,7 +92,7 @@ depends_on:
 - Required anti-drift：exit 0，0 actual files / 7 Touches；此读数发生在 ABI 任务提交同步前，coordinator 将在同步后重跑，当前不声称同步后检查已执行。
 - 继承来源 checker：worker 以工作树绝对路径执行 `check-long-target-probe.mjs --report <WT>/evidence/cascade/long-target-probe.json`，exit 0，结果为 `{"ok":true,"files":16,"newInferenceCalls":0,"mode":"sealed-report-hashes","rawReplay":false}`。该读数仅确认公开封存快照，不是 raw replay，也不是本任务叠加推理的验收证据。
 
-该轴仍暗,理由:任务验收定义互斥，尚未实施或运行模型，未测量结构或架构漂移。
+历史声明（已由下方完成测量记录取代）：该轴仍暗,理由:任务验收定义互斥，尚未实施或运行模型，未测量结构或架构漂移。
 
 ## Needs-Human
 
