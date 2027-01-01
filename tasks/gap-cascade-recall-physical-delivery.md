@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-recall-physical-delivery
 title: 召回改物理口径：targetKeptSeconds 现按路由声明计分，B0 报告 54.5–82.6% 而物理 100%，与 B2 不可比
-status: ready
+status: needs-human
 labels:
   - gap
   - defect
@@ -64,7 +64,7 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 
 ## Evidence
 
-2027-01-01：以下运行证据由 coordinator 提供，来自 worker 的隔离 worktree `/data/home/yale/work/wesep-js-worktrees/gap-cascade-recall-physical-delivery`，实现提交 `1018813`。本次 ABI 编辑记录这些证据，不声称由任务编辑代理亲自运行测试。独立审计仍在进行，尚无 co-sign。
+2027-01-01：以下运行证据由 coordinator 提供，来自 worker 的隔离 worktree `/data/home/yale/work/wesep-js-worktrees/gap-cascade-recall-physical-delivery`，实现提交 `1018813`。本次 ABI 编辑记录这些证据，不声称由任务编辑代理亲自运行测试。独立审计现已完成有界复核，具体范围、修复与 co-sign 见下方 Final Evidence；本段其余运行记录保留为该早期提交的历史证据。
 
 - AC1：`node --import tsx --test test/cascade-recall-physical.test.ts` 退出 0，6/6 通过；四个具名控制实际执行，0 skip。
 - AC2：`node tools/experiments/cascade/recall-physical.mjs --all` 退出 0，生成 `evidence/cascade/recall-physical-delivery.json`，共 96 行，零新增推理。同一次运行中两份旧报告 `evidence/cascade/real-cascade-evaluation.json` 与 `evidence/cascade/cascade-v2-evaluation.json` 的 SHA-256 前后分别相等，具体摘要已记录于新报告。
@@ -79,6 +79,22 @@ B2 报告值≈物理值（它真的静音）；**B0 报告值远低于物理值
 
 该轴仍暗,理由:本任务只完成离线样本交付复算，未运行架构或重复度测量，不能把测试数冒充 L_D/L_G 读数。
 
+## Final Evidence
+
+2027-01-01：coordinator 提供的最终 worker 与 fresh-context auditor 证据如下；任务编辑代理仅通过 ABI 记录，不声称亲自执行。最终实现提交 `10c3e77`，分支 `task/gap-cascade-recall-physical-delivery`，worktree `/data/home/yale/work/wesep-js-worktrees/gap-cascade-recall-physical-delivery`。本节更新早期运行及待审状态，不改变任何原始要求。
+
+- 最终 `node --import tsx --test test/cascade-recall-physical.test.ts` 退出 0，8/8 通过，0 skip；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/cascade-recall-physical.test.ts` 退出 0，选中用例 1/1 通过；`npm run typecheck` 退出 0。
+- 最终 `node tools/experiments/cascade/recall-physical.mjs --all` 退出 0；`node tools/experiments/cascade/check-recall-physical-delivery.mjs --report evidence/cascade/recall-physical-delivery.json` 退出 0。报告 96 行，零新增推理。B2 最大差值仍为 `1.6673485389427256` 个百分点，原 AC3 的 ≤1 个百分点界限仍不满足；AC1/AC2/AC4/AC5 保持已勾，AC3 原文保持未勾，不加待外部标注。
+- fresh-context auditor 独立运行原 checker 与 tamper fixture；篡改报告被 exit 1 拒绝，原因 `recall-physical-rederivation`。审计发现并完成两个 silence 边界问题及一个 placement-source hash 缺失问题的修复；随后有界复核 co-sign 这三项修复及 denominator wording，运行两个选中测试与 exact checker。在该有界审计范围内无剩余缺陷；不外推为全量测试、整体 DoD 或 AC3 已通过。
+- 源码修复仅在新增模块内。`cascade-v2.mjs` 现作为只读依赖纳入 hash 绑定，并未修改其源码；原 18/20 文件 maps 与相关 source bytes 保持不变。
+- 新报告 `evidence/cascade/recall-physical-delivery.json` SHA-256：`dc8a7ea70d91d4bc3b58fb4723b826b1feb3a72d0ac8c10a41327c8018791baa`。
+- 旧 baseline 报告 `evidence/cascade/real-cascade-evaluation.json` SHA-256：`964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`，未改变。
+- 旧 V2 报告 `evidence/cascade/cascade-v2-evaluation.json` SHA-256：`b52f6f930a692668e394818b6f790f522ee905b01612f48e1f0124ab3cce947f`，未改变。
+- worker 合并基线后的 anti-drift 为 OK，5 actual / 6 globs；dark-axis state 为 `DISCLAIMED`。registry 仍属基线不适用，`--check` exit 1，不是 pass。未运行 full suite 或 fan-in，不声称 driver 已将实现集成至 develop，也不声称实际下游执行或 prose DoD 已完成。
+- 最终处置按单独授权分两次 ABI 写执行：先保存本节与停车理由，再以 status-only CAS 将 ready 改为 needs-human，避免对未满足的证据反复重试；不翻 done，不修改下游任务。
+
 ## Needs-Human
 
-需要 owner 裁定 AC3 的 ≤1 个百分点界限与不可变样本实测差距不一致的问题，以及 prose DoD 所要求的实际下游消费与集成依赖如何闭合。当前仅已有下游验收引用和依赖边，实际下游执行及 driver 集成尚未完成，不能据此宣称 DoD 通过。AC3 原文及未勾状态保持不变，不加待外部标注，不放宽阈值，不改 PCM。此段只记录人工裁定需求，本次不改变任务状态；独立审计尚未结束，不声称已获共同签署。
+需要 owner 裁定 AC3 的 ≤1 个百分点界限与不可变样本实测差距不一致的问题，以及 prose DoD 所要求的实际下游消费与集成依赖如何闭合。当前仅已有下游验收引用和依赖边，实际下游执行及 driver 集成尚未完成，不能据此宣称 DoD 通过。AC3 原文及未勾状态保持不变，不加待外部标注，不放宽阈值，不改 PCM。独立审计已完成上述有界复核并 co-sign 修复，不代表此人工裁定需求已解除。
+
+- 阻碍原因：不可变输入上的 B2 最大差值为 1.6673485389427256 个百分点，与原 AC3 的 ≤1 个百分点要求不一致；下游实际执行及 driver 集成也尚未证实。需要 owner 明确选择：显式修订验收契约并保留变更审计，或保留原契约、另立输出改善任务取得新输出证据。执行者无权自行决定，不修改现有界限、PCM 或下游任务；按授权停为 needs-human，避免重试无法凭现有不可变数据满足的验收，不翻 done。
