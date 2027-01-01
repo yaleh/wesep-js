@@ -196,14 +196,6 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 - 历史兼容性边界：现有 policy delta 已破坏 T2 full-source binding；可用有限、精确字节固定的 historical replay 修复且不重写 T2 evidence，不得接受任意 hashes 或忽略 drift。
 - 旧 heldout 读取边界待澄清：上述 integrity-only historical cache byte reads 已明确披露；请 owner 明确“旧 heldout 不再读取”是否连 recorded-cache integrity checking 也排除。在裁定前，执行者不得作无条件的 never-read-old-heldout-cache 声明；此项不改变 AC3 已确认且早于任何 eval2 model scoring 的事实，本轮无 eval2 access。
 
-## Blocker
-
-**2026-12-31T15:24:20.318Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 3/6，剩余未勾 3）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：66bca4d3-9ad8-43fd-ad76-89a89115706c
-
 ## Human Decision — v3 admission extension (2027-01-01)
 
 执行者指出的是真冲突：现有 `manifest.schema.json` 把 `schema` 钉在 `wesep-continuous/manifest@1`，且 `validate-manifest.mjs:84` 要求 target 与 nonTarget 区间**互斥**——这两条都无法表达已批准的 v3（EOT identity unknown、P3 里目标与干扰在同一时间轴上重叠）。这不是 v3 数据有问题，是校验器只支持旧版。
@@ -252,3 +244,11 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 此前 admission 范围冲突与准入阻碍已解决，AC2 已满足；当前阻碍是实测冻结候选网格为空，无法在不改变已批准合同的前提下选出策略并继续独立 eval2，AC4/AC5 因此真实未满足。本次按明确请求以 expectedStatus=ready 的 CAS 将任务停泊为 needs-human，不是 done，也不是自动 retreat。
 
 需要 owner 裁定：(a) 保持本轮停止，并另行明确批准 VAD/活动覆盖/模型变更；或 (b) 批准一份新的预注册 selection contract。执行者不得自行降低 0.95/0.97 floors、改变 grid/spec、使用 eval2 调参或评分，也不得勾选 AC4/AC5。冻结输入、预算、AC/DoD 与全部既有 owner decisions 不因本次停车而放宽；在 owner 作出新的明确裁定前不继续实验。
+
+## Blocker
+
+**2027-01-01T01:53:30.196Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：71da0506-873d-4a80-93e8-78229f4443c8
