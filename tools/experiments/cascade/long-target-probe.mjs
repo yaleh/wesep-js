@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { sha256 } from '../continuous/validate-manifest.mjs';
 import { decodePcm16 } from '../continuous/pilot-contract.mjs';
 import { activityGates, decodeOverlap, makeRoutes, routeAudio, readWav, wavBytes } from './real-detectors.mjs';
+import { validateInference } from '../continuous/run-activity-gates.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/long-target-probe.json';
@@ -15,14 +16,16 @@ export const LIMITATIONS = Object.freeze([
   'Any other person in a selected file is miscounted as target. No VAD, SV or clustering output supplies truth.',
   '20ms RMS>=0.01 is an energy proxy, not intelligibility, identity, exact-nonzero physical delivery or human frame truth.',
   'Gaps <=0.5s join runs for length and bucketing only; silent gap samples never increase targetSeconds.',
-  'File duration >=20s selects inputs; a selected file can have longestTargetRunSeconds <20s and is reported separately.',
+  '本池最多只有 2 个 ≥20 s 连续段样本，"目标连续说 30 s 以上"在这个语料里无法测量。',
+  'Buckets disclose n. No bucket with n<3 may independently support population inference; all readings remain descriptive.',
+  'File duration >=20s is the eligibility floor, not continuous-run support; content SHA deduplication precedes longest-run selection.',
   'Whole-file active-time rates are descriptive; one exposed owner pool is not independent population support.',
   'tseDuty is routed samples / file samples. tseContextDuty separately counts full padded model blocks / file samples.',
   'Timing is offline CPU wall time, not measured streaming latency. No conclusion beyond long-target delivery.',
 ]);
 export const CONVENTIONS = Object.freeze({ sampleRate: 16000, frameSamples: 320, rmsThreshold: .01,
   joinGapSamples: 8000, minimumFileSamples: 320000, maximumSelectedSamples: 9600000,
-  selection: 'file SHA256 lexical order, path breaks ties; maximal prefix of >=20s PCM16 files within 600s; no skipping to backfill',
+  selection: 'eligible file duration>=20s; content SHA256 dedup; descending longest run then SHA256; all >=20s runs mandatory, then prefix within 600s',
   target: 'input-energy-active samples only; run length includes bridged <=0.5s pauses',
   delivery: 'output 20ms RMS>=0.01 intersect input-energy-active support; whole file, not only its longest run',
   duty: 'routedSamples/fileSamples; context separately includes padded 2s model blocks', threads: 1, provider: 'cpu' });
@@ -79,10 +82,17 @@ export function deliveryMetrics(input, output, routedSamples, contextSamples = 0
     droppedSeconds: (t.targetSamples - deliveredSamples) / 16000, deliveryRate: t.targetSamples ? deliveredSamples / t.targetSamples : null,
     routedSamples, tseDuty: routedSamples / input.length, contextSamples, tseContextDuty: contextSamples / input.length, modelCalls, wallSeconds };
 }
-export const bucket = seconds => seconds < 20 ? '<20s' : seconds < 30 ? '20-30s' : seconds < 45 ? '30-45s' : '>=45s';
+export const BINS = ['>=20s', '8-12s', '<8s'];
+export function bucket(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) fail('bucket');
+  if (seconds >= 20) return '>=20s';
+  if (seconds > 12) fail('unsupported-12-to-20s-bucket');
+  return seconds >= 8 ? '8-12s' : '<8s';
+}
+const selectionOrder = (a, b) => b.longestTargetRunSeconds - a.longestTargetRunSeconds || a.sha256.localeCompare(b.sha256) || a.path.localeCompare(b.path);
 export function summarize(rows) {
   const sum = k => rows.reduce((n, r) => n + r[k], 0), file = sum('fileSamples'), target = sum('targetSamples');
-  return { files: rows.length, listeningSeconds: file / 16000, targetSeconds: target / 16000,
+  return { n: rows.length, populationInferenceAllowed: false, listeningSeconds: file / 16000, targetSeconds: target / 16000,
     deliveredSeconds: sum('deliveredSamples') / 16000, droppedSeconds: sum('droppedSamples') / 16000,
     deliveryRate: target ? sum('deliveredSamples') / target : null, tseDuty: file ? sum('routedSamples') / file : null,
     tseContextDuty: file ? sum('contextSamples') / file : null, modelCalls: sum('modelCalls'), wallSeconds: sum('wallSeconds') };
@@ -99,25 +109,29 @@ export async function selectFiles(pool) {
     found.push({ path, sha256: sha256(raw), frames: input.length, seconds: input.length / 16000,
       longestTargetRunSeconds: targetSupport(input).longestTargetRunSeconds });
   }
-  found.sort((a, b) => a.sha256.localeCompare(b.sha256) || a.path.localeCompare(b.path));
+  const unique = [...new Map(found.map(r => [r.sha256, r])).values()].sort(selectionOrder);
+  const mandatory = unique.filter(r => r.longestTargetRunSeconds >= 20);
+  if (mandatory.reduce((n, r) => n + r.frames, 0) > CONVENTIONS.maximumSelectedSamples) fail('mandatory-budget');
   const records = []; let totalSamples = 0;
-  for (const r of found) {
+  for (const r of unique) {
     if (totalSamples + r.frames > CONVENTIONS.maximumSelectedSamples) break;
+    bucket(r.longestTargetRunSeconds);
     totalSamples += r.frames; records.push({ id: `file-${String(records.length + 1).padStart(3, '0')}`, ...r });
   }
   if (!records.length) fail('empty-selection');
-  return { schema: 'long-target-selection@1', status: 'awaiting-owner-review', conventions: CONVENTIONS,
+  return { schema: 'long-target-selection@1', status: 'selected', conventions: CONVENTIONS,
     totalSamples, totalSeconds: totalSamples / 16000, records };
 }
 export function validateSelection(s) {
-  if (s?.schema !== 'long-target-selection@1' || s.status !== 'awaiting-owner-review' || !Array.isArray(s.records) || !s.records.length) fail('selection');
+  if (s?.schema !== 'long-target-selection@1' || s.status !== 'selected' || !Array.isArray(s.records) || !s.records.length) fail('selection');
   same(s.conventions, CONVENTIONS, 'selection-conventions');
-  let total = 0, previous = '';
+  let total = 0; const seen = new Set();
   for (const [i, r] of s.records.entries()) {
-    if (r.id !== `file-${String(i + 1).padStart(3, '0')}` || !hash(r.sha256) || r.sha256 < previous ||
+    if (r.id !== `file-${String(i + 1).padStart(3, '0')}` || !hash(r.sha256) || seen.has(r.sha256) ||
         typeof r.path !== 'string' || !r.path.startsWith('/') || !integer(r.frames) || r.frames < 320000 || r.seconds !== r.frames / 16000 ||
-        !Number.isFinite(r.longestTargetRunSeconds) || r.longestTargetRunSeconds < 0 || r.longestTargetRunSeconds > r.seconds) fail('selection');
-    previous = r.sha256; total += r.frames;
+        !Number.isFinite(r.longestTargetRunSeconds) || r.longestTargetRunSeconds < 0 || r.longestTargetRunSeconds > r.seconds ||
+        (i > 0 && selectionOrder(s.records[i - 1], r) > 0)) fail('selection');
+    bucket(r.longestTargetRunSeconds); seen.add(r.sha256); total += r.frames;
   }
   if (total > 9600000 || total !== s.totalSamples || s.totalSeconds !== total / 16000) fail('selection-budget');
 }
@@ -130,7 +144,7 @@ export async function selectedInput(r) {
   return input;
 }
 export function assembleReport(rows, selection, bindings, execution) {
-  const groups = ['<20s', '20-30s', '30-45s', '>=45s'].flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm,
+  const groups = BINS.flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm,
     ...summarize(rows.filter(r => r.bucket === bin && r.arm === arm)) })));
   return { schema: 'long-target-probe@1', scope: SCOPE, limitations: LIMITATIONS, conventions: CONVENTIONS,
     selection: { files: selection.records.length, totalSeconds: selection.totalSeconds,
@@ -155,14 +169,16 @@ export function assertReport(r) {
   exact(r.selection, ['files', 'totalSeconds', 'records']);
   if (!integer(r.selection.files) || r.selection.files < 1 || r.selection.files > 30 || !Array.isArray(r.selection.records) ||
       r.selection.files !== r.selection.records.length || !Number.isFinite(r.selection.totalSeconds) || r.selection.totalSeconds > 600) fail('selection');
-  let total = 0, previous = '';
+  let total = 0; const seen = new Set();
   for (const [i, s] of r.selection.records.entries()) {
     exact(s, ['id', 'sha256', 'seconds', 'longestTargetRunSeconds']);
-    if (s.id !== `file-${String(i + 1).padStart(3, '0')}` || !hash(s.sha256) || s.sha256 < previous || !Number.isFinite(s.seconds) || s.seconds < 20 ||
-        !Number.isFinite(s.longestTargetRunSeconds) || s.longestTargetRunSeconds < 0 || s.longestTargetRunSeconds > s.seconds) fail('selection');
-    previous = s.sha256; total += s.seconds;
+    if (s.id !== `file-${String(i + 1).padStart(3, '0')}` || !hash(s.sha256) || seen.has(s.sha256) || !Number.isFinite(s.seconds) || s.seconds < 20 ||
+        !Number.isFinite(s.longestTargetRunSeconds) || s.longestTargetRunSeconds < 0 || s.longestTargetRunSeconds > s.seconds ||
+        (i > 0 && selectionOrder(r.selection.records[i - 1], s) > 0)) fail('selection');
+    bucket(s.longestTargetRunSeconds); seen.add(s.sha256); total += s.seconds;
   }
   if (Math.abs(total - r.selection.totalSeconds) > 1e-9) fail('selection');
+  if (!r.selection.records.some(s => s.longestTargetRunSeconds >= 20)) fail('no-long-run-support');
   exact(r.bindings, ['selectionSha256', 'receiptSha256', 'implementation', 'sealedImplementation', 'preservedBefore', 'preservedAfter']);
   if (!hash(r.bindings.selectionSha256) || !hash(r.bindings.receiptSha256) || !r.bindings.sealedImplementation ||
       Array.isArray(r.bindings.sealedImplementation) || !Object.keys(r.bindings.sealedImplementation).length ||
@@ -187,8 +203,31 @@ export function assertReport(r) {
         row.deliveryRate !== (row.targetSamples ? row.deliveredSamples / row.targetSamples : null) || row.tseDuty !== row.routedSamples / row.fileSamples ||
         row.tseContextDuty !== row.contextSamples / row.fileSamples || row.contextSamples !== row.modelCalls * 32000 || !Number.isFinite(row.wallSeconds) || row.wallSeconds < 0) fail('measurement');
   }
-  const groups = ['<20s', '20-30s', '30-45s', '>=45s'].flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm, ...summarize(r.records.filter(row => row.bucket === bin && row.arm === arm)) })));
+  const groups = BINS.flatMap(bin => ['B0', 'B2'].map(arm => ({ bucket: bin, arm, ...summarize(r.records.filter(row => row.bucket === bin && row.arm === arm)) })));
   same(r.groups, groups, 'groups');
+}
+export function detectorManifest(selection, admitted) {
+  const enrollment = ['source-window-source-3', 'source-window-source-4'].map(id => {
+    const r = admitted.content.manifest.find(r => r.id === id);
+    if (!r || r.split !== 'enrollment') fail('enrollment-manifest');
+    return { ...r, asset: resolve(admitted.locations.assetRoot, r.asset) };
+  });
+  return { content: { manifest: [...enrollment, ...selection.records.map(r => ({ id: r.id, sha256: r.sha256,
+    asset: r.path, durationSamples: r.frames, split: 'long-target' }))] }, locations: { assetRoot: '/' } };
+}
+export async function validateDetectorInputs(selection, stage, segmentation, policy, baselineReferenceRaw) {
+  const baseline = await json(resolve(ROOT, PRESERVED[0]));
+  const activityRaw = await readFile(resolve(ROOT, 'evidence/continuous/activity-gate-evaluation.json'));
+  if (sha256(activityRaw) !== baseline.stable.activityReportSha256) fail('baseline-activity-report');
+  const activity = JSON.parse(activityRaw);
+  if (typeof baselineReferenceRaw !== 'string' || sha256(baselineReferenceRaw) !== activity.artifactHashes['heldout-inference.json']) fail('baseline-reference-source');
+  same(stage.references, JSON.parse(baselineReferenceRaw).references, 'baseline-references');
+  same(policy, baseline.stable.activityPolicy, 'baseline-policy');
+  const frozen = { content: { manifest: selection.records.map(r => ({ id: r.id, sha256: r.sha256, durationSamples: r.frames, split: 'long-target' })) } };
+  validateInference(stage, frozen, 'long-target', [policy.windowSeconds]);
+  if (segmentation.split !== 'long-target' || segmentation.execution?.provider !== 'CPUExecutionProvider' || segmentation.execution.threads !== 1) fail('detector-runtime');
+  same(segmentation.records.map(r => [r.id, r.inputSha256, r.frames]), selection.records.map(r => [r.id, r.sha256, r.frames]), 'detector-input-bindings');
+  for (const r of segmentation.records) decodeOverlap(r);
 }
 export function routesFor(record, stage, segmentation, policy, frames, arm) {
   const gates = activityGates(stage.records.find(r => r.id === record.id), stage.references, policy, frames / 16000, 'primary');
@@ -200,8 +239,10 @@ export async function checkReport({ reportPath, privateOut }) {
   const receiptRaw = await readFile(resolve(privateOut, 'receipt.json')), receipt = JSON.parse(receiptRaw);
   if (sha256(receiptRaw) !== report.bindings.receiptSha256) fail('receipt-sha');
   const selectionRaw = await readFile(resolve(privateOut, 'selection.json')), selection = JSON.parse(selectionRaw);
-  if (sha256(selectionRaw) !== report.bindings.selectionSha256 || receipt.reviewedSelectionSha256 !== report.bindings.selectionSha256) fail('selection-sha');
+  if (sha256(selectionRaw) !== report.bindings.selectionSha256 || receipt.selectionSha256 !== report.bindings.selectionSha256) fail('selection-sha');
   validateSelection(selection);
+  if (!selection.records.some(s => s.longestTargetRunSeconds >= 20)) fail('no-long-run-support');
+  await validateDetectorInputs(selection, receipt.stage, receipt.segmentation, receipt.policy, receipt.baselineReferenceRaw);
   same(await hashes(IMPLEMENTATION), report.bindings.implementation, 'implementation');
   same(await sealedBindings(), report.bindings.sealedImplementation, 'sealed-implementation');
   same(await hashes(PRESERVED), report.bindings.preservedAfter, 'preserved');

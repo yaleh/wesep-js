@@ -1,13 +1,13 @@
 #!/usr/bin/env node
-// Selection is model-free. Inference is a distinct operation AFTER owner list review.
-import { readFile, writeFile, readdir, realpath, lstat, rename, unlink } from 'node:fs/promises';
+// Selection is model-free. The amended task authorizes inference without a list approval gate.
+import { readFile, writeFile, readdir, realpath, lstat, link, unlink } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { sha256 } from '../continuous/validate-manifest.mjs';
 import { ROOT, PUBLIC, PRESERVED, IMPLEMENTATION, fail, same, json, hashes, put, selectFiles, selectedInput,
-  validateSelection, targetSupport, deliveryMetrics, bucket, assembleReport, assertReport, routesFor, checkReport, sealedBindings } from './long-target-probe.mjs';
+  validateSelection, targetSupport, deliveryMetrics, bucket, assembleReport, assertReport, routesFor, checkReport, sealedBindings, detectorManifest, validateDetectorInputs } from './long-target-probe.mjs';
 import { wavBytes, routeAudio, inferOverlap } from './real-detectors.mjs';
 
 async function publicDestination(out) {
@@ -16,19 +16,20 @@ async function publicDestination(out) {
   // Single fresh inference; never overwrite a previous measurement (or follow links).
   if (st) fail('public-output-exists');
 }
+export async function publishExclusive(out, bytes) {
+  const temp = `${out}.${randomUUID()}.tmp`;
+  try { await writeFile(temp, bytes, { mode: 0o600, flag: 'wx' }); await link(temp, out); }
+  finally { await unlink(temp).catch(e => { if (e.code !== 'ENOENT') throw e; }); }
+}
 async function publish(out, report) {
   await publicDestination(out); assertReport(report);
-  const temp = `${out}.${randomUUID()}.tmp`;
-  try { await writeFile(temp, JSON.stringify(report, null, 2) + '\n', { mode: 0o600, flag: 'wx' }); await rename(temp, out); }
-  finally { await unlink(temp).catch(e => { if (e.code !== 'ENOENT') throw e; }); }
+  await publishExclusive(out, JSON.stringify(report, null, 2) + '\n');
 }
 export async function runProbe(o) {
   // Fail before loading models, reading baseline caches, creating outputs or invoking anything.
   const selectionRaw = await readFile(o.selection), selection = JSON.parse(selectionRaw);
   validateSelection(selection);
   const selectionSha256 = sha256(selectionRaw);
-  if (o.reviewedSelectionSha256 !== selectionSha256) fail('owner-review-required');
-  // This digest binds the reviewed list; it is NOT a human signature or an automatic approval.
   for (const r of selection.records) await selectedInput(r);
   if (!selection.records.some(r => r.longestTargetRunSeconds >= 20)) fail('no-long-run-support');
   await publicDestination(o.out);
@@ -40,16 +41,17 @@ export async function runProbe(o) {
   const ctx = await admit({ ...baseline.options, activityReport: resolve(ROOT, baseline.options.activityReport) });
   const implementation = await hashes(IMPLEMENTATION), sealedImplementation = await sealedBindings(), preservedBefore = await hashes(PRESERVED);
   await writeFile(resolve(dest, 'selection.json'), selectionRaw, { mode: 0o600, flag: 'wx' });
-  await put(resolve(dest, 'invocation.json'), { schema: 'long-target-invocation@1', reviewedSelectionSha256: selectionSha256,
+  await put(resolve(dest, 'invocation.json'), { schema: 'long-target-invocation@1', selectionSha256,
     implementation, preservedBefore, baselinePrivate: o.baselinePrivate || defaultPrivateOut(), startedAt: new Date().toISOString() });
   const policy = ctx.activityLock.payload.policy, started = performance.now();
-  const frozen = { content: { manifest: selection.records.map(r => ({ id: r.id, sha256: r.sha256, asset: r.path, durationSamples: r.frames, split: 'long-target' })) },
-    locations: { assetRoot: '/' } };
+  const frozen = detectorManifest(selection, ctx.source.frozen);
+  const baselineReferenceRaw = await readFile(resolve(ctx.o.activityPrivate, 'heldout-inference.json'), 'utf8');
   const detectorStart = performance.now();
   const stage = inferStage({ frozen, models: ctx.registry, split: 'long-target', widths: [policy.windowSeconds], references: ctx.inferences.heldout.references });
   const segmentation = inferOverlap({ python: ctx.registry.python, model: ctx.model, split: 'long-target',
     records: selection.records.map(r => ({ id: r.id, sha256: r.sha256, frames: r.frames, path: r.path })) });
   const detectorWallSeconds = (performance.now() - detectorStart) / 1000;
+  await validateDetectorInputs(selection, stage, segmentation, policy, baselineReferenceRaw);
   // Private checkpoint survives a later runtime/shape failure. Never publish partial results as success.
   await put(resolve(dest, 'detectors.json'), { stage, segmentation, policy, detectorWallSeconds });
   const { WeSepExtractor } = await import('../../../src/extractor.ts');
@@ -89,7 +91,7 @@ export async function runProbe(o) {
   const preservedAfter = await hashes(PRESERVED); same(preservedBefore, preservedAfter, 'preserved');
   const execution = { mode: 'local-inference', provider: 'cpu', threads: 1, files: selection.records.length,
     detectorWallSeconds, totalWallSeconds: (performance.now() - started) / 1000 };
-  const receipt = { schema: 'long-target-receipt@1', reviewedSelectionSha256: selectionSha256, stage, segmentation, policy, records: receipts, execution };
+  const receipt = { schema: 'long-target-receipt@1', selectionSha256, baselineReferenceRaw, stage, segmentation, policy, records: receipts, execution };
   await put(resolve(dest, 'receipt.json'), receipt);
   const bindings = { selectionSha256, receiptSha256: sha256(await readFile(resolve(dest, 'receipt.json'))), implementation, sealedImplementation, preservedBefore, preservedAfter };
   const report = assembleReport(rows, selection, bindings, execution); assertReport(report);
@@ -100,16 +102,16 @@ export async function runProbe(o) {
 export async function main(args = process.argv.slice(2)) {
   try {
     const { values: v } = parseArgs({ args, strict: true, options: { select: { type: 'boolean' }, pool: { type: 'string' },
-      selection: { type: 'string' }, 'reviewed-selection-sha256': { type: 'string' }, 'private-out': { type: 'string' },
+      selection: { type: 'string' }, 'private-out': { type: 'string' },
       'baseline-private': { type: 'string' }, out: { type: 'string' } } });
     if (v.select) {
-      if (!v.pool || v['reviewed-selection-sha256'] || v['private-out'] || v.out || v['baseline-private']) fail('arguments');
+      if (!v.pool || v['private-out'] || v.out || v['baseline-private']) fail('arguments');
       const list = await selectFiles(v.pool); validateSelection(list);
       if (v.selection) await put(resolve(v.selection), list);
       process.stdout.write(JSON.stringify(list, null, 2) + '\n'); return 0;
     }
-    if (!v.selection || !v['private-out'] || !v['reviewed-selection-sha256'] || v.pool) fail('owner-review-required');
-    const report = await runProbe({ selection: resolve(v.selection), reviewedSelectionSha256: v['reviewed-selection-sha256'],
+    if (!v.selection || !v['private-out'] || v.pool) fail('arguments');
+    const report = await runProbe({ selection: resolve(v.selection),
       privateOut: resolve(v['private-out']), baselinePrivate: v['baseline-private'], out: resolve(v.out || resolve(ROOT, PUBLIC)) });
     process.stdout.write(JSON.stringify({ ok: true, files: report.selection.files, scope: report.scope }) + '\n'); return 0;
   } catch (e) {
