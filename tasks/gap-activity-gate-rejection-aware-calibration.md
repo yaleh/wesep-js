@@ -1,7 +1,7 @@
 ---
 id: gap-activity-gate-rejection-aware-calibration
 title: 活动门拒绝感知校准：补干扰/重叠 calibration 与独立 eval 重评
-status: needs-human
+status: superseded
 labels:
   - gap
 parent: null
