@@ -95,5 +95,11 @@ models, scores or separation. Canonical cascade report SHA-256 remains
 `964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d`.
 
 The worker-driver iterative verifier reports `not-evaluated` with
-`no-scoped-command-declared`, not a test pass. Full suite and final fan-in belong
-to the supervising driver, not this worker.
+`no-scoped-command-declared`; must-fix rerun reports `verify-state-missing`, not a
+test pass. The mandatory registry `--check` exits 1 because its known-sample
+carrier `plugin/scripts/quay-deliver.ts` is absent from this non-Quay workspace
+(and from develop). `--scan` finds 0 references, universe 0; `--check-delta develop`
+exits 3 (not evaluated), not pass. No scanner stub or waiver is added.
+Committed-history anti-drift Touches check passes. All 573 frozen private cascade
+artifacts (including 96 output receipts) still match the canonical cache hashes.
+Full suite and final fan-in belong to the supervising driver, not this worker.
