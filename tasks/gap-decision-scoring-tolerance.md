@@ -1,7 +1,7 @@
 ---
 id: gap-decision-scoring-tolerance
 title: 按 0.5 s 边界容差复算判定层两法（缓存重算，无新推理）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
