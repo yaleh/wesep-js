@@ -34,10 +34,10 @@ extra:
 
 - [x] `node --import tsx --test test/long-target-probe.test.ts` 退出 0，五个具名子测实际执行、0 skip。
 - [x] 选材清单命令退出 0，给出确定性文件列表与累计秒数（≤600 s），且每条的时长与 SHA-256 可复核。
-- [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json` 字节 SHA-256 前后不变。
-- [ ] 报告按**实际存在的连续段分桶**给出 B0 与 B2 的 `deliveryRate`、`droppedSeconds`、`tseDuty`，并逐条列出每个文件的读数；分桶为 `≥20 s` / `8–12 s` / `< 8 s`，**每桶必须写出样本数 n**，且 `n<3` 的桶不得单独用于总体推断。
-- [ ] 报告含显式 scope 声明：**本报告不回答重叠/分离问题**；对该报告的结构断言必须拒绝任何 overlap/分离字段（含 `overlapSeconds`、`separable*`、`separation*` 等键）。
-- [ ] `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 退出 0；把某个文件的 `droppedSeconds` 篡改小、或把一个非零交付篡改成 100% 的 fixture 必须非零拒绝。
+- [x] 实跑命令退出 0，写出 `evidence/cascade/long-target-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json` 字节 SHA-256 前后不变。
+- [x] 报告按**实际存在的连续段分桶**给出 B0 与 B2 的 `deliveryRate`、`droppedSeconds`、`tseDuty`，并逐条列出每个文件的读数；分桶为 `≥20 s` / `8–12 s` / `< 8 s`，**每桶必须写出样本数 n**，且 `n<3` 的桶不得单独用于总体推断。
+- [x] 报告含显式 scope 声明：**本报告不回答重叠/分离问题**；对该报告的结构断言必须拒绝任何 overlap/分离字段（含 `overlapSeconds`、`separable*`、`separation*` 等键）。
+- [x] `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 退出 0；把某个文件的 `droppedSeconds` 篡改小、或把一个非零交付篡改成 100% 的 fixture 必须非零拒绝。
 - [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
@@ -256,3 +256,42 @@ owner 指令原文：「那就把样本等文件拷到项目目录下，并在�
 - 随后加入 local-output 与显式 sealed-hash mode 两项测试，聚焦测试总计 19/19，`npm run typecheck` 通过。sealed mode 的独立 review 仍在进行，不声称其已通过。
 - 为履行既有 DoD 的实际下游引用要求，Touches 新增既有文档 `docs/experiments/real-cascade-comparison.md`（非新建）：该 baseline comparison 文档将消费新的 long-target 报告与读数，并显式停止把旧短 pilot 外推到长连续语音；旧 JSON 报告仍保持不变。此处声明交付计划，不声称已完成下游引用或 DoD。
 - AC3–6 仍全部未勾，等待约定的单次真实运行及相应报告/checker 证据；仅 AC1、AC2、AC7 保持已勾（3/7）。不声称已运行真实推理、取得真实模型读数或完成任务；不修改 status/lifecycle 或其他字段。
+
+## Evidence — 2027-01-02 actual local run and final handoff
+
+来源：coordinator 提供的实际运行、独立复算与 reviewer 最终交接证据；本次 ABI 更新者仅通过 task_get/task_check 重读并记录这些证据，未自行运行模型、测试或 reviewer 命令。仅将 AC3、AC4、AC5、AC6 从未勾改为已勾，AC1、AC2、AC7 保持已勾，AC 原文、全部契约与修订、Touches 及 status=ready 均不改，不调用 lifecycle，不标记 done。
+
+**当前状态取代历史快照**：前文 Blocker、Needs-Human、无实际报告、preflight-only、四项 findings 尚未解决及仅 3/7 AC 等表述均保留为历史记录，不再描述当前状态。最新 owner 的 Local input copy & output boundary 适用；四项独立 findings 均已修复并经独立验证。当前不存在前述未满足的私有输出位置/授权阻碍，不重新引入清单审批。真实运行及报告已完成，下游文档已实际引用；最终整合与 prose DoD 仍交 driver 判定，不声称已经合入 develop 或完成 fan-in。
+
+### 单次实际本地运行与读数
+
+- 修复代码提交 `2ba01d8` 在实际运行之前；脱敏报告与下游文档提交 `7f78abc`。修复全部在未钉住的 long-target 模块中加法完成，四项 Independent Review Follow-up findings 已独立验证解决。
+- 一次且仅一次新的本地 CPU、threads=1 推理，runner 退出 0；无上传、无付费、无训练。单次 wall=457.511500192 s，其中 shared detector=75.462764723 s。
+- 输入为 16 个内容唯一文件，共 586.02 s；公开报告包含 32 个 arm rows，按文件最长连续段分桶并逐条列出 B0/B2 读数：`≥20 s` n=2、`8–12 s` n=4、`<8 s` n=10。
+- 实际公开报告 `evidence/cascade/long-target-probe.json` 的完整 SHA-256：`6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908`。
+- `≥20 s` 桶：B0 `deliveryRate=0.16452442159383032`、`droppedSeconds=45.5`、`tseDuty=0.7965434259461824`；B2 `deliveryRate=0.8560411311053985`、`droppedSeconds=7.84`、`tseDuty=0.008121855173922556`。这些是本桶实测描述性读数，不是总体或显著性推断。
+- 两个长连续段为 28.76 s / 20.36 s；只有 n=2，无 ≥30 s 连续段。不得据此单独作总体推断，不能测量目标连续说 30 s 以上的场景，不提出显著性或重叠/分离结论。报告含明确 scope：本报告不回答重叠/分离问题，结构检查拒绝契约禁止的相关字段。
+
+### 实际 checker、独立复算与负控
+
+- AC 原样命令 `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 退出 0，files=16、newInferenceCalls=0；这是对已有原始产物的 raw replay，不是新的推理。
+- 独立 stdlib Python 逐条复核全部 32 个实际 arm rows：输入/输出哈希、最长连续段、target/delivered/dropped seconds 与 delivery rate，zero mismatches。
+- 从真实 file001/B0 构造内部自洽的 reduced-loss 及 perfect-delivery 两个 fixture；二者 checker CLI 均退出 1，`CAUSE=long-target-rederivation`。这次拒绝证据基于实际运行产物，不以早先合成夹具代替实际 AC。
+- 另一个根目录中的 fresh committed `git archive` 不含 raw receipts；checker 在显式 `mode=sealed-report-hashes` 下通过，`rawReplay=false`、files=16、newInferenceCalls=0。这只证明 owner 最终边界下的封存报告/哈希复验，不冒充 fresh raw replay、独立重推理或新模型结果。
+- 单独 reviewer 独立重跑原 worktree 的 raw checker，退出 0；reviewer 对 scope/results/downstream co-sign PASS，无 blocking mismatch。此前 review pending 的历史快照由这些具名最终证据更新；两种 checker 模式的证据范围仍严格区分。
+
+### 产物后验证、不变性与实际下游引用
+
+- 实际产物生成后，`node --import tsx --test test/long-target-probe.test.ts`：19 passed / 0 failed / 0 skipped，退出 0。
+- 原样 `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts`：1 passed / 0 skipped，退出 0；`npm run typecheck` 退出 0。
+- preservedFiles=29，其中 pinnedImplementationFiles=25；旧 JSON 报告、reader map 与钉住实现文件保持字节不变。privateTrackedFiles=0，私有输入与中间产物未提交。
+- `docs/experiments/real-cascade-comparison.md` 现已实际消费上述 measured report SHA 与读数，替代把旧短 pilot 外推到长连续语音的写法；不是仅声明未来引用。公开报告与下游文档只承载允许的读数与哈希，不含私有绝对路径。
+- AC 现为 7/7；最终代码/报告/文档整合及 prose DoD 仍待 driver，不以 AC 勾选或代码提交代替实际落地判定，任务保持 ready。
+
+### 其他验证的准确分类与暗轴
+
+- `verify-run` 与 `verify-rerun` 进程均退出 0，但仍为 NOT-EVALUATED，原因分别为 `no-scoped-command-declared` / `verify-state-missing`，不是语义门通过。
+- Registry `--check` 退出 1，缺少 quay carrier；非 quay 工作区基线不适用，不是 green，也不作为本任务 pin 违规。
+- Worker 未运行 full suite 或 fan-in；本记录不声称这些已通过。
+
+该轴仍暗,理由:本轮只验证长目标交付与证据完整性，未进行结构或重复度测量。
