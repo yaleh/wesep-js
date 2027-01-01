@@ -27,10 +27,10 @@ goal_ac: AC-019
 
 ## Acceptance Criteria
 
-- [x] `node --import tsx --test test/decision-stage.test.ts` 退出 0；具名子测实际执行：四态穷尽与区间覆盖/互斥正控通过，"unknown 回放""target 送分离""区间重叠""缺 state"四条负控非零拒绝。
-- [x] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --decision-stage contract --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_DECISION_PRIVATE" --out evidence/cascade/decision-contract.json` 退出 0；只产生四态 segments 与路由，不改变 B0/B1/B2 既有输出，不覆盖 canonical 级联报告。
-- [x] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json --private "$WESEP_DECISION_PRIVATE"` 退出 0；checker 从私有 segments 重算四态覆盖、互斥、单调与四条路由不变量，并对篡改一条 segment 的负控非零拒绝。
-- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-stage.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引。
+- [ ] `node --import tsx --test test/decision-stage.test.ts` 退出 0；具名子测实际执行：四态穷尽与区间覆盖/互斥正控通过，"unknown 回放""target 送分离""区间重叠""缺 state"四条负控非零拒绝。
+- [ ] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --decision-stage contract --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_DECISION_PRIVATE" --out evidence/cascade/decision-contract.json` 退出 0；只产生四态 segments 与路由，不改变 B0/B1/B2 既有输出，不覆盖 canonical 级联报告。
+- [ ] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json --private "$WESEP_DECISION_PRIVATE"` 退出 0；checker 从私有 segments 重算四态覆盖、互斥、单调与四条路由不变量，并对篡改一条 segment 的负控非零拒绝。
+- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-stage.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引。
 
 ## DoD
 
@@ -64,3 +64,5 @@ goal_ac: AC-019
 - Hard anti-drift 退出 0，7 个 actual files 均在 8 条 Touches 内。
 
 该轴仍暗,理由:本任务只验证四态接口与路由不变量，未测量 L_D/L_G 架构轴，不以测试通过冒充架构读数。
+
+- 审计更新（coordinator 提供）：此前检查已通过，但独立评审要求修复三项问题：source provenance 缺少 baseline lock 验证；raw options 未解析为 effective paths；public writer 非原子写入。四条 AC 已全部取消勾选，待修复并验证后再记录；不声称独立审计已完成或通过，原 AC/DoD 要求不变。
