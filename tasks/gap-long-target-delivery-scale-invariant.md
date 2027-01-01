@@ -1,7 +1,7 @@
 ---
 id: gap-long-target-delivery-scale-invariant
 title: 长目标交付改尺度无关判据：固定 0.01 RMS 阈值把 WeSep 的 0.18× 输出增益误判成丢 85% 目标
-status: ready
+status: needs-human
 labels:
   - gap
   - defect
@@ -31,12 +31,12 @@ extra:
 ## Acceptance Criteria
 
 - [ ] `node --import tsx --test test/long-target-scale-invariant.test.ts` 退出 0，五个具名子测实际执行、0 skip。
-- [ ] 重算命令退出 0，写出 `evidence/cascade/long-target-delivery-scale-invariant.json`，并断言 `newInferenceCalls = 0`（只读既有 block WAV）。
-- [ ] 报告逐条复现旧判据读数（B0 13.3% / 16.5% / 27.0%；B2 83.4% / 85.6% / 85.5%，容差 ±0.5 个百分点），并并列给出新判据的 B0 / B2 读数；三档分桶的 n 与 `populationInferenceAllowed=false` 齐备。
-- [ ] 报告给出每条臂的实测增益（中位 `outputRms/inputRms`），B0 应落在 0.15–0.22、B2 应落在 0.95–1.05（容差外即 fail，防止把增益换算错）。
-- [ ] `node tools/experiments/cascade/check-long-target-scale-invariant.mjs --report evidence/cascade/long-target-delivery-scale-invariant.json` 退出 0；把 B0 增益改为 1.0、或删掉旧判据对照列的 fixture 必须非零拒绝。
+- [x] 重算命令退出 0，写出 `evidence/cascade/long-target-delivery-scale-invariant.json`，并断言 `newInferenceCalls = 0`（只读既有 block WAV）。
+- [x] 报告逐条复现旧判据读数（B0 13.3% / 16.5% / 27.0%；B2 83.4% / 85.6% / 85.5%，容差 ±0.5 个百分点），并并列给出新判据的 B0 / B2 读数；三档分桶的 n 与 `populationInferenceAllowed=false` 齐备。
+- [x] 报告给出每条臂的实测增益（中位 `outputRms/inputRms`），B0 应落在 0.15–0.22、B2 应落在 0.95–1.05（容差外即 fail，防止把增益换算错）。
+- [x] `node tools/experiments/cascade/check-long-target-scale-invariant.mjs --report evidence/cascade/long-target-delivery-scale-invariant.json` 退出 0；把 B0 增益改为 1.0、或删掉旧判据对照列的 fixture 必须非零拒绝。
 - [ ] `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-scale-invariant.test.ts` 退出 0；仓内无音频/嵌入/逐帧分数/私有绝对路径。
-- [ ] `npm run typecheck` 退出 0；`evidence/cascade/long-target-probe.json` 与 `long-target-probe` 任务正文字节 SHA-256 前后不变。
+- [x] `npm run typecheck` 退出 0；`evidence/cascade/long-target-probe.json` 与 `long-target-probe` 任务正文字节 SHA-256 前后不变。
 
 ## DoD
 
@@ -51,3 +51,31 @@ extra:
 - `docs/experiments/long-target-scale-invariant.md` (new)
 - `evidence/cascade/long-target-delivery-scale-invariant.json` (new)
 - `tasks/gap-long-target-delivery-scale-invariant.md`
+
+## Verification
+
+实现提交 `9e1efca`。以下为 assigned implementation worker 实测并由协调者转交的证据，详见 `docs/experiments/long-target-scale-invariant.md`；本次 ABI 记录者只读核对该文档，未自行重跑测试。仅勾 AC2、AC3、AC4、AC5、AC7；AC1、AC6 保持未勾，原 Proposal/Plan/AC 措辞/DoD/Touches 未改，不声称完成或合入。
+
+- 只读 runner `node tools/experiments/cascade/run-long-target-scale-invariant.mjs` exit 0，写出 `evidence/cascade/long-target-delivery-scale-invariant.json`：`status=blocked-contract`、`newInferenceCalls=0`、`taskAcceptance=false`。
+- AC5 原样 checker 命令 exit 0，模式 `raw-cache-rederivation`，显式 `taskAcceptance=false`；这是阻塞报告的数值复算通过，不是任务验收通过。CLI 负控：B0 gain 改成 1.0 或 0.2、删除旧判据列、合并两套指标列、把 status 改成 complete、缺失 cache，均 exit 1 拒绝。
+- 全部 32 条 per-file/arm 旧读数与 6 条分组旧读数精确复现。各桶 n=2/4/10，均 `populationInferenceAllowed=false`，n=2 不作独立总体推断。以下均为百分比，两套新指标分列保留；literal primary 不是尺度无关判据。
+
+| Bucket | n | Old B0 / B2 (%) | Literal primary B0 / B2 (%) — NOT invariant | Secondary normalized B0 / B2 (%) |
+| --- | ---: | --- | --- | --- |
+| ≥20 s | 2 | 16.452442 / 85.604113 | 0 / 84.943077 | 85.934631 / 85.604113 |
+| 8–12 s | 4 | 13.286250 / 83.359082 | 0 / 83.337012 | 64.820128 / 83.359082 |
+| <8 s | 10 | 27.017702 / 85.463546 | 0 / 84.683468 | 75.922592 / 85.463546 |
+
+- 各臂 13920 个目标帧的实测中位增益：B0=`0.17797129749134313`，B2=`1`，分别在要求区间内。≥20 s 桶经次判据归一化后差距基本消失，针对该桶的臂间差异，旧读数是增益伪影；较短桶仍有差距，不据标量读数推断 VAD、身份、可懂度或质量因果。
+- 五个 red-first 具名用例：4 pass / 1 fail / 0 skip，exit 1。扩展 focused 文件：10 tests、8 pass / 2 fail / 0 skip，exit 1。第一处失败是 literal primary 的输出单边常数增益不变断言：320 samples、input=0.125、output=0.125 时 survival=1；output×0.25=0.03125 时 survival=0；归一化次判据仍为 1。
+- 第二处失败是 AC6 字面「仓内无音频」：baseline 已追踪 `test/fixtures/audio/mixture-1s.wav` 与 `test/fixtures/audio/reference-3s.wav`。原样 scoped privacy 命令 exit 1（`2 !== 0`）；虽未新增私有音频/嵌入/逐帧分数/私有绝对路径，仍不能勾 AC6，且 additive-only 范围不允许删除既有 fixture。
+- `npm run typecheck` exit 0。旧报告 SHA-256 前后均为 `6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908`；前序任务 SHA-256 前后均为 `44ee290958ecbbe4cc195bf6bb0d48eb9a5fa8f22dd523914b163e5089417d02`；全部 34 个 protected 文件字节一致，未修改任何 prior done task 或其报告。
+- `verify-run` / `verify-rerun` wrapper 均 exit 0，但语义分别为 `not-evaluated: no-scoped-command-declared` / `not-evaluated: verify-state-missing`，不是 pass。Registry check 在 baseline 与 worktree 均 exit 1：缺失 quay-only known-sample carrier，实质 scan 为 0 refs / universe 0，校准 invalid；不是 pass，也不作为本任务停车原因。未运行 full suite，无已声明 scoped gate；未调用 lifecycle_complete 或 fan-in。
+
+该轴仍暗,理由:未运行适用于本仓新增 mjs 的架构量测；本轮只记录离线数值复算与契约反例，不伪造 L_D/L_G 读数。
+
+## Needs Human Adjudication
+
+- 阻碍原因：原 Plan 的主判据 `outputRms/inputRms >= 0.5` 与「仅将输出乘任意正标量后不变」数学上不相容；另外 AC6 字面的仓库零音频要求与 baseline 已追踪的两个人工合成音频 fixture 冲突。需要 owner 裁定，而不是把 checker 的 exit 0 当任务通过。状态停为 `needs-human`，不是完成。
+- 请 owner 明确主判据应改为 gain-normalized 公式（同时定义中位数样本总体及零值/空总体行为），还是保留 literal ratio 并撤回输出单边尺度不变要求；执行者不自行改公式或原 AC。
+- 请 owner 明确 baseline 公共合成音频 fixture 是否例外，及 AC6 是否意指「无新增私有音频」。裁定前保留原文、保留两个红断言，AC1/AC6 不勾；澄清后再按批准契约复验，不自动完成或 fan-in。
