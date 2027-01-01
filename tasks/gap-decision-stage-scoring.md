@@ -28,11 +28,11 @@ goal_ac: AC-020
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/decision-scoring.test.ts` 退出 0；具名子测实际执行：归一化单调、margin 判 unknown、簇长不足判 unknown 三类正控通过，"用 eval 选参""缺 cohort"两条负控非零拒绝。
-- [ ] `node tools/experiments/cascade/score-clusters.mjs --calibrate --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_SCORING_PRIVATE" --config-out "$WESEP_SCORING_CONFIG"` 退出 0；产出冻结 config（记录 SHA-256），全过程只读 calibration，不读 eval。
-- [ ] `node tools/experiments/cascade/score-clusters.mjs --evaluate --config "$WESEP_SCORING_CONFIG" --private-out "$WESEP_SCORING_PRIVATE" --out evidence/cascade/decision-scoring.json` 退出 0；同表给出窗口阈值基线与簇级归一化两法的 target 召回、独占非目标接受秒/事件、unknown 比例、严重错人例数。
-- [ ] `node tools/experiments/cascade/check-decision-scoring.mjs --report evidence/cascade/decision-scoring.json --private "$WESEP_SCORING_PRIVATE"` 退出 0；checker 从私有簇分数重算至少三个分数点与最终选择，拒绝只回读公开件，并对"篡改 margin 后仍判 pass"负控非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-scoring.test.ts` 退出 0；仓内无 embedding/逐帧分数/私有路径索引。
+- [x] `node --import tsx --test test/decision-scoring.test.ts` 退出 0；具名子测实际执行：归一化单调、margin 判 unknown、簇长不足判 unknown 三类正控通过，"用 eval 选参""缺 cohort"两条负控非零拒绝。
+- [x] `node tools/experiments/cascade/score-clusters.mjs --calibrate --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_SCORING_PRIVATE" --config-out "$WESEP_SCORING_CONFIG"` 退出 0；产出冻结 config（记录 SHA-256），全过程只读 calibration，不读 eval。
+- [x] `node tools/experiments/cascade/score-clusters.mjs --evaluate --config "$WESEP_SCORING_CONFIG" --private-out "$WESEP_SCORING_PRIVATE" --out evidence/cascade/decision-scoring.json` 退出 0；同表给出窗口阈值基线与簇级归一化两法的 target 召回、独占非目标接受秒/事件、unknown 比例、严重错人例数。
+- [x] `node tools/experiments/cascade/check-decision-scoring.mjs --report evidence/cascade/decision-scoring.json --private "$WESEP_SCORING_PRIVATE"` 退出 0；checker 从私有簇分数重算至少三个分数点与最终选择，拒绝只回读公开件，并对"篡改 margin 后仍判 pass"负控非零拒绝。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-scoring.test.ts` 退出 0；仓内无 embedding/逐帧分数/私有路径索引。
 
 ## DoD
 
@@ -77,3 +77,16 @@ goal_ac: AC-020
 协调方随后报告独立审计结果为 `changes requested`，待修复项为：cohort inference ↔ manifest 绑定 guard 缺失、overlap dataset 绑定 guard 缺失，以及 integer sample duration boundary bug。协调方将先修复，再考虑勾选 AC；本记录不声称这些修复已完成或已复验。
 
 以上 worker 执行读数与证据记录原样保留，但不构成独立验收通过；独立验收尚未通过，仍待修复与复核。任务保持 `ready`，全部 AC 保持未勾选，DoD 与 Touches 不变。
+
+## Verification — audit fixes accepted 2027-01-01
+
+本节记录协调方提供的最终修复与独立复核证据，并据此将原始五条 Acceptance Criteria 全部勾选，AC 原文不变。前述 `Independent audit — changes requested; fixes pending` 与早期未勾选/审查待定陈述作为历史审计轨迹原样保留，其 pending 状态由本节明确标记为 historical/resolved，不代表当前仍待修复。
+
+- 修复提交 `7c3ea0d` 关闭全部五项独立审计 findings。同一 fresh-context reviewer 的 bounded recheck 判定五项均已 addressed、无 blocker；该 reviewer 独立复跑 scoring 13/13、typecheck，以及只读 checker，重建 56 points / 13 selections，结果 `no_go`。
+- worker 另外增加三条回归：valid-shape wrong-overlap-SHA/coverage 负控、missing-overlap-env 在 reservation 前失败、rename-failure 保留此前 report。最终 scoring 16/16；scoring + decision-stage 合并测试 28/28；`npm run typecheck` 退出 0；提交后的 privacy 检查 1/1。
+- 最终显式 private checker 退出 0；最终 CLI 对复制的 private scored margin 加 0.1 的 mutation 退出 1，`CAUSE=scoring-private-score-recompute`。
+- integer support 修正只影响 45 个 stored seconds 的浮点表示；原冻结 config 选择、states/routes/margins、aggregates 与 public hash 均不变。checker 对 seconds 只接受 sample-exact 秒数，或精确重算得到的 legacy duration sum；对 score/state 不设容差。
+- 没有第二次 calibrate/evaluate，也没有 artifact rewrite；config full-file SHA-256 仍为 `1247a1c48d3e833a32b7f0269fa53ddc60164394347c4d152890159e26534fd1`，reservation `evaluations=1`。结果仍为 `no_go` / `deploymentGo=false`，如实保留 recall 下降与 unknown 上升，不作部署放行或正 margin 阈值有效性声明。
+- 已加入 atomic publication，以及显式、verified-private 的 `--publish` recovery；正常 checker 保持 readonly。
+
+原始五条任务 AC 已有实际验证证据；本次仅通过 task ABI body-only 勾选五项并追加本节，不改变 `ready` 状态，不扩展 Touches，不覆盖既有证据，不将任务标为 done。full suite 与 fan-in 仍仅由 driver 执行，本记录不声称 worker 已执行或通过 full suite/fan-in。
