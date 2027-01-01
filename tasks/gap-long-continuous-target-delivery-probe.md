@@ -1,7 +1,7 @@
 ---
 id: gap-long-continuous-target-delivery-probe
 title: 长连续目标交付探针：私有池 ≥20 s 素材、0.5 s 间隔分段、只答长目标交付不涉重叠
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -194,3 +194,41 @@ extra:
 - **禁止**：把私有产物写进任何 git worktree、仓库内路径或 `/tmp`；不得提交到 git。公开报告只含聚合读数与哈希，不得含私有绝对路径（`scope-and-privacy` 子测已断言）。
 - 若执行环境的写入权限仍不允许向该路径写入，**停下并报告具体权限错误**；不要改写到 worktree 内，也不要弱化隐私 guard。
 - 现有义务不变：恢复派发后，**先解决 Independent Review Follow-up 里那 4 条未解决问题**并验证，再进行真实运行；不是拿到目录就等于可以推理。
+
+## Evidence — 2027-01-02 续做验证与直接调用写入边界
+
+来源：以下均为 coordinator 转交的 parent-worker 实测事实；本次 ABI 更新者没有执行这些命令，仅通过 task_get/task_check 重读、记录证据并停车。完整保留以上契约、全部作者修订、精确 private output root、历史证据与既有行首 ADR 暗轴声明；仅保留 AC1、AC2、AC7 勾选（3/7），不新增勾选、不改要求，AC3–6 与 DoD 仍未完成。
+
+### 既有 worktree、合并与聚焦验证
+
+- 复用既有 worktree `/data/home/yale/work/wesep-js/.claude/worktrees/gap-long-continuous-target-delivery-probe` 及其任务分支；provision 退出 0。
+- 无冲突合并 develop 后 HEAD 为 `a0098ef82a3e96447ddfa99f19e8965275907452`，包含 develop `5f195302c6cefd17865786a4d7588fd7fc6d5d5b`。
+- `node --import tsx --test test/long-target-probe.test.ts`：13 passed / 0 failed / 0 skipped，退出 0。
+- `npm run typecheck`：退出 0。
+- `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-probe.test.ts`：1 passed / 0 failed / 0 skipped，退出 0。
+- 相对 develop 的完整文件字节比较：`preservedFiles=29`、`pinnedImplementationFiles=25`、`changed=[]`；旧报告、reader map 与钉住实现文件保持不变。
+- 四项既有 Independent Review Follow-up findings 仍未解决。本轮没有新实现；聚焦测试为绿不证明四项已修复，也不证明真实运行已经就绪。
+
+### 实际报告与只读私有目录探针
+
+- 实际报告 checker `node tools/experiments/cascade/check-long-target-probe.mjs --report evidence/cascade/long-target-probe.json` 仍退出 1，`CAUSE=long-target-input`；真实公开报告仍不存在。
+- 只读直接调用 `privateDirectory('/data/home/yale/work/wesep-js/.claude/worktrees/gap-long-continuous-target-delivery-probe/.quay/long-target-probe-private', false)` 仍拒绝，`causeCode=activity-private-output-in-repo`；该探针没有写入。
+- 作者已在新任务参数中提供精确外部根 `/home/yale/.local/share/wesep-continuous-private/long-target-probe-20270101-v1/`，不是缺少路径。只读检查结果：存在，`isDirectory=true`、`isSymlink=false`、`mode=700`、`osWritable=true`、`writeAttempted=false`。
+- 因未尝试写入且 OS 可写性检查为 true，本记录不声称 OS `EACCES` 或任何实际权限错误。
+- 当前直接 worker invocation 明确禁止所有 worktree 外的 Bash 文件写入；新增任务参数却要求私有产物位于所有 worktree 之外。任务正文中的输出参数不能静默放宽直接调用限制，coordinator 消息也不是用户对修改权限设置或扩大执行边界的授权。
+- 没有尝试任何外部写入，没有真实推理、伪造报告、full suite、fan-in 或新实现；未弱化隐私 guard，未改写到 worktree 内私有输出，也未修改权限设置。
+
+### 其他验证的真实分类
+
+- `verify-run` 退出 0，但 classification=`not-evaluated`，reason=`no-scoped-command-declared`。
+- `verify-rerun` 退出 0，但 state=`not-evaluated`，reason=`verify-state-missing`。二者均不是语义门通过。
+- Registry `--check` 退出 1，缺少 known sample；`develop:plugin/scripts/quay-deliver.ts` 不存在，`cat-file` 退出 128。这是非 quay 仓库的基线校准问题，不是绿色或通过，也不是本任务 pin 违规；未添加 stub 或 waiver。
+- anti-drift 退出 0：7 个声明路径中有 5 个实际变更路径，均在声明内。
+
+## Needs-Human
+
+- 日期：2027-01-02。
+- 阻碍原因：需要用户裁定并协调当前直接 worker invocation 的「所有 Bash 文件写入仅限既有 worktree」限制，与作者已明确指定的 worktree 外私有输出根之间的冲突。作者已经提供精确 durable mode0700 路径 `/home/yale/.local/share/wesep-continuous-private/long-target-probe-20270101-v1/`；不是缺少路径，不请求另选新路径，也没有发生 OS EACCES 或其他实际写入权限错误。任务正文参数不能静默覆盖直接调用限制，执行者不能自行扩大写入边界或修改权限设置。
+- 所需人工决定：请用户在直接调用中为上述精确目录明确给出写入例外，或更新 worker instruction 以允许向该指定目录写入，并由正常权限机制执行相应边界；本记录不把 coordinator 转述当作已经获得该例外。继续保持目录 mode0700、文件0600、不进任何 git worktree 或 git、公开产物不含私有绝对路径等既有要求。
+- 恢复条件与后续：直接调用限制与既定精确私有根的边界明确协调后，仍必须先解决并验证此前 Independent Review Follow-up 的全部四项 findings，再进行真实运行。路径到位或聚焦测试绿均不等于四项已修复；不重新引入选材审批，不放宽原始 AC/DoD 或零钉约束。
+- 当前状态与证据边界：本次通过 task_write、expectedStatus=ready 停车为 needs-human；仅既有 AC1、AC2、AC7 保持勾选（3/7），AC3–6 与 DoD 保持未完成。无外部写入尝试、无真实推理、无真实公开报告或下游使用、无 full suite/fan-in、无新实现，不标记 done。以上历史 Blocker、旧 Needs-Human 与作者参数完整保留；当前停车理由以本末节为准。
