@@ -30,12 +30,12 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/long-target-scale-invariant.test.ts` 退出 0，五个具名子测实际执行、0 skip。
+- [x] `node --import tsx --test test/long-target-scale-invariant.test.ts` 退出 0，五个具名子测实际执行、0 skip。
 - [x] 重算命令退出 0，写出 `evidence/cascade/long-target-delivery-scale-invariant.json`，并断言 `newInferenceCalls = 0`（只读既有 block WAV）。
 - [x] 报告逐条复现旧判据读数（B0 13.3% / 16.5% / 27.0%；B2 83.4% / 85.6% / 85.5%，容差 ±0.5 个百分点），并并列给出新判据的 B0 / B2 读数；三档分桶的 n 与 `populationInferenceAllowed=false` 齐备。
 - [x] 报告给出每条臂的实测增益（中位 `outputRms/inputRms`），B0 应落在 0.15–0.22、B2 应落在 0.95–1.05（容差外即 fail，防止把增益换算错）。
 - [x] `node tools/experiments/cascade/check-long-target-scale-invariant.mjs --report evidence/cascade/long-target-delivery-scale-invariant.json` 退出 0；把 B0 增益改为 1.0、或删掉旧判据对照列的 fixture 必须非零拒绝。
-- [ ] `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-scale-invariant.test.ts` 退出 0；仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-scale-invariant.test.ts` 退出 0；仓内无音频/嵌入/逐帧分数/私有绝对路径。
 - [x] `npm run typecheck` 退出 0；`evidence/cascade/long-target-probe.json` 与 `long-target-probe` 任务正文字节 SHA-256 前后不变。
 
 ## DoD
@@ -110,3 +110,23 @@ worker 的两条 red 都是对的，且都是我的缺陷：
 **2. AC6 与基线 fixture 冲突。** AC6 字面写「仓内无音频」，而基线已追踪两个合成 fixture（`test/fixtures/audio/mixture-1s.wav`、`test/fixtures/audio/reference-3s.wav`），导致 scoped privacy 命令 `2 !== 0` 恒红。修正：AC6 的语义明确为**无「新增」私有音频/嵌入/逐帧分数/私有绝对路径**；上述两个基线合成 fixture 为**既有例外**，privacy 断言只统计新增文件，并把这两个路径在报告中列出以证明它们未被改动。
 
 **不变**：不重跑推理（`newInferenceCalls=0`）、必须并列旧判据读数、B0 增益实测必须落在 0.15–0.22、B2 0.95–1.05、旧报告与钉住文件字节不变、无 `n<3` 推断。**不勾选任何 AC**，本次只修契约。
+
+## Evidence — Current continuation after author ruling（2027-01-02）
+
+当前实现提交 `6ec5fe0`，位于既有任务 worktree。本节记录协调者/parent worker 实际执行后转交的续做证据，以及其转交的独立只读复核结果；本次 ABI 记录者未自行运行这些实现验证，仅执行 task_get、task_check 与本次 ABI 写入/读回。实现遵循上方明确的 2027-01-02 author ruling，不是执行者单方面改写 AC。本次仅将此前未勾的 AC1、AC6 勾选，所有 AC 文本、原 Proposal/Plan、DoD、Touches、author ruling 与历史记录均保留。
+
+**当前性说明：** 本节取代上方历史 `blocked-contract`、`needs-human`、5/7 与 reviewer 尚在运行等描述作为本轮证据状态；那些描述保留为当时的历史，不再代表本轮结果。任务状态保持 `ready`；不声称任务 done、实现已合入 develop 或已落地。报告的 `status=complete` 仅表示 measurement complete，不是任务生命周期完成，也不证明 DoD 的合入条件已满足。
+
+- Author-ruling red-first 实测为 8 pass / 4 fail。修复后 `node tools/experiments/cascade/run-long-target-scale-invariant.mjs --refresh` exit 0；随后原样 `node tools/experiments/cascade/run-long-target-scale-invariant.mjs` exit 0，验证幂等复跑。报告 schema=`long-target-delivery-scale-derivation@2`、`status=complete`（measurement only）、`newInferenceCalls=0`，无新增推理。
+- AC5 原样命令 `node tools/experiments/cascade/check-long-target-scale-invariant.mjs --report evidence/cascade/long-target-delivery-scale-invariant.json` exit 0，模式 `raw-cache-rederivation`，`measurementVerified=true`、`files=16`。
+- AC1 原样 `node --import tsx --test test/long-target-scale-invariant.test.ts` exit 0：focused 文件 12 tests / 12 pass / 0 fail / 0 skip。AC6 原样 `node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-scale-invariant.test.ts` exit 0：选中 1 test / 1 pass / 0 fail / 0 skip。`npm run typecheck` 最终 exit 0；最初出现的 TS2538 已在最终成功运行前修复，不隐去该失败，也不把早期运行记为 pass。
+- 实际 CLI 负控：`gain-one=1` → exit 1、`CAUSE=long-target-scale-gain`；`gain-in-band=.2` → exit 1、`CAUSE=long-target-scale-rederivation`；`missing-old` 与 `missing-new` columns 各 → exit 1、`CAUSE=long-target-scale-metric-columns`。
+- 按 author ruling，主判据为 `gainNormalizedDelivery`，使用报告同一记录集、`inputRms >= 0.01` 目标帧的 arm-global 中位增益；实测 B0=`0.17797129749134313`、B2=`1`。空支持总体、非有限或非正增益均返回 `null` 并附明确 reason，不伪记 0。`inputReferencedSurvival` 保留为描述性次判据，不再要求输出单边尺度不变。
+- 全部历史 per-file/group numeric rates 保留。≥20 s 桶主判据读数不变：B0=`85.934631%`、B2=`85.604113%`；该桶归一化后臂间差距基本消失，旧读数是增益伪影。各桶 n 与 `populationInferenceAllowed=false` 保留，无 `n<3` 总体推断，不将较短桶剩余差距归因为未经证实的 VAD、身份、可懂度或质量因果。
+- Privacy 按 author ruling 校验相对 frozen task base `c5ada664ef976857688d9c035bef036029e6668a` 的新增文件；报告列出批准的两个既有合成 fixture `test/fixtures/audio/mixture-1s.wav`、`test/fixtures/audio/reference-3s.wav` 及其 SHA-256，验证它们未被修改。测试拒绝新增 media、embedding、frame-score data，以及 fixture pin mutation；适用要求为无新增私有音频/嵌入/逐帧分数/私有绝对路径，而非删除批准的基线 fixture。
+- 全部 34 个 protected pins 不变；旧报告 SHA-256 仍为 `6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908`，前序任务 SHA-256 仍为 `44ee290958ecbbe4cc195bf6bb0d48eb9a5fa8f22dd523914b163e5089417d02`。
+- Fresh read-only independent reviewer 复跑 focused 12/12、0 skip 与 checker exit 0，复核公式、pooling、privacy 和 refresh safeguards，未发现具体缺陷。成功执行 refresh 的是 parent worker；reviewer 未执行 refresh，不将 refresh 实测归给 reviewer。
+- 请求的 `verify-run` / `verify-rerun` 语义仍为 `not-evaluated: no-scoped-command-declared` / `not-evaluated: verify-state-missing`，不是 passing gates。Registry `--check` exit 1，缺少 quay-only known-sample；`--scan` 为 0 refs / 41 carriers / universe 0、calibration invalid，不记 pass，也不作为本任务回归。Anti-drift 通过：6 implementation files / 7 Touches。
+- 本轮 worker 未运行 full suite，未 fan-in，未翻 done；本次 ABI 记录也不进行任何 status/lifecycle、scope、goal 或 dependencies 变更。ABI 提交仍需单独传播到任务 worktree，不以 store 写入冒充 worktree 已同步。
+
+该轴仍暗,理由:本轮未执行适用于新增 mjs 的数值架构量测；只记录作者裁定后的离线复算、测试和只读审计证据，不声称任何 L_D/L_G 数值读数。
