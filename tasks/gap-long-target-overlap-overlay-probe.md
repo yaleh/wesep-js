@@ -20,9 +20,12 @@ depends_on:
 
 构造：在长录音的**连续目标段内部**（两侧保留 ≥5 s 干净目标）叠加干扰，**持续 3–8 s**（不是 0.98 s 碎片），SNR 取 −5 / 0 / +5 / +10 dB，沿用既有口径。标签按构造精确（叠加区间 = `target ∩ nonTarget`），完全来自 placement，**不用任何模型输出派生标签**。
 
-两臂干扰素材：
-- **中文主臂**：`source-5`（identity B，12.5 s）——**池内除 owner 本人外唯一的中文说话人**。会反复使用同一段，**结论只能表述为"对这一个干扰者"**。
-- **英文对照臂**：falcon EOT / librispeech（素材充足）。既有 spec 已披露英文 EOT 大概率比中文好拒，故此臂结论**偏乐观**，只作对照。
+两臂干扰素材（2027-01-01 修正后的真实清单，已在 falcon 侧逐一核过文件与时长）：
+
+- **中文主臂**：`falcon-private/vw_sem_h3/asr_wav/` —— **11 个不同中文说话人**（060/070/113/119/127/139/155/168/175/189/190），每人 4 条 clip、**约 16 s 唯一音频**，全员合计约 **180 s**。注意该目录共 308 文件 / 1257 s，但同一 clip 有 7 个变体渲染（`original` / `original_clean` / `av_*`），**必须按内容去重后再用**，不能把变体当独立素材。
+- 备用中文：`falcon-private/avnw_20261123/aishell16k/`（AISHELL，4 个说话人 × 约 5.5 s ≈ 22 s；与 `fav-dataset-v0.1` 的 `audio_kind=normal` 同一批素材，fav-dataset 里 99 份是加噪副本，不是 99 段音频）。
+- **英文对照臂**：`falcon-private/shofo_yt/sent_materialized_crs/audio/` —— 约 4115 段、平均 4.1 s、合计约 **4.7 h**（无 speaker 标注）。既有 spec 已披露英文 EOT 大概率比中文好拒，故只作对照、结论**偏乐观**。
+- **约束**：中文干扰每段唯一音频仅约 4 s，因此每段干扰取 **3–4 s**；若需 6–8 s，可由同一说话人的相邻两段拼接，但**必须在报告中披露拼接点**。**同一说话人不得在所有记录上反复使用**——报告须逐条记录 `interfererSpeakerId`，并断言至少使用 ≥4 个不同说话人。
 
 **范围边界**：本任务是合成叠加，`naturalOverlapVerified` 仍为 false；不得表述为自然重叠或生产可用性结论。
 
@@ -40,6 +43,7 @@ depends_on:
 - [ ] `node --import tsx --test test/long-target-overlay.test.ts` 退出 0，六个具名子测实际执行、0 skip。
 - [ ] 构造器命令退出 0，对每个文件输出叠加后混合音与精确 placement 标签；断言**区间外目标样本与输入逐样本相同**、**声明 SNR 与实测 RMS 比一致**（±0.1 dB）。
 - [ ] 选材清单复用 `gap-long-continuous-target-delivery-probe` 的报告并记录其清单 SHA；不得自行另选或扩大素材。
+- [ ] 干扰素材清单命令退出 0：按内容 SHA 去重后列出每个说话人的唯一音频时长与 clip 数，断言中文说话人 **≥4 个实际被使用**、`interfererSpeakerId` 逐记录写入报告；同一说话人跨记录复用次数必须披露。
 - [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-overlay-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json`、`long-target-probe.json` 字节 SHA-256 前后不变。
 - [ ] 报告按 zh / en 分开列表，每条给 GT 重叠窗口 SI-SDRi、交付率、重叠内丢弃秒数、错人、duty；**zh 臂必须显式声明"单一干扰者、重复使用 12.5 s 素材"**，en 臂必须显式声明"语言差异导致偏乐观"。
 - [ ] `node tools/experiments/cascade/check-long-target-overlay-probe.mjs --report evidence/cascade/long-target-overlay-probe.json` 退出 0；对篡改 fixture（把某条 SI-SDRi 抬高、把错人清零、把 zh/en 两组合并成一个数）非零拒绝。
@@ -58,3 +62,13 @@ depends_on:
 - `docs/experiments/long-target-overlay.md` (new)
 - `evidence/cascade/long-target-overlay-probe.json` (new)
 - `tasks/gap-long-target-overlap-overlay-probe.md`
+
+## Coordinator correction — 干扰素材清单（2027-01-01）
+
+本任务立项时写的是"池内除 owner 外唯一的中文说话人 `source-5`（12.5 s）"，该说法只对**既有 pilot 语料**成立，对 falcon 池不成立。逐一核对后的真实情况：
+
+- `vw_sem_h3/asr_wav`：11 个中文说话人，每人约 16 s 唯一音频（4 条 ~4 s clip），合计约 180 s；目录里的 308 文件 / 1257 s 含 7 种变体渲染，**按内容去重后才是真素材**。
+- `aishell16k` / fav-dataset：4 个说话人 ≈ 22 s；fav-dataset 的 792 行里中文 396 行是同一批加噪副本，**不是独立音频**。
+- `shofo_yt`：英文约 4.7 h，无 speaker 标注。
+
+因此本任务**可以**用多个不同干扰者，"单一干扰者"的局限已不成立；但中文单段仅约 4 s，"3–8 s 持续重叠"只能靠近 4 s 或拼接实现，两者都必须披露。此修正不改变任务范围、不勾选任何 AC。
