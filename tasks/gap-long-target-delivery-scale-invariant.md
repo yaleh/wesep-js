@@ -79,3 +79,13 @@ extra:
 - 阻碍原因：原 Plan 的主判据 `outputRms/inputRms >= 0.5` 与「仅将输出乘任意正标量后不变」数学上不相容；另外 AC6 字面的仓库零音频要求与 baseline 已追踪的两个人工合成音频 fixture 冲突。需要 owner 裁定，而不是把 checker 的 exit 0 当任务通过。状态停为 `needs-human`，不是完成。
 - 请 owner 明确主判据应改为 gain-normalized 公式（同时定义中位数样本总体及零值/空总体行为），还是保留 literal ratio 并撤回输出单边尺度不变要求；执行者不自行改公式或原 AC。
 - 请 owner 明确 baseline 公共合成音频 fixture 是否例外，及 AC6 是否意指「无新增私有音频」。裁定前保留原文、保留两个红断言，AC1/AC6 不勾；澄清后再按批准契约复验，不自动完成或 fan-in。
+
+## Review Follow-up
+
+以下为协调者转交的最终实现与独立审计读数，本次 ABI 记录者未自行执行这些验证。最终实现提交 `00be660`（较早实现提交 `9e1efca`）；状态仍为 `needs-human`，保持相同 5/7 勾选，不改原 AC 措辞或停车裁定请求。
+
+- 独立 Python stdlib 审计验证：48/48 input-output hashes、32/32 旧 per-file 读数、32/32 新 per-file 读数及 6/6 groups；B0 中位增益比较容差 `1.4e-16`。
+- 审计发现两个可修复的实现问题，均已在退出前修复：(1) CLI 经 symlink alias 调用时 silent-success 的入口守卫现为 realpath-aware，并增加实际 child alias 测试；(2) 额外 plausible-gain 回归现通过 cache-independent 的 production comparison seam 验证。实际 raw CLI 的 gain=0.2 篡改仍非零拒绝，`CAUSE=long-target-scale-rederivation`。
+- 修复后仅重新生成本任务的新报告以重绑 source hashes，全部 numeric records/groups 不变，没有新增推理。最终 focused 文件 12 tests、10 pass / 2 fail / 0 skip，exit 1；两个失败仍为原契约 primary `1 !== 0` 与 baseline audio `2 !== 0`，断言未改。checker exit 0、`status=blocked-contract`、`taskAcceptance=false`、模式 `raw-cache-rederivation`、`newInferenceCalls=0`；typecheck exit 0。
+- 旧报告、前序任务和全部 34 个 protected pins 不变；请求的 verify wrappers 仍为前文记录的 not-evaluated，不记 pass。Hard Touches premerge gate 通过 6/6 implementation paths。未运行 full suite，未 fan-in，未完成任务。
+- 独立 reviewer 的 narrow fix-confirmation 仍在运行；此处不声称该复核已完成。
