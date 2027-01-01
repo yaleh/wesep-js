@@ -1,7 +1,7 @@
 ---
 id: gap-output-sv-gate-cascade
 title: 输出侧SV校验与重叠专用阈值接入级联并配对复评
-status: needs-human
+status: superseded
 labels:
   - gap
 parent: null
