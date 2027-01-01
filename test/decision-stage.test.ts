@@ -113,7 +113,8 @@ test('audit-regression: persisted effective inputs survive a different cwd and p
   const dir = await mkdtemp(join(tmpdir(), 'decision-cwd-')); t.after(() => rm(dir, { recursive: true, force: true }));
   const inputs = JSON.parse(await readFile(join(defaultPrivateOut(), 'inputs.json'), 'utf8'));
   for (const key of ['manifestPath', 'specPath', 'activityReport', 'activityPrivate', 'modelDir', 'segmentationDir', 'baselinePrivate', 'privateOut', 'out']) assert.equal(inputs.options[key].startsWith('/'), true, key);
-  assert.equal(inputs.options.activityReport, resolve(defaultPrivateOut(), 'activity-report.json'), 'admitted report snapshot survives disposable checkout removal');
+  const { realpath } = await import('node:fs/promises');
+  assert.equal(await realpath(inputs.options.activityReport), await realpath(resolve(defaultPrivateOut(), 'activity-report.json')), 'admitted report snapshot survives disposable checkout removal');
   assert.deepEqual(await readFile(inputs.options.activityReport), await readFile(resolve(root, 'evidence/continuous/activity-gate-evaluation.json')));
   const result = spawnSync(process.execPath, [resolve(root, 'tools/experiments/cascade/check-decision-contract.mjs'), '--report', resolve(root, 'evidence/cascade/decision-contract.json'), '--private', defaultPrivateOut()], {
     cwd: dir, encoding: 'utf8', env: { ...process.env, WESEP_PRIVATE_CASCADE_RUN: join(dir, 'absent'), WESEP_ACTIVITY_PRIVATE: join(dir, 'absent'), WESEP_CASCADE_MODEL: join(dir, 'absent'), WESEP_SEGMENTATION_DIR: join(dir, 'absent') },
