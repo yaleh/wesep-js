@@ -1,0 +1,59 @@
+{
+  "schema": "decision-scoring@1",
+  "status": "complete",
+  "scope": "offline-exploratory-not-deployment",
+  "tunedOn": "calibration",
+  "evaluationSplit": "heldout",
+  "scoringEvaluations": 1,
+  "untouchedBlindtest": false,
+  "states": [
+    "target",
+    "other",
+    "overlap",
+    "unknown"
+  ],
+  "comparison": {
+    "windowThreshold": {
+      "listeningSeconds": 121.2,
+      "targetSeconds": 36.74000000000001,
+      "targetKeptSeconds": 35.980000000000004,
+      "targetRecall": 0.979314099074578,
+      "nonTargetExclusiveSeconds": 16.14,
+      "falseAcceptSeconds": 8.32,
+      "falseAcceptEvents": 15,
+      "unknownSeconds": 1.5,
+      "unknownRate": 0.012376237623762375,
+      "severeWrongPersonCases": 15
+    },
+    "clusterNormalized": {
+      "listeningSeconds": 121.2,
+      "targetSeconds": 36.74000000000001,
+      "targetKeptSeconds": 32.41749999999999,
+      "targetRecall": 0.8823489384866625,
+      "nonTargetExclusiveSeconds": 16.14,
+      "falseAcceptSeconds": 5.323749999999999,
+      "falseAcceptEvents": 10,
+      "unknownSeconds": 9.245625000000002,
+      "unknownRate": 0.07628403465346537,
+      "severeWrongPersonCases": 10
+    }
+  },
+  "decision": "no_go",
+  "deploymentGo": false,
+  "bindings": {
+    "configSha256": "1247a1c48d3e833a32b7f0269fa53ddc60164394347c4d152890159e26534fd1",
+    "calibrationSha256": "648a05c2bde5720e41e23336e25c503f12705897980c4ad37ece8f35b65d7f55",
+    "evaluationSha256": "5f1c29540cde14a436b8c415bf04aa061dc0a8426c65b4b0e39938f1b1924576"
+  },
+  "limitations": [
+    "previously-exposed-fixed-eval",
+    "coarse-tool-assisted-ownership-not-frame-truth",
+    "calibration-has-no-interferer-or-overlap",
+    "EOT-calibration-cohort-unknown-speaker-identities",
+    "small-nonindependent-support-no-population-inference",
+    "unknown-separate-from-false-accept-and-recall",
+    "activity-routing-not-clean-output-quality",
+    "missing-cohort-is-fatal-no-raw-fallback"
+  ],
+  "reportSha256": "efdf572dc3626592ebf8536cedfa1416e8bc18296fcb2019cd021334ae4d6304"
+}
