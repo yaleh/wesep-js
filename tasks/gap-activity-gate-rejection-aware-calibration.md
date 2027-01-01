@@ -290,3 +290,21 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 1. calibration 上 target 标注片段的长度分布（p50/p90/max、<0.5 s 的片段占比与它们占总 target 时长的比例）；
 2. **VAD-all 召回天花板**（即最宽松臂能到多少），作为"该语料是否可能满足 floors"的准入闸；若天花板 < floor，直接判 `labels-incompatible-with-window`，不再做 SV 网格搜索；
 3. 修法建议（二选一或并列）：按预注册的 0.2 s 合并规则合并 target 片段后重算；或只保留 ≥0.5 s 的目标片段并在报告中披露覆盖率损失。两者都属于 v4 冻结内容，需 owner 确认后才可执行。
+
+## Evidence — 2027-01-01 stage-zero label/VAD admission preflight
+
+以下为协调者提供的执行、独立审计与最终验证记录；本次 ABI 更新仅记录所提供事实，不代表本代理重新运行命令或独立核验代码，不构成新的素材授权、人工确认或冻结合同变更。全部既有 AC 文字/勾选、owner sections 与 Touches 保留；AC4/AC5 仍未勾，合计 4/6。
+
+1. 任务分支实现 commit `541e6b5`，文档 commit `52500c3`。新增 cache-only `tools/experiments/continuous/activity-separability-preflight.mjs`、`test/activity-separability-preflight.test.ts`、脱敏 aggregate `evidence/continuous/activity-separability-preflight.json`。本轮仅完成 label/VAD stage；全部 30 条目标录音聚类与 raw cosine / centroid / AS-norm 三方式比较均未执行，不声称完整 separability preflight 已完成。无新私有推理根、模型调用、媒体读取、eval2 或 label transformations。
+2. 精确原始 invocation/cache/manifest pins 已核验未变，original inference code map 相符。calibration target labels：overall n=942、target=192.80 s、p50=0.12 s、p90=0.44 s、max=3.46 s；<0.5 s 为 861 条（91.4013%），duration=122.20 s（63.3817%）。P0 n=318、target=58.24 s、p50=0.08 s、p90=0.44 s、max=3.46 s；<0.5 s 为 293 条（92.1384%），duration=32.52 s（55.8379%）。
+3. VAD baseline recall overall `0.9364107883817427` / P0 `0.9189560439560439`；允许的乐观 0.2 s hangover envelope 为 overall `0.9389004149377593` / P0 `0.9268543956043956`，仍低于未变的 floors `0.95/0.97`。准入 cause=`labels-incompatible-with-window`、admitted=false、separabilityComplete=false；真实工具及对精确 aggregate 的 `--check` 重算均 exit 1（有意的准入拒绝，不是 acceptance pass）。scratch 中篡改 recall 被 `CAUSE=preflight-report-drift` 拒绝。该准入闸后无新 SV grid search；在取得最新 addendum 之前，曾对原始缓存 grid 再核验为 0/18，support guard passes。
+4. Fresh-context 独立 stdlib/decimal 区间审计一致，静态复核未发现具体缺陷。更正历史归因的过强表述：短 label 本身不证明数学上不可能（保留的 0.1 s 输出 bin 可以完整覆盖 0.04 s target）；独立审计发现 805/861 个短区间被完整覆盖，12.26 s 漏失中的 8.02 s 来自 ≥0.5 s labels。这里的界限以冻结的 VAD mask 为条件，不是普适 label 上界；没有独立 identity labels 时，聚类也不能认证 speaker purity。保留历史 owner 文字作历史记录，不据此夸大本轮证据。
+5. Red-first 为模块缺失导致的 7 failures；最终三个 scoped files 共 111 tests：105 pass / 0 fail / 6 skip，含 17 项新增 preflight controls；typecheck exit 0。直接 AC4 checker exit 1，`activity-locator-report-mismatch`；显式 root checker exit 1，`activity-report-incomplete`。此前 rebuild 的缺锁失败记录不变，本轮未重复执行；AC4/AC5 不满足，保持未勾。
+6. 既有 scoped historical tests 进行已授权的 opaque integrity-only 历史 cache 字节读取，无历史媒体/replay/rescore；新工具自身不读取历史 cache。原始拒绝产物、canonical T2、src/npm 未变。verify modes 为 not-evaluated（no scoped command/state）；scanner `--check` exit 1（known-sample 缺失），最终 scan 为 0 refs / 34 carriers / universe 0，delta exit 3 not-evaluated，均不声称 green。无 full suite、fan-in 或 scoped-green-cache；未放宽 scope/floors/grid/spec/AC。
+
+- L_D label-vad-preflight: overall_ceiling=0.9389004149377593; p0_ceiling=0.9268543956043956; eval2_evaluations=0
+该轴仍暗,理由:未独立测量架构轴；预检准入失败不等于活动质量通过。
+
+## Needs-Human — v4 label/coverage design decision after stage zero (2027-01-01)
+
+尚无已接受并确认的 v4 字节；未变的实测冻结 VAD mask 无法满足现有 floors。需要 owner 在 eval2 前选择并重新确认 v4 label/coverage design；本次仅按明确请求停泊 needs-human，不是 done，不得为勾 AC4/AC5 自动重派。全部 30 条目标录音聚类与 raw/centroid/AS-norm 三方式比较仍未执行，不能宣称完整预检完成。本次实测准入失败无剩余源码缺陷待修；不得自行改变 labels、coverage、floors/grid/spec 或弱化 AC/DoD。保留 4/6 ticks、AC4/AC5 未勾与全部历史 owner decisions；无 full suite/fan-in/scoped-green-cache。
