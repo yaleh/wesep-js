@@ -103,5 +103,8 @@ test('scope-and-privacy: closed aggregate schema, no repository audio/embeddings
     const nested = structuredClone(r); nested.records[0].corrected[key] = [1]; assert.throws(() => assertMetricCorrections(nested));
   }
   const tracked = execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8' }).split('\0').filter(Boolean);
-  assert.deepEqual(tracked.filter(p => /\.(wav|flac|mp3|m4a|f32|npz|npy|onnx)$/i.test(p)), []);
+  // These four pre-existing synthetic unit fixtures are not private evaluation media.
+  const syntheticFixtures = ['test/fixtures/audio/mixture-1s.wav', 'test/fixtures/audio/reference-3s.wav',
+    'test/fixtures/corrupt-model/model.onnx', 'test/fixtures/model-pkg/model.onnx'];
+  assert.deepEqual(tracked.filter(p => /\.(wav|flac|mp3|m4a|f32|npz|npy|onnx)$/i.test(p)).sort(), syntheticFixtures.sort());
 });

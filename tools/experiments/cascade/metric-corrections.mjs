@@ -38,6 +38,7 @@ function cleanTarget(recipe, source, headroom) {
 export async function deriveMetricCorrections({ privateOut = defaultPrivateOut() } = {}) {
   const baselinePath = resolve(ROOT, PUBLIC), before = sha256(await readFile(baselinePath));
   const baseline = await json(baselinePath);
+  if (baseline?.schema !== 'real-cascade-evaluation@1') fail('metric-approved-schema');
   // Verifies cache SHAs, input admission, route reconstruction, old scores and
   // immutable producer/lock bindings. A cache failure never falls back to inference.
   await checkRealCascade({ reportPath: baselinePath, privateOut });

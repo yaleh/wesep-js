@@ -115,4 +115,4 @@ export async function main(args=process.argv.slice(2)) {
     process.stdout.write(JSON.stringify(await checkRealCascade({reportPath:resolve(values.report),privateOut:values['private-out']||defaultPrivateOut()}))+'\n');return 0;
   }catch(e){process.stderr.write(`CAUSE=${e.causeCode||'cascade-checker-input'}\n`);return 1;}
 }
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))process.exitCode=await main();
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))main().then(code => { process.exitCode = code; });

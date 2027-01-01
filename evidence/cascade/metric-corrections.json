@@ -19,12 +19,12 @@
     "cacheSha256": "14c341a3f70e927111ef2201f9abb1a58b94a544d5a686377b1f7eb9a6eea3e4",
     "corpusSha256": "742fd4c6c2f6e123cb9774b2ea8faee42a9276a42b248d34b1a6e95026c3e29f",
     "implementation": {
-      "tools/experiments/cascade/metric-corrections.mjs": "a27727d70252d1b5fd77628582de21e19910257df5945d71c8acc4dc003a4e3a",
+      "tools/experiments/cascade/metric-corrections.mjs": "dbedf3afa02489b2b914000abe3984af7e1ef2df46d4977c7eca8bdbacfa0f53",
       "tools/experiments/continuous/windowed-source-metrics.mjs": "cfe956d357a056cac728033f8d8799c0e4ca9e37d1169e993f9a4319a9bf7ac8",
       "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
       "tools/experiments/cascade/run-real-cascade.mjs": "91cb39d069c78b19c47f97bd4ec7aed4f8d4bd51828781bcf8e844c8d212b810",
-      "tools/experiments/cascade/check-real-cascade.mjs": "ae94098944e973d9414f9dfb02ac078cc93f15264d9eba85769434e928d01eb9",
-      "evidence/cascade/activity-root-reader-derivation.json": "1cadfa9aadcf0ffe0304c0f163a89ec56a6e32fb29fabd30b0ff99a695b7e4e3"
+      "tools/experiments/cascade/check-real-cascade.mjs": "3780b24a7ccadec04d3e31136daeb5b7f8a1875fd57c5c9caf0ba68f13c4410d",
+      "evidence/cascade/activity-root-reader-derivation.json": "f12d82b02303dacbfd1075cf80eaf7a03168dfe7d3ae83e32121f804b97ca49c"
     }
   },
   "records": [
