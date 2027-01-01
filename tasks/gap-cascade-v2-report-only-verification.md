@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-v2-report-only-verification
 title: 修复级联 V2 report-only 判据入口并补齐真实产物三类负控
-status: ready
+status: done
 labels:
   - gap
   - defect
