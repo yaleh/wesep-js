@@ -54,7 +54,9 @@ outside **all** Git worktrees. Existing nonempty private destinations are refuse
 use a fresh destination to repeat generation. Private input locations and per-record
 activity/segments/routes never enter the public closed aggregate schema. Set
 `WESEP_DECISION_PRIVATE` to locate the same private run during later verification;
-the default is the local `wesep-cascade-private/decision-contract-v2` directory.
+the default is the local `wesep-cascade-private/decision-contract-v3` directory.
+The admitted activity report is copied byte-for-byte to the private run so its
+input binding survives disposal of the worker checkout.
 Effective source locations are resolved once and persisted privately, so checking
 from another working directory or with changed default environment variables
 reads the same admitted sources. Public publication uses an exclusive temporary

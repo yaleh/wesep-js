@@ -13,7 +13,7 @@ export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/decision-contract.json';
 export const STATES = Object.freeze(['target', 'other', 'overlap', 'unknown']);
 export const BUFFER_SAMPLES = 24000;
-export const defaultPrivateOut = () => process.env.WESEP_DECISION_PRIVATE || resolve(homedir(), '.local/share/wesep-cascade-private/decision-contract-v2');
+export const defaultPrivateOut = () => process.env.WESEP_DECISION_PRIVATE || resolve(homedir(), '.local/share/wesep-cascade-private/decision-contract-v3');
 export const fail = cause => { const e = new Error(`CAUSE=decision-${cause}`); e.causeCode = `decision-${cause}`; throw e; };
 export const same = (a, b, cause) => { if (!isDeepStrictEqual(a, b)) fail(cause); };
 export const json = async path => JSON.parse(await readFile(path, 'utf8'));
@@ -210,7 +210,11 @@ export async function runContract(options) {
   if (old) { if (!old.isFile() || old.isSymbolicLink() || old.nlink !== 1) fail('public-location'); assertPublicReport(await json(out)); }
   const dest = await privateDestination(options.privateOut, true);
   if ((await readdir(dest)).length) fail('output-exists');
-  const { records, bindings, options: effective } = await deriveSource(options);
+  // Keep the admitted public activity bytes beside the private run, not at a
+  // disposable worker-checkout path. Its exact hash is revalidated by admission.
+  const activityReport = resolve(dest, 'activity-report.json');
+  await writeFile(activityReport, await readFile(resolve(options.activityReport)), { flag: 'wx', mode: 0o600 });
+  const { records, bindings, options: effective } = await deriveSource({ ...options, activityReport });
   const inputs = JSON.stringify({ schema: 'decision-inputs@1', options: effective, bindings }) + '\n';
   const segments = JSON.stringify({ schema: 'decision-segments@1', records }) + '\n';
   const report = publicReport(records, { inputsSha256: sha256(inputs), segmentsSha256: sha256(segments) });
