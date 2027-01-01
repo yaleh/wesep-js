@@ -82,3 +82,20 @@ Runner CLI / checker 的改动需要在既有 `evidence/cascade/activity-root-re
 该轴仍暗,理由:本任务仅离线度量重算，未运行有效的架构维数或依赖图探针，不以测试数冒充 L_D/L_G 读数。
 
 辅助工具结果不记为 pass：verify-run 为 `not-evaluated` / `no-scoped-command-declared`，rerun 为 `verify-state-missing`；registry `--check` 为 baseline known-sample missing、universe=0，`--scan` 为 0 refs / 37 carriers，均不声称通过。
+
+
+
+## Coordinator independent re-verification (2027-01-01T13:20Z)
+
+以下为协调者在 worker 报完成之后**独立复跑**的读数（不是转述；在本任务的 worktree 内执行），不勾选任何 AC、不改变 status：
+
+- `node --import tsx --test test/cascade-metrics.test.ts` → **tests 7 / pass 7 / fail 0 / skipped 0**（含 `metric-corrections-checker: real rederivation and tampered no-interferer fixtures` 与 `scope-and-privacy`）
+- `node tools/experiments/cascade/check-metric-corrections.mjs --report evidence/cascade/metric-corrections.json` → `{"ok":true,"schema":"cascade-metric-corrections@1","records":96,"newInferenceCalls":0,"approvedReportSha256":"964951f93c6d577f…"}`，exit 0
+- `git diff --name-only develop...HEAD` = **6 files**，全部落在修订后的 Touches 内
+- 六个冻结文件对 develop 空 diff：`run-real-cascade.mjs`（`df19ce3a…`）、`check-real-cascade.mjs`、`activity-root-reader-derivation.json`、`cascade-v2.mjs`、`check-cascade-v2.mjs`、`continuous/metrics.mjs`
+- `evidence/cascade/real-cascade-evaluation.json` 与 develop **逐字节相同**（旧 canonical 报告未被触碰）
+- AC4 三项逐条复现：B2 `mutedWithinTargetSeconds=0.2075`；B2 `outputMixtureSiSdrDb=36.467`；B0/B1 `outputInputRmsRatio=0.17815`；另 B0 `retentionScaleInvariant=0.9556` 对 legacy `retention=0.0317`（同一份数据差约 30 倍，即"15 dB 电平约定被读成丢失 97% 目标"）
+
+修正后的 GT 重叠窗口（0.98 s，primary 角色）SI-SDRi 增量：B0 **+3.43 / +4.36 / +4.78 / +4.20 dB**（snr −5/0/+5/+10），B2 **−7.51 / −2.45 / −0.43 / −0.06 dB**。B0 的 +3.4~+4.8 dB 与 PIT 探针的 +4.277 dB 在同一量级，说明该模型的重叠增益能完整结转进级联；B2 的负值/零增益对应"该触发时未触发分离器"。
+
+口径差异备案：协调者早前用 320 样本帧能量阈值测得 B2 muted ≈ 0.20 s；本报告用 GT 目标支撑内精确零样本得 0.2075 s（3320 样本），**以本报告口径为准**（更严格）。
