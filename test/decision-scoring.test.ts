@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, writeFile, rm, readdir, lstat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 // @ts-expect-error Offline experimental JavaScript is checked behaviorally.
-import { asNorm, scoreCluster, selectConfig, scoreDataset, makeReport, assertPublicReport, validateDataset, reserveEvaluation } from '../tools/experiments/cascade/score-clusters.mjs';
+import { asNorm, scoreCluster, selectConfig, scoreDataset, makeReport, assertPublicReport, validateDataset, reserveEvaluation, validateInferenceBinding, validateOverlapBinding, publishScoringReport, evaluate } from '../tools/experiments/cascade/score-clusters.mjs';
 // @ts-expect-error Offline experimental JavaScript is checked behaviorally.
 import { verifyScored } from '../tools/experiments/cascade/check-decision-scoring.mjs';
 
@@ -38,6 +38,69 @@ test('short-cluster-unknown: support uses assigned hop duration, not overlapping
   const value = scoreDataset(dataset(), policy, .3);
   assert.equal(value.records[0]!.clusters.length, 1);
   assert.ok(Math.abs(value.records[0]!.clusters[0].seconds - .6) < 1e-9);
+});
+
+test('half-second-boundary: five hop bins count exactly 8000 samples', () => {
+  const d = dataset();
+  d.records[0]!.frames = 11200;
+  d.records[0]!.windows = Array.from({ length: 7 }, (_, i) => ({ start: i / 10, end: (i + 1) / 10,
+    windowSeconds: 1.5, vad: i >= 2, embedding: unit(.1) }));
+  const result = scoreDataset(d, policy, .3);
+  assert.equal(result.records[0].clusters[0].seconds, .5);
+  assert.equal(result.records[0].clusters[0].state, 'target');
+});
+
+test('source-binding-negative: stale cache IDs cannot hide changed source bytes', () => {
+  const manifest = { content: { manifest: [{ id: 'x', split: 'calibration', sha256: 'a'.repeat(64), durationSamples: 16000 }] } };
+  const inference = { split: 'calibration', records: [{ id: 'x' }], inference: { inputs: [{ id: 'x', sha256: 'a'.repeat(64), durationSamples: 16000 }] } };
+  assert.doesNotThrow(() => validateInferenceBinding(inference, manifest, 'calibration'));
+  inference.inference.inputs[0]!.sha256 = 'b'.repeat(64);
+  assert.throws(() => validateInferenceBinding(inference, manifest, 'calibration'), /input-binding/);
+  assert.throws(() => validateOverlapBinding({ schema: 'real-overlap-predictions@1', split: 'calibration', records: [] }, manifest, 'heldout'), /real-overlap/);
+});
+
+test('overlap-binding-negative: authentic detector shape still must match exact input bytes', () => {
+  const manifest = { content: { manifest: [{ id: 'x', split: 'heldout', sha256: 'a'.repeat(64), durationSamples: 16000 }] } };
+  const prediction = { schema: 'real-overlap-predictions@1', split: 'heldout',
+    execution: { runtime: 'onnxruntime', provider: 'CPUExecutionProvider', threads: 1, version: '1.20.1', startedNs: '1', finishedNs: '2', calls: 1,
+      modelMetadata: { model_type: 'pyannote-segmentation-3.0', receptive_field_shift: '270', receptive_field_size: '991', num_classes: '7', license: 'https://huggingface.co/pyannote/segmentation-3.0/blob/main/LICENSE' } },
+    records: [{ id: 'x', inputSha256: 'a'.repeat(64), frames: 16000, detector: 'k2-fsa/pyannote-segmentation-3.0-onnx',
+      modelSha256: '220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079',
+      chunks: [{ start: 0, validSamples: 16000, logits: Array.from({ length: 589 }, () => Array(7).fill(Math.log(1 / 7))) }] }] };
+  assert.doesNotThrow(() => validateOverlapBinding(prediction, manifest, 'heldout'));
+  prediction.records[0]!.inputSha256 = 'b'.repeat(64);
+  assert.throws(() => validateOverlapBinding(prediction, manifest, 'heldout'), /detector-timeline/);
+  const missing = { ...prediction, records: [] };
+  assert.throws(() => validateOverlapBinding(missing, manifest, 'heldout'), /coverage/);
+});
+
+test('preflight-before-reservation: missing overlap configuration does not consume evaluation', async () => {
+  const dir = await mkdtemp(resolve(tmpdir(), 'decision-scoring-'));
+  const old = process.env.WESEP_SCORING_OVERLAP_PRIVATE;
+  try {
+    delete process.env.WESEP_SCORING_OVERLAP_PRIVATE;
+    const data = dataset();
+    await writeFile(resolve(dir, 'calibration.json'), JSON.stringify(data), { mode: 0o600 });
+    await writeFile(resolve(dir, 'config.json'), JSON.stringify({ ...selectConfig(data), source: {} }), { mode: 0o600 });
+    await writeFile(resolve(dir, 'source.json'), '{}', { mode: 0o600 });
+    await assert.rejects(evaluate({ privateOut: dir, config: resolve(dir, 'config.json'), out: resolve(import.meta.dirname, '../evidence/cascade/decision-scoring.json') }), /overlap-required/);
+    await assert.rejects(lstat(resolve(dir, 'evaluation-reservation.json')), { code: 'ENOENT' });
+  } finally {
+    if (old === undefined) delete process.env.WESEP_SCORING_OVERLAP_PRIVATE; else process.env.WESEP_SCORING_OVERLAP_PRIVATE = old;
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('atomic-publication: failed rename preserves the previous report and removes temporary bytes', async () => {
+  const dir = await mkdtemp(resolve(tmpdir(), 'decision-scoring-'));
+  try {
+    const out = resolve(dir, 'report.json'), previous = 'previous-complete-report\n';
+    await writeFile(out, previous);
+    const report = makeReport(scoreDataset(dataset('heldout'), policy, .3), { configSha256: 'a'.repeat(64), calibrationSha256: 'b'.repeat(64), evaluationSha256: 'c'.repeat(64) });
+    await assert.rejects(publishScoringReport(out, report, async () => { throw new Error('publication-failed'); }), /publication-failed/);
+    assert.equal(await readFile(out, 'utf8'), previous);
+    assert.deepEqual(await readdir(dir), ['report.json']);
+  } finally { await rm(dir, { recursive: true, force: true }); }
 });
 
 test('eval-selection-negative: eval inputs are rejected with nonzero CLI exit', async () => {

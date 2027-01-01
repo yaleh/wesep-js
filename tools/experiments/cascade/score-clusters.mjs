@@ -1,18 +1,19 @@
 #!/usr/bin/env node
 // Offline calibration-only AS-norm selection, followed by one reserved fixed-eval pass.
-import { readFile, writeFile, readdir, lstat, realpath, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, lstat, realpath, rename, unlink } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { resolve, dirname } from 'node:path';
-import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, isDeepStrictEqual } from 'node:util';
 import { defaultLocatorPath } from '../continuous/activity-evidence-root.mjs';
 import { privateDirectory } from '../continuous/run-activity-gates.mjs';
 import { sha256 } from '../continuous/validate-manifest.mjs';
-import { clusterWindows, cosine, digest, gateWindows, scoreRecord, seconds } from '../continuous/activity-policy.mjs';
+import { clusterWindows, cosine, digest, gateWindows, scoreRecord } from '../continuous/activity-policy.mjs';
 import { mergeIntervals } from '../continuous/metrics.mjs';
 import { LABEL_CONVENTIONS } from '../continuous/pilot-contract.mjs';
 import { decideSegments, contractRecord, STATES } from './decision-stage.mjs';
 import { decodeOverlap } from './real-detectors.mjs';
+import { validatePrediction } from './check-real-cascade.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/decision-scoring.json';
@@ -130,6 +131,8 @@ function toContract(row, clustering, clusters) {
   const active = mergeIntervals(activity);
   return contractRecord({ frames: row.frames, activity: active, segments: decideSegments({ frames: row.frames, activity: active, judgments }) });
 }
+const clusterSupport = (row, assignments, index) => row.windows.reduce((samples, w, j) => samples +
+  (assignments[j] === index ? Math.round(w.end * 16000) - Math.round(w.start * 16000) : 0), 0) / 16000;
 export function scoreDataset(data, policy, baselineThreshold) {
   validateDataset(data); validatePolicy(policy); cohortCheck(data.cohort, data.references[0].length, policy.topK);
   if (!finite(baselineThreshold) || baselineThreshold < -1 || baselineThreshold > 1) fail('policy');
@@ -137,7 +140,7 @@ export function scoreDataset(data, policy, baselineThreshold) {
   for (const row of data.records) {
     const clustering = clusterWindows(row.windows, data.references);
     const clusters = clustering.clusters.map((c, i) => {
-      const support = row.windows.reduce((s, w, j) => s + (clustering.assignments[j] === i ? w.end - w.start : 0), 0);
+      const support = clusterSupport(row, clustering.assignments, i);
       return { seconds: support, ...scoreCluster({ mean: c.mean, seconds: support }, data.references, data.cohort, policy) };
     });
     const contract = toContract(row, clustering, clusters);
@@ -162,7 +165,7 @@ export function selectConfig(data) {
     const points = data.records.map(row => {
       const clustering = clusterWindows(row.windows, data.references);
       return { row, clustering, clusters: clustering.clusters.map((c, i) => {
-        const support = row.windows.reduce((s, w, j) => s + (clustering.assignments[j] === i ? w.end - w.start : 0), 0);
+        const support = clusterSupport(row, clustering.assignments, i);
         return { seconds: support, ...scoreCluster({ mean: c.mean, seconds: support }, data.references, data.cohort, base) };
       }) };
     });
@@ -242,8 +245,19 @@ async function sourceCalibration(activityReport) {
   if (digest(manifest.content) !== manifest.contentSha256 || manifest.contentSha256 !== invocation.bindings.content || inference.split !== 'calibration') fail('source-hash');
   return { source, manifest, inference, reportSha256: sha256(reportBytes), artifactHashes: report.artifactHashes };
 }
+export function validateInferenceBinding(inference, manifest, split) {
+  const expected = manifest.content.manifest.filter(r => r.split === split);
+  if (inference?.split !== split || !expected.length) fail('source-split');
+  same(inference.records?.map(r => r.id), expected.map(r => r.id), 'inference-coverage');
+  same(inference.inference?.inputs, expected.map(r => ({ id: r.id, sha256: r.sha256, durationSamples: r.durationSamples })), 'inference-input-binding');
+}
+export function validateOverlapBinding(predictions, manifest, split) {
+  validatePrediction(predictions, manifest.content.manifest.filter(r => r.split === split).map(r => ({ id: r.id, sha256: r.sha256, frames: r.durationSamples })), split);
+}
 function datasetFrom(inference, manifest, cohort, split, predictions = null) {
   const expected = manifest.content.manifest.filter(r => r.split === split);
+  validateInferenceBinding(inference, manifest, split);
+  if (predictions) validateOverlapBinding(predictions, manifest, split);
   if (inference.split !== split || inference.references.primaryId !== 'source-3') fail('source-split');
   same(inference.records.map(r => r.id).sort(), expected.map(r => r.id).sort(), 'source-coverage');
   const records = expected.map(r => {
@@ -259,6 +273,7 @@ async function loadCohort(inferencePath, manifestPath, targetManifest, reference
   if (!inferencePath || !manifestPath) fail('cohort-required');
   const inference = await secureJson(inferencePath), manifest = await secureJson(manifestPath);
   if (inference.split !== 'calibration' || digest(manifest.content) !== manifest.contentSha256) fail('cohort-calibration-only');
+  validateInferenceBinding(inference, manifest, 'calibration');
   same(inference.references.primary, reference, 'cohort-reference');
   const forbidden = new Set(targetManifest.content.selection.map(s => s.ancestor));
   const selected = manifest.content.manifest.filter(r => r.split === 'calibration' && r.scene === 'P1');
@@ -330,6 +345,14 @@ export async function verifyPrivateSources(dest, config, calibration, evaluation
   if (sha256(overlapRaw) !== baseline.cacheHashes['heldout-overlap.json'] || sha256(overlapRaw) !== receipt.overlapSha256 || sha256(evaluationRaw) !== receipt.heldoutInferenceSha256) fail('source-hash');
   same(evaluation, datasetFrom(JSON.parse(evaluationRaw), manifest, cohort.cohort, 'heldout', JSON.parse(overlapRaw)), 'evaluation-source');
 }
+export async function publishScoringReport(out, report, publish = rename) {
+  assertPublicReport(report);
+  const temp = `${out}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temp, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    await publish(temp, out);
+  } finally { await unlink(temp).catch(e => { if (e.code !== 'ENOENT') throw e; }); }
+}
 export async function evaluate(options) {
   const dest = await privateDirectory(options.privateOut, false);
   if (resolve(options.config) !== resolve(dest, 'config.json')) fail('config-location');
@@ -341,12 +364,14 @@ export async function evaluate(options) {
   const { source: configSource, ...selection } = config;
   same(selection, selectConfig(calibration), 'config-drift');
   const source = await secureJson(resolve(dest, 'source.json'));
+  const baseline = process.env.WESEP_SCORING_OVERLAP_PRIVATE;
+  if (!baseline) fail('overlap-required');
+  const baselineRoot = await privateDirectory(baseline, false);
+  // Preflight configuration and destination metadata before consuming the one shot.
   await reserveEvaluation(dest, sha256(configBytes));
   const raw = await readFile(resolve(source.source, 'heldout-inference.json'));
   if (sha256(raw) !== source.artifactHashes['heldout-inference.json']) fail('source-hash');
-  const baseline = process.env.WESEP_SCORING_OVERLAP_PRIVATE;
-  if (!baseline) fail('overlap-required');
-  const baselineRoot = await privateDirectory(baseline, false), overlapRaw = await readFile(resolve(baselineRoot, 'heldout-overlap.json'));
+  const overlapRaw = await readFile(resolve(baselineRoot, 'heldout-overlap.json'));
   const baselineReport = await json(resolve(ROOT, 'evidence/cascade/real-cascade-evaluation.json'));
   if (sha256(overlapRaw) !== baselineReport.cacheHashes['heldout-overlap.json']) fail('overlap-hash');
   const inference = JSON.parse(raw);
@@ -359,7 +384,7 @@ export async function evaluate(options) {
   await put(resolve(dest, 'receipt.json'), { configSha256: sha256(configBytes), tunedOn: 'calibration', scoringEvaluations: 1,
     events: ['calibration-only-selected', 'config-frozen', 'evaluation-reserved', 'heldout-scored-once'],
     source: configSource, heldoutInferenceSha256: sha256(raw), overlapSha256: sha256(overlapRaw), overlapPrivate: baselineRoot });
-  await writeFile(out, JSON.stringify(report, null, 2) + '\n');
+  await publishScoringReport(out, report);
   return report;
 }
 
