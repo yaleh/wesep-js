@@ -1,7 +1,7 @@
 ---
 id: gap-long-target-overlap-overlay-probe
 title: 长录音持续重叠叠加探针：中文单干扰者为主 + 英文对照，判定短记录伪影还是机制失效
-status: ready
+status: done
 labels:
   - gap
 parent: null
