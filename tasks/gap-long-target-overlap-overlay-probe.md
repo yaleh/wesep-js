@@ -1,0 +1,60 @@
+---
+id: gap-long-target-overlap-overlay-probe
+title: 长录音持续重叠叠加探针：中文单干扰者为主 + 英文对照，判定短记录伪影还是机制失效
+status: todo
+labels:
+  - gap
+parent: null
+children: []
+extra:
+  schema: execution
+depends_on:
+  - gap-long-continuous-target-delivery-probe
+---
+## Proposal
+
+现有"B2 在重叠上失败"的全部证据是 4 条 **5 s** 合成记录、每条重叠 0.98 s。而在 5 s 记录上，1.5 s 的说话人窗口几乎全是边缘，**没有足够干净的目标上下文**——无法区分"路由机制本身不行"与"短记录伪影"。本任务把长连续目标（≥20 s，来自 `gap-long-continuous-target-delivery-probe` 的同一批选材）与**持续重叠**组合起来，给这个问题一个决定性分叉：
+
+- 若 B2 在长录音 + 持续重叠上恢复 ⇒ 之前的 no_go 是短记录伪影，路由值得重开；
+- 若照样丢 ⇒ 机制与记录长度无关，之前结论 robust，可定案。
+
+构造：在长录音的**连续目标段内部**（两侧保留 ≥5 s 干净目标）叠加干扰，**持续 3–8 s**（不是 0.98 s 碎片），SNR 取 −5 / 0 / +5 / +10 dB，沿用既有口径。标签按构造精确（叠加区间 = `target ∩ nonTarget`），完全来自 placement，**不用任何模型输出派生标签**。
+
+两臂干扰素材：
+- **中文主臂**：`source-5`（identity B，12.5 s）——**池内除 owner 本人外唯一的中文说话人**。会反复使用同一段，**结论只能表述为"对这一个干扰者"**。
+- **英文对照臂**：falcon EOT / librispeech（素材充足）。既有 spec 已披露英文 EOT 大概率比中文好拒，故此臂结论**偏乐观**，只作对照。
+
+**范围边界**：本任务是合成叠加，`naturalOverlapVerified` 仍为 false；不得表述为自然重叠或生产可用性结论。
+
+## Plan
+
+1. 红先行 `test/long-target-overlay.test.ts`，六个具名子测：叠加区间与 GT 交集逐样本一致；叠加不改变区间外目标样本（构造侧正臂）；SNR 实现使干扰/目标 RMS 比等于声明值（容差内）；0.5 s 分段规则与长目标探针一致；中文干扰源时长不足 3 s 时必须 fail 而不是静默缩短；标签不得引用任何模型输出（负控：注入 SV/VAD 结果作标签必须被拒）。
+2. 选材：**直接复用** `gap-long-continuous-target-delivery-probe` 产出的确定性选材清单（同一批 ≥20 s 文件、累计 ≤600 s），不另行挑选；记录清单 SHA 以便复核。
+3. 构造器：新增模块，把干扰按声明 SNR 叠加进目标段的连续区间内部，输出构造后的混合音与精确 placement 标签（`target` / `nonTarget` / 交集即 overlap）。
+4. 跑两臂干扰素材 × 四档 SNR × 三臂（B0 / B2 / B2′ τ=2 作为诊断臂）的本地推理（CPU、单线程、不上传/不付费/不训练），写 `evidence/cascade/long-target-overlay-probe.json`。
+5. 报告给出：每条记录的 GT 重叠窗口内 SI-SDRi、目标交付率、GT 重叠内物理丢弃秒数、错人/严重错人、duty；按干扰类型（zh / en）分表，不合并。
+6. 旧报告与既有 pinned 文件逐字节不动；实现全部落新增文件。⚠️ `cascade-v2.mjs:187` 的 `codeBindings()`（18 文件）与 `activity-root-reader-derivation.json` 的 reader map（20 文件）不得修改；非改不可则**停下报告，等 owner 批准一次显式迁移**，不许自造第二份迁移。
+
+## Acceptance Criteria
+
+- [ ] `node --import tsx --test test/long-target-overlay.test.ts` 退出 0，六个具名子测实际执行、0 skip。
+- [ ] 构造器命令退出 0，对每个文件输出叠加后混合音与精确 placement 标签；断言**区间外目标样本与输入逐样本相同**、**声明 SNR 与实测 RMS 比一致**（±0.1 dB）。
+- [ ] 选材清单复用 `gap-long-continuous-target-delivery-probe` 的报告并记录其清单 SHA；不得自行另选或扩大素材。
+- [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-overlay-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json`、`long-target-probe.json` 字节 SHA-256 前后不变。
+- [ ] 报告按 zh / en 分开列表，每条给 GT 重叠窗口 SI-SDRi、交付率、重叠内丢弃秒数、错人、duty；**zh 臂必须显式声明"单一干扰者、重复使用 12.5 s 素材"**，en 臂必须显式声明"语言差异导致偏乐观"。
+- [ ] `node tools/experiments/cascade/check-long-target-overlay-probe.mjs --report evidence/cascade/long-target-overlay-probe.json` 退出 0；对篡改 fixture（把某条 SI-SDRi 抬高、把错人清零、把 zh/en 两组合并成一个数）非零拒绝。
+- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-overlay.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
+
+## DoD
+
+报告与文档合入 develop，并**明确回答那个分叉**：B2 在长录音 + 持续重叠下是否恢复（给读数，不给推测）。若恢复，报告须写清与 5 s 记录读数的差异来源；若不恢复，须写清机制与记录长度无关的判据。两种结果都必须保留全部读数与 limitations，不得只留结论句。
+
+## Touches
+
+- `tools/experiments/cascade/long-target-overlay.mjs` (new)
+- `tools/experiments/cascade/run-long-target-overlay.mjs` (new)
+- `tools/experiments/cascade/check-long-target-overlay-probe.mjs` (new)
+- `test/long-target-overlay.test.ts` (new)
+- `docs/experiments/long-target-overlay.md` (new)
+- `evidence/cascade/long-target-overlay-probe.json` (new)
+- `tasks/gap-long-target-overlap-overlay-probe.md`
