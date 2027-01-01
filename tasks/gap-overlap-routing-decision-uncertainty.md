@@ -1,7 +1,7 @@
 ---
 id: gap-overlap-routing-decision-uncertainty
 title: 重叠路由改由判定层不确定度触发 + 占空比闭环（P3 首次真正调用分离器）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
