@@ -86,3 +86,11 @@ An independent read-only code review verified the four detector/routing/WAV unit
 The requested worker-driver `--verify-run` returned **not-evaluated**, reason `no-scoped-command-declared`, with `mustFix=[]`. `--verify-rerun` returned **not-evaluated**, `verify-state-missing`, after attempting the same scoped-gate fallback. These are not test passes; dedicated AC commands provide the substantive verification, while the driver later owns full-suite validation.
 
 The requested registry `--check` returns exit 1 because its known-sample carrier `plugin/scripts/quay-deliver.ts` does not exist in this non-Quay-shaped consumer repository. `--scan` reports zero bare-script references and universe 0; `--check-delta develop` returns exit 3, **not-evaluated**, `no plugin/scripts universe`. This is an inapplicable scanner self-test, not a passing gate and not a task-created bare filename reference. No fake plugin carrier or waiver was added to make it green.
+
+## Long-target delivery source (2027-01-02)
+
+For **long continuous target delivery**, this comparison now uses the actual [long-target probe](long-target-probe.md) and its [per-file B0/B2 JSON](../../evidence/cascade/long-target-probe.json), report SHA-256 `6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908`. Do not extrapolate this document's old short pilot (maximum continuous support 2.36 s) to targets speaking for >=20 s.
+
+The new run covers 16 unique recordings / 586.02 s. Only two files have >=20 s continuous support (28.76/20.36 s). In that bucket, B0 delivery=0.164524, dropped=45.5 s, routed duty=0.796543; B2 delivery=0.856041, dropped=7.84 s, routed duty=0.008122. Shorter-file B2 delivery=0.846119; the long-minus-shorter difference 0.009922 is descriptive, not statistically significant evidence. Target support and kept output use 20 ms RMS>=0.01, not human frame truth or intelligibility.
+
+These are **long-target delivery readings only**. They supply no conclusion about another task and do not revise this document's historical pilot metrics or its no-go decision. Whole-file ownership is owner-self-reported; any other person's speech is miscounted as target. n=2 cannot independently support population inference, and >=30 s continuous target speech remains unmeasured.
