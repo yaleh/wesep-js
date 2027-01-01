@@ -176,3 +176,11 @@ Duty 定义为 `validModelSamples/listeningSamples`，来源 `run-oracle-routing
 ### Needs-human reason
 
 实测在 inherited actual-context duty 与质量/安全约束下不存在 jointly feasible candidate。明确的 `no_go` 数据完整保留；不为 chase green 重跑模型，不放宽任务以称 done。请求将任务单独 park 为 `needs-human`，而不是 done。Owner 必须决定是否将负结果交付单独接受、授权真正新的预注册实验，或拒绝 candidate；执行者不自行改写 AC、阈值或预算。
+
+## Blocker
+
+**2027-01-01T14:54:05.948Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 4/8，剩余未勾 4）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：1b3ed68f-11cf-4507-b111-9586836cd137
