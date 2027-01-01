@@ -27,10 +27,10 @@ goal_ac: AC-019
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/decision-stage.test.ts` 退出 0；具名子测实际执行：四态穷尽与区间覆盖/互斥正控通过，"unknown 回放""target 送分离""区间重叠""缺 state"四条负控非零拒绝。
-- [ ] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --decision-stage contract --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_DECISION_PRIVATE" --out evidence/cascade/decision-contract.json` 退出 0；只产生四态 segments 与路由，不改变 B0/B1/B2 既有输出，不覆盖 canonical 级联报告。
-- [ ] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json --private "$WESEP_DECISION_PRIVATE"` 退出 0；checker 从私有 segments 重算四态覆盖、互斥、单调与四条路由不变量，并对篡改一条 segment 的负控非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-stage.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引。
+- [x] `node --import tsx --test test/decision-stage.test.ts` 退出 0；具名子测实际执行：四态穷尽与区间覆盖/互斥正控通过，"unknown 回放""target 送分离""区间重叠""缺 state"四条负控非零拒绝。
+- [x] `node tools/experiments/cascade/run-real-cascade.mjs --phase wesep-baseline --decision-stage contract --manifest "$WESEP_PILOT_MANIFEST" --pilot-contract "$WESEP_APPROVED_PILOT_SPEC" --activity-report evidence/continuous/activity-gate-evaluation.json --private-out "$WESEP_DECISION_PRIVATE" --out evidence/cascade/decision-contract.json` 退出 0；只产生四态 segments 与路由，不改变 B0/B1/B2 既有输出，不覆盖 canonical 级联报告。
+- [x] `node tools/experiments/cascade/check-decision-contract.mjs --report evidence/cascade/decision-contract.json --private "$WESEP_DECISION_PRIVATE"` 退出 0；checker 从私有 segments 重算四态覆盖、互斥、单调与四条路由不变量，并对篡改一条 segment 的负控非零拒绝。
+- [x] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/decision-stage.test.ts` 退出 0；仓内无音频/embedding/逐帧分数/私有路径索引。
 
 ## DoD
 
@@ -66,3 +66,17 @@ goal_ac: AC-019
 该轴仍暗,理由:本任务只验证四态接口与路由不变量，未测量 L_D/L_G 架构轴，不以测试通过冒充架构读数。
 
 - 审计更新（coordinator 提供）：此前检查已通过，但独立评审要求修复三项问题：source provenance 缺少 baseline lock 验证；raw options 未解析为 effective paths；public writer 非原子写入。四条 AC 已全部取消勾选，待修复并验证后再记录；不声称独立审计已完成或通过，原 AC/DoD 要求不变。
+
+### Final verification follow-up
+
+以下为 coordinator 提供的最终修复与独立复审结果；本次 ABI 记录操作未自行重跑。此 follow-up 取代上文历史记录中的 audit-pending 与待修复状态，历史记录原样保留。
+
+- 最终实现提交 `98f7a92` 修复全部三项审计缺陷：source provenance 经 validateCache 验证，并绑定 reader/lock/corpus/activity/model/ref/selection/calibration；持久化已解析的绝对 effective source options；public writer 使用 `wx` 临时文件加 rename 原子写入。
+- 三项审计回归测试分别覆盖 source-lock drift、unrelated cwd+poisoned defaults、failed rename preserves report。
+- `node --import tsx --test test/decision-stage.test.ts` 在 parent 与独立 reviewer 两侧均为 12/12 通过；独立 reviewer 重跑 `npm run typecheck` 退出 0，parent typecheck 亦退出 0；scope-and-privacy 为 1/1 通过。
+- 真实 runner 在全新、位于 worktrees 外的默认私有 decision-contract-v2 目录重跑退出 0；checker tests/check 退出 0。产物仍为 32 records / 400 segments / 4217600 active samples；state counts 不变：target=3425290、other=352000、overlap=58000、unknown=382310；八项 violations 均为 0，model calls=0。
+- 新报告 reportSha256 为 `0485058157e1aa6cee5c5464bbb8754dfd06e157e4d555b4ba0b04b8d29943d7`。
+- Legacy scoped tests 重跑 37/37 通过。
+- 独立 re-audit 已完成，结论 CLEAR，无剩余已验证的 correctness defects。
+- 四条原始 AC 根据上述修复后证据恢复勾选，原 wording/DoD/Touches 不变；任务保持 ready，不执行 done 翻转。
+- Full suite 未运行；最终 fan-in 由 driver 负责。
