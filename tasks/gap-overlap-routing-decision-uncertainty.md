@@ -49,7 +49,15 @@ B2 的 P3 读数测的是直通，不是分离。4 条 `overlap-snr-*` 记录上
 - `docs/experiments/overlap-routing-uncertainty.md`
 - `evidence/cascade/overlap-routing-uncertainty.json`
 - `tasks/gap-overlap-routing-decision-uncertainty.md`
+- `tools/experiments/cascade/overlap-uncertainty.mjs`
+- `tools/experiments/cascade/run-overlap-uncertainty.mjs`
 
 ## Input provenance
 
 修正后的 SI-SDRi / retention 读取 `evidence/cascade/metric-corrections.json`，使用 `node tools/experiments/cascade/check-metric-corrections.mjs --report evidence/cascade/metric-corrections.json` 校验。旧基线工件 `evidence/cascade/real-cascade-evaluation.json` 仅保留为历史记录，不代表修正后的质量读数。
+
+## Implementation boundary
+
+已接受的 baseline / V2 证据封存了原 detector、runner、checker 的整文件哈希：`tools/experiments/cascade/real-detectors.mjs`、`tools/experiments/cascade/run-real-cascade.mjs`、`tools/experiments/cascade/check-cascade-v2.mjs`。本任务不得修改这些冻结原文件，也不得改写旧证据或其哈希绑定；原 Touches 条目保留以保持正文既有声明，本节明确其只读实现边界。
+
+Plan 第 2 步的 `decisionUncertainty` 路由行为改由 additive `makeUncertaintyRoutes` 在 `tools/experiments/cascade/overlap-uncertainty.mjs` 中实现，并由新增入口 `tools/experiments/cascade/run-overlap-uncertainty.mjs` 调用既有 legacy routing executor 执行，而不是修改冻结的原 detector / runner / checker。该实现边界只调整承载位置，保留 Proposal、Plan、全部 Acceptance Criteria、DoD 与 Input provenance 原文及其质量、预算、隐私、重建和旧报告不变要求；本次不勾选任何 AC，不改变任务状态。
