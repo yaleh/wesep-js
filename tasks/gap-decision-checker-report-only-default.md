@@ -1,7 +1,7 @@
 ---
 id: gap-decision-checker-report-only-default
 title: 修复判定 checker 的 report-only 入口并以原始 goal 判据回归
-status: ready
+status: done
 labels:
   - gap
   - defect
