@@ -71,12 +71,26 @@ node tools/experiments/cascade/run-real-cascade.mjs \
   --activity-report evidence/continuous/activity-gate-evaluation.json \
   --private-out "$WESEP_DECISION_PRIVATE" \
   --out evidence/cascade/decision-contract.json
+# The unchanged AC-019 criterion: only --report is required.
+node tools/experiments/cascade/check-decision-contract.mjs \
+  --report evidence/cascade/decision-contract.json
+# Optional explicit location; takes precedence over WESEP_DECISION_PRIVATE.
 node tools/experiments/cascade/check-decision-contract.mjs \
   --report evidence/cascade/decision-contract.json \
   --private "$WESEP_DECISION_PRIVATE"
 node --import tsx --test test/decision-stage.test.ts
 npm run typecheck
 ```
+
+For report verification, `--report` is mandatory. Omitting `--private` uses the
+same controlled resolver as the exported checker: nonempty `WESEP_DECISION_PRIVATE`,
+otherwise `~/.local/share/wesep-cascade-private/decision-contract-v3`. Explicit
+`--private` overrides that environment variable. An explicitly empty value is an
+argument error, not a request to use the default. `--segments <file>` remains a
+separate single-record semantic check and cannot be combined with either option,
+even an empty one. Missing/unreadable private artifacts, invalid schemas or
+permissions, source/provenance drift, and routing violations return nonzero;
+there is no fallback to fixtures or public-only validation.
 
 The checker validates actual private segments/routes first, reconstructs decisions
 from admitted source predictions, then recomputes every public count. A public
