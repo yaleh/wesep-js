@@ -1,7 +1,7 @@
 ---
 id: gap-cascade-v2-e2e
 title: 三段式级联端到端对比（精确标签、四臂同表）
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -78,3 +78,11 @@ Audit：四项独立审计发现已修复并复核。最终推理使用已提交
 
 - L_D cascade-v2: arms=4 records=13 baseline_new_calls=0 output_reverify_calls=3
 该轴仍暗,理由:本任务未运行 L_G 架构度量，未声称该轴已被照亮。
+
+## Blocker
+
+**2027-01-01T12:59:23.306Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：leftover worktree task/gap-cascade-v2-e2e still present
+- run_id：wk-prod-anchor
+- session_id：3fb5d9a8-d6a7-40c8-b779-7010d980e0d6
