@@ -394,3 +394,11 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 
 - 阻碍原因：最新规则已明确排除 source-unannotated 区域，但已选 30 条目标源均缺源活动区间且没有逐条确认的源身份，EOT 仅有未复核提示；需要提供/确认源活动与身份标注，再构建新的 manifest/spec 并由人确认精确字节。当前不能建立可验证的目标 recall 分母，不能用整段 placement、ASR/VAD/SV/聚类输出或旧 v3 确认替代。AC4/AC5 保持未勾。
 - 这是当前缺失输入/确认的请求，不是旧 cluster-support blocker，也不请求重新裁定已明确的 exclusion semantics；不放宽 floors/contract。当前 body-only 更新后由单独 status-only expectedStatus=ready CAS 停泊 needs-human，禁止 done/lifecycle/green cache。
+
+## Blocker
+
+**2027-01-01T09:58:29.731Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 4/6，剩余未勾 2）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：39be35dd-0a5a-4153-8123-e70eeff7bb32
