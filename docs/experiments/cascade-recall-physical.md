@@ -133,6 +133,29 @@ canonical audio, threshold, AC wording, or old report is changed to force green.
 exit 0 means **the report is correctly derived**, not that this acceptance bound
 passed. AC3 remains unchecked for owner adjudication.
 
+### Final generator readings with input-silence exclusions
+
+The table above is the literal initial raw-nonzero reconciliation on the old
+GT denominator, before the new digital-silence rule. The generated report
+additionally excludes input zero samples, as required by the leading-silence
+control. This changes eligible denominators slightly; it must not be silently
+presented as the identical raw metric:
+
+| Record | Input-silent target samples | B0 delivered s | B0 gap s | B2 delivered recall | B2 gap s | B2 gap pp vs original reported recall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| overlap-snr--5 | 16 | 2.419000 | 1.099000 | 53.733464% | .0398125 | +1.667349 |
+| overlap-snr-0 | 18 | 2.418875 | .818875 | 78.528241% | -.0005000 | +.015845 |
+| source-window-source-2 | 46 | 6.597125 | 1.777125 | 98.466188% | -.0040625 | -.018661 |
+| constructed-B-then-C | 14 | 2.419125 | .419125 | 95.675089% | .0145000 | +.633767 |
+
+B0 eligible physical recall is still 100% for all four rows. Both versions of
+the -5 dB reading exceed the one-percentage-point ceiling. The stored maximum
+is **1.6673485389427256 pp**; its historical denominator is explicitly retained
+in `reportedTargetRecall`, while the new physical denominator excludes input
+zeros. `scoringGapSeconds` compares seconds without disguising that distinction.
+The report covers **96 rows**: 16 original records, three arms, two enrollments,
+including both calibration and heldout splits, with **zero new inference calls**.
+
 Actual downstream arm consumption and develop integration also cannot be
 claimed in this worker: the former is a dependent task, the latter belongs to
 the driver. This implementation supplies the metric contract and durable data,
