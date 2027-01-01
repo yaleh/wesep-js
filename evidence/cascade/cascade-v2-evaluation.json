@@ -87,8 +87,8 @@
         "separationDuty": 0.014954620462046205,
         "separationContextDuty": 0.04950495049504951,
         "unknownSeconds": 7.745625,
-        "separationSeconds": 4.856672933000001,
-        "reverifySeconds": 0.06302388152107596
+        "separationSeconds": 4.346705713000001,
+        "reverifySeconds": 0.060411037877202034
       }
     },
     "groups": [
@@ -526,8 +526,8 @@
         "separationDuty": 0.05755813953488372,
         "separationContextDuty": 0.15503875968992248,
         "unknownSeconds": 1.081875,
-        "separationSeconds": 2.1683808520000003,
-        "reverifySeconds": 0.020243114791810513
+        "separationSeconds": 1.9369662210000005,
+        "reverifySeconds": 0.01983655570074916
       },
       {
         "arm": "V2",
@@ -564,8 +564,8 @@
         "separationDuty": 0.03890909090909091,
         "separationContextDuty": 0.14545454545454545,
         "unknownSeconds": 1.44,
-        "separationSeconds": 2.6882920810000015,
-        "reverifySeconds": 0.04278076672926545
+        "separationSeconds": 2.409739492000001,
+        "reverifySeconds": 0.040574482176452875
       },
       {
         "arm": "V2",
@@ -998,6 +998,25 @@
       "deploymentGo": false
     },
     "bindings": {
+      "model": {
+        "onnxSha256": "257d6c0c990fd833d2fa6b19a8e020c9f2ced38deb9bc087401b8a83a7600712",
+        "metadataSha256": "0d5c68cd0839369c879e21949a906fd8bc360fbb922128810d8ec3223cd99d88",
+        "sumsSha256": "8bbf2fba66b32f004eb7dbc916a25f2a5fbae58885dda2b924f2b038e51bfdcb",
+        "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "noticesSha256": "cd074d6f001b46f2b956550e68822856e0310b49fcba7ca7552f0e5e30fe9f1f",
+        "riskAcceptanceSha256": "dfb9fa599741ca30e8c8c6f08cc319b578e71c7bd042fe4dfa012522313af9bd",
+        "licenseStatus": "owner-risk-acceptance; exact-checkpoint-redistribution-license-unconfirmed",
+        "sourceRevision": "4c899c49c300a83f9cfd0d06a4acde7894abae0c",
+        "family": "wesep-bsrnn-ecapa",
+        "outputNormalization": "raw"
+      },
+      "enrollment": {
+        "role": "primary",
+        "sourceSha256": "bdae0ce0c52c5fce82c07e48b4ad06b4498875f4bbc338002edc1cdb54076f56",
+        "usedSha256": "57393316609fcd540e2b56152e217e487337461f60040f9eb956417cacddc8a3",
+        "usedSamples": 81920
+      },
+      "baselineInvocationSha256": "52ba3da0f6de21af070864b911c82585eda779c7e001be33e8070494c5d7e21d",
       "configSha256": "1247a1c48d3e833a32b7f0269fa53ddc60164394347c4d152890159e26534fd1",
       "evaluationSha256": "65d95da190fce00ca857fab50930f62dae9c5021027ca1eb91a1aa26808c222e",
       "scoredSha256": "671a960589e069ca3faa8248fe40383956682df55bd00f586b43eefe40f6f3d1",
@@ -1006,17 +1025,25 @@
       "canonicalSha256": "964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d",
       "implementation": {
         "tools/experiments/cascade/run-real-cascade.mjs": "df19ce3a3b623f33e1fe4c1273104501671a2034b6dcf04fd929efc9e48e8903",
-        "tools/experiments/cascade/cascade-v2.mjs": "dedb8de82d7d744b4bfb5dab9da0d11065d8c811aa987936c6b258c208be01a1",
-        "tools/experiments/cascade/check-cascade-v2.mjs": "e124f7d9e47214fb844d1cdf689e244672fbe7549775a66533b745ee92471113",
+        "tools/experiments/cascade/cascade-v2.mjs": "52532233d69db9172611d36647ec3e92156f1d1424468c6d7c562fe5e15978a8",
+        "tools/experiments/cascade/check-cascade-v2.mjs": "f10f75caa6fa4117e68d1c2fc1158465f4ea6b3b89596309658ffb56ea36166b",
         "tools/experiments/cascade/check-decision-scoring.mjs": "63f2401e7f5f211366830366a37ec204332f9b95ad8ed29b547701237a5f45b9",
         "tools/experiments/cascade/score-clusters.mjs": "99a426a74cb6983d35f5302415731def9baaf7de3875ccc5d57b9032b27bab9a",
         "tools/experiments/cascade/decision-stage.mjs": "76c77cec9e905f84f650b004195efa074b66c5536dfd43db95f46bea99763c10",
         "tools/experiments/cascade/real-detectors.mjs": "59adf89a371b40edef3907f02db852b9e3c1f089e40607ef7f1f143d7cfe5e7b",
+        "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+        "tools/experiments/continuous/pilot-contract.mjs": "c6f9bffc0d76781e6281c3f02f88648716f0204525d603782c53567710b74570",
+        "tools/experiments/continuous/run-activity-gates.mjs": "4a2da26f52af77457e7dcd36cf7d8dfd270137ead021515f86ddfbb7c123676e",
+        "tools/experiments/continuous/activity-policy.mjs": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "tools/experiments/continuous/metrics.mjs": "c8afbc924204b1561582f2c75686468c311a4bbdc51ee485a6bc2524429d54be",
         "src/extractor.ts": "7c1a84f76754dd3055e734cabbed14796af9bd796ed17365379327279348278a",
         "src/model.ts": "528654b27921b3690c3b7882ef9bef3d70cd42b32d06648839ab94cdf2745079",
-        "src/runtime/node.ts": "06b07faa53cc40b5bb309920fdf181dbfd2d3a3f1a5687c3e4e7b3cce9648089"
+        "src/runtime/node.ts": "06b07faa53cc40b5bb309920fdf181dbfd2d3a3f1a5687c3e4e7b3cce9648089",
+        "src/audio.ts": "7505040941f35447070974984bfd0cfa248fe89eec6c153545521b2e13261b7c",
+        "src/errors.ts": "a381348fd562bb328184fb904828716582d7d7aba61bcf3cae2fb523f848a28f",
+        "src/quality.ts": "c5c4a702329fe0b17d722153bd703fcf10abeae1a5d655211ba55fa2ade2729d"
       },
-      "outputsSha256": "17b91e91b6ad7a6ff373bd2d85899684dd54d3573ea53bc88847d41df3280161"
+      "outputsSha256": "041e7e81649f3cb9b4e03c30fc9645603767e0fdbef901222d195100bb351d4c"
     },
     "inference": {
       "newBaselineCalls": 0,
@@ -1024,6 +1051,17 @@
       "newDecisionCalls": 0,
       "separationCalls": 3,
       "reverifyCalls": 3,
+      "separationRuntime": {
+        "name": "onnxruntime-node",
+        "version": "1.20.1",
+        "threads": 1
+      },
+      "reverifyRuntime": {
+        "name": "sherpa-onnx",
+        "version": "1.13.8",
+        "provider": "cpu",
+        "threads": 1
+      },
       "baselineWholeRunSeconds": 463.631
     },
     "limitations": [
@@ -1037,5 +1075,5 @@
       "severe-events-proxy-not-listening-confirmation"
     ]
   },
-  "stableSha256": "3fec697ce33b34c399582d7ffbacf3bc1d13c05493eb2bcc7cda0d7ede3ec20f"
+  "stableSha256": "7c4da4d1995a139fd9dae514ea63b6ef8e922d7915ed7bdf161e56b86213bd06"
 }
