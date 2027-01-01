@@ -45,7 +45,7 @@ depends_on:
 - [ ] 选材清单复用 `gap-long-continuous-target-delivery-probe` 的报告并记录其清单 SHA；不得自行另选或扩大素材。
 - [ ] 干扰素材清单命令退出 0：按内容 SHA 去重后列出每个说话人的唯一音频时长与 clip 数，断言中文说话人 **≥4 个实际被使用**、`interfererSpeakerId` 逐记录写入报告；同一说话人跨记录复用次数必须披露。
 - [ ] 实跑命令退出 0，写出 `evidence/cascade/long-target-overlay-probe.json`；旧报告 `real-cascade-evaluation.json`、`cascade-v2-evaluation.json`、`recall-physical-delivery.json`、`long-target-probe.json` 字节 SHA-256 前后不变。
-- [ ] 报告按 zh / en 分开列表，每条给 GT 重叠窗口 SI-SDRi、交付率、重叠内丢弃秒数、错人、duty；**zh 臂必须显式声明"单一干扰者、重复使用 12.5 s 素材"**，en 臂必须显式声明"语言差异导致偏乐观"。
+- [ ] 报告按 zh / en 分开列表，每条给 GT 重叠窗口 SI-SDRi、交付率、重叠内丢弃秒数、错人、duty；**zh 臂必须显式声明实际使用的干扰者数量、每个说话人的唯一音频时长与单段时长上限**（素材实况：11 个中文说话人，每人约 16 s 唯一音频、单段约 4 s；若拼接须披露拼接点，若同一说话人跨记录复用须披露次数）；en 臂必须显式声明"语言差异导致偏乐观"。
 - [ ] `node tools/experiments/cascade/check-long-target-overlay-probe.mjs --report evidence/cascade/long-target-overlay-probe.json` 退出 0；对篡改 fixture（把某条 SI-SDRi 抬高、把错人清零、把 zh/en 两组合并成一个数）非零拒绝。
 - [ ] `npm run typecheck` 退出 0；`node --import tsx --test --test-name-pattern='scope-and-privacy' test/long-target-overlay.test.ts` 退出 0，确认仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
@@ -109,3 +109,17 @@ depends_on:
 - 未落地原因：AC 未全勾（checked 0/8，剩余未勾 8）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：cde01b88-7752-4fff-ad57-895f5ebe7a72
+
+## Author ruling — 两处定义冲突的修正（任务作者，2027-01-02）
+
+**1. 「单一干扰者、重复使用 12.5 s」作废。** 该表述来自立项时对**既有 pilot 语料**的核对，对 falcon 池不成立；实测 `vw_sem_h3/asr_wav` 有 **11 个中文说话人**（每人约 16 s 唯一音频、单段约 4 s），故 AC6 改为要求披露**实际使用的干扰者数量与各自素材时长**，与 AC4「≥4 个实际使用」不再冲突。AC4 保持不变。
+
+**2. 几何不合格文件的处置：采用确定性 eligible subset。** 判据（机械可判、报告中必须原文写出）：
+
+- 干扰叠在**最长连续目标段内部**，并要求该段**两侧各保留 ≥3 s 干净目标上下文**（足以让 1.5 s 说话人窗口不落在边缘）；干扰时长取中文单段上限 **3 s**（拼接另计并披露）。
+- ⇒ **eligible ⇔ 最长连续目标段 ≥ 3 s + 2×3 s = 9 s**。
+- 按此规则，16 个选中文件中满足者为 28.76 s / 20.36 s / 9.86 s 三个；其余 **13 个不满足，排除**，排除清单与逐条理由必须写入报告。
+- 不分桶推断：eligible n=3，按既有规则 `n<3` 不得单独用作总体推断；n=3 时也只作描述性读数。
+- 若某文件虽满足 9 s 但两侧上下文实际达不到 3 s（例如连续段在文件边界处），该文件同样排除并写明理由。
+
+**不变**：不放宽任何其它 AC、不重跑无关模型、不改旧报告字节、不勾选任何 AC；本次仅消除自相矛盾并给出确定性选材规则。
