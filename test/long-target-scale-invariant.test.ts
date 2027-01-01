@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile, mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { readFile, mkdir, mkdtemp, writeFile, rm, symlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 // @ts-ignore Additive offline measurement is runtime-validated.
-import { frameMeasurements, metrics, measuredGain, contractCounterexample } from '../tools/experiments/cascade/long-target-scale-invariant.mjs';
+import { frameMeasurements, metrics, measuredGain, contractCounterexample, compareDerivedReport } from '../tools/experiments/cascade/long-target-scale-invariant.mjs';
 
 const audio = (...levels: number[]) => Float32Array.from(levels.flatMap(x => Array(320).fill(x)));
 const measure = (x: Float32Array, y: Float32Array) => metrics(frameMeasurements(x, y));
@@ -83,7 +83,7 @@ test('published old per-file and group values exactly match the frozen report', 
   assert.ok(r.arms[1].medianGain >= .95 && r.arms[1].medianGain <= 1.05);
 });
 
-test('checker CLI rejects gain=1, plausible gain tampering, missing/merged columns and missing cache', async () => {
+test('checker CLI rejects gain=1, missing/merged columns and missing cache without private inputs', async () => {
   const parent = resolve(ROOT, '.quay/long-target-scale-tests'); await mkdir(parent, { recursive: true });
   const dir = await mkdtemp(resolve(parent, 'case-'));
   const check = (p: string, extra: string[] = []) => spawnSync(process.execPath, [CHECKER, '--report', p, ...extra],
@@ -91,7 +91,6 @@ test('checker CLI rejects gain=1, plausible gain tampering, missing/merged colum
   try {
     for (const [name, mutate, cause] of [
       ['gain-one', (r: any) => { r.arms[0].medianGain = 1; }, /gain/],
-      ['gain-plausible', (r: any) => { r.arms[0].medianGain = .2; }, /rederivation/],
       ['old-column-removed', (r: any) => { delete r.records[0].oldFixedThresholdDelivery; }, /metric-columns/],
       ['merged-metrics', (r: any) => { delete r.records[0].gainNormalizedDelivery; r.records[0].delivery = .9; }, /metric-columns/],
       ['claimed-complete', (r: any) => { r.status = 'complete'; }, /schema/],
@@ -103,6 +102,29 @@ test('checker CLI rejects gain=1, plausible gain tampering, missing/merged colum
     const missing = check(REPORT, ['--private-out', resolve(dir, 'absent')]);
     assert.equal(missing.status, 1); assert.match(missing.stderr, /input-or-runtime/);
     assert.ok(!missing.stderr.includes(dir), 'sanitize private locators on error');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('in-band gain mutation is rejected by the production comparison seam without private cache', async () => {
+  const expected = await published(), mutated = structuredClone(expected);
+  compareDerivedReport(expected, structuredClone(expected));
+  mutated.arms[0].medianGain = .2;
+  assert.throws(() => compareDerivedReport(mutated, expected), /rederivation/);
+});
+
+test('CLI entry points execute and reject invalid requests through a symlinked checkout', async () => {
+  const parent = resolve(ROOT, '.quay/long-target-scale-tests'); await mkdir(parent, { recursive: true });
+  const dir = await mkdtemp(resolve(parent, 'alias-'));
+  try {
+    const alias = resolve(dir, 'checkout'); await symlink(ROOT, alias, 'dir');
+    for (const [file, args, cause] of [
+      ['check-long-target-scale-invariant.mjs', ['--report', resolve(dir, 'absent.json')], /input-or-runtime/],
+      ['run-long-target-scale-invariant.mjs', ['--out', resolve(dir, 'forbidden.json')], /public-location/],
+    ] as const) {
+      const r = spawnSync(process.execPath, [resolve(alias, 'tools/experiments/cascade', file), ...args],
+        { cwd: ROOT, encoding: 'utf8', timeout: 10000 });
+      assert.equal(r.error, undefined); assert.equal(r.status, 1, file); assert.match(r.stderr, cause);
+    }
   } finally { await rm(dir, { recursive: true, force: true }); }
 });
 

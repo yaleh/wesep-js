@@ -163,8 +163,9 @@ export function assertReport(report) {
   };
   walk(report);
 }
+export const compareDerivedReport = (actual, expected) => equal(actual, expected, 'rederivation');
 export async function verifyReport(reportPath, privateOut = defaultCache()) {
   const actual = JSON.parse(await readFile(reportPath, 'utf8')); assertReport(actual);
-  equal(actual, await deriveReport(privateOut), 'rederivation');
+  compareDerivedReport(actual, await deriveReport(privateOut));
   return { ok: true, status: actual.status, taskAcceptance: false, files: 16, newInferenceCalls: 0, mode: 'raw-cache-rederivation' };
 }

@@ -119,7 +119,7 @@ No downloads, model loading, subprocess inference, training or external services
 - CLI mutations: B0 gain set to 1.0 rejected; plausible in-band gain set to 0.2 rejected by
   full rederivation; old-column deletion, merged-column replacement and claimed-complete
   status rejected. Missing-cache invocation is nonzero and does not leak private locators.
-- All 10 focused tests: **8 pass / 2 fail / 0 skip**, exit 1. The two failures are the
+- Final 12 focused tests: **10 pass / 2 fail / 0 skip**, exit 1. The two failures are the
   contradictory literal primary invariance and the baseline-wide no-audio assertion.
 - Scope-only test: **0 pass / 1 fail / 0 skip**, exit 1, naming the two baseline fixtures.
 - Typecheck: exit 0. No full suite run by this worker.
@@ -137,6 +137,26 @@ No downloads, model loading, subprocess inference, training or external services
   `44ee290958ecbbe4cc195bf6bb0d48eb9a5fa8f22dd523914b163e5089417d02`.
 - All **34** protected report/task/implementation files listed in the new report remain
   byte-identical. Implementation changes are new files only; the current task uses the ABI.
+
+## Independent verification and review fixes
+
+A separate read-only reviewer independently decoded WAV data and recomputed frame RMS,
+medians and weighted aggregates with Python stdlib: **48/48 input/output hashes**, **32/32
+old file/arm readings**, **32/32 new metric sets** and **6/6 groups** agreed. B0 median gain
+agreed within 1.4e-16; B2 gain was exactly 1. Their targeted checker exited 0 and the then
+10-test file exited 1 with the same two failures (8 pass, 2 fail, zero skips). This is
+independent offline verification, not independent model inference or integration acceptance.
+
+Review also found the initial CLI guards could silently exit 0 under a symlinked checkout
+without executing main. Both new entry points now resolve the invocation's real path;
+the added real-process alias regression verifies invalid checker/runner requests exit 1,
+not silent success. The extra plausible-gain mutation unit test now exercises the same
+exact-comparison seam used after production raw derivation, without requiring the owner's
+private cache. Actual raw CLI plausible-gain rejection was separately measured before and
+after these fixes; the required gain=1.0 and missing-column CLI controls remain cache-free.
+The runner regenerated only this new descriptive report to bind the reviewed source hashes;
+no model reran and every numeric record/group stayed unchanged. The original two contract
+assertions remain unchanged and failing; no skip/xfail was introduced.
 
 ## Required adjudication
 
