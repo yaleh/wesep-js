@@ -1,7 +1,7 @@
 ---
 id: gap-long-continuous-target-delivery-probe
 title: 长连续目标交付探针：私有池 ≥20 s 素材、0.5 s 间隔分段、只答长目标交付不涉重叠
-status: needs-human
+status: ready
 labels:
   - gap
 parent: null
@@ -178,3 +178,19 @@ extra:
 - 当前终态边界：停车为 needs-human；仅 AC1、AC2、AC7 已勾（3/7），AC3–6 与 DoD 保持未完成；无真实推理、模型结果、下游使用或任务完成声明。独立只读 review 仍待结果。
 - 2027-01-01 review 状态更新：上一条的 review 待结果为历史快照；独立 review 现已完成，四项未解决问题详见紧前的 Independent Review Follow-up，并已由 coordinator 只读独立复现。任务仍为 needs-human，代码不能称为 ready。
 - 2027-01-01 续做补充条件：精确外部私有目录边界获用户明确授权且正常权限机制允许后，后续 ready/recovered continuation 还必须先解决上述四项 review findings 并验证，再进行真实运行；不是仅获得目录授权就直接推理。本次不恢复派发、不改状态、不加勾，不放宽原始 AC/DoD，不修改任何钉住文件；若确需修改钉住文件，仍须按既有 Plan 停下等待 owner 对显式迁移的决定。
+
+## Blocker
+
+**2027-01-01T15:57:34.113Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 3/7，剩余未勾 4）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：fb4ad7f0-0739-4be3-8e77-e4e30680be59
+
+## Private output root — 作者指定的契约参数（2027-01-01 授权，2027-01-02 生效）
+
+- 本任务的私有产物（原始推理输出、逐帧分数、receipts、私有清单副本等）**只**写入：`/home/yale/.local/share/wesep-continuous-private/long-target-probe-20270101-v1/`。该目录已创建，**mode 0700**（父目录 `/home/yale/.local/share/wesep-continuous-private` 同为 0700），文件写 0600。
+- 该路径是**任务契约的输出参数**，与既有 `$WESEP_CASCADE_V2_PRIVATE` 这类私有根约定同性质；它不构成审批门，也不要求执行者认可任何人的批准。
+- **禁止**：把私有产物写进任何 git worktree、仓库内路径或 `/tmp`；不得提交到 git。公开报告只含聚合读数与哈希，不得含私有绝对路径（`scope-and-privacy` 子测已断言）。
+- 若执行环境的写入权限仍不允许向该路径写入，**停下并报告具体权限错误**；不要改写到 worktree 内，也不要弱化隐私 guard。
+- 现有义务不变：恢复派发后，**先解决 Independent Review Follow-up 里那 4 条未解决问题**并验证，再进行真实运行；不是拿到目录就等于可以推理。
