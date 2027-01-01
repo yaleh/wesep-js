@@ -50,6 +50,7 @@ goal_ac: AC-021
 - tools/experiments/cascade/check-cascade-v2.mjs (new)
 - test/cascade-v2.test.ts (new)
 - evidence/cascade/cascade-v2-evaluation.json (new)
+- evidence/cascade/activity-root-reader-derivation.json
 - docs/experiments/cascade-v2.md (new)
 - tasks/gap-cascade-v2-e2e.md
 
