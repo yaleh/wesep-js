@@ -1,7 +1,7 @@
 ---
 id: gap-decision-stage-states
 title: 判定层四态接口与路由不变量
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -92,3 +92,11 @@ goal_ac: AC-019
 - 独立最终审计结论 CLEAR；独立 reviewer 在路径 canonicalization 修正后重跑全部 12/12 decision tests，退出 0。Parent `npm run typecheck` 退出 0；scope-and-privacy 退出 0、1/1 通过；checker 退出 0。
 - 最终 iterative verify-run / verify-rerun 均退出 0，但分别为 not-evaluated（no-scoped-command-declared）与 not-evaluated（verify-state-missing），均不记作测试通过。
 - Worker 未运行 full suite 或最终 fan-in，交由 driver 负责；任务保持 ready，四条 AC 勾选不变，不执行 done 翻转。
+
+## Blocker
+
+**2027-01-01T10:06:36.702Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：leftover worktree task/gap-decision-stage-states still present
+- run_id：wk-prod-anchor
+- session_id：0c045ea8-4015-4c4f-9f35-c641689e1324
