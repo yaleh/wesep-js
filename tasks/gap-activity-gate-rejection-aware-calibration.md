@@ -1,7 +1,7 @@
 ---
 id: gap-activity-gate-rejection-aware-calibration
 title: 活动门拒绝感知校准：补干扰/重叠 calibration 与独立 eval 重评
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -228,6 +228,27 @@ v3 的修法（全部为协调者侧数据生成，不涉及模型或评分）�
 3. 实际 manifest 共 16 records：enroll 2 / calibration 7 / eval2 7。整文件 SHA-256 `59e7cf2420d45c317b84ceab2d46a02e2866ce4673216cb1f5b8c6a8116b50f3`；content SHA-256 `1076e089a035d67027ac8310a9c77670ad7eabffb4f77eeb5beface61b903843`。split isolation 为 calibration 25 / eval2 31 / old-heldout 3 groups，祖先与字节均不相交。以上实际 builder、独立 validator 与 admission 证据满足 AC2，故仅将 AC2 从未勾改为已勾，总计 4/6。
 4. 28 focused tests exit 0；`npm run typecheck` exit 0；主会话 32 privacy/history/v3 tests exit 0；独立 checker agent 53 scoped tests pass，并复核 ordering。以上均为 scoped 验证，不声称执行 full suite 或取得活动质量轴读数。
 5. Historical T2 mode 为 `sealed-historical-integrity-only`：只验证 exact pins 与 opaque caches，不解析历史内容、不读取历史媒体、不做历史 inference 或 rescore。保留此前 integrity-only 历史 cache 字节读取披露，不作 never-read-caches 声明，不改写 T2 evidence。
-6. CURRENT：真实 runner 已在后台启动一次，仍在运行，尚无结果；本次不声称 AC4 checker/三臂评估已通过，不声称 AC5 rebuild 已通过，不作完成或质量结论。AC4/AC5 保持未勾，任务维持 ready；本次未调用 lifecycle、gate 或 full suite。
+6. CURRENT（最终结果更正）：真实 runner 已在后台启动一次；校准推理已完成，0/18候选满足预注册召回约束，未写锁/预约，eval2未执行。本次不声称 AC4 checker/三臂评估已通过，不声称 AC5 rebuild 已通过，不作完成或 eval2 质量结论。AC4/AC5 保持未勾；原先维持 ready 的快照由下方最终停车记录取代，本次最终状态为 needs-human，未调用 lifecycle、gate 或 full suite。
 
-该轴仍暗,理由:本轮已验证语料准入与负控，尚无独立架构或领域质量轴的最终数值读数；真实推理仍在运行。
+该轴仍暗,理由:本轮已验证语料准入与负控；校准推理已完成，0/18候选满足预注册召回约束，未写锁/预约，eval2未执行。
+
+## Evidence — 2027-01-01 final calibration feasibility audit
+
+以下为协调者提供的实际 runner 终态、独立 calibration/VAD audit 与最终回归证据；本次 ABI 更新仅记录这些证据及明确请求的停车，不代表本代理运行命令，不构成新的素材授权、人工确认或冻结合同变更。保留全部 AC 定义、既有 owner decisions 与历史证据；AC1/AC2/AC3/AC6 保持已勾，AC4/AC5 保持未勾，总计 4/6。此前新增的运行中表述已据实际终态更正。
+
+1. 实际 runner 启动一次并结束，exit 1，`CAUSE=activity-calibration-rejection-support`。CALIBRATION INFERENCE DID RUN：校准推理已完成；最终实验字段 `scoringStarted:false` 仅反映完整最终实验未完成，不得解释为没有做 calibration inference。最终 report 为 `not_evaluable`，不是 eval2 质量 `no_go`，也不是完成。
+2. 独立 support guard PASSES。审计从已保存 calibration 通过 `applyPolicy` 重算全部 18 个候选，并以直接区间交集作独立交叉核验，误差 ≤1e-7：`feasible=0/18`。最佳 SV target `149.80/192.80 = 0.7769709543568466`，P0 `46.84/58.24 = 0.8042582417582422`，参数为 window 1.5 / threshold 0.3 / hysteresis 0.05 / hangover 0.2，false keep 34.26 s。预注册 overall/P0 floors 0.95/0.97 保持 immutable；不是缺支撑，而是当前冻结网格无可行候选。
+3. VAD baseline overall recall `0.9364107883817426`、P0 recall `0.9189560439560444`；描述性的 all-VAD +0.2 s envelope 为 overall `0.9389004149377593`、P0 `0.9268543956043956`，仍低于两项 floor。这只是 calibration coverage 的描述性上界核验，不是新批准的实验臂。独立审计无模型调用、无 eval2 访问或评分。
+4. invocation artifact SHA-256 `addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478`；calibration cache SHA-256 `98213429338631e57264953d0b37252fbde9f76bd7d6a134cb0a0c277795a879`。运行身份 sherpa 1.13.8，threads 1，svCalls 15005，vadCalls 23112，cacheHits 0；started `1798767674100743297` ns，finished `1798767853550506686` ns，calibration inference 约 179.45 s。
+5. 未写 lock、reservation、eval2 scores 或 completeReceipt；eval2 未执行。显式 root checker exit 1，`activity-report-incomplete`；不带 `--out` 的 rebuild exit 1，`activity-rebuild-missing`，原始拒绝产物保留，无新推理。AC4/AC5 真实未满足，不将 fail-closed 停止当作其通过。
+6. 实际运行后 code、contract 与 budgets 均未变。最终主会话回归 28 calibration / 32 privacy-history-v3 / 27 legacy controls / 21 locator tests 均通过，typecheck exit 0。iterative verifier 分别为 `not-evaluated/no-scoped-command-declared` 与 `not-evaluated/verify-state-missing`，不是 pass。无 suite、无 fan-in、无 green cache。
+7. `/data/home/yale/work/wesep-js-worktrees/gap-activity-gate-rejection-aware-calibration/docs/experiments/activity-gate-rejection-calibration.md` 保存 18-row 脱敏 aggregate。私有产物仍留在仓外；历史 T2 cache 的 integrity-only 字节读取披露保持，不声称 never-read-caches，不解析历史内容、不读历史媒体、不做历史推理或重评分、不改写 T2 evidence。
+
+- L_D calibration: feasible_candidates=0; grid_candidates=18; eval2_evaluations=0
+该轴仍暗,理由:架构轴未独立量化；校准失败是当前冻结模型/活动覆盖与召回合同不可行的实测，不是eval2质量通过。
+
+## Needs-Human — calibration feasibility decision (2027-01-01)
+
+此前 admission 范围冲突与准入阻碍已解决，AC2 已满足；当前阻碍是实测冻结候选网格为空，无法在不改变已批准合同的前提下选出策略并继续独立 eval2，AC4/AC5 因此真实未满足。本次按明确请求以 expectedStatus=ready 的 CAS 将任务停泊为 needs-human，不是 done，也不是自动 retreat。
+
+需要 owner 裁定：(a) 保持本轮停止，并另行明确批准 VAD/活动覆盖/模型变更；或 (b) 批准一份新的预注册 selection contract。执行者不得自行降低 0.95/0.97 floors、改变 grid/spec、使用 eval2 调参或评分，也不得勾选 AC4/AC5。冻结输入、预算、AC/DoD 与全部既有 owner decisions 不因本次停车而放宽；在 owner 作出新的明确裁定前不继续实验。
