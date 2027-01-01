@@ -1,7 +1,7 @@
 ---
 id: gap-long-target-overlap-overlay-probe
 title: 长录音持续重叠叠加探针：中文单干扰者为主 + 英文对照，判定短记录伪影还是机制失效
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -72,3 +72,28 @@ depends_on:
 - `shofo_yt`：英文约 4.7 h，无 speaker 标注。
 
 因此本任务**可以**用多个不同干扰者，"单一干扰者"的局限已不成立；但中文单段仅约 4 s，"3–8 s 持续重叠"只能靠近 4 s 或拼接实现，两者都必须披露。此修正不改变任务范围、不勾选任何 AC。
+
+## Verification evidence — 2027-01-02
+
+以下工作树核验事实由 coordinator 转交执行 worker 的读数；本次 ABI 记录者未独立执行这些命令。核验工作树为 `/data/home/yale/work/wesep-js-worktrees/gap-long-target-overlap-overlay-probe`，基于 `develop 68ca79d`。
+
+- 写前经 `task_get` 重读，正文与此前快照一致，状态仍为 `ready`，`updatedAt=1798822391388.4531`；随后 `task_check` 返回 `ok=false`、`acTotal=8`、`acChecked=0`、`depsReady=true`。本次仅追加核验记录与人工裁定请求，原 Proposal / Plan / Acceptance Criteria / DoD / Touches / Coordinator correction 全文保留，8 条 AC 全部不勾选、不改写、不豁免。
+- 定义矛盾：AC4 要求中文说话人 ≥4 个实际被使用；AC6 要求 zh 臂显式声明实际局限为“单一干扰者、重复使用 12.5 s 素材”。已有 Coordinator correction 明确说明“单一干扰者”的局限已不成立，同时声明不改变 AC。执行者无法诚实地同时满足这两种实际素材描述，不得自行选择一条、改写验收或把不真实描述写入报告。
+- 来源报告 SHA-256：`6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908`。
+- 选材清单 SHA-256：`7ba8b91377126a061adc2a17e0b2e11ca3d6b9088954f9c4df6afac5cb16b010`；清单共 16 个文件、586.02 s。按两侧各 ≥5 s 干净目标及最短 3 s 叠加计算，连续目标 run 至少需要 `5+3+5=13 s`。只有 `file-001`（28.76 s）与 `file-002`（20.36 s）存在 ≥13 s 的 run；其余 14 个文件的最长 run 均 ≤9.86 s。因此“复用完整同一清单”与“对每个文件输出满足 placement 条件的叠加音频”不能全部同时实现；尚未由 worker 自选 eligible subset 或自行决定不合格文件的输出语义。
+- 执行边界：未实施、未运行推理、未编辑或上传音频、未生成本任务报告；worker 报告所有受保护源文件保持不变。
+- Setup 已立即调用；缺失 include 时仅把 `.quay/config` 复制到隔离工作树内，未改共享配置。
+- `verify-run`：exit 0，但 classification 为 `not-evaluated/no-scoped-command-declared`，不是验收通过。
+- `verify-rerun`：exit 0，但 state 为 `not-evaluated/verify-state-missing`，不是验收通过。
+- 合并 develop 的结果为 `Already up to date`。
+- registry `--check`：exit 1；未改动的 develop 树缺少 known-sample `plugin/scripts/quay-deliver.ts`，属于既有样本自检不适用，不是 bare-pin finding，也不是 pass。
+
+该轴仍暗,理由:任务验收定义互斥，尚未实施或运行模型，未测量结构或架构漂移。
+
+## Needs-Human
+
+- 日期：2027-01-02。
+- 所需人工裁定：请 owner 明确协调 AC4 的“≥4 个中文说话人实际使用”与 AC6 的“单一干扰者、重复使用 12.5 s 素材”实际局限描述，并正式修正冲突的任务定义；执行者不代写或放宽验收。
+- 所需选材裁定：请 owner 明确 14 个几何上不满足 placement 条件的文件如何处理，是采用确定性 eligible subset，还是保留全清单并定义全文件输出的处理语义；worker 不自行挑选或扩大素材。
+- 恢复条件：等待 owner 明确修正上述定义后再恢复执行；在此之前不实施、不运行模型、不勾选任何 AC、不标记 done。
+- 阻碍原因：需要人类对任务定义作出裁定，协调 AC4 与 AC6 的互斥要求，并定义 14 个几何上不合格文件的处理方式；owner 修正之前不得恢复执行。
