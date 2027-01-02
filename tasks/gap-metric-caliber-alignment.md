@@ -1,7 +1,7 @@
 ---
 id: gap-metric-caliber-alignment
 title: 指标口径对齐：pilot-metrics@1 与 priority 契约在 13 条记录上逐条对账，定 priority 为唯一权威
-status: todo
+status: ready
 labels:
   - gap
 parent: null
