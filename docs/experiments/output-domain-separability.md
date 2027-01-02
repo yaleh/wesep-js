@@ -1,0 +1,107 @@
+# Output-domain separability precheck
+
+## Frozen protocol (before new TSE/SV scoring)
+
+This is a local CPU, one-thread, zero-training, zero-upload measurement, not a production gate.
+The constants are frozen in `PROTOCOL`: output AUROC >= **0.80** and paired output-minus-input
+AUROC >= **0.05** are both necessary. A prespecified other-speaker enrollment must also put both
+pooled AUROCs in **[0.4, 0.6]**; otherwise the diagnostic fails and the decision is `no_go`.
+No result-dependent threshold, score inversion, enrollment search or sample selection is allowed.
+`r_min=0.01` is fixed before measurement (40 dB RMS attenuation). Missing and near-silent pairs
+are counted separately and removed from BOTH domain comparisons. No favorable score imputation.
+The two-domain comparison therefore uses exactly the same rows. Energy-ratio distribution also
+includes excluded model blocks so that silent collapse remains visible.
+
+A pure block is a **full two-second model-timeline block** with target activity and no non-target
+or unknown ownership, or the reverse for a pure-other block. Silence gaps are allowed; identity
+mixtures, unknown boundaries and partial last blocks are not. Labels are inherited from the
+pilot energy/ownership contract; the long-target pool uses its inherited whole-file ownership
+assumption and 20 ms RMS >= 0.01 activity. These are not new human identity annotations.
+Both canonical input and canonical **B0** output are used, including the inherited VAD masking.
+No listening-gain WAVs, B2 outputs, oracle routing or new positive TSE calls are used.
+
+The old task description's counts (seven pilot positives, no pilot negatives, 306 pool model
+blocks) are hypotheses about an earlier census, not a sample-selection instruction. This tool
+recounts every available primary-reference B0 model block in calibration and heldout and the
+16-file long-target receipt, applies the explicit purity rule above, and reports exclusions.
+The exposed repeated/synthetic pilot sources are NOT independent extra people. A block-bootstrap
+95% percentile CI uses 2,000 paired, class-stratified replicates with seed 20270102; it is only a
+descriptive block-resampling CI, not a speaker-independent population inference.
+
+CAM++ sees each block normalized to RMS=0.1 (not a modified TSE input/output). Cosine uses the
+existing primary registered CAM++ embedding. Common positive gains do not change this scoring
+normalization. For the one enrollment-permutation diagnostic, sort available negative-input
+embeddings by input file SHA then block ordinal and choose index
+`uint32(SHA256('output-domain-separability-permutation-v1')[0:8]) mod N`. Use that ONE non-target
+embedding for all labels and BOTH domains; never choose a different reference after scoring.
+Such a single-reference substitution is diagnostic, not a calibrated label-permutation test;
+its inability to reach chance is itself a fail-closed no-go reason, not permission to search.
+
+## Material inventory before inference
+
+English: 4,621 scanned WAVs include long parent recordings; use only the 4,115 sentence leaves
+(`_sentNNN.wav`) to avoid parent/child duplication. Decoded-PCM SHA dedup leaves 4,115 unique
+clips, 17,657.69075 seconds, 6,734 full two-second candidate blocks. Lexical path/block prefix
+selects **120** blocks. Speaker labels are unavailable.
+
+Chinese: 308 files are seven renders of 44 clips from 11 dataset speakers. **All 308 decoded
+PCM hashes differ**, so hash dedup ALONE would falsely count transformed versions as independent
+samples. First take the `original_clean` render per canonical clip id, then decoded-PCM SHA
+dedup; result **44 clips**, 179.52 seconds, **88** eligible/selected blocks. The 264 render
+variants never become independent observations. Every selected file's duration, file SHA,
+decoded-content SHA, language and speaker (when available) is emitted by the private inventory
+command. No private names, media, embeddings or per-block/per-frame scores are published here.
+
+Selected-content commitments:
+- zh: `78f23f2e1e55f4bb47b1eb73362bd776c5cbdbeac34259e0988ba0e098acc8c3`
+- en: `27cc6ac9f0ebe419cac02c1e9631e0a0bc44fd460b5e00623888a6eecfc351e3`
+
+Upper bound: 208 selected negative blocks, at most 88 zh + 120 en TSE calls. Actual B0 VAD
+rejection may reduce calls; it is disclosed as `noModel`, not silently removed. Each language's
+full selected-file VAD context uses the exact inherited frame-fed Silero program and B0
+100 ms no-hangover routing. Actual TSE uses the same pinned WeSep model, reference waveform,
+2 s zero-padding convention, one-thread CPU provider and canonical route masking as positives.
+
+## Reproduction
+
+Private locators are supplied via an ignored JSON config, never committed. Required keys:
+`zhRoot`, `enRoot`, `baseline`, `longTarget`, `manifest`, `models`, `activityPrivate`, `modelDir`.
+Source/cache paths are read-only. All new raw files are private under the task checkout's
+ignored `.quay/output-domain-measurement-v1` (0700 directory / 0600 files).
+
+```sh
+node --import tsx tools/experiments/cascade/output-domain-separability.mjs --select --config "$PRIVATE_CONFIG"
+node --import tsx tools/experiments/cascade/output-domain-separability.mjs --run --config "$PRIVATE_CONFIG" --private-out "$PRIVATE_RUN"
+node --import tsx tools/experiments/cascade/output-domain-separability.mjs --rebuild "$PRIVATE_RUN"
+node tools/experiments/cascade/check-output-domain-separability.mjs --private-out "$PRIVATE_RUN"
+node tools/experiments/cascade/check-output-domain-separability.mjs --mutate
+node --import tsx --test test/output-domain-separability.test.ts
+npm run typecheck
+```
+
+`--run` reserves a fresh directory exclusively, checkpoints completed negative outputs, and
+never overwrites an existing public measurement. No automatic inference retry. `--rebuild`
+only recomputes the report from the receipt and compares it; it cannot launch models.
+A true `go` only establishes separability: completion would additionally require preregistering
+and testing the conditional gate on the pilot and long-target pool. It is never auto-implemented
+or claimed by the precheck itself.
+
+## Results
+
+Measurement pending. This section will be filled only from the actual local receipt.
+
+## Verification boundary
+
+The checker first checks an exact report SHA against this separately recorded document seal,
+and current producer/predecessor report hashes. With private receipts present it also verifies
+all cached PCM hashes and re-derives every aggregate, both domain AUROCs and deterministic CIs
+from the sealed embeddings/labels. This is recorded-model-output replay, NOT new model inference.
+After worktree cleanup it reports `mode=sealed-report-hashes, rawReplay=false`: a retained checksum
+attestation, NOT independent authentication, new inference, or a claim that raw media survived.
+An explicitly missing cache or a present corrupt cache is an error; neither falls back to a seal.
+Three mutated report files must each exit 1: raised AUROC, main substituted for permutation, and
+mixed blocks counted as positive. Unit tests additionally exercise the aggregate rederivation
+comparison without relying on the document seal.
+
+Report SHA256: pending
+Receipt SHA256: pending
