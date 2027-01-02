@@ -53,17 +53,17 @@ owner 给定产品优先序（2027-01-02）：
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，**8 个具名子测**实际执行、0 skip（含整段 1 s 宽恕的边界用例）。
-- [ ] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
-- [ ] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1/B2 各自既有读数（容差 ±0.02 s），逐条列出记录、场景、起止、三口径读数（作为次判据的对照列）。
-- [ ] 报告**准确披露实际分布**并标注与早期 Proposal 的差异：B0 错人为 P1/P2 **14 条** + P4 **1 条** + P3 **0 条（原始口径）**；另给 P3 的**增益归一化**读数（缓存实测 0.34 s），不得把原始口径的 0 外推；`constructed-B-then-C` 为 **6 条**。
-- [ ] 三种口径的排序差异显式写出（含归一化后排序/量级变化的幅度）。
-- [ ] 主判据阈值预注册并披露 ±6 dB 敏感性全表；checker 对篡改 fixture 非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
-- [ ] **主判据（新）**：报告对 pilot 三臂给出 `missedTargetSeconds`、`forgivenTotalSeconds`、`runsWithMiss>1s`，并逐记录列出；判定按"主判据优先"给出三臂排序。
-- [ ] **次判据（新）**：报告给出每臂的 leak 事件数、总泄漏秒、超 2 s 事件清单、以及是否满足 `≤10 s/10 min`；逐记录列出。
+- [x] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，**8 个具名子测**实际执行、0 skip（含整段 1 s 宽恕的边界用例）。
+- [x] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
+- [x] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1/B2 各自既有读数（容差 ±0.02 s），逐条列出记录、场景、起止、三口径读数（作为次判据的对照列）。
+- [x] 报告**准确披露实际分布**并标注与早期 Proposal 的差异：B0 错人为 P1/P2 **14 条** + P4 **1 条** + P3 **0 条（原始口径）**；另给 P3 的**增益归一化**读数（缓存实测 0.34 s），不得把原始口径的 0 外推；`constructed-B-then-C` 为 **6 条**。
+- [x] 三种口径的排序差异显式写出（含归一化后排序/量级变化的幅度）。
+- [x] 主判据阈值预注册并披露 ±6 dB 敏感性全表；checker 对篡改 fixture 非零拒绝。
+- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] **主判据（新）**：报告对 pilot 三臂给出 `missedTargetSeconds`、`forgivenTotalSeconds`、`runsWithMiss>1s`，并逐记录列出；判定按"主判据优先"给出三臂排序。
+- [x] **次判据（新）**：报告给出每臂的 leak 事件数、总泄漏秒、超 2 s 事件清单、以及是否满足 `≤10 s/10 min`；逐记录列出。
 - [ ] **长目标池复算**：338 个 block WAV 重建逐记录与 `outputSha256` **全部一致**（任一不一致即 fail）；给出 B0/B2 的 `missedTargetSeconds` 与 leak 读数，按三档分桶与总体并列。
-- [ ] checker 对以下三类篡改非零拒绝：把某臂 `missedTargetSeconds` 改小、把超 2 s 的泄漏事件从清单删掉、把池重建的 hash 自检跳过。
+- [x] checker 对以下三类篡改非零拒绝：把某臂 `missedTargetSeconds` 改小、把超 2 s 的泄漏事件从清单删掉、把池重建的 hash 自检跳过。
 
 ## DoD
 
@@ -88,3 +88,62 @@ owner 给定产品优先序（2027-01-02）：
 - 原"三口径错人"测量**保留为次判据的对照列**，不删除
 - 本任务起始状态为 **0 条 AC 已勾**（不继承前身任务的勾选）
 - 前身任务的报告与 7/7 勾选保持原样，仅作次判据数据源引用
+
+## Evidence
+
+### 来源与验证边界（2027-01-02）
+
+本节依据 coordinator 提供的已完成执行证据记录；本 ABI worker 负责正文写入及读回，未在本会话执行 runner、测试或独立代码审计。预注册提交 `d7770fc`，实现提交 `b47787d`；实现位于 task branch，尚未声称合入 develop。独立代码审计仍 pending，不声称 audit-green。勾选仅为 AC1–9 与 AC11 的执行证据记录；AC10 原文保留且未勾，不新增豁免，不将任务标为 done。
+
+### 命令与检查结果
+
+- `node --import tsx --test test/turn-taking-metric.test.ts`：退出 0，恰好 8 个具名子测实际执行、8 pass、0 skip；含 absent-HOME 环境复跑通过。
+- `scope-and-privacy` standalone 子测：实际执行 1 个、1 pass。
+- `npm run typecheck`：退出 0。
+- 完整离线 runner：退出 0；canonical-cache checker：退出 0；`newInferenceCalls = 0`。本交接未提供这两条调用的完整 argv，故不编造具体命令行。
+- 历史完整表与 task-start `92b4251` 精确一致；其余 40 个 evidence 文件全部保护，protected map 覆盖 65 个路径。
+- 合成夹具上实际 checker 正控先通过；随后分别降低 missedTargetSeconds、删除超 2 s 泄漏事件、跳过重建校验的三类篡改，实际 checker 均退出 1。
+- canonical 数据上降低 long-pool missedTargetSeconds、跳过 reconstruction 的篡改，实际 checker 也分别退出 1。
+- 完整 runner 重复执行的报告 SHA-256 均为 `6d0bf5d7582f2301d24a6289996ef1071a9dcc6f33203bee903ede6e3903e24b`；重复运行后 git diff clean。
+- anti-drift：5 个实现文件通过。
+- `verify-run`：NOT-EVALUATED，`no-scoped-command-declared`；`verify-rerun`：NOT-EVALUATED，`verify-state-missing`。两者均不记为通过。
+- registry `--check`：退出 1，与 pristine develop 的 self-canary failure 相同，不记为 green；`--scan`：universe 0，not applicable，不冒充适用范围内通过。
+- full suite：NOT RUN。未声称 full suite 通过，未声称 merge-to-develop，未声称 DoD 已满足。
+
+### 历史三口径对照
+
+- 原始事件总数 / 原始秒数：B0 = 15 / 4.36 s；B1 = 11 / 2.54 s；B2 = 11 / 6.4 s。
+- 保留逐记录、场景、起止及三口径完整历史表，并明确三种口径的排序与量级差异。
+- B0 原始口径分布：P1/P2 = 14 条，P4 = 1 条，P3 = 0 条；原始口径的 P3 零值不外推为无泄漏。
+- 旧 P3 B0 增益归一化读数 = 0.34 s；`constructed-B-then-C` = 6 条。
+
+### 新主次判据读数
+
+以下 pilot 读数采用新目标段实测中位增益口径，单位均为秒，B0/B1/B2 顺序一致：
+
+| pilot 指标 | B0 | B1 | B2 |
+| --- | ---: | ---: | ---: |
+| missedTargetSeconds | 0 | 0 | 0.10 |
+| forgivenTotalSeconds | 1.24 | 2.08 | 3 |
+| leakSeconds | 9 | 6.3 | 7 |
+
+- 报告包含逐记录主判据、`runsWithMiss>1s`、leak 事件数及事件清单；本节不另行杜撰交接未列出的计数。
+- pilot 三臂均无单次 >2 s 泄漏事件，但都超过本 pilot 听时长对应的总泄漏预算 2.02 s；超过量分别为 B0 6.98 s、B1 4.28 s、B2 4.98 s。无单次违约不等于总预算达成。
+- pilot 主判据 B0 与 B1 并列 0 s，均比 B2 少漏 0.10 s；主判据并列时按次判据 B1 优于 B0，因此主判据优先的 pilot 顺序为 B1、B0、B2。不得用次判据掩盖主判据恶化。
+- 长目标池主判据：B0 missedTargetSeconds = 21.82 s；B2 = 17.44 s；该口径下 B2 比 B0 少漏 4.38 s。报告提供分桶与总体读数，并披露 ±6 dB 阈值敏感性全表及排序反转，不宣称阈值稳健的全面优势。
+- 长目标池独占非目标标签支持为零；不据此声称拒绝能力已获验证，不把无标签支持当作通过泄漏能力验证。
+- 下一版路由/判决改动必须以不恶化主判据为前提。
+
+### 长目标池缓存清点与重建
+
+- 实际不可变缓存包含 306 个 model-block WAV + 32 个完整输出 WAV = 338 个 WAV 总文件；不是 338 个 model-block WAV。
+- 已校验 16 条输入 SHA、306 个 block SHA；重放全部 306 个模型 block，32/32 完整输出重建的 outputSha256 与绑定值一致。
+- 以上是离线重算与哈希一致性的实际证据，不等于满足 AC10 的“338 个 block WAV”字面要求。AC10 保持未勾；本记录不重写 Proposal、Plan、AC 或 Author note 中的原计数要求。
+
+该轴仍暗,理由:本任务完成离线指标复算与哈希重建校验，但未运行可解释的架构内在维度或几何漂移测量，不把功能测试计数冒充 L_D/L_G。
+
+## Needs-Human
+
+- 阻碍原因：AC10 的源文件计数前提与不可变缓存实际库存不符。原文要求 338 个 model-block WAV，实际为 306 个 model-block WAV + 32 个完整输出 WAV（338 个 WAV 总文件）；306 个 block 已全部重放，32/32 完整输出重建哈希一致。这些实测事实不能替代 338 个实际模型 block 的字面要求，需要 owner 裁定。
+- 待 owner 决定：是否接受“306 个 model-block + 32 个完整输出、全部绑定哈希一致”的库存及其重建证据，并另行授权相应契约处置；或者提供经授权的 338 个实际 model-block 数据集及 bindings。执行者不自行放宽或重写 AC，不添加豁免，不将 AC10 勾为通过。
+- 当前边界：仅记录证据并勾选 AC1–9 与 AC11；AC10 保持原文且未勾。独立审计 pending；full suite 未运行；未声称报告已合入 develop 或 DoD 已满足；本次不改变 ready 状态，不执行生命周期转换，不标记 done。

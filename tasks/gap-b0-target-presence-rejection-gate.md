@@ -39,14 +39,14 @@ owner 的结论（已被数据支持）：B0 的短板是**轮流说话时泄漏
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/b0-reject-gate.test.ts` 退出 0，六个具名子测实际执行、0 skip。
-- [ ] 门参数 `τ_reject` / `p_small` 在报告中标注为**预注册**（含注册时刻、依据、以及"该值来自主判据任务读数、与本任务结果无关"的说明）；冻结后不得更改，扫参全表披露但不挑最优。
-- [ ] 合成命令退出 0，写出 `evidence/cascade/b0-reject-gate.json`，断言 `newInferenceCalls = 0`；逐记录给出掩码覆盖率、命中秒数、被拒绝的独占非目标秒数。
+- [x] `node --import tsx --test test/b0-reject-gate.test.ts` 退出 0，六个具名子测实际执行、0 skip。
+- [x] 门参数 `τ_reject` / `p_small` 在报告中标注为**预注册**（含注册时刻、依据、以及"该值来自主判据任务读数、与本任务结果无关"的说明）；冻结后不得更改，扫参全表披露但不挑最优。
+- [x] 合成命令退出 0，写出 `evidence/cascade/b0-reject-gate.json`，断言 `newInferenceCalls = 0`；逐记录给出掩码覆盖率、命中秒数、被拒绝的独占非目标秒数。
 - [ ] **主结果（主判据优先）**：按 owner 优先序，**先看漏听**——`missedTargetSeconds`（口径取自 `gap-target-miss-priority-metric`：增益归一化、整段合计最多 1 s 宽恕、段内计罚）相对 B0 基线**不增**：绝对增量 ≤ **+0.5 s**，且 `runsWithMiss>1s` 的段数不增加。**不满足即 `no_go`，无论错人降多少。**
 - [ ] **次结果**：`leak` 总秒数下降 **≥30%**（目标 ≥50%，绝对值与百分比并列），且同时满足**单次 ≤2 s、总 ≤10 s / 10 分钟**；GT 重叠 SI-SDRi 变化 ≤0.5 dB 仅作诊断。次判据不得用来掩盖主判据的恶化。
-- [ ] 报告逐条列出被拒绝的区间与对应 WAV 时间戳，供人耳复核（私有路径只在私有产物中，公开报告只含哈希与相对时间）。
-- [ ] `node tools/experiments/cascade/check-b0-reject-gate.mjs --report evidence/cascade/b0-reject-gate.json` 退出 0；把"重叠段交付率下降"篡改成 ≤2 个百分点、或把错人秒数改小的 fixture 必须非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] 报告逐条列出被拒绝的区间与对应 WAV 时间戳，供人耳复核（私有路径只在私有产物中，公开报告只含哈希与相对时间）。
+- [x] `node tools/experiments/cascade/check-b0-reject-gate.mjs --report evidence/cascade/b0-reject-gate.json` 退出 0；把"重叠段交付率下降"篡改成 ≤2 个百分点、或把错人秒数改小的 fixture 必须非零拒绝。
+- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -69,3 +69,45 @@ owner 明确产品优先序：**先尽可能不漏目标（每段合计最多 1 
 - **次结果**：`leak` 降 ≥30%（目标 ≥50%），且不违反单次 ≤2 s / 总 ≤10 s per 10 min 预算；GT 重叠 SI-SDRi 变化 ≤0.5 dB 降为诊断项。
 - 口径来源：`gap-target-miss-priority-metric`。若该口径尚未落地，主判据基线取 B0 在同一批记录上的 `missedTargetSeconds` 实测值并在报告中列明。
 - **不变**：门的保守非对称设计、预注册参数、零新增推理（离线合成）、零钉改动、不放宽任何阈值。**worker 在 AC 行尾追加的口径引用保留**（本修订只换判定顺序，不删其内容）。
+
+## Evidence
+
+证据来源与范围（2027-01-02）：以下实施、命令退出码与实验读数由实现协调者提供；本次 ABI 记录者未自行运行这些实验或测试。独立代码审计仍在进行，不声称独立审计通过。本次仅据所提供的已验证基础设施/证据读数勾选 AC1、AC2、AC3、AC6、AC7、AC8；原 AC 文字与要求全部保留，AC4、AC5 保持未勾，任务状态保持 ready，不 complete、不 promote、不运行 acceptance gate。
+
+### 实现、预注册与基础设施验证
+
+- 实现提交：`dfe02ed`；预注册提交：`72e4d7b`（`2027-01-02T04:52:11Z`）；文档 preflight 提交：`6df4492`。
+- 参数 `tauReject = .10`、`pSmall = .10` 在门结果产生前冻结。完整 3×3 敏感性表全部披露，未根据结果重调参数。保守设计余量由上游增益归一化后的低增益诊断提供动机，不声称参数经过校准，也不声称有 duty 保证。
+- 离线合成退出 0，覆盖 13/13 heldout primary 记录，共 121.2 s，`newInferenceCalls = 0`；报告包含逐记录掩码覆盖、命中秒数、被拒绝独占非目标秒数以及逐区间 WAV 时间戳。公开产物仅保留哈希与相对时间，私有路径留在私有产物。
+- `node --import tsx --test test/b0-reject-gate.test.ts`：11 passed / 0 failed / 0 skip；六个要求的具名子测及补充控制实际执行。
+- `npm run typecheck`：退出 0。`scope-and-privacy` 子测通过；协调者确认全部基线代码、基线证据与 pinned maps 字节未改。
+- `node tools/experiments/cascade/check-b0-reject-gate.mjs --report evidence/cascade/b0-reject-gate.json`：退出 0，模式 `canonical-cache-rederivation`。该退出码证明报告可重算与证据自洽，不等于实验结果满足 AC4/AC5。
+- Tamper CLI：正控 fixture 先退出 0；将真实大于 2 个百分点的重叠交付损失改写为 2 个百分点，或将 B0 泄漏读数改小，两种负控均退出 1，由 rederivation 拒绝。
+
+### 主判据 fallback 读数与未消除的口径差异
+
+- 本实验预注册 fallback 使用 pooled frozen B0 gain、每记录最多 1 s 且仅边界损失可宽恕、按 raw miss 统计 recordings 数。新读到的上游草案则使用 placement 合并后的 GT 目标连续段，以及目标段实测中位增益。canonical 漏听指标尚未落地，不能保守地将两者等同。
+- 以下仅为预注册 fallback 的 B0 / gated 读数，**不是 canonical 上游验收结论**：`missedTargetSeconds = .60 / .60 s`；raw miss `1.16 / 1.40 s`；forgiven `.56 / .80 s`；interior miss `.60 / .60 s`；raw-miss >1 s recordings `0 / 0`。
+- 因上述归一化、分段单位、宽恕位置与计数口径差异尚未解决，**AC4 保持未勾，不声称 canonical 主判据通过**。
+
+### 次判据、重叠诊断与 B2 对照：诚实 no_go
+
+- 全场景 leak：B0 `9.04 s` → gated `8.80 s`，下降 `.24 s / 2.65487%`，**不满足 ≥30%**。
+- turnTaking leak：`6.94 s` → `6.88 s`。
+- 最大 leak event：`1.96 s`，满足单次 ≤2 s；但总量归一化为 `43.56436 s / 600 s`，**不满足 ≤10 s / 10 min**。
+- 重叠交付率：`100%` → `93.87755%`，下降 `6.12245` 个百分点；被拒绝目标 `.24 s`，在上述 fallback 中属于被宽恕的边界损失，不将该宽恕等同于上游 canonical 口径。
+- pooled overlap SI-SDRi：`4.118571` → `4.082525 dB`，变化 `-.036046 dB`，仅作诊断，不用于掩盖漏听或泄漏判据。
+- B2 对照：leak `7.04 s`，fallback miss `.28 s`，raw-miss >1 s recordings `1`，overlap delivery `71.86384%`，SI-SDRi `-.601367 dB`。B2 的 miss 同样只标为本实验 fallback，不冒充 canonical 上游指标。
+- 完整 9 行参数网格全部为 `no_go`，不挑最优。**AC5 已由实测证明不通过，保持未勾。** DoD 允许记录负结果，但不会使要求实际改善的 AC5 自动通过；本次不自动完成任务，不声称已满足集成或全部 DoD。
+
+### Driver 与外层验证读数
+
+- `verify-run`：退出 0，但 classification 为 `not-evaluated / no-scoped-command-declared`；`verify-rerun`：退出 0，但为 `not-evaluated / verify-state-missing`。两者均不记为通过。
+- merge develop：already up to date；该同步读数不等于任务实现已 fan-in 或完成。
+- required registry `--check`：退出 1，缺少 known-sample 校准载体 `plugin/scripts/quay-deliver.ts`，不是发现 bare pin；不记为绿色。
+- registry `--check-delta`：退出 3，`not-evaluated`，无 `plugin/scripts` universe；不记为通过。
+- registry `--scan`：universe 0、44 carriers、0 refs，带 warning；不声称绿色校准或通过。
+- anti-drift：退出 0，5 actual files / 6 globs，读数取得于本次任务正文更新之前，不外推为更新后的重新验证。
+- 未运行 full suite，未运行 fan-in；独立代码审计仍在进行。
+
+该轴仍暗,理由:本任务验证离线信号拒绝门与实验读数，未取得适用的架构漂移或结构轴量测；不把测试计数冒充架构读数。
