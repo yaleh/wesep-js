@@ -42,7 +42,8 @@ owner 的结论（已被数据支持）：B0 的短板是**轮流说话时泄漏
 - [ ] `node --import tsx --test test/b0-reject-gate.test.ts` 退出 0，六个具名子测实际执行、0 skip。
 - [ ] 门参数 `τ_reject` / `p_small` 在报告中标注为**预注册**（含注册时刻、依据、以及"该值来自主判据任务读数、与本任务结果无关"的说明）；冻结后不得更改，扫参全表披露但不挑最优。
 - [ ] 合成命令退出 0，写出 `evidence/cascade/b0-reject-gate.json`，断言 `newInferenceCalls = 0`；逐记录给出掩码覆盖率、命中秒数、被拒绝的独占非目标秒数。
-- [ ] **主结果**：轮流说话组的增益归一化错人秒数从 B0 的基线下降 **≥50%**（绝对值与百分比并列），同时**重叠段（P3）目标交付率下降 ≤2 个百分点**、GT 重叠 SI-SDRi 下降 ≤0.5 dB。主判据直接使用 `evidence/cascade/turn-taking-wrong-person.json` 中 `turnTaking` 组的 `gainNormalizedWrongPersonSeconds`，口径契约见 `docs/experiments/turn-taking-wrong-person.md`；固定使用仅由目标段测得的 B0 基线增益，披露完整 -6/0/+6 dB 敏感性全表，不得对各掩码候选重新拟合增益。任一条不满足即写 `no_go`，不得只报有利项。
+- [ ] **主结果（主判据优先）**：按 owner 优先序，**先看漏听**——`missedTargetSeconds`（口径取自 `gap-target-miss-priority-metric`：增益归一化、整段合计最多 1 s 宽恕、段内计罚）相对 B0 基线**不增**：绝对增量 ≤ **+0.5 s**，且 `runsWithMiss>1s` 的段数不增加。**不满足即 `no_go`，无论错人降多少。**
+- [ ] **次结果**：`leak` 总秒数下降 **≥30%**（目标 ≥50%，绝对值与百分比并列），且同时满足**单次 ≤2 s、总 ≤10 s / 10 分钟**；GT 重叠 SI-SDRi 变化 ≤0.5 dB 仅作诊断。次判据不得用来掩盖主判据的恶化。
 - [ ] 报告逐条列出被拒绝的区间与对应 WAV 时间戳，供人耳复核（私有路径只在私有产物中，公开报告只含哈希与相对时间）。
 - [ ] `node tools/experiments/cascade/check-b0-reject-gate.mjs --report evidence/cascade/b0-reject-gate.json` 退出 0；把"重叠段交付率下降"篡改成 ≤2 个百分点、或把错人秒数改小的 fixture 必须非零拒绝。
 - [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
@@ -59,3 +60,12 @@ owner 的结论（已被数据支持）：B0 的短板是**轮流说话时泄漏
 - `docs/experiments/b0-reject-gate.md` (new)
 - `evidence/cascade/b0-reject-gate.json` (new)
 - `tasks/gap-b0-target-presence-rejection-gate.md`
+
+## Author amendment — 验收改为「漏听不增为主、错人降低为次」（任务作者，2027-01-02）
+
+owner 明确产品优先序：**先尽可能不漏目标（每段合计最多 1 s 边界损失可接受），再尽量滤他人与噪声（单次 ≤2 s、总 ≤10 s/10 分钟）**。原 AC 把"错人降 ≥50%"当主结果，与该优先序相反，属作者错误。本次修正：
+
+- **主结果**：`missedTargetSeconds` 相对 B0 基线不增（≤ +0.5 s 绝对增量，且 `misses>1s` 段数不增）——不满足即 `no_go`，即使错人降得再多。
+- **次结果**：`leak` 降 ≥30%（目标 ≥50%），且不违反单次 ≤2 s / 总 ≤10 s per 10 min 预算；GT 重叠 SI-SDRi 变化 ≤0.5 dB 降为诊断项。
+- 口径来源：`gap-target-miss-priority-metric`。若该口径尚未落地，主判据基线取 B0 在同一批记录上的 `missedTargetSeconds` 实测值并在报告中列明。
+- **不变**：门的保守非对称设计、预注册参数、零新增推理（离线合成）、零钉改动、不放宽任何阈值。**worker 在 AC 行尾追加的口径引用保留**（本修订只换判定顺序，不删其内容）。
