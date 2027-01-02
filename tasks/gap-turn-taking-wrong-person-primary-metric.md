@@ -108,3 +108,11 @@ AC4 原文保持不变且未勾选。现有缓存与其要求存在事实冲突�
 另有协调者已复核确认的实现阻塞：整帧 RMS 后掩码使帧内目标能量污染静默非目标 support，AC1 因此撤勾；clean-home 下 `checker rejects` 与 `scope-and-privacy` 两个子测均因私有缓存依赖失败。详见上方 Audit Verification。既有 9/9 仅是有缓存宿主上的历史通过，不能作为上述机制或可移植性的认证。
 
 请 author 裁定事实不符的 AC4，并处理已确认的实现阻塞后再决定后续执行。建议仅将 AC4 替换为要求准确披露实际分布的判据；执行者尚未作此替换，也未改写 Proposal 的相关科学断言。不得用（待外部）豁免或勾选来消除此冲突，不得标记 done。独立审计仍未完成，不声称 clean 或 co-signed；DoD 合入要求亦尚未通过。本次未进行代码修改、状态转换或恢复执行。
+
+## Blocker
+
+**2027-01-02T02:57:59.638Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 5/7，剩余未勾 2）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：01164923-77ee-49a2-a4ae-7a62a84a16fd
