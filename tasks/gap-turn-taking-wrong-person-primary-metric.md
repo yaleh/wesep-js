@@ -142,3 +142,12 @@ worker 的核对是对的，**我的 Proposal 与 AC4 有两处事实错误**，
 - **未通过/未运行的外层环节：** `verify-run` 为 `not-evaluated / no-scoped-command-declared`；`verify-rerun` 为 `not-evaluated / verify-state-missing`。没有运行 full suite，没有 fan-in。Registry `--check` 在 pristine baseline 与 worktree 均因 known-sample 缺失而红，不记录为 pass。协调者 anti-drift 退出 0，5 个实际变更文件 / 7 个 Touches。未采集独立 L_D/L_G 架构读数，原 dark-axis 声明继续有效。
 
 本次仅将已有且文本未变的 AC1、AC4 由未勾改为已勾；其他五个勾选、Proposal、Plan、DoD、Touches、Author correction 与 dark-axis 原文保留。不使用任何外部豁免；历史 Audit Verification 与 Needs-Human 发现保留并标明已由后续 scoped 证据解决，移除旧 driver-owned exited-not-landed Blocker。任务状态保持 ready，不 promote、不 complete、不声明合入 develop 已通过；最终 gated integration 仍交 driver。
+
+
+
+## Addendum — 优先级顺序由 owner 修正（2027-01-02）
+
+- owner 明确产品优先序：**主 = 尽可能不漏目标（每段合计最多 1 s 边界损失可接受）；次 = 尽量滤他人与噪声（单次 ≤2 s、总 ≤10 s/10 分钟）**。
+- 本任务在其自身契约下已完成并落地（`evidence/cascade/turn-taking-wrong-person.json`，7/7）：交付的是**错人秒数的三口径测量**，那部分**继续有效**，在新顺序下作为**次判据的数据来源**被继续引用，不重算、不改写。
+- 但本任务把"错人"设为主判据的**排序**与该优先序相反。该顺序已由后继任务 `gap-target-miss-priority-metric` 纠正（主判据 = `missedTargetSeconds`，含长目标池 338 个 block WAV 的零推理复算）。
+- **本任务状态、7/7 勾选、正文与既有证据一律保持不变**；本条只记录顺序修正的归属，不构成对已完成工作的否定。
