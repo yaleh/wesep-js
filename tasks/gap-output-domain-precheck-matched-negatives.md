@@ -1,7 +1,7 @@
 ---
 id: gap-output-domain-precheck-matched-negatives
 title: 输出域预检修正版：同语料负类 + headroom 前置（不足判 not_evaluable）+ 重叠污染窗口入表
-status: ready
+status: done
 labels:
   - gap
 parent: null
