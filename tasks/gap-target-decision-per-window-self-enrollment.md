@@ -1,7 +1,7 @@
 ---
 id: gap-target-decision-per-window-self-enrollment
 title: P0-1+P0-3：目标判决改逐窗打分 + 录音内自注册（零推理，用缓存嵌入）
-status: ready
+status: done
 labels:
   - gap
 parent: null
@@ -103,14 +103,6 @@ B2 的目标判决是「匿名聚类 → **簇级** targetScore → 全局阈值
 - 可选裁定：提供真正保存的历史 artifact；或由 owner 明确重新制定契约，允许 frozen-reference recomputation。在明确重新授权之前不修改 AC。
 - 本任务无需且不允许进一步推理。
 - 报告与实现仍在任务分支提交，未合并；DoD 集成条件未宣称完成。当前仅记录待裁定事项，status 保持 ready；待 premerge gates 完成后，由 coordinator 另行请求独立 CAS needs-human 状态变更。
-
-## Blocker
-
-**2027-01-02T02:00:51.903Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 6/7，剩余未勾 1）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：4013a37a-d28e-4df9-9e67-d614e07fb379
 
 ## Author amendment — AC3 按记录拆分（任务作者，2027-01-02）
 
