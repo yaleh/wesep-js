@@ -54,12 +54,12 @@ owner 给定产品优先序（2027-01-02）：
 ## Acceptance Criteria
 
 - [ ] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，**8 个具名子测**实际执行、0 skip（含整段 1 s 宽恕的边界用例）。
-- [x] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
-- [x] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1/B2 各自既有读数（容差 ±0.02 s），逐条列出记录、场景、起止、三口径读数（作为次判据的对照列）。
+- [ ] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
+- [ ] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1/B2 各自既有读数（容差 ±0.02 s），逐条列出记录、场景、起止、三口径读数（作为次判据的对照列）。
 - [ ] 报告**准确披露实际分布**并标注与早期 Proposal 的差异：B0 错人为 P1/P2 **14 条** + P4 **1 条** + P3 **0 条（原始口径）**；另给 P3 的**增益归一化**读数（缓存实测 0.34 s），不得把原始口径的 0 外推；`constructed-B-then-C` 为 **6 条**。
-- [x] 三种口径的排序差异显式写出（含归一化后排序/量级变化的幅度）。
-- [x] 主判据阈值预注册并披露 ±6 dB 敏感性全表；checker 对篡改 fixture 非零拒绝。
-- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [ ] 三种口径的排序差异显式写出（含归一化后排序/量级变化的幅度）。
+- [ ] 主判据阈值预注册并披露 ±6 dB 敏感性全表；checker 对篡改 fixture 非零拒绝。
+- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 - [ ] **主判据（新）**：报告对 pilot 三臂给出 `missedTargetSeconds`、`forgivenTotalSeconds`、`runsWithMiss>1s`，并逐记录列出；判定按"主判据优先"给出三臂排序。
 - [ ] **次判据（新）**：报告给出每臂的 leak 事件数、总泄漏秒、超 2 s 事件清单、以及是否满足 `≤10 s/10 min`；逐记录列出。
 - [ ] **长目标池复算**：338 个 block WAV 重建逐记录与 `outputSha256` **全部一致**（任一不一致即 fail）；给出 B0/B2 的 `missedTargetSeconds` 与 leak 读数，按三档分桶与总体并列。
@@ -76,16 +76,15 @@ owner 给定产品优先序（2027-01-02）：
 - `test/turn-taking-metric.test.ts` (new)
 - `docs/experiments/turn-taking-wrong-person.md` (new)
 - `evidence/cascade/turn-taking-wrong-person.json` (new)
-- `tasks/gap-turn-taking-wrong-person-primary-metric.md`
+- `tasks/gap-target-miss-priority-metric.md`
 
 ## Author note — 判据按 owner 优先序重立（2027-01-02）
 
-原版本把"轮流说话错人秒数"设为主判据，与 owner 明示的优先序（**先不漏目标，再尽量滤他人**）相反，属作者错误。本次改动：
+前身 `gap-turn-taking-wrong-person-primary-metric`（done）把"错人"设为主判据，与 owner 明示的优先序（**先不漏目标，再尽量滤他人**）相反，属作者错误。**本任务是纠正后的独立任务，不是对它的事后改写**（该任务已落地，不回溯修改）。本次判据：
 
 - 主判据 → `missedTargetSeconds`（增益归一化、**整段合计最多 1 s** 宽恕、段内计罚）
 - 次判据 → `leak`（**单次 ≤2 s** 且 **总 ≤10 s/10 分钟**）
 - 新增长目标池离线复算（338 个 block WAV，零推理，hash 自检）
 - 原"三口径错人"测量**保留为次判据的对照列**，不删除
-- AC1 因判据定义变更而**撤勾**（旧测试不覆盖新指标），其余已勾项保持不变
-
-任务标题随判据改为"目标漏听为主判据"。
+- 本任务起始状态为 **0 条 AC 已勾**（不继承前身任务的勾选）
+- 前身任务的报告与 7/7 勾选保持原样，仅作次判据数据源引用
