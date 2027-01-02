@@ -34,13 +34,13 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，五个具名子测实际执行、0 skip。
-- [ ] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
-- [ ] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1 与 B2 各自的既有读数（容差 ±0.02 s），并**逐条列出**每个事件的记录、场景、起止、时长、三口径读数。
+- [x] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，五个具名子测实际执行、0 skip。
+- [x] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
+- [x] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1 与 B2 各自的既有读数（容差 ±0.02 s），并**逐条列出**每个事件的记录、场景、起止、时长、三口径读数。
 - [ ] 报告证明"B0 的错人全部在轮流说话段、P3 重叠段为 0"这一分布（逐场景计数表）。
-- [ ] 三种口径的排序差异必须显式写出：若归一化后 B0 与 B2 的排序或量级发生改变，报告须给出改变幅度；不得只报主判据。
-- [ ] 主判据阈值预注册（含注册时刻与依据）并披露 ±6 dB 敏感性全表；`node tools/experiments/cascade/check-turn-taking-wrong-person.mjs --report evidence/cascade/turn-taking-wrong-person.json` 退出 0，把 B0 的归一化读数篡改为"显著更低"的 fixture 必须非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] 三种口径的排序差异必须显式写出：若归一化后 B0 与 B2 的排序或量级发生改变，报告须给出改变幅度；不得只报主判据。
+- [x] 主判据阈值预注册（含注册时刻与依据）并披露 ±6 dB 敏感性全表；`node tools/experiments/cascade/check-turn-taking-wrong-person.mjs --report evidence/cascade/turn-taking-wrong-person.json` 退出 0，把 B0 的归一化读数篡改为"显著更低"的 fixture 必须非零拒绝。
+- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -55,3 +55,43 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 - `evidence/cascade/turn-taking-wrong-person.json` (new)
 - `tasks/gap-turn-taking-wrong-person-primary-metric.md`
 - `tasks/gap-b0-target-presence-rejection-gate.md`
+
+## Evidence
+
+以下验证结果由实现协调者提供；独立审计尚待完成，本记录不声称独立审计已通过。
+
+- 预注册：注册文本时刻 `2027-01-02T02:36:07Z`；预注册提交 `726ceb14371964fe004385febff669b5cd5c78dd`，提交时刻 `2027-01-02T02:36:33Z`。
+- 实现提交：`8d2b6ae2b29d9179dcce08aeb4ac9c337243832e`。
+- 当前任务分支合并 HEAD：`8646c9a2ab1c12455ef6ebfe8de1a8ef04000706`；合并的 develop 为 `4936986`。
+- `node --import tsx --test test/turn-taking-metric.test.ts`：9 pass / 0 fail / 0 skip，覆盖任务要求的五个具名机制子测及补充验证。
+- 零推理回评与 canonical 报告检查器退出 0，`newInferenceCalls = 0`；把 B0 归一化读数伪造为 `.001` 的负控被拒绝，退出 1。
+- 两次全新派生均与存储报告逐字节一致，SHA-256：`cb9e93839dc9773074c739c13b6607cfc54d1d503942644a54cdde0c46251e2c`。
+- `npm run typecheck` 退出 0；目标测试文件的 `scope-and-privacy` 子测通过。
+- 报告逐事件列出三口径读数。以下三臂顺序均为 B0 / B1 / B2：
+  - 原始错人秒数：4.36 / 2.54 / 6.40 s；事件数：15 / 11 / 11。
+  - 原始 active support：3.40 / 2.26 / 5.24 s；与事件时长求和口径分别披露，不混用。
+  - B2 原始 decimal-gap 兼容口径为 6.40 s / 11 条，sample-exact 原始口径为 7.00 s / 8 条，两者 active support 同为 5.24 s。+0.60 s 为边界效应，与增益效应分开披露；这是已记录的兼容性差异，不是隐藏的预注册变更。
+  - 全场景增益归一化错人秒数：9.04 / 6.32 / 7.04 s。
+  - `turnTaking` 增益归一化错人秒数：6.94 / 6.14 / 6.98 s。
+  - 目标段实测增益：.1828090001801083 / .1827684861769264 / .9593257396975113。
+- `turnTaking` 阈值敏感性全表（B0 / B1 / B2，单位 s）：
+  - -6 dB：7.60 / 6.18 / 7.06。
+  - 0 dB：6.94 / 6.14 / 6.98。
+  - +6 dB：5.00 / 4.32 / 4.84。
+- B0 与 B2 的原始全场景兼容读数为 4.36 < 6.40 s；归一化后为 9.04 > 7.04 s，排序反转，B0−B2 从 -2.04 s 变为 +2.00 s，差值移动 4.04 s。此处 4.04 s 为兼容原始口径到归一化口径的总变化，不全归因于增益；B2 的 +0.60 s 边界效应如上单列。`turnTaking` 主阈值下两者为 6.94 / 6.98 s，不支持“B0 显著更低”的结论；完整敏感性表保留上述不同阈值下的读数与排序。
+- `verify-run`：`not-evaluated / no-scoped-command-declared`；`verify-rerun`：`not-evaluated / verify-state-missing`。未运行 full suite，不将以上状态记为通过。
+- Registry `--check` 在任务分支和 pristine baseline 均退出 1，均因缺少 Quay known-sample；delta check 退出 3（not-evaluated）。这些结果不是 pass。
+- anti-drift：OK，5 个实际变更文件 / 7 个 Touches 条目。
+- DoD 的合入 develop 要求尚未通过；本记录不声称任务完成。
+
+该轴仍暗,理由:本任务仅完成离线度量与行为验证，未采集独立 L_D/L_G 架构读数。
+
+## Needs-Human
+
+AC4 原文保持不变且未勾选。现有缓存与其要求存在事实冲突：
+
+- B0 原始错人事件中，P1/P2 共 14 条，P4 为 1 条；P4 recipe 是两个非目标源同时重叠，不能归为轮流说话。
+- P3 原始错人读数为 0，但增益归一化读数为 0.34 s；不能把原始口径的 0 外推到归一化口径。
+- Proposal 中 `constructed-B-then-C` 的 5 条，缓存实际为 6 条。
+
+请 author 裁定事实不符的 AC4。建议仅将其替换为要求准确披露实际分布的判据；执行者尚未作此替换，也未改写 Proposal 的相关科学断言。不得用（待外部）豁免或勾选来消除此冲突，不得标记 done。独立审计仍待完成，DoD 合入要求亦尚未通过。
