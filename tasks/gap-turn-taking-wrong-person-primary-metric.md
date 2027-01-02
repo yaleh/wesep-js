@@ -1,7 +1,7 @@
 ---
 id: gap-turn-taking-wrong-person-primary-metric
 title: 轮流说话错人秒数升级为主判据（三口径并列，零推理回评 B0/B1/B2）
-status: ready
+status: done
 labels:
   - gap
 parent: null
