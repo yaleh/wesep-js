@@ -30,10 +30,11 @@
       "historicalPolicyLock": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90"
     },
     "implementation": {
-      "tools/experiments/cascade/target-decision-offline.mjs": "8a5b3d98471345f8c0619def802f10c7f80fa1d4a86b16631487a5c0618f29bf",
-      "tools/experiments/cascade/run-target-decision-offline.mjs": "c9523a36e0d1db52037cad619cd45e154acce5f2be12ade73ca2056e77a2c860",
+      "tools/experiments/cascade/target-decision-offline.mjs": "3a61b648748b8f47e37a7734cf5b4dd97990230673a86f87fce54cdb3d3cbf59",
+      "tools/experiments/cascade/run-target-decision-offline.mjs": "b4319c02016d26f5f35cd329b9cd2cad785f73df98299621276232cd461c35e2",
       "tools/experiments/cascade/check-target-decision-offline.mjs": "6f3eeb52866ecf2793e3a6d07683f7f456e855b7102ca129ade0c3f183d54b31"
     },
+    "referenceImplementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
     "preservedBefore": {
       "files": 170,
       "sha256": "6f9d8c2110fc708892743f322185576972ac2300f5f01582ce146bb098733854"
@@ -131,6 +132,15 @@
         "comparedSamples": 0,
         "mismatchSamples": null
       },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
       "referenceParity": {
         "comparedSamples": 2128000,
         "mismatchSamples": 0
@@ -222,6 +232,15 @@
         "source": "reference-implementation-only-no-historical-decisions",
         "comparedSamples": 0,
         "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
       },
       "referenceParity": {
         "comparedSamples": 5192000,
@@ -315,6 +334,15 @@
         "comparedSamples": 0,
         "mismatchSamples": null
       },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
       "referenceParity": {
         "comparedSamples": 1008000,
         "mismatchSamples": 0
@@ -406,6 +434,15 @@
         "source": "reference-implementation-only-no-historical-decisions",
         "comparedSamples": 0,
         "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
       },
       "referenceParity": {
         "comparedSamples": 1008000,
@@ -499,6 +536,15 @@
         "comparedSamples": 0,
         "mismatchSamples": null
       },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
       "referenceParity": {
         "comparedSamples": 1008000,
         "mismatchSamples": 0
@@ -590,6 +636,15 @@
         "source": "reference-implementation-only-no-historical-decisions",
         "comparedSamples": 0,
         "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
       },
       "referenceParity": {
         "comparedSamples": 1008000,
@@ -683,6 +738,15 @@
         "comparedSamples": 158400,
         "mismatchSamples": 0
       },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "2a18c62077a0623aa03de02e0cfeddefde7e05295b3c908dd38710ca3f81a477"
+      },
       "referenceParity": {
         "comparedSamples": 158400,
         "mismatchSamples": 0
@@ -774,6 +838,15 @@
         "source": "historical-heldout-scores",
         "comparedSamples": 80000,
         "mismatchSamples": 0
+      },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "55d42a668ec184cbae7cd44809bfb3c899c84ab637be1cd327e96257e465262a"
       },
       "referenceParity": {
         "comparedSamples": 80000,
@@ -867,6 +940,15 @@
         "comparedSamples": 80000,
         "mismatchSamples": 0
       },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "43c48979071109368a6cb14b4b56d6ff030ba0ba43afa9a8bbb1c3053a6bfe2f"
+      },
       "referenceParity": {
         "comparedSamples": 80000,
         "mismatchSamples": 0
@@ -959,6 +1041,15 @@
         "comparedSamples": 80000,
         "mismatchSamples": 0
       },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "2a457a24c66b91f700348ef7fc700742a28ca7c8362fec5d9d8d8f090a57d6a8"
+      },
       "referenceParity": {
         "comparedSamples": 80000,
         "mismatchSamples": 0
@@ -1050,6 +1141,15 @@
         "source": "historical-heldout-scores",
         "comparedSamples": 80000,
         "mismatchSamples": 0
+      },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "12d2ad053ee2eec9357ddee9db1f48debccd962a6b0f4fa40e2280f1aa96aa9d"
       },
       "referenceParity": {
         "comparedSamples": 80000,
@@ -1287,8 +1387,8 @@
     "enterP02": false,
     "historicalBaselineComplete": false,
     "significance": "not-established-small-dependent-pilot-no-population-inference",
-    "reason": "missing-calibration-historical-keep-unknown; cannot certify baseline reproduction",
-    "next": "不进入 P0-2；B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。若描述性筛选改善，先补全历史基线证据和独立有功效的确认实验，再裁定。"
+    "reason": "no statistically established non-degrading improvement",
+    "next": "不进入 P0-2；B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。若描述性筛选改善，先做独立有功效的确认实验再裁定；calibration 基线为 frozen-recompute，不是历史证据。"
   },
-  "reportSha256": "953392c3d2a8db2164f1605a19e52df3ee6cdbed905987a8899173c727a71762"
+  "reportSha256": "a7372deb78589f453003013613f2cda4bef2b794b6fb056b6b6418e926c486cc"
 }

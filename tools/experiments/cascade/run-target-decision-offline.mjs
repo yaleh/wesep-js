@@ -36,6 +36,7 @@ export async function preservedBindings(root = ROOT) {
 }
 export async function deriveReport({ cacheRoot = defaultCacheRoot(), root = ROOT } = {}) {
   const preservedBefore = await preservedBindings(root), hashes = {}, rows = [];
+  const referenceImplementationSha256 = sha256(await readFile(resolve(root, 'tools/experiments/continuous/activity-policy.mjs')));
   for (const split of ['calibration', 'heldout']) {
     const dir = resolve(cacheRoot, RUNS[split]);
     const stage = await load(resolve(dir, `${split}-inference.json`), `${split}Inference`, hashes);
@@ -59,17 +60,23 @@ export async function deriveReport({ cacheRoot = defaultCacheRoot(), root = ROOT
       const expectedRows = historical?.primary?.filter(r => r.id === id);
       if (historical && expectedRows?.length !== 1) fail(`historical-record:${id}`);
       const expected = expectedRows?.[0].arms?.diarization;
-      if (historical && (!expected || !Array.isArray(expected.kept) || !Array.isArray(expected.unknown))) fail(`historical-record:${id}`);
+      if (historical && (!expected || !Array.isArray(expected.kept) || !Array.isArray(expected.unknown) || !expected.clustering)) fail(`historical-record:${id}`);
       const referenceExpected = () => applyPolicy({ ...stage, records: [matches[0]] }, frozen, POLICY)[0].arms.diarization;
       const row = evaluateRecord({ id, frames: records[0].durationSamples, windows: matches[0].windows.filter(w => w.windowSeconds === POLICY.windowSeconds),
         reference: stage.references.primary, label: labels[0], expected, referenceExpected });
-      rows.push({ split, ...row, referenceParity: { comparedSamples: records[0].durationSamples, mismatchSamples: 0 } });
+      rows.push({ split, ...row,
+        baselineSource: { mode: historical ? 'historical' : 'frozen-recompute', isHistoricalEvidence: !!historical,
+          implementationSha256: referenceImplementationSha256, invocationSha256: hashes[`${split}Invocation`],
+          artifactSha256: historical ? hashes.historicalHeldoutScores : null,
+          policyLockSha256: historical ? hashes.historicalPolicyLock : null,
+          clusteringSha256: historical ? digest(expected.clustering) : null },
+        referenceParity: { comparedSamples: records[0].durationSamples, mismatchSamples: 0 } });
     }
   }
   const implementation = Object.fromEntries(await Promise.all(IMPLEMENTATION.map(async p => [p, sha256(await readFile(resolve(root, p)))])));
   const preservedAfter = await preservedBindings(root);
   if (!isDeepStrictEqual(preservedBefore, preservedAfter)) fail('preserved-byte-drift');
-  return makeReport(rows, { inputs: hashes, implementation, preservedBefore, preservedAfter });
+  return makeReport(rows, { inputs: hashes, implementation, referenceImplementationSha256, preservedBefore, preservedAfter });
 }
 export async function publishReport(report, out = resolve(ROOT, PUBLIC)) {
   const dest = resolve(out), allowed = resolve(ROOT, PUBLIC);

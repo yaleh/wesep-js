@@ -136,6 +136,10 @@ export function evaluateRecord({ id, frames, windows, reference, label, expected
     const scored = scoreWindows(windows, reference, arm), output = gateWindows(scored, POLICY, frames / 16000);
     if (arm === 'baseline') {
       baselineParity = parity(output, expected, frames, id);
+      if (expected?.clustering) {
+        const { windows: _scored, ...clustering } = clusterWindows(windows, [reference]);
+        same(clustering, expected.clustering, `baseline-clustering:${id}`);
+      }
       if (legacy) parity(output, legacy, frames, `reference:${id}`);
     }
     internal[arm] = measure(scored, output, labels, frames); arms[arm] = internal[arm].value;
@@ -162,8 +166,8 @@ export function decision(overall, bySplit, historicalComplete) {
   }));
   return { alternatives, status: 'no_go', enterP02: false, historicalBaselineComplete: historicalComplete,
     significance: 'not-established-small-dependent-pilot-no-population-inference',
-    reason: !historicalComplete ? 'missing-calibration-historical-keep-unknown; cannot certify baseline reproduction' : 'no statistically established non-degrading improvement',
-    next: '不进入 P0-2；B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。若描述性筛选改善，先补全历史基线证据和独立有功效的确认实验，再裁定。' };
+    reason: 'no statistically established non-degrading improvement',
+    next: '不进入 P0-2；B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。若描述性筛选改善，先做独立有功效的确认实验再裁定；calibration 基线为 frozen-recompute，不是历史证据。' };
 }
 export function makeReport(rows, bindings) {
   const overall = aggregate(rows), bySplit = Object.fromEntries(['calibration', 'heldout'].map(split => [split, aggregate(rows.filter(r => r.split === split))]));
@@ -179,7 +183,8 @@ export function assertReport(report) {
   exact(report, ['schema', 'newInferenceCalls', 'conventions', 'bindings', 'records', 'overall', 'bySplit', 'baselineParity', 'decision', 'reportSha256'], 'report-shape');
   if (report.schema !== 'target-decision-offline@1' || report.newInferenceCalls !== 0) fail('report-shape');
   same(report.conventions, CONVENTIONS, 'conventions');
-  exact(report.bindings, ['inputs', 'implementation', 'preservedBefore', 'preservedAfter'], 'bindings');
+  exact(report.bindings, ['inputs', 'implementation', 'referenceImplementationSha256', 'preservedBefore', 'preservedAfter'], 'bindings');
+  if (!/^[a-f0-9]{64}$/.test(report.bindings.referenceImplementationSha256)) fail('baseline-source');
   exact(report.bindings.inputs, ['calibrationInference', 'calibrationInvocation', 'calibrationManifest', 'heldoutInference', 'heldoutInvocation', 'heldoutManifest', 'historicalHeldoutScores', 'historicalPolicyLock'], 'bindings');
   same(Object.keys(report.bindings.implementation).sort(), ['check', 'run', ''].map(prefix => `tools/experiments/cascade/${prefix ? prefix + '-' : ''}target-decision-offline.mjs`).sort(), 'bindings');
   for (const hash of [...Object.values(report.bindings.inputs), ...Object.values(report.bindings.implementation)]) if (typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash)) fail('bindings');
@@ -190,7 +195,15 @@ export function assertReport(report) {
   const { reportSha256, ...body } = report; same(reportSha256, digest(body), 'report-digest');
   same(report.records.map(r => `${r.split}:${r.id}`), Object.entries(IDS).flatMap(([s, ids]) => ids.map(id => `${s}:${id}`)), 'report-scope');
   for (const r of report.records) {
-    exact(r, ['split', 'id', 'frames', 'arms', 'differences', 'baselineParity', 'referenceParity'], 'report-record');
+    exact(r, ['split', 'id', 'frames', 'arms', 'differences', 'baselineParity', 'baselineSource', 'referenceParity'], 'report-record');
+    const historical = r.split === 'heldout';
+    exact(r.baselineSource, ['mode', 'isHistoricalEvidence', 'implementationSha256', 'invocationSha256', 'artifactSha256', 'policyLockSha256', 'clusteringSha256'], 'baseline-source');
+    same(r.baselineSource, { mode: historical ? 'historical' : 'frozen-recompute', isHistoricalEvidence: historical,
+      implementationSha256: report.bindings.referenceImplementationSha256, invocationSha256: report.bindings.inputs[`${r.split}Invocation`],
+      artifactSha256: historical ? report.bindings.inputs.historicalHeldoutScores : null,
+      policyLockSha256: historical ? report.bindings.inputs.historicalPolicyLock : null,
+      clusteringSha256: historical ? r.baselineSource.clusteringSha256 : null }, 'baseline-source');
+    if (historical && !/^[a-f0-9]{64}$/.test(r.baselineSource.clusteringSha256)) fail('baseline-source');
     if (!integer(r.frames) || !r.frames) fail('report-record');
     same(r.referenceParity, { comparedSamples: r.frames, mismatchSamples: 0 }, 'reference-evidence');
     exact(r.differences, ARMS.slice(1), 'differences');

@@ -45,6 +45,11 @@ test('baseline reproduction compares keep and unknown sample-by-sample', () => {
   assert.equal(row.baselineParity.comparedSamples, 6400);
   assert.throws(() => evaluateRecord({ ...args, expected: { kept: [], unknown: [] } }), /baseline-parity:fixture/);
   assert.throws(() => evaluateRecord({ ...args, expected: { ...expected, unknown: [[0, .1]] } }), /baseline-parity:fixture/);
+  const { windows: _scored, ...clustering } = clusterWindows(w, [[1, 0]]);
+  assert.doesNotThrow(() => evaluateRecord({ ...args, expected: { ...expected, clustering } }));
+  const changedClustering = structuredClone(clustering);
+  changedClustering.assignments[0] = 999;
+  assert.throws(() => evaluateRecord({ ...args, expected: { ...expected, clustering: changedClustering } }), /baseline-clustering:fixture/);
 });
 
 test('missing active-window embedding fails closed and names record', () => {
@@ -81,6 +86,29 @@ test('scope-and-privacy', async () => {
   const text = await readFile(resolve(root, 'evidence/cascade/target-decision-offline.json'), 'utf8');
   const report = JSON.parse(text);
   assertReport(report);
+  for (const row of report.records) {
+    assert.equal(row.baselineSource.mode, row.split === 'heldout' ? 'historical' : 'frozen-recompute');
+    assert.equal(row.baselineSource.isHistoricalEvidence, row.split === 'heldout');
+    assert.equal(row.baselineSource.invocationSha256, report.bindings.inputs[`${row.split}Invocation`]);
+    assert.equal(row.baselineSource.implementationSha256, report.bindings.referenceImplementationSha256);
+    assert.match(row.baselineSource.implementationSha256, /^[a-f0-9]{64}$/);
+    if (row.split === 'heldout') {
+      assert.equal(row.baselineSource.artifactSha256, report.bindings.inputs.historicalHeldoutScores);
+      assert.equal(row.baselineSource.policyLockSha256, report.bindings.inputs.historicalPolicyLock);
+      assert.match(row.baselineSource.clusteringSha256, /^[a-f0-9]{64}$/);
+    } else {
+      assert.equal(row.baselineSource.artifactSha256, null);
+      assert.equal(row.baselineSource.policyLockSha256, null);
+      assert.equal(row.baselineSource.clusteringSha256, null);
+      assert.equal(row.referenceParity.comparedSamples, row.frames);
+    }
+  }
+  for (const field of ['mode', 'isHistoricalEvidence', 'invocationSha256', 'implementationSha256', 'artifactSha256', 'policyLockSha256', 'clusteringSha256']) {
+    const changed = structuredClone(report);
+    changed.records[0].baselineSource[field] = 'forged';
+    changed.reportSha256 = digest(Object.fromEntries(Object.entries(changed).filter(([k]) => k !== 'reportSha256')));
+    assert.throws(() => assertReport(changed), /baseline-source/);
+  }
   assert.doesNotMatch(text, /"(?:embedding|windows|scores|logits)"\s*:/);
   assert.doesNotMatch(text, /"(?:target|nonTarget)"\s*:\s*\[/);
   assert.doesNotMatch(text, /\/(?:data\/)?home\/|\.wav|\.flac|\.mp3/);

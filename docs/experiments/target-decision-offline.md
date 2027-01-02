@@ -4,7 +4,7 @@
 
 **no_go；不进入 P0-2。** 两个候选在 calibration 上均未提高重叠目标召回，且总体单人目标误拒率增幅均超过 2 个百分点。B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。这里不是训练模型的证伪，也不是新模型的评测；仅为两个固定零推理打分改动的描述性筛选。
 
-另有一个不能冒充通过的证据缺口：6 条 calibration 记录没有保存历史 keep/unknown 判定。它们可以用冻结的基线实现复算，但不能声称与不存在的历史判定逐样本一致。因此任务的“历史基线复现”AC 尚未满足；checker 的 exit 0 只表示**报告忠实且可重算**，不表示所有任务 AC 通过。
+**基线证据按来源分开验收（作者于 2027-01-02 修订 AC3）**：6 条 calibration 记录没有保存历史 keep/unknown 判定，按 `frozen-recompute` 模式与冻结参考实现逐样本比对，绝不称为历史证据；5 条 heldout 记录按 `historical` 模式与真正保存的 keep/unknown 逐样本比对，同时严格交叉核对历史 clustering。逐记录的 `baselineSource` 绑定来源、实现字节、invocation、历史文件/lock 和 clustering 指纹；checker 独立读取缓存重算并校验全部绑定。`baselineHistoricalComplete=false` 仍诚实表示“不是全体记录都有历史判定”，不是修订后双模式 AC3 的失败标记，也不代表效果改善。
 
 ## 可复算命令
 
@@ -40,7 +40,10 @@ npm run typecheck
 
 1. 所有 11 条记录与既有 `applyPolicy` 的重新计算结果进行 keep **和** unknown 逐样本比较：11,830,400 个样本，0 差异。`referenceParity` 明确将其标为参考实现复算。
 2. heldout 的 5 条记录另与已有 `heldout-scores.json` 的 primary diarization 判定逐样本比较：478,400 个样本，0 差异。该文件与 `policy-lock.json` 绑定，策略正是上述固定值。
-3. 新 calibration 批次只存了 inference 与 invocation，没有 scores/lock/完整 receipt。上游拒绝感知校准在 0/18 候选可行后停止。因而这 6 条的 `baselineParity.comparedSamples=0`、`mismatchSamples=null`，总体 `complete=false`，不能借用另一 manifest 下同名记录或本轮新写的判定补成“历史证据”。
+3. 新 calibration 批次只存了 inference 与 invocation，没有 scores/lock/完整 receipt。上游拒绝感知校准在 0/18 候选可行后停止。因而这 6 条的历史专属 `baselineParity.comparedSamples=0`、`mismatchSamples=null`，总体历史 `complete=false`；它们的 `referenceParity` 则记录与冻结实现逐样本比对的非零支持与 0 差异。不能借用另一 manifest 下同名记录或本轮新写的判定补成“历史证据”。
+4. `baselineSource.mode` 对每条 calibration（含 4 条 overlap）均为 `frozen-recompute`、`isHistoricalEvidence=false`，显式绑定 `tools/experiments/continuous/activity-policy.mjs` 整文件 SHA-256 和对应 invocation 整文件 SHA-256；参考实现依赖的既有源码同时受 `preservedBefore/After` 的全量字节摘要约束。该批没有 policy-lock，`policyLockSha256=null`，不伪造锁。
+5. 每条 heldout（含 4 条 overlap）均标 `historical`，绑定 `heldout-scores.json`、`policy-lock.json`、heldout invocation 的整文件 SHA-256 和该条 `arms.diarization.clustering` 的 canonical JSON SHA-256；先将重算的 assignments / clusters / threshold 与完整历史对象严格比较，再发布指纹。只改 clustering 而不改 keep/unknown 也必须失败。所有 SHA-256 原值逐条保存在公共 JSON 中，不公开原始 clustering/嵌入。
+6. checker 不信任报告自哈希或报告中的来源声明：重新读取两批 inference、invocation 与 frozen manifest，以及 heldout 历史/锁；重新执行冻结 `applyPolicy` 与独立三臂实现之间的逐样本 keep/unknown 比对，重新核对 clustering，并比对完整重建报告。历史 artifact hash、clustering fingerprint 或参考实现 hash 被连同自哈希一起篡改仍非零拒绝。
 
 ## 总体与分批对照
 
@@ -102,6 +105,6 @@ N/A 表示没有相应分母（或 AUC 缺正/负类），不是零误差。公�
 
 ## 下一步判定与验证
 
-保持 **不进入 P0-2**。若另行授权训练过的 personal VAD/TS-VAD 方案，应在独立任务中预注册目标缺席拒绝、不同注册域、overlap/solo 两类分母、至少分批不退化和确认实验的统计功效，不把本轮候选的 heldout 局部改善当成显著有效。历史基线证据缺口须先交任务定义所有者裁定：提供真正历史 artifact，或另行授权把“历史判定精确复现”改为“冻结实现参考复算”；执行者不得自行改写 AC。
+保持 **不进入 P0-2**。若另行授权训练过的 personal VAD/TS-VAD 方案，应在独立任务中预注册目标缺席拒绝、不同注册域、overlap/solo 两类分母、至少分批不退化和确认实验的统计功效，不把本轮候选的 heldout 局部改善当成显著有效。任务作者已于 2027-01-02 明确授权 calibration 的 `frozen-recompute`，本实现补齐该模式要求的来源/字节绑定和独立重算，不伪造缺失的历史 artifact，也不改变阈值或效果判定。
 
-专用测试包含六个计划中的具名机制用例及 scope-and-privacy，7/7 执行、0 skip；typecheck 和只读重算 checker 通过。基线 keep 与 unknown 的负控均 fail-closed；改报告中的 baseline recall 并重算自哈希仍被拒绝。完整验收状态保留在 Provider task ABI，不因 checker 成功自动勾选历史证据 AC。
+专用测试包含六个计划中的具名机制用例及 scope-and-privacy，7/7 执行、0 skip；typecheck 和只读重算 checker 通过。基线 keep、unknown、clustering 的负控均 fail-closed；改报告中的 baseline recall、来源模式或来源绑定并重算自哈希仍被拒绝。完整验收状态保留在 Provider task ABI，实验 `no_go` 与任务验收通过是不同判定；DoD 集成由 driver 完成，不因 checker 成功自动宣称已合入。
