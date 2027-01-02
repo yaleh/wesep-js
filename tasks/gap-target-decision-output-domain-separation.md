@@ -1,7 +1,7 @@
 ---
 id: gap-target-decision-output-domain-separation
 title: P0-2：低置信窗先分离再用输出域重打分（叠加探针 24 条同口径对照）
-status: todo
+status: superseded
 labels:
   - gap
 parent: null
@@ -55,3 +55,16 @@ B2 的判决是"先判后分"：重叠处 `score<0.3` ⇒ 样本被静音，**�
 - `docs/experiments/target-decision-output-domain.md` (new)
 - `evidence/cascade/target-decision-output-domain.json` (new)
 - `tasks/gap-target-decision-output-domain-separation.md`
+
+
+
+## Superseded — 不执行（owner 裁定，2027-01-02）
+
+- 人 yale 裁定：本任务**不执行**，按 superseded 结案，保留设计与判定依据。
+- 依据：前置 `gap-target-decision-per-window-self-enrollment`（P0-1+P0-3）的报告已判 `decision: no_go`、`enterP02: false`。三种打分在 8 条 overlap 记录上的总体对照（逐样本）：
+  - `baseline`（簇级 + 0.3，现状）：重叠内目标召回 **0.8515**、单人段误拒 0.1602、非目标误收 0.2641、AUC **0.8585**
+  - `perWindow`（逐窗 + 中值滤波）：召回 **0.6117**、误拒 0.1814、误收 0.1778、AUC 0.8478
+  - `selfEnroll`（录音内自注册）：召回 0.8378、非目标误收 **0.3842**（比基线恶化）
+- 即：两条候选改进都不优于基线，"低置信窗"没有可靠的更优定义可用；在判决层没修好的前提下，把低置信窗送去分离只会把算力花在同一个错误判据上。
+- **保留**：Proposal/Plan/AC 原文与设计（含预注册阈值、duty ≤0.25、"同时改善双指标才算通过"的判定规则）全部保留供将来复用；AC 8 条全部未勾，不声称任何一条通过。
+- **不做**：不运行任何推理、不改旧报告、不勾选 AC、不放宽任何阈值。
