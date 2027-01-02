@@ -8,11 +8,11 @@ import { execFileSync } from 'node:child_process';
 import { parseArgs, isDeepStrictEqual } from 'node:util';
 import { readWav, routeAudio, wavBytes } from './real-detectors.mjs';
 import { routesFor, decodeInput, targetSupport } from './long-target-probe.mjs';
-import { priorityGain, measurePriority, verifyInheritedBindings, defaultLongCache, PRIORITY_CONTRACT } from './turn-taking-wrong-person.mjs';
+import { priorityGain, measurePriority, verifyInheritedBindings, PRIORITY_CONTRACT } from './turn-taking-wrong-person.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/miss-forgiveness-caliber.json';
-const BASE = '37595a1a00b6fa8e7c35a41088d4e673a7b52df0', REGISTRATION = '9620f86';
+const BASE = '37595a1a00b6fa8e7c35a41088d4e673a7b52df0', REGISTRATION = '9620f86', ACCOUNTING_CORRECTION = '575ed8a';
 const OLD = 'evidence/cascade/turn-taking-wrong-person.json', LONG = 'evidence/cascade/long-target-probe.json';
 const DOC = 'docs/experiments/miss-forgiveness-caliber.md';
 const SELF = 'tools/experiments/cascade/miss-forgiveness-caliber.mjs', CHECK = 'tools/experiments/cascade/check-miss-forgiveness-caliber.mjs';
@@ -24,14 +24,19 @@ export const CONTRACT = Object.freeze({ sampleRate: RATE, frameSamples: FRAME, t
   boundary: 'ordinal < 16000 OR ordinal >= targetSamples - 16000; union, not sum',
   wholeRunForgiveness: 'min(raw missed samples,16000), location-independent; descriptive partition allocates boundary-first',
   boundaryOnlyForgiveness: 'min(raw boundary-eligible missed samples,16000); geometric interior never forgiven',
-  partition: 'counted interior plus un-forgiven boundary-cap overflow equals counted missed target; raw partitions also exhaustive',
+  partition: 'boundary-only cap overflow is charged to counted interior per task; counted boundary is zero; raw geometric partitions and cap overflow are separately disclosed',
   monotonicity: 'new counted >= old counted per run; equality allowed',
   ordering: 'B0 minus B2 integer counted samples; positive favors B2; descriptive only',
   exposure: 'retrospective exposed owner-assumed target-only pool, not intelligibility or blind validation' });
 export const fail = cause => { throw new Error(`CAUSE=miss-caliber-${cause}`); };
 const same = (a, b, cause) => { if (!isDeepStrictEqual(a, b)) fail(cause); };
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const gitBytes = (ref, path) => execFileSync('git', ['show', `${ref}:${path}`], { cwd: ROOT, maxBuffer: 32 * 1024 * 1024 });
+const gitOptions = { cwd: ROOT, maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] };
+const gitBytes = (ref, path) => execFileSync('git', ['show', `${ref}:${path}`], gitOptions);
+function defaultLongCache() {
+  const common = execFileSync('git', ['rev-parse', '--git-common-dir'], gitOptions).toString('utf8').trim();
+  return resolve(dirname(resolve(ROOT, common)), '.quay/long-target-outputs');
+}
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const sum = (rows, key) => rows.reduce((n, r) => n + r[key], 0);
 function mask(intervals, size) {
@@ -99,25 +104,36 @@ export function measureCaliber(f, gain) {
     const forgivenSamples = Math.min(missedSamples, RATE), boundaryForgiven = Math.min(rawBoundaryMissSamples, RATE);
     const wholeRunForgiveness = metric(Math.max(0, rawInteriorMissSamples - Math.max(0, RATE - rawBoundaryMissSamples)),
       rawBoundaryMissSamples - boundaryForgiven, forgivenSamples);
-    const boundaryOnlyForgiveness = metric(rawInteriorMissSamples, rawBoundaryMissSamples - boundaryForgiven, boundaryForgiven);
+    const boundaryCapOverflowSamples = rawBoundaryMissSamples - boundaryForgiven;
+    // The task charges cap overflow to counted interior, not geometric location.
+    // Keep raw geometry and the overflow diagnostic so attribution stays visible.
+    const boundaryOnlyForgiveness = metric(rawInteriorMissSamples + boundaryCapOverflowSamples, 0, boundaryForgiven);
     if (boundaryOnlyForgiveness.countedMissSamples < wholeRunForgiveness.countedMissSamples ||
         rawInteriorMissSamples + rawBoundaryMissSamples !== missedSamples ||
         MODES.some(m => ({ wholeRunForgiveness, boundaryOnlyForgiveness })[m].countedMissSamples + ({ wholeRunForgiveness, boundaryOnlyForgiveness })[m].forgivenSamples !== missedSamples)) fail('partition-or-monotonicity');
     return { startSample, endSample, targetSamples, missedSamples, forgivenSamples,
-      rawInteriorMissSamples, rawBoundaryMissSamples, wholeRunForgiveness, boundaryOnlyForgiveness };
+      rawInteriorMissSamples, rawBoundaryMissSamples, boundaryCapOverflowSamples,
+      boundaryCapOverflowSeconds: boundaryCapOverflowSamples / RATE, wholeRunForgiveness, boundaryOnlyForgiveness };
   });
   return { listeningSamples: f.input.length, targetSamples: sum(targetRuns, 'targetSamples'), missedSamples: sum(targetRuns, 'missedSamples'),
     wholeRunForgiveness: combine(targetRuns, MODES[0]), boundaryOnlyForgiveness: combine(targetRuns, MODES[1]), targetRuns };
 }
+function distribution(samples) {
+  const counts = new Map();
+  for (const n of samples) counts.set(n, (counts.get(n) || 0) + 1);
+  return [...counts].sort((a, b) => a[0] - b[0]).map(([n, runCount]) => ({ interiorMissSamples: n, interiorMissSeconds: n / RATE, runCount }));
+}
 function summarize(rows) {
-  const runs = rows.flatMap(r => r.targetRuns), counts = new Map();
-  for (const r of runs) counts.set(r.rawInteriorMissSamples, (counts.get(r.rawInteriorMissSamples) || 0) + 1);
+  const runs = rows.flatMap(r => r.targetRuns);
   return { records: rows.length, runs: runs.length, listeningSamples: sum(rows, 'listeningSamples'), listeningSeconds: sum(rows, 'listeningSamples') / RATE,
     targetSamples: sum(rows, 'targetSamples'), rawMissSamples: sum(rows, 'missedSamples'), rawMissSeconds: sum(rows, 'missedSamples') / RATE,
     rawInteriorMissSamples: sum(runs, 'rawInteriorMissSamples'), rawBoundaryMissSamples: sum(runs, 'rawBoundaryMissSamples'),
+    boundaryCapOverflowSamples: sum(runs, 'boundaryCapOverflowSamples'), boundaryCapOverflowSeconds: sum(runs, 'boundaryCapOverflowSamples') / RATE,
     ...Object.fromEntries(MODES.map(m => [m, combine(runs, m)])),
-    runsWithInteriorMiss: runs.filter(r => r.rawInteriorMissSamples > 0).length,
-    interiorMissDistribution: [...counts].sort((a, b) => a[0] - b[0]).map(([samples, runCount]) => ({ interiorMissSamples: samples, interiorMissSeconds: samples / RATE, runCount })) };
+    runsWithInteriorMiss: runs.filter(r => r.boundaryOnlyForgiveness.interiorMissSamples > 0).length,
+    runsWithGeometricInteriorMiss: runs.filter(r => r.rawInteriorMissSamples > 0).length,
+    interiorMissDistribution: distribution(runs.map(r => r.boundaryOnlyForgiveness.interiorMissSamples)),
+    geometricInteriorMissDistribution: distribution(runs.map(r => r.rawInteriorMissSamples)) };
 }
 function agreement(rows, legacyRows) {
   const fields = ['startSample', 'endSample', 'targetSamples', 'missedSamples', 'forgivenSamples'];
@@ -144,7 +160,7 @@ export function makeReport(rows, legacyRows, bindings, fixture = false) {
   const arms = ARMS.map(arm => ({ arm, ...summarize(rows.filter(r => r.arm === arm)) }));
   const whole = contrast(arms, MODES[0]), boundary = contrast(arms, MODES[1]);
   let change;
-  if (boundary.sign !== whole.sign) change = boundary.sign === 0 ? 'tied' : 'reversed';
+  if (boundary.sign !== whole.sign) change = boundary.sign === 0 ? 'tied' : whole.sign === 0 ? 'tie-broken' : 'reversed';
   else change = Math.abs(boundary.b0MinusB2Samples) === Math.abs(whole.b0MinusB2Samples) ? 'maintained'
     : Math.abs(boundary.b0MinusB2Samples) > Math.abs(whole.b0MinusB2Samples) ? 'widened' : 'narrowed';
   const report = { schema: fixture ? 'miss-forgiveness-caliber-fixture@1' : 'miss-forgiveness-caliber@1', status: 'complete', newInferenceCalls: 0,
@@ -156,7 +172,7 @@ export function makeReport(rows, legacyRows, bindings, fixture = false) {
       authority: 'descriptive comparison only; completed prior task unchanged; owner adjudicates convention if ranking reverses' },
     limitations: ['retrospective exposed small nonindependent owner-assumed target-only pool',
       'energy proxy, not listening or intelligibility; no rejection-capability or deployment claim',
-      'boundary-cap overflow is counted boundary loss, distinct from geometric interior holes',
+      'contract-counted interior includes boundary-cap overflow; geometric interior diagnostics remain separate',
       'no new inference, threshold selection, labels, output routing, or prior-report changes'] };
   assertPublicPayload(report); return report;
 }
@@ -213,14 +229,17 @@ export async function deriveReport(privateRoot = defaultLongCache()) {
   same(old.longPool.contract, PRIORITY_CONTRACT, 'inherited-contract');
   const inheritedSources = await verifyInheritedBindings(baseline.bindings);
   const registration = gitBytes(REGISTRATION, DOC).toString('utf8');
-  if (!(await readFile(resolve(ROOT, DOC), 'utf8')).startsWith(registration)) fail('registration-drift');
+  const accountingCorrection = gitBytes(ACCOUNTING_CORRECTION, DOC).toString('utf8').split('## Results')[0];
+  const doc = await readFile(resolve(ROOT, DOC), 'utf8');
+  if (!doc.startsWith(registration) || !doc.startsWith(accountingCorrection)) fail('registration-drift');
   const replay = await replayRows(privateRoot, baseline);
   const gains = Object.fromEntries(ARMS.map(arm => [arm, priorityGain(replay.rows.filter(r => r.arm === arm).map(r => r.f))]));
   for (const arm of ARMS) same(gains[arm], old.longPool.arms.find(r => r.arm === arm)?.medianGain, 'gain-agreement');
   const rows = replay.rows.map(({ f, ...key }) => ({ ...key, ...measureCaliber(f, gains[key.arm]) }));
   const bindings = { protected: protectedFiles, longProbeSha256: sha(baselineBytes), inheritedSources,
     selectionSha256: replay.selectionSha256, receiptSha256: replay.receiptSha256,
-    registrationCommit: REGISTRATION, registrationSha256: sha(registration), medianGains: gains, reconstruction: replay.reconstruction,
+    registrationCommit: REGISTRATION, registrationSha256: sha(registration),
+    accountingCorrectionCommit: ACCOUNTING_CORRECTION, accountingCorrectionSha256: sha(accountingCorrection), medianGains: gains, reconstruction: replay.reconstruction,
     implementation: Object.fromEntries(await Promise.all([SELF, CHECK].map(async path => [path, sha(await readFile(resolve(ROOT, path)))]))) };
   const report = makeReport(rows, old.longPool.records, bindings);
   if (report.segmentAgreement.comparedRuns !== 292 || report.comparison.wholeRunForgiveness.b0MinusB2Samples !== 70080) fail('legacy-baseline-agreement');

@@ -105,6 +105,13 @@ test('ranking-and-coverage: ties, narrowing and flips are explicit, missing lega
   assert.equal(r.comparison.boundaryOnlyForgiveness.b0MinusB2Samples, .4 * RATE);
   assert.equal(r.comparison.boundaryOnlyForgiveness.b2StillBetter, true);
   assert.equal(r.comparison.change, 'reversed');
+  const comparison = (holes: number[][][]) => {
+    const cases = holes.map((h, i) => ({ arm: ['B0', 'B2'][i], record: 'synthetic', bucket: '<8s', ...result(fixture(h)) }));
+    return makeReport(cases, cases, {}).comparison;
+  };
+  assert.equal(comparison([[[2, 2.5]], []]).change, 'tie-broken');
+  assert.equal(comparison([[], []]).change, 'maintained');
+  assert.equal(comparison([[[0, 2]], [[2, 2.5]]]).change, 'narrowed');
   assert.throws(() => makeReport(rows, [{ ...legacy[0], targetRuns: [] }, legacy[1]], {}), /run-agreement/);
 });
 test('scope-and-privacy: frozen files and sanitized public payloads; actual checker tamper negatives', async () => {
@@ -154,6 +161,14 @@ test('scope-and-privacy: frozen files and sanitized public payloads; actual chec
     await writeFile(resolve(dir, 'B0.wav'), 'malformed WAV');
     const malformed = check(); assert.equal(malformed.status, 1); assert.ok(!malformed.stderr.includes(dir));
     assert.equal(check(['--fixture', resolve(dir, 'absent.json')]).status, 1);
+    const producer = resolve(ROOT, 'tools/experiments/cascade/miss-forgiveness-caliber.mjs');
+    for (const args of [[], ['--long-private', dir]]) {
+      const failedGit = spawnSync(process.execPath, [producer, ...args], { cwd: ROOT, encoding: 'utf8', timeout: 120000,
+        env: { ...process.env, GIT_DIR: resolve(dir, 'private-missing-git-dir') } });
+      assert.equal(failedGit.status, 1);
+      assert.equal(failedGit.stderr.trim(), 'CAUSE=miss-caliber-input-or-runtime');
+      assert.ok(!failedGit.stderr.includes(dir), 'Git stderr must not bypass location sanitization');
+    }
     const shipped = await readFile(resolve(ROOT, PUBLIC), 'utf8').catch((e: NodeJS.ErrnoException) => { if (e.code === 'ENOENT') return null; throw e; });
     if (shipped !== null) assertPublicPayload(JSON.parse(shipped));
   } finally { await rm(dir, { recursive: true, force: true }); }

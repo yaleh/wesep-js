@@ -115,19 +115,21 @@ Each arm covers the same 16 files, 146 runs, and 586.02 listening seconds.
 All table values are seconds. M = `missedTargetSeconds` (counted after the
 allowance), I = `interiorMissSeconds`, B = `boundaryMissSeconds`. Every M=I+B
 is computed from integer samples; displayed decimals do not govern scoring.
-Whole-run I/B uses the preregistered descriptive boundary-first allocation;
-boundary-only B means boundary loss above the shared cap, not forgiven loss.
+Whole-run I/B uses the initial descriptive boundary-first allocation.
+Boundary-only I follows the task-mandated attribution including cap overflow;
+boundary-only B is zero. Raw geometric boundary loss, forgiven boundary loss,
+and cap overflow are separately disclosed below and in the JSON.
 
 | Bucket | Arm | Whole-run M | Whole-run I | Whole-run B | Boundary-only M | Boundary-only I | Boundary-only B |
 |---|---|---:|---:|---:|---:|---:|---:|
-| all | B0 | 21.82 | 18.92 | 2.90 | 29.66 | 26.76 | 2.90 |
-| all | B2 | 17.44 | 14.30 | 3.14 | 21.22 | 18.08 | 3.14 |
+| all | B0 | 21.82 | 18.92 | 2.90 | 29.66 | 29.66 | 0 |
+| all | B2 | 17.44 | 14.30 | 3.14 | 21.22 | 21.22 | 0 |
 | >=20s | B0 | 3.72 | 3.72 | 0 | 5.36 | 5.36 | 0 |
 | >=20s | B2 | 3.84 | 3.84 | 0 | 5.98 | 5.98 | 0 |
-| 8-12s | B0 | 10.62 | 9.38 | 1.24 | 14.82 | 13.58 | 1.24 |
-| 8-12s | B2 | 6.42 | 5.12 | 1.30 | 7.34 | 6.04 | 1.30 |
-| <8s | B0 | 7.48 | 5.82 | 1.66 | 9.48 | 7.82 | 1.66 |
-| <8s | B2 | 7.18 | 5.34 | 1.84 | 7.90 | 6.06 | 1.84 |
+| 8-12s | B0 | 10.62 | 9.38 | 1.24 | 14.82 | 14.82 | 0 |
+| 8-12s | B2 | 6.42 | 5.12 | 1.30 | 7.34 | 7.34 | 0 |
+| <8s | B0 | 7.48 | 5.82 | 1.66 | 9.48 | 9.48 | 0 |
+| <8s | B2 | 7.18 | 5.34 | 1.84 | 7.90 | 7.90 | 0 |
 
 **B2 still has lower counted misses overall.** B0-minus-B2 is **+8.44 s**
 (135040 samples) under boundary-only forgiveness, versus **+4.38 s** (70080
@@ -145,12 +147,12 @@ versus legacy 49.82 / 24.86 s. Boundary-cap overflow is 2.90 / 3.14 s.
 
 ### Interior-loss support and distributions
 
-| Bucket | Runs per arm | B0 runs with interior >0 | B2 runs with interior >0 |
-|---|---:|---:|---:|
-| all | 146 | 37 | 23 |
-| >=20s | 12 | 5 | 3 |
-| 8-12s | 47 | 16 | 8 |
-| <8s | 87 | 16 | 12 |
+| Bucket | Runs per arm | B0 geometric interior >0 | B2 geometric interior >0 | B0 contract interior >0 | B2 contract interior >0 |
+|---|---:|---:|---:|---:|---:|
+| all | 146 | 37 | 23 | 41 | 24 |
+| >=20s | 12 | 5 | 3 | 5 | 3 |
+| 8-12s | 47 | 16 | 8 | 17 | 9 |
+| <8s | 87 | 16 | 12 | 19 | 12 |
 
 Overall there are 109 / 123 zero-interior runs. Of the 120 / 132 runs previously
 counted as zero (including no-loss runs), **15 / 10** actually have geometric
@@ -160,7 +162,10 @@ Nonzero per-run interior losses range from 0.02 to 3.06 s for B0 and 0.02 to
 2.76 s for B2. The JSON carries
 every run's raw and both counted partitions under `records[].targetRuns[]` and
 exact-value frequency distributions (including zeros) under each arm/bucket's
-`interiorMissDistribution`; no binning hides small holes. The <=0.5s pause test
+`interiorMissDistribution` (contract attribution) and
+`geometricInteriorMissDistribution` (actual geometric interior); no binning hides
+small holes. The difference between their nonzero-run counts is boundary-only
+overflow without a geometric interior hole, not newly discovered hole locations. The <=0.5s pause test
 uses both 0.4 and 0.5 s and proves the active support, misses, and boundary
 partitions unchanged. Every run satisfies the single-sided monotonicity; equal
 rows are retained, not treated as benefit from a convention change.
@@ -196,3 +201,15 @@ carriers and 0 bare script references; `--check-delta develop` exited **3**,
 not-evaluated because the project has no `plugin/scripts` universe. This is
 recorded as an applicability limitation, **not a pass**, and no scanner stub,
 waiver, or unrelated plugin change was added to the task.
+
+Independent review confirmed the original field-attribution mismatch described
+in the correction above, plus two additional implementation defects: uncaptured
+Git stderr could expose a location before sanitization, and an old tie becoming
+a non-tie was mislabeled a reversal. Both Git paths now capture stderr locally
+without editing the frozen legacy helper, with two failure-injected subprocess
+controls. Tie-breaking has its own result and regression. The reviewer rechecked
+all three fixes and independently reran the corrected scoped file: **9/9 pass,
+0 skips, exit 0**. The corrected canonical artifact was regenerated and the
+canonical checker rerun by the implementation worker; the independent reviewer
+did not claim to replay private media. The initial worker registration is kept
+verbatim, and its explicit correction is additionally hash-bound to `575ed8a`.
