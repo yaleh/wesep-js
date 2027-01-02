@@ -146,5 +146,27 @@ Three mutated report files must each exit 1: raised AUROC, main substituted for 
 mixed blocks counted as positive. Unit tests additionally exercise the aggregate rederivation
 comparison without relying on the document seal.
 
+## Verification record
+
+- Red-first run: the named test file exited 1 because the new measurement module did not exist.
+  The protocol/implementation was then committed at `3463650` before the first new TSE call.
+- Final exact targeted command: **8/8 pass, 0 skip**; this includes all six required named
+  mechanisms, aggregate tampering and `scope-and-privacy`. `npm run typecheck`: exit 0.
+- Checker on the actual cache: exit 0, `sealed-private-receipt-rederivation`, no new inference.
+  Derivation-only `--rebuild`: exit 0, byte-equivalent aggregate. Three real child-process
+  mutations each returned exit **1**: `raised-auroc`, `main-as-permutation`, `mixed-as-target`.
+- Fresh committed export at another root with no private cache: exit 0 in explicitly limited
+  `sealed-report-hashes` mode, `rawReplay=false`. Explicit missing cache: exit 1, no fallback.
+- Required driver `--verify-run`: exit 0 but **not-evaluated**, reason
+  `no-scoped-command-declared`. `--verify-rerun`: exit 0 but **not-evaluated**,
+  `verify-state-missing`, fallback-to-scoped=true. Neither is claimed as a passed gate.
+- Required bare-filename `--check`: exit 1 due to missing Quay-specific calibration carrier.
+  A pristine develop export fails identically. `--scan`: universe=0, refs=0; delta mode:
+  exit **3**, not-evaluated (`no plugin/scripts universe`). This is an applicability problem,
+  **not a passed scan**, and no foreign Quay stubs or waivers were added.
+- No full suite or manual fan-in was run. The worker-driver owns full-suite adjudication,
+  integration and the final task-state transition. Existing reports and pinned code were not
+  modified; this implementation is additive within the declared Touches.
+
 Report SHA256: c3ba9a4479735c748ed023ae4fd571eed10f3d86358be4a37626c8b0c96d47e7
 Receipt SHA256: d6b7d6f2bffaa29f47caa509de222aeb7cabc90c314f15039c3acf02caf08737
