@@ -163,4 +163,29 @@ segmentation约束或TSE的能量损失。B0没有目标SV拒绝门仍漏29.66s�
 纳入本任务主判据。三臂总量都超过该描述性总预算。calibration支持为0，泄漏不可评，
 不是0；长池泄漏也不可评。不存在可用工作点选择，缺口与所需资产在JSON具名列出。
 
+### 逐项验收与执行门读数
+
+1. 定向测试9/9 pass、0 skip：七个AC机制子测(a–g)、五类CLI篡改拒绝子测、scope-and-privacy。
+   首轮Red-first退出1（新模块不存在），继承口径/缓存身份/10%边界在首次扫描前先做具名机械验证。
+2. 正式`--replay`退出0，36点、306块、100%覆盖、newInferenceCalls=0；默认替代/排除均0。
+3. 默认对账B0=29.66、B2=21.22，与前作误差0；未改一份前作报告。
+4. 全表和主裁决requirement_unreachable、最小13.78s及代价已报告；无选定点。
+5. operatingPointNotSelectable=true、两条原因与补齐资产具名；pilot heldout仅描述，calibration/长池泄漏null。
+6. 默认checker退出0（sealed aggregate、rawReplay=false）；显式原始缓存checker退出0
+   （authenticated source replay、rawReplay=true），后者再次逐字节认证并重算全表。
+   五个真实CLI篡改各退出1，全部命中analysis-rederivation：段内漏变小、不可评泄漏变0、
+   声称已选工作点、声称已校准泄漏、覆盖不达底线仍报数值。
+7. 三份受保护报告的`git diff --exit-code develop -- ...`退出0。
+8. `npm run typecheck`退出0；scope-and-privacy通过，未提交私有媒体或逐帧/嵌入数据。
+
+要求的worker `--verify-run`已后台执行并退出0，但classification=not-evaluated，
+原因no-scoped-command-declared；`--verify-rerun`也退出0，但verify-state-missing、
+state=not-evaluated。**两者不是门通过**，未写任何绿缓存。项目未声明scoped gate；
+完整suite、done翻转与最终fan-in交由worker-driver，本worker不自行执行。
+
+要求的registry `--check`退出1，原因非Quay-shaped项目没有known-sample carrier；
+本工作树私有目录导出的pristine develop同命令也退出1、同一错误。`--scan --json`
+实测scriptCount=0、refs=[]、exit0；不是将失败的校准检查冒充通过，未加stub或waiver。
+已提交差集的anti-drift Touches检查退出0：5个实际文件均在6条声明内。
+
 Report SHA256: 56725b33d3e0175333cdad8ea31956aca1c6e04d9030b8dfb9fb19345946d934
