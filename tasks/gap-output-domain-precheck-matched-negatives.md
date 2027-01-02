@@ -17,58 +17,71 @@ extra:
 
 **缺陷 1 —— +0.05 门槛在该负类上数学不可达。** 实测 `cos_in = 0.9824`，AUROC 上限 1.0，**最大可能增益 0.0176 < 0.05**。只要负类选成「输入域已经几乎分得开」的块，输出域再怎么好也只能得到 `no_go`。裁决由负类设计决定，不是对输出域的证伪。
 
-**缺陷 2 —— 正负类跨语料，绝对 AUROC 不可解释。** 正类 = owner pilot 97 块 + 长目标池 296 块（owner 自己录音）；负类 = falcon 208 块（`shofo_yt` 英文 120 + `vw_sem_h3` 中文 88）。最直接的证据是 `main.byNegativeLanguage.en`：中文正类 vs **英文**负类，`cos_in = 0.9950` —— 那是语言判别，不是「目标人在不在」。前作的 `limitations` 未列出这一条。
+**缺陷 2 —— 正负类跨语料。** 正类 = owner pilot 97 块 + 长目标池 296 块（owner 自己录音）；负类 = falcon 208 块（`shofo_yt` 英文 120 + `vw_sem_h3` 中文 88）。`main.byNegativeLanguage.en` 一行为中文正类 vs 英文负类，`cos_in = 0.9950`。**注意这一行的归因边界**：它同时混入了**语言、信道、语料、录音条件**四个因子，**不能单独证明"测的是语言"**；能确定的只是"该行的绝对 AUROC 不能被解释为目标存在判别"。前作的 `limitations` 未列出这一条。
 
-**缺陷 3 —— 置换负控的失败被误归因。** 置换后 zh 仍有 `0.8647 / 0.8791`（en 为 `0.5302 / 0.5632`，接近 chance）。固定换一个他人注册、两个域都还分得开 ⇒ **正负类不可交换**（不同语料、不同语言、不同录音条件），而不是「判据在测别的东西」。前作诚实地拒绝把它写成成功的 chance-level 负控（文档原话），但归因写错了。
+**缺陷 3 —— 置换负控的失败被误归因。** 置换后 zh 仍有 `0.8647 / 0.8791`（en 为 `0.5302 / 0.5632`，接近 chance）。固定换一个他人注册、两个域都还分得开 ⇒ 与**类别不可交换**（不同语料/语言/录音条件）一致；不是「判据在测别的东西」的唯一解释，也不是判据无效的证明。
 
 **缺陷 4 —— 实际失效区间没被测。** `mixed 8` / `partial 26` 被排除，而重叠污染窗口正是判定真正失效的地方；测的全是纯块。
 
-**唯一站得住的读数**：`diff = +0.0031`，CI `[-0.0029, +0.0094]`。差值是在同一组正负类上算的，语料混淆在两域同等作用、相互抵消，所以「在**这些类上**输出域无增量」成立——但只在「这些类上」成立，而这些类是构造出来就近乎可分的，故该读数没有信息量。
+**唯一站得住的读数**：`diff = +0.0031`，CI `[-0.0029, +0.0094]`。**结论措辞限于**「在该数据与该评分下**未观察到稳定增量**」。CI 含 0 是**未观测到差异**，**不是等效性证明**；不得写成「无增量」「输出域没有信息」「输出域路线不走」。另一处必须说明的边界：配对差并不自动抵消混淆——输出变换本身可能改变信道/语言信息，所以「混淆在两域同等作用」是假设而非定理。
 
 ### 本任务的三处修正
 
-**① 负类改为同语料、同录音条件、同语言。**
+**① 负类改为同语料、同录音条件、同语言，且配对规则在看分数之前冻结。**
 
-- 负类只能取自 owner pilot / 长目标池**自身**：同一录音文件内、非目标说话人占用的 2 s 块；块内 target 归属为 0 且至少含一个他人说话人。
-- **禁止跨语料负类进入主判据**（falcon 不入）。
-- 设计目标：使 `AUROC(cos_in)` 落在 **0.8–0.9**。若同语料下 `cos_in` 仍 >0.95，说明该语料无法提供可判别的负类，按「判据余量不足」处理（见 ②），**不得**回退到跨语料负类凑一个可出裁决的负集合。
+- 负类只能取自 owner pilot / 长目标池**自身**：同一录音文件、同一采录链路、同一语言；块内 target 归属为 0 且至少含一个他人说话人。
+- **禁止跨语料负类进入主判据**（falcon 不入主判据，见「外部压力测试」）。
+- **配对规则与负类清单必须在计算任何 `cos_in` / `cos_out` 之前确定并记 SHA**。事后任何增删改（包括"补几个更难的块"）都必须作为 `protocol-violation` 披露，不得静默进行。
+- **`AUROC(cos_in)` 预期落在 0.8–0.9 是「披露目标」，不是「选择条件」。** 实际值若高于 0.95 或低于 0.8，**如实地报告实际值**，并按 ② 的机制处理；**严禁**为了落进该区间而更换、增删、重排负类块——那等于按结果造难度，会直接制造出本任务要检验的 Δ。报告必须同时列出「实际 cos_in」与「是否落在预期区间」。
 
-**② 取消固定 +0.05 绝对门槛，改为余量前置检查。**
+**② 取消固定 +0.05 绝对门槛，并把「判据不适用」与「数据不足」分成两个状态。**
 
-- `headroom = 1 − AUROC(cos_in)`。
-- `headroom < 0.05` ⇒ 裁决为 **`not_evaluable`**，报告写明「判据余量不足，拒绝出裁决」。**不得判 `no_go`**——这是本任务相对前作最关键的机制修正，防止同一个失败模式重演。
-- `headroom ≥ 0.05` 时，go 改用预注册**相对**判据：`AUROC(cos_out) > AUROC(cos_in)` 且二者**配对 bootstrap 95% CI 下界 > 0**。
-- 绝对门槛保留为 `AUROC(cos_out) ≥ 0.80`，与余量检查**并列**；不得跳过余量检查单独使用。
+`headroom = 1 − AUROC(cos_in)`。裁决集合为四种，互斥：
 
-**③ 把重叠污染窗口纳入，并作为主判据级。**
+- **`criterion_inapplicable`**：`headroom < 0.05`。含义严格限定为「**固定增量判据在这组成绩上不可测**」。**不得**判 `no_go`，**也不得**表述为「目标存在判定不可评」——那只说明这把尺不适用，不说明问题没有答案。
+- **`data_insufficient`**：主判据级（`mixed`+`partial`）任一级 n < 30，或同语料负类总数 < 30。
+- **`go`**：`headroom ≥ 0.05` 且 `AUROC(cos_out) ≥ 0.80` 且 `AUROC(cos_out) − AUROC(cos_in)` 的**分组**配对 bootstrap 95% CI 下界 > 0。
+- **`no_go`**：`headroom ≥ 0.05` 且上述条件不满足。
 
-- 纯度分级 `pure` / `partial` / `mixed` 各自单列 AUROC，不得合并。
-- **主判据级是 `mixed` + `partial`**（部署场景），`pure` 单列为参照。前作以 `pure` 为主是选错了级。
-- 任一级 n < 30 ⇒ 该级标 `insufficient-n`、不出该级裁决，且**不得用 `pure` 代替**该级。
+常数（0.80、0.05、0.05、n=30）不得事后再调。
+
+**③ 污染窗口按窗口内支持比例分级，不作为整体正类或负类。**
+
+每个 2 s 块按 20 ms 归属帧计算 `targetSupportRatio` 与 `otherSupportRatio`，分组为：
+
+- `only-target`（target=1，other=0）
+- `only-other`（target=0，other>0）
+- `target+other`（混合，前作的 `mixed`）
+- `turn-boundary`（窗口内含说话人切换，前作的 `partial` 之一）
+- `near-silent`（目标支持存在但输出近静音，或非目标且输出近静音）
+
+**分级要求**：
+
+- 各层**单列**计算，不得合并成单一正类或负类；`target+other` / `turn-boundary` **不得**被整体归入任何一极。
+- **主判据层是 `target+other` + `turn-boundary`**（部署场景），`only-target` / `only-other` 单列为参照。前作以纯块为主是选错了层。
+- **主指标落回已核的逐样本（20 ms）归属**，AUROC 只作描述；块级 AUROC 不得单独作为裁决依据。
+- `near-silent` **不得静默剔除**：必须分方向披露并计入端到端代价——目标支持上的近静音输出是**潜在漏听**，非目标上的近静音输出是**潜在正确拒绝**。前作把 89 个 nearSilent 从 AUROC 剔除后，端到端代价随之消失，这一点必须补回。
+
+### 分组与不确定性
+
+- 划分按**录音（source 文件 SHA）与说话人分组**；calibration / heldout 在看分数之前固定。
+- **不得把 339 个块当作 339 个独立对象**：CI 用**分组**配对 bootstrap（按录音/说话人整组重采样），报告实际分组数。按块独立重采样的 CI 只作描述，不得用于裁决。
 
 ### 素材与预注册预算
 
 - **正类**：复用已 hash 校验的 owner 正类块，`positiveTseCalls` 必须为 0。
-- **负类**：同语料构造，需要一次清点（来源文件、source SHA、他人段来源、可切完整 2 s 块数）。**预注册**：若同语料负类 < 30 块，裁决为 `not_evaluable` 并写明缺口，不得回退跨语料凑数。
+- **负类**：同语料构造，先清点（来源文件、source SHA、他人段来源、可切完整 2 s 块数），清单在评分前冻结并记 SHA。
 - 负类 TSE 调用上限 **≤240 块**；本地 CPU 单线程、0 上传、0 训练、不付费。
-- 跨语料 falcon 只作**外部压力测试**，单列一节，显式声明不进主判据、不参与 `go`/`no_go`。
-
-### 判据契约（预注册，看结果前冻结）
-
-`decision ∈ { go, no_go, not_evaluable }`：
-
-- `not_evaluable` 当：`headroom < 0.05`；或主判据级（`mixed`+`partial`）任一级 n < 30；或同语料负类总数 < 30。
-- `go` 当：`headroom ≥ 0.05` 且 `AUROC(cos_out) ≥ 0.80` 且 `AUROC(cos_out) − AUROC(cos_in)` 的配对 bootstrap 95% CI 下界 > 0。
-- `no_go` 当：`headroom ≥ 0.05` 且上述条件不满足。
-- 常数（0.80、0.05、0.05、n=30）不得事后再调。
+- 跨语料 falcon 只作**外部压力测试**，单列一节，显式声明不进主判据、不参与任何裁决。
 
 ### 复用与不改动
 
 - **不修改** `evidence/cascade/output-domain-separability.json`、`docs/experiments/output-domain-separability.md`、`tools/experiments/cascade/output-domain-separability.mjs` 的任何字节。前作报告与其 done 状态原样保留；本任务产出**新**报告。
+- 前作的 `Δ.05` 规则**保持为其自身协议下的历史结论**，不在新协议下改写它；新协议预注册自己的判据。
 - **不实现条件门**：即使裁决为 `go`，门的实现属后续独立任务。
 
 <!-- dedup-ref -->
-前作 `gap-output-domain-separability-precheck`（done）已承载同一机制的首次预检并返回 `no_go`；本任务是**对同一机制的修正版重做**（负类可交换性 + 余量前置 + 污染窗口入表），不是重复立案：不改写前作报告、不改变其 done 状态、不继承其勾选，且明确说明前作裁决不成立的理由。
+前作 `gap-output-domain-separability-precheck`（done）已承载同一机制的首次预检并返回 `no_go`；本任务是**对同一机制的修正版重做**（负类可交换性 + 余量前置 + 污染窗口分层入表 + 分组 CI），不是重复立案：不改写前作报告、不改变其 done 状态、不继承其勾选，且明确说明前作裁决不成立的理由。
 
 ### 非目标
 
@@ -76,22 +89,32 @@ extra:
 - 不启动训练路线（personal VAD / TS-VAD）。
 - 不改动任何已 done 任务的勾选或状态。
 
+### 作者修订记录（立案后、未被领取前）
+
+初版把「`cos_in` 落到 0.8–0.9」写成了负类的**设计目标**，等于允许按结果挑选负类难度，会直接制造出本任务要检验的 Δ。已改为：配对规则与清单**先冻结并记 SHA**，`0.8–0.9` 降级为**披露目标**，实际值照报；事后变动记 `protocol-violation`。同时把 `not_evaluable` 拆成 `criterion_inapplicable` 与 `data_insufficient`；把「无增量」收窄为「未观察到稳定增量，CI 含 0 ≠ 等效性」；污染窗口改为按支持比例分层且主指标落回逐样本归属，`near-silent` 不得静默剔除；CI 改为按录音/说话人分组重采样。
+
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/output-domain-precheck-matched-negatives.test.ts` 退出 0，**六个具名子测**实际执行、0 skip：(a) `headroom < 0.05` ⇒ `not_evaluable`，且**不是** `no_go`；(b) `headroom ≥ 0.05` 且差值 CI 下界 > 0 ⇒ `go`；(c) `headroom ≥ 0.05` 且 CI 含 0 ⇒ `no_go`；(d) 主判据级任一级 n < 30 ⇒ `not_evaluable`；(e) `mixed` / `partial` 分数单列，不得并入 `pure` 聚合；(f) 跨语料负类被隔离，不进入主判据聚合。
-- [ ] 负类清点命令退出 0，写出同语料负类清单（来源文件、source SHA、他人段来源、可切完整 2 s 块数、`AUROC(cos_in)` 预估区间）；若同语料候选 < 30 块，命令仍退出 0，报告标 `insufficient-same-corpus-negatives` 并进入 `not_evaluable` 分支。
+- [ ] `node --import tsx --test test/output-domain-precheck-matched-negatives.test.ts` 退出 0，**七个具名子测**实际执行、0 skip：(a) `headroom < 0.05` ⇒ `criterion_inapplicable`，且**不是** `no_go`、**不是** `data_insufficient`；(b) `headroom ≥ 0.05` 且差值 CI 下界 > 0 ⇒ `go`；(c) `headroom ≥ 0.05` 且 CI 含 0 ⇒ `no_go`；(d) 主判据层任一层 n < 30 ⇒ `data_insufficient`；(e) `target+other` / `turn-boundary` 单列，不得整体归入任一极；(f) 跨语料负类被隔离，不进入主判据聚合；(g) 看完 `cos_in` 后负类集合发生任何变动 ⇒ 报告标 `protocol-violation`，且该次结果不得用于裁决。
+- [ ] 负类清点命令退出 0，写出同语料负类清单（来源文件、source SHA、他人段来源、可切完整 2 s 块数）与**冻结 SHA**；报告实际 `AUROC(cos_in)` 及是否落在 0.8–0.9 预期区间（只披露，不作为选择条件，报告中显式声明这一点）。若同语料候选 < 30 块，命令仍退出 0 并进入 `data_insufficient` 分支。
 - [ ] 复算命令退出 0，写出 `evidence/cascade/output-domain-precheck-matched-negatives.json`，断言 `positiveTseCalls = 0`、负类 TSE 调用 ≤240、上传与训练均为 0。
-- [ ] 报告给出三级纯度（`pure` / `partial` / `mixed`）各自的 `AUROC(cos_in)`、`AUROC(cos_out)`、差值、配对 bootstrap 95% CI 与 n，以及 `headroom` 计算过程与最终 `decision` 三者之一；**主判据级为 `mixed` + `partial`**。
+- [ ] 报告按层给出 `only-target` / `only-other` / `target+other` / `turn-boundary` / `near-silent` 各自的 `targetSupportRatio` 分布、`AUROC(cos_in)`、`AUROC(cos_out)`、差值、**分组**配对 bootstrap 95% CI 与 n；给出 `headroom` 计算过程与 `decision ∈ {go, no_go, criterion_inapplicable, data_insufficient}` 之一；**主判据层为 `target+other` + `turn-boundary`**，主指标为逐样本 20 ms 归属。
+- [ ] `near-silent` 分方向披露（目标支持近静音 / 非目标近静音），并给出其对应的端到端漏听秒数与误放秒数；不得以「已从 AUROC 剔除」代替披露。
+- [ ] 划分按录音 SHA / 说话人分组，报告实际分组数与 calibration/heldout 分组；CI 由**分组**重采样得出；若同时给出按块独立 CI，必须标注「仅描述、不用于裁决」。
 - [ ] 外部压力测试节单列跨语料 falcon 结果并显式声明「不进主判据」；checker 对该节被混入主聚合非零拒绝。
-- [ ] checker `check-output-domain-precheck-matched-negatives.mjs` 退出 0；对三类篡改非零拒绝：把 `headroom` 算大以越过门槛、把 `mixed`/`partial` 并入 `pure`、把跨语料负类计入主判据。
+- [ ] checker `check-output-domain-precheck-matched-negatives.mjs` 退出 0；对四类篡改非零拒绝：把 `headroom` 算大以越过门槛、把 `target+other`/`turn-boundary` 并入纯层、把跨语料负类计入主判据、把按块独立 CI 冒充分组 CI。
 - [ ] **不改动断言**：`git diff --exit-code develop -- evidence/cascade/output-domain-separability.json docs/experiments/output-domain-separability.md tools/experiments/cascade/output-domain-separability.mjs` 退出 0（三个前作文件字节不变）。
 - [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
-报告合入 develop，给出 `go` / `no_go` / `not_evaluable` 三者之一的明确裁决，并附 `headroom` 数值与三级纯度表。若为 `not_evaluable`，必须写明是哪一条余量或样本条件不满足、需要补什么样的语料；**不得**把 `not_evaluable` 写成「输出域路线不走」。
+报告合入 develop，给出 `go` / `no_go` / `criterion_inapplicable` / `data_insufficient` 四者之一的明确裁决，附 `headroom` 数值、五层分层表、分组 CI 与分组数。
 
-只给 AUROC 不给裁决、跳过 `headroom` 前置检查、或用跨语料负类充当主判据，均不算落地。
+- 若为 `criterion_inapplicable`，必须表述为「固定增量判据在饱和输入分数上不可测」，并**不得**写成「输出域路线不走」或「目标存在判定不可评」。
+- 若为 `data_insufficient`，必须写明缺多少、缺哪一类语料，以及需要补什么。
+- 任何结论的措辞限于「在该数据与该评分下未观察到稳定增量」；不得把 CI 含 0 写成等效性或无信息。
+
+只给 AUROC 不给裁决、跳过 `headroom` 前置检查、用跨语料负类充当主判据、或把 `near-silent` 静默剔除，均不算落地。
 
 本报告不改变 `gap-output-domain-separability-precheck` 的任何勾选与 done 状态；若裁决与该前作相反，两份报告并存，由 owner 裁定以哪份为准。
 
