@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { parseArgs, isDeepStrictEqual } from 'node:util';
-import { readWav } from './real-detectors.mjs';
+import { readWav, routeAudio, wavBytes } from './real-detectors.mjs';
+import { routesFor, decodeInput, targetSupport } from './long-target-probe.mjs';
 import { decodePcm16 } from '../continuous/pilot-contract.mjs';
 
 export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -111,6 +112,113 @@ export function measure(f, gain, threshold = CONTRACT.primaryRms) {
     rawSampleExactWrongPersonSeconds: spans(eventsFor(raw)), rawSampleExactEvents: eventsFor(raw).length,
     gainNormalizedReason: valid ? null : 'invalid-target-gain', events };
 }
+export const PRIORITY_CONTRACT = Object.freeze({
+  primaryMetric: 'missedTargetSeconds', secondaryMetric: 'leakSeconds', threshold: .01,
+  sensitivityDb: [-6, 0, 6], frameSamples: FRAME, sampleRate: RATE, inputActiveRms: .01,
+  allowanceSamplesPerRun: RATE, mergeLeakGapSamples: 3200, maximumLeakEventSamples: 32000,
+  totalBudget: '60 * leakSamples <= listeningSamples',
+  gain: 'median output/input RMS on input-active exclusive-target subwindows, zeros included; one gain per arm per pool',
+  run: 'union placement target intervals; long pool uses inherited pause-joined runs but scores active support only',
+  ordering: 'ascending missedTargetSeconds first, then leakSeconds; never trade a worse primary for a better secondary',
+  longPoolTruth: 'owner-assumed target only, no labelled non-target support; rejection capability not evaluated',
+});
+export const PRIORITY_REGISTRATION = 'd7770fc';
+export const HISTORICAL_REPORT_COMMIT = '92b4251edef3451f68928061418ce16f7055bbcd';
+// Iterate fixed frames, splitting at ownership boundaries before taking RMS.
+function ownershipWindows(p, kind, visit) {
+  const eligible = i => !p.unknown[i] && (kind === 'target' ? p.target[i] : kind === 'calibration' ? p.target[i] && !p.other[i] : p.other[i] && !p.target[i]);
+  for (let a = 0; a < p.input.length; a += FRAME) {
+    const b = Math.min(a + FRAME, p.input.length);
+    for (let i = a; i < b;) {
+      if (!eligible(i)) { i++; continue; }
+      const start = i; let ix = 0, oy = 0;
+      while (i < b && eligible(i)) { ix += p.input[i] ** 2; oy += p.output[i] ** 2; i++; }
+      visit(start, i, Math.sqrt(ix / (i - start)), Math.sqrt(oy / (i - start)));
+    }
+  }
+}
+export function priorityGain(fixtures) {
+  const ratios = [];
+  for (const f of fixtures) ownershipWindows(prepare(f), 'calibration', (_a, _b, input, output) => {
+    if (input >= PRIORITY_CONTRACT.inputActiveRms) ratios.push(output / input);
+  });
+  ratios.sort((a, b) => a - b);
+  const k = Math.floor(ratios.length / 2), gain = ratios.length % 2 ? ratios[k] : (ratios[k - 1] + ratios[k]) / 2;
+  return Number.isFinite(gain) && gain > 0 ? gain : null;
+}
+function contiguous(m) {
+  const runs = []; let start = null;
+  for (let i = 0; i <= m.length; i++) {
+    if (m[i] && start === null) start = i;
+    if (!m[i] && start !== null) { runs.push([start, i]); start = null; }
+  }
+  return runs;
+}
+export function measurePriority(f, gain, threshold = .01) {
+  if (!Number.isFinite(gain) || gain <= 0) fail('priority-invalid-gain');
+  if (!Number.isFinite(threshold) || threshold <= 0) fail('threshold');
+  const p = prepare(f), delivered = new Uint8Array(p.input.length), leaking = new Uint8Array(p.input.length);
+  ownershipWindows(p, 'target', (a, b, _input, output) => delivered.fill(Number(output / gain >= threshold), a, b));
+  ownershipWindows(p, 'other', (a, b, _input, output) => leaking.fill(Number(output / gain >= threshold), a, b));
+  const runs = f.targetRuns || contiguous(p.target), coverage = mask(runs, p.input.length);
+  // Explicit joined runs may contain pauses but must cover every labelled target sample exactly once.
+  for (let i = 0; i < runs.length; i++) if (i && runs[i][0] < runs[i - 1][1]) fail('target-runs');
+  if (p.target.some((v, i) => v && !coverage[i])) fail('target-runs');
+  const targetRuns = runs.map(([startSample, endSample]) => {
+    let targetSamples = 0, missedSamples = 0;
+    for (let i = startSample; i < endSample; i++) if (p.target[i] && !p.unknown[i]) { targetSamples++; if (!delivered[i]) missedSamples++; }
+    const forgivenSamples = Math.min(missedSamples, RATE);
+    return { startSample, endSample, targetSamples, missedSamples, forgivenSamples,
+      countedMissSamples: missedSamples - forgivenSamples, missSeconds: missedSamples / RATE,
+      forgivenSeconds: forgivenSamples / RATE, countedMissSeconds: (missedSamples - forgivenSamples) / RATE };
+  });
+  const leakEvents = eventsFor(leaking).map(e => ({ ...e, startSeconds: e.startSample / RATE,
+    endSeconds: e.endSample / RATE, spanSeconds: (e.endSample - e.startSample) / RATE }));
+  const sum = key => targetRuns.reduce((n, r) => n + r[key], 0);
+  const leakSamples = leakEvents.reduce((n, e) => n + e.endSample - e.startSample, 0), listeningSamples = p.input.length;
+  const over2sLeakEvents = leakEvents.filter(e => e.endSample - e.startSample > PRIORITY_CONTRACT.maximumLeakEventSamples);
+  return { listeningSamples, listeningSeconds: listeningSamples / RATE, targetSamples: sum('targetSamples'),
+    missedSamples: sum('missedSamples'), countedMissSamples: sum('countedMissSamples'), forgivenSamples: sum('forgivenSamples'),
+    missedTargetSeconds: sum('countedMissSamples') / RATE, forgivenTotalSeconds: sum('forgivenSamples') / RATE,
+    runsWithMissOver1s: targetRuns.filter(r => r.missedSamples > RATE).length, targetRuns,
+    leakSamples, leakSeconds: leakSamples / RATE, leakEventCount: leakEvents.length, leakEvents, over2sLeakEvents,
+    allowedLeakSeconds: listeningSamples / RATE / 60, withinTotalLeakBudget: 60 * leakSamples <= listeningSamples,
+    withinSingleEventLimit: !over2sLeakEvents.length,
+    exclusiveNonTargetSamples: p.other.reduce((n, v, i) => n + Number(v && !p.target[i] && !p.unknown[i]), 0) };
+}
+export function summarizePriority(rows) {
+  const sum = key => rows.reduce((n, r) => n + r[key], 0);
+  const listeningSamples = sum('listeningSamples'), leakSamples = sum('leakSamples');
+  const tagged = key => rows.flatMap(r => r[key].map(e => ({ record: r.record, ...e })));
+  return { records: rows.length, listeningSamples, listeningSeconds: listeningSamples / RATE,
+    targetSamples: sum('targetSamples'), missedSamples: sum('missedSamples'), countedMissSamples: sum('countedMissSamples'),
+    forgivenSamples: sum('forgivenSamples'), missedTargetSeconds: sum('countedMissSamples') / RATE,
+    forgivenTotalSeconds: sum('forgivenSamples') / RATE, runsWithMissOver1s: sum('runsWithMissOver1s'),
+    leakSamples, leakSeconds: leakSamples / RATE, leakEventCount: sum('leakEventCount'),
+    over2sLeakEvents: tagged('over2sLeakEvents'), allowedLeakSeconds: listeningSamples / RATE / 60,
+    overBudgetSeconds: Math.max(0, leakSamples / RATE - listeningSamples / RATE / 60),
+    withinTotalLeakBudget: 60 * leakSamples <= listeningSamples,
+    withinSingleEventLimit: rows.every(r => r.withinSingleEventLimit), exclusiveNonTargetSamples: sum('exclusiveNonTargetSamples') };
+}
+function priorityReport(rows, arms) {
+  const gains = Object.fromEntries(arms.map(arm => [arm, priorityGain(rows.filter(r => r.arm === arm).map(r => r.f))]));
+  const measured = rows.map(({ f, old, gainEnergy: _calibration, ...key }) => ({ ...key, ...measurePriority(f, gains[key.arm]) }));
+  const summarize = (source, grouping) => arms.flatMap(arm => grouping.map(([field, value]) => ({ arm, [field]: value,
+    ...summarizePriority(source.filter(r => r.arm === arm && r[field] === value)) })));
+  const totals = arms.map(arm => ({ arm, medianGain: gains[arm], ...summarizePriority(measured.filter(r => r.arm === arm)) }));
+  const dimensions = measured[0]?.bucket ? ['bucket', ['>=20s', '8-12s', '<8s']] : ['group', ['turnTaking', 'overlap', 'two-source', 'other']];
+  const groups = summarize(measured, dimensions[1].map(value => [dimensions[0], value]));
+  const sensitivity = PRIORITY_CONTRACT.sensitivityDb.flatMap(offsetDb => {
+    const threshold = .01 * 10 ** (offsetDb / 20);
+    return arms.map(arm => ({ offsetDb, threshold, arm, ...summarizePriority(rows.filter(r => r.arm === arm).map(r => ({ record: r.record, ...measurePriority(r.f, gains[arm], threshold) }))) }));
+  });
+  const order = [...totals].sort((a, b) => a.countedMissSamples - b.countedMissSamples || a.leakSamples - b.leakSamples || a.arm.localeCompare(b.arm));
+  const primaryTiers = [...new Set(order.map(r => r.countedMissSamples))].map(samples => ({
+    missedTargetSeconds: samples / RATE, arms: order.filter(r => r.countedMissSamples === samples).map(r => r.arm).sort() }));
+  return { contract: PRIORITY_CONTRACT, arms: totals, records: measured, groups, sensitivity, primaryTiers,
+    rankings: order.map(r => r.arm), b0MinusB2MissedTargetSeconds: round(totals.find(r => r.arm === 'B0').missedTargetSeconds - totals.find(r => r.arm === 'B2').missedTargetSeconds),
+    decision: 'Next routing/decision changes must not worsen missedTargetSeconds; leakage cannot mask primary deterioration.' };
+}
 const columns = m => Object.fromEntries(Object.entries(m).filter(([key]) => key !== 'events'));
 function aggregate(rows) {
   const keys = ['rawWrongPersonSeconds', 'gainNormalizedWrongPersonSeconds', 'relativeToInputWrongPersonSeconds', 'rawEvents',
@@ -154,7 +262,51 @@ export async function checkPrivacy() {
   }
   return true;
 }
-export async function deriveReport(privateOut = defaultPrivate()) {
+export function defaultLongCache() {
+  const common = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim());
+  return resolve(dirname(common), '.quay/long-target-outputs');
+}
+// Zero-inference replay: only the cached block callback is reachable here.
+export async function deriveLongPool(privateOut = defaultLongCache()) {
+  const baselineRaw = await readFile(resolve(ROOT, 'evidence/cascade/long-target-probe.json')), baseline = JSON.parse(baselineRaw);
+  const selectionRaw = await readFile(resolve(privateOut, 'selection.json')), receiptRaw = await readFile(resolve(privateOut, 'receipt.json'));
+  if (sha(selectionRaw) !== baseline.bindings.selectionSha256 || sha(receiptRaw) !== baseline.bindings.receiptSha256) fail('long-cache-binding');
+  const selection = JSON.parse(selectionRaw), receipt = JSON.parse(receiptRaw), rows = [], reconstruction = [];
+  if (selection.records.length !== 16 || receipt.records.length !== 32 || baseline.records.length !== 32) fail('long-coverage');
+  let blocksVerified = 0;
+  for (const [ordinal, selected] of selection.records.entries()) {
+    const rawInput = await readFile(selected.path);
+    if (sha(rawInput) !== selected.sha256) fail('long-input-sha');
+    const input = decodeInput(rawInput), support = targetSupport(input);
+    if (input.length !== selected.frames || support.longestTargetRunSeconds !== selected.longestTargetRunSeconds) fail('long-input-support');
+    for (const [armOrdinal, arm] of ['B0', 'B2'].entries()) {
+      const rec = receipt.records[ordinal * 2 + armOrdinal], old = baseline.records[ordinal * 2 + armOrdinal];
+      if (rec.id !== selected.id || rec.arm !== arm || old.id !== selected.id || old.arm !== arm || old.inputSha256 !== selected.sha256) fail('long-record-binding');
+      const routes = routesFor(selected, receipt.stage, receipt.segmentation, receipt.policy, input.length, arm);
+      let index = 0;
+      const replay = await routeAudio(input, routes, async () => {
+        const block = rec.blocks[index++];
+        if (!block || !/^[a-z0-9-]+\.wav$/.test(block.file)) fail('long-block');
+        const raw = await readFile(resolve(privateOut, block.file));
+        if (sha(raw) !== block.sha256) fail('long-block-sha');
+        blocksVerified++; return readWav(raw);
+      });
+      if (index !== rec.blocks.length || !/^[a-z0-9-]+\.wav$/.test(rec.file)) fail('long-block-coverage');
+      const complete = await readFile(resolve(privateOut, rec.file)), reconstructedOutputSha256 = sha(wavBytes(replay.audio));
+      if (reconstructedOutputSha256 !== old.outputSha256 || sha(complete) !== old.outputSha256) fail('long-output-reconstruction-sha');
+      reconstruction.push({ record: selected.id, arm, blocksVerified: index, expectedOutputSha256: old.outputSha256, reconstructedOutputSha256 });
+      rows.push({ record: selected.id, recordOrdinal: ordinal, arm, bucket: old.bucket, inputSha256: selected.sha256,
+        outputSha256: old.outputSha256, f: { input, output: replay.audio, target: support.spans, targetRuns: support.runs, nonTarget: [], unknown: [] } });
+    }
+  }
+  if (blocksVerified !== 306) fail('long-block-count');
+  return { newInferenceCalls: 0, baselineSha256: sha(baselineRaw), selectionSha256: sha(selectionRaw), receiptSha256: sha(receiptRaw),
+    reconstruction: { verified: true, inputsVerified: 16, blocksVerified, outputsVerified: reconstruction.length,
+      totalWavsVerified: blocksVerified + reconstruction.length, records: reconstruction,
+      taskCountDiscrepancy: '338 WAVs total = 306 model blocks + 32 complete outputs, not 338 model blocks' },
+    rejectionCapabilityEvaluated: false, ...priorityReport(rows, ['B0', 'B2']) };
+}
+export async function deriveReport(privateOut = defaultPrivate(), longPrivate) {
   const protectedFiles = await protectedHashes();
   const registration = git(['show', `${REGISTRATION}:${DOC}`]);
   if (!(await readFile(resolve(ROOT, DOC), 'utf8')).startsWith(registration.split('## Results')[0])) fail('preregistration-drift');
@@ -188,8 +340,13 @@ export async function deriveReport(privateOut = defaultPrivate()) {
     }
   }
   const measurements = summarizeRows(privateRows), { groups } = measurements;
-  const report = { schema: 'turn-taking-wrong-person@1', status: 'complete', newInferenceCalls: 0, productionGo: false,
+  const priorityRegistration = git(['show', `${PRIORITY_REGISTRATION}:${DOC}`]);
+  const preregistration = priorityRegistration.split('## Results')[0];
+  if (!(await readFile(resolve(ROOT, DOC), 'utf8')).startsWith(preregistration)) fail('priority-preregistration-drift');
+  const report = { schema: 'target-priority-metrics@2', status: 'complete', newInferenceCalls: 0, productionGo: false,
+    priority: priorityReport(privateRows, ARMS), longPool: await deriveLongPool(longPrivate),
     contract: CONTRACT, bindings: { baselineCommit: BASE, registrationCommit: REGISTRATION, registrationSha256: sha(registration),
+      priorityRegistrationCommit: PRIORITY_REGISTRATION, priorityRegistrationSha256: sha(priorityRegistration),
       heldoutRowsSha256: sha(cacheRaw), invocationSha256: sha(invocationRaw), manifestSha256: sha(manifestRaw),
       implementation: Object.fromEntries(await Promise.all([SELF, CHECKER].map(async p => [p, sha(await readFile(resolve(ROOT, p)))]))), protected: protectedFiles },
     privacy: { addedSensitiveFiles: 0, verified: await checkPrivacy() }, ...measurements,
@@ -202,6 +359,12 @@ export async function deriveReport(privateOut = defaultPrivate()) {
       'legacy envelopes include bridging gaps; active support is separately disclosed', 'secondary input ratio is output-gain-sensitive',
       'target-only injection may change gain estimation; target exclusion is conditional on frozen calibration',
       'P3 zero exclusive-nontarget events does not establish successful overlap separation'] };
+  const historicalRaw = git(['show', `${HISTORICAL_REPORT_COMMIT}:${PUBLIC}`]), historical = JSON.parse(historicalRaw);
+  // The explicitly upgraded destination is the sole report allowed to change.
+  // Its old measurement tables stay exactly equal, not merely within tolerance.
+  for (const [key, value] of Object.entries(historical)) if (!['schema', 'bindings'].includes(key)) same(report[key], value, 'historical-table-drift');
+  report.bindings.historicalReportCommit = HISTORICAL_REPORT_COMMIT;
+  report.bindings.historicalReportSha256 = sha(historicalRaw);
   assertReport(report); return report;
 }
 // Shared measurement/aggregation path for canonical PCM and portable synthetic WAVs.
@@ -281,12 +444,30 @@ export async function deriveFixtureReport(fixturePath) {
   for (const ordinal of new Set(rows.map(r => r.recordOrdinal))) for (const arm of ARMS) {
     if (!seen.has(`${ordinal}:${arm}`)) fail('fixture-arm-coverage');
   }
-  const result = { schema: 'turn-taking-wrong-person-fixture@1', source: 'synthetic-wavs', newInferenceCalls: 0,
-    productionGo: false, contract: CONTRACT, fixtureSha256: sha(bytes), ...summarizeRows(rows) };
+  const reconstructed = rows.map(r => {
+    const hash = sha(wavBytes(r.f.output));
+    if (hash !== r.outputSha256) fail('fixture-reconstruction-sha');
+    return { record: r.record, arm: r.arm, expectedOutputSha256: r.outputSha256, reconstructedOutputSha256: hash };
+  });
+  const result = { schema: 'target-priority-fixture@2', source: 'synthetic-wavs', newInferenceCalls: 0,
+    productionGo: false, contract: CONTRACT, fixtureSha256: sha(bytes), ...summarizeRows(rows),
+    priority: priorityReport(rows, ARMS), reconstruction: { verified: true, outputsVerified: rows.length, records: reconstructed } };
   assertPublicPayload(result); return result;
 }
 export function assertReport(r) {
-  if (r?.schema !== 'turn-taking-wrong-person@1' || r.status !== 'complete' || r.newInferenceCalls !== 0 || r.productionGo !== false) fail('schema');
+  if (r?.schema !== 'target-priority-metrics@2' || r.status !== 'complete' || r.newInferenceCalls !== 0 || r.productionGo !== false) fail('schema');
+  same(r.priority?.contract, PRIORITY_CONTRACT, 'priority-contract');
+  same(r.longPool?.contract, PRIORITY_CONTRACT, 'long-contract');
+  if (r.priority.arms?.length !== 3 || r.priority.records?.length !== 39 || r.priority.sensitivity?.length !== 9 ||
+      r.longPool.records?.length !== 32 || r.longPool.groups?.length !== 6 || r.longPool.newInferenceCalls !== 0 ||
+      r.longPool.reconstruction?.verified !== true || r.longPool.reconstruction.blocksVerified !== 306 ||
+      r.longPool.reconstruction.outputsVerified !== 32 || r.longPool.reconstruction.totalWavsVerified !== 338 ||
+      r.longPool.reconstruction.records?.length !== 32 || r.longPool.rejectionCapabilityEvaluated !== false) fail('priority-coverage');
+  for (const row of r.longPool.reconstruction.records) if (row.expectedOutputSha256 !== row.reconstructedOutputSha256) fail('long-output-reconstruction-sha');
+  for (const pool of [r.priority, r.longPool]) for (const row of pool.arms) {
+    if (!Number.isFinite(row.medianGain) || row.medianGain <= 0 || !Number.isFinite(row.missedTargetSeconds) || row.missedTargetSeconds < 0 ||
+        !Number.isFinite(row.leakSeconds) || row.leakSeconds < 0) fail('priority-values');
+  }
   same(r.contract, CONTRACT, 'contract');
   if (r.arms?.length !== 3 || r.records?.length !== 39 || r.historicalEvents?.length !== 37 || r.groups?.length !== 12 || r.sensitivity?.length !== 9) fail('coverage');
   for (const [i, arm] of r.arms.entries()) {
@@ -308,31 +489,33 @@ export function assertPublicPayload(r) {
   walk(r);
 }
 export const compareReport = (actual, expected) => same(actual, expected, 'rederivation');
-export async function verifyReport(reportPath, privateOut, fixturePath) {
-  if (privateOut && fixturePath) fail('source-conflict');
+export async function verifyReport(reportPath, privateOut, fixturePath, longPrivate) {
+  if ((privateOut || longPrivate) && fixturePath) fail('source-conflict');
   const actual = await json(reportPath);
   if (fixturePath) {
-    if (actual?.schema !== 'turn-taking-wrong-person-fixture@1') fail('fixture-report-schema');
+    if (actual?.schema !== 'target-priority-fixture@2') fail('fixture-report-schema');
     assertPublicPayload(actual);
     compareReport(actual, await deriveFixtureReport(fixturePath));
   } else {
     assertReport(actual);
-    compareReport(actual, await deriveReport(privateOut));
+    compareReport(actual, await deriveReport(privateOut, longPrivate));
   }
   return { ok: true, mode: fixturePath ? 'synthetic-wav-rederivation' : 'canonical-cache-rederivation',
     newInferenceCalls: 0, historicalEvents: actual.historicalEvents.length };
 }
 export async function main(args = process.argv.slice(2)) {
   try {
-    const { values: v } = parseArgs({ args, strict: true, options: { out: { type: 'string' }, 'private-out': { type: 'string' } } });
+    const { values: v } = parseArgs({ args, strict: true, options: { out: { type: 'string' }, 'private-out': { type: 'string' }, 'long-private': { type: 'string' } } });
     const out = resolve(v.out || resolve(ROOT, PUBLIC));
     if (out !== resolve(ROOT, PUBLIC) || await realpath(dirname(out)) !== dirname(out)) fail('public-location');
     const st = await lstat(out).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
     if (st && (!st.isFile() || st.isSymbolicLink() || st.nlink !== 1)) fail('public-location');
-    const r = await deriveReport(v['private-out']), temp = `${out}.${randomUUID()}.tmp`;
+    const r = await deriveReport(v['private-out'], v['long-private']), temp = `${out}.${randomUUID()}.tmp`;
     try { await writeFile(temp, JSON.stringify(r, null, 2) + '\n', { flag: 'wx' }); await rename(temp, out); }
     finally { await unlink(temp).catch(e => { if (e.code !== 'ENOENT') throw e; }); }
-    process.stdout.write(JSON.stringify({ ok: true, newInferenceCalls: 0, arms: r.arms }) + '\n'); return 0;
+    const brief = pool => ({ primaryTiers: pool.primaryTiers, rankings: pool.rankings,
+      arms: pool.arms.map(({ arm, medianGain, missedTargetSeconds, leakSeconds, withinTotalLeakBudget }) => ({ arm, medianGain, missedTargetSeconds, leakSeconds, withinTotalLeakBudget })) });
+    process.stdout.write(JSON.stringify({ ok: true, newInferenceCalls: 0, priority: brief(r.priority), longPool: brief(r.longPool) }) + '\n'); return 0;
   } catch (e) { process.stderr.write((e.message?.startsWith('CAUSE=turn-taking-') ? e.message : 'CAUSE=turn-taking-input-or-runtime') + '\n'); return 1; }
 }
 if (process.argv[1] && await realpath(resolve(process.argv[1])).catch(() => null) === fileURLToPath(import.meta.url)) process.exitCode = await main();

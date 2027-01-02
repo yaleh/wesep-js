@@ -307,3 +307,124 @@ back to synthetic data when private input is absent. Canonical-cache integration
 is an additional, optional data source for tests, not a prerequisite for the
 portable test file. `scope-and-privacy` independently checks protected tracked
 bytes against Git and public schema constraints without reading private media.
+
+## Target-priority v2 results (supersedes only the priority ordering)
+
+The preceding Results section is the historical v1 record. In particular its
+uses of “primary” name the old wrong-person criterion, **not** the current
+product objective. The upgraded JSON is `target-priority-metrics@2`; `priority`
+and `longPool` carry the new criterion. All historical top-level measurement
+tables are checked exactly against the report at the task-start commit. Only
+this explicitly designated report is upgraded; other reports and the pinned
+18/20-file source maps remain unchanged. Preregistration commit: `d7770fc`.
+
+### Pilot: target misses first
+
+All arms have the same 121.20 s listening time, so the leakage budget is 2.02 s.
+Seconds are sample-count sums, not means of rates. `runsWithMissOver1s` counts
+runs whose missing support exceeds the single whole-run allowance.
+
+| Arm | Median gain | Missed target seconds (after allowance) | Forgiven seconds | Runs with miss >1 s | Leak events | Leak seconds | Events >2 s | Excess over total budget |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| B0 | 0.1885093750 | 0.00 | 1.24 | 0 | 21 | 9.00 | 0 | 6.98 |
+| B1 | 0.1886115797 | 0.00 | 2.08 | 0 | 11 | 6.30 | 0 | 4.28 |
+| B2 | 1.0000000000 | 0.10 | 3.00 | 1 | 8 | 7.00 | 0 | 4.98 |
+
+**Primary ranking: B0 = B1 < B2**, a 0.10 s advantage over B2. With only the
+secondary criterion breaking the primary tie, the lexicographic ranking is
+**B1, B0, B2**. Every arm satisfies the single-event 2 s cap in this pilot,
+but **none** satisfies the total leakage budget. Full event lists (including
+empty >2 s lists), target-run accounting, and budget status are present in every
+one of the 39 per-record rows. Aggregate >2 s events retain their record ids.
+
+### Pilot scene groups under the new median ruler
+
+| Group | Arm | Missed target seconds | Forgiven seconds | Leak seconds (events) |
+|---|---|---:|---:|---:|
+| P1/P2/return | B0 | 0 | 0.54 | 6.94 (13) |
+| P1/P2/return | B1 | 0 | 0.48 | 6.14 (9) |
+| P1/P2/return | B2 | 0 | 0.66 | 6.98 (7) |
+| P3 | B0 | 0 | 0.54 | 0.32 (5) |
+| P3 | B1 | 0 | 1.44 | 0.16 (2) |
+| P3 | B2 | 0.10 | 2.08 | 0.02 (1) |
+| P4 | B0 | 0 | 0 | 1.74 (3) |
+| P4 | B1/B2 | 0 each | 0 each | 0 (0) each |
+| other | B0/B1/B2 | 0 each | 0.16/0.16/0.26 | 0 (0) each |
+
+The historical **pooled-energy-normalized** B0 P3 comparison remains **0.34 s**,
+exactly as before; the new **median-normalized** P3 leakage is **0.32 s**. These
+are different disclosed calibrations, not a retraction or silent replacement.
+The old raw distribution remains 14 P1/P2 + 1 P4 + 0 P3 events; constructed-B-then-C
+still contributes six. Legacy all-scene rankings remain raw B1 < B0 < B2,
+energy-normalized B1 < B2 < B0, and input-relative B0 = B1 < B2. The historical
+B0-vs-B2 normalization contrast shift remains 4.04 s, with all 37 original events
+and their three-convention remeasurements retained.
+
+### Complete new-threshold sensitivity table
+
+Every cell below gives `missedTargetSeconds / forgivenTotalSeconds / leakSeconds`.
+The JSON also records event counts, >2 s event lists, budgets and missing-run
+counts for **every** row; zero dB is the preregistered decision row.
+
+| Pool | Offset | B0 | B1 | B2 |
+|---|---:|---|---|---|
+| pilot | -6 dB | 0 / 0.40 / 10.30 | 0 / 1.52 / 6.52 | 0.06 / 2.80 / 7.16 |
+| pilot | 0 dB | 0 / 1.24 / 9.00 | 0 / 2.08 / 6.30 | 0.10 / 3.00 / 7.00 |
+| pilot | +6 dB | 0 / 3.92 / 6.50 | 0 / 4.46 / 4.42 | 0.26 / 4.56 / 4.84 |
+| long pool | -6 dB | 11.16 / 38.08 / 0* | not measured | 16.56 / 24.56 / 0* |
+| long pool | 0 dB | 21.82 / 49.82 / 0* | not measured | 17.44 / 24.86 / 0* |
+| long pool | +6 dB | 55.84 / 82.42 / 0* | not measured | 41.10 / 76.48 / 0* |
+
+*The long pool has no labelled exclusive non-target support, so these zeros are
+**not evaluated rejection capability**, not evidence of zero real-world leakage.
+Its arithmetic observed-support budget status is true, but no non-target/noise
+rejection conclusion follows. Long-pool ranking reverses at -6 dB; do not claim
+threshold-robust superiority or select that threshold post hoc.
+
+### Long-pool replay and buckets
+
+The source cache contains **306 model-block WAVs + 32 complete output WAVs =
+338 WAVs**, not 338 model blocks. The runner verified all 306 block hashes and
+all 16 input hashes, replayed recorded routing (including padded final blocks,
+pass-through and zeroed samples), and required **32/32 reconstructed complete
+WAV SHA256s** to equal each frozen `outputSha256`. It separately checked the 32
+cached full-output WAV hashes. Any mismatch aborts before publishing; there is
+no inference or skip-hash path. Each expected and reconstructed hash is in
+`longPool.reconstruction.records`. This corrects the task's source-count
+premise, not its hash-equality requirement; the literal 338-block AC remains
+for owner adjudication, not falsely checked as satisfied.
+
+Long-pool median gains are B0 **0.1779712975**, B2 **1.0**. There are 586.02 s
+of listening time per arm (observed-support leakage allowance 9.767 s).
+
+| Bucket (files per arm) | B0 missed seconds | B2 missed seconds | B0/B2 forgiven seconds | B0/B2 runs >1 s | B0/B2 observed leak seconds |
+|---|---:|---:|---|---|---|
+| >=20 s (2) | 3.72 | 3.84 | 3.94 / 4.00 | 2 / 3 | 0 / 0* |
+| 8–12 s (4) | 10.62 | 6.42 | 21.26 / 8.66 | 13 / 5 | 0 / 0* |
+| <8 s (10) | 7.48 | 7.18 | 24.62 / 12.20 | 11 / 6 | 0 / 0* |
+| all (16) | 21.82 | 17.44 | 49.82 / 24.86 | 26 / 14 | 0 / 0* |
+
+At the fixed threshold, **B2 retains 4.38 s more counted target speech overall**
+than B0 in this pool; B0 is 0.12 s better in the tiny >=20 s bucket. These are
+exposed owner-assumed energy proxies, not intelligibility or generalization.
+The pool and pilot disagree on the best arm and contain different scenarios;
+do not combine them to conceal a primary-metric deterioration.
+
+### Actionable decision and verification
+
+**下一版路由/判决改动必须以不恶化主判据为前提。** Keep the primary tie explicit;
+fix the pilot leakage overages without increasing target misses, and test any
+routing change on the long pool as well, where the current B0 loses 4.38 s more
+than B2 under the registered metric. The pilot's 0.10 s B0/B1 primary advantage
+over B2 does not authorize accepting that long-pool regression or ignoring its
+sensitivity reversal. No production-go or rejection-capability claim is made.
+
+The existing reproduction commands now produce/check the v2 report. Optional
+`--long-private` relocates the hash-bound long cache; it does not authorize new
+inference. The runner and checker both report `newInferenceCalls=0`. The named
+metric file executes exactly **8 tests, 0 skips**, including the 0.9/1.5 s and
+two-boundary 0.6+0.6 s controls. Portable synthetic FLOAT WAVs exercise the actual
+checker: a positive control passes, then independently lowering counted misses,
+deleting an over-2 s event, and disabling reconstruction verification each exit
+1. `scope-and-privacy` rechecks protected bytes and public payloads; typecheck
+passes. The full project suite remains exclusively the worker-driver's job.

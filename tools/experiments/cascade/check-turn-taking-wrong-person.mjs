@@ -7,9 +7,9 @@ import { ROOT, PUBLIC, verifyReport } from './turn-taking-wrong-person.mjs';
 
 export async function main(args = process.argv.slice(2)) {
   try {
-    const { values: v } = parseArgs({ args, strict: true, options: { report: { type: 'string' }, 'private-out': { type: 'string' }, fixture: { type: 'string' } } });
+    const { values: v } = parseArgs({ args, strict: true, options: { report: { type: 'string' }, 'private-out': { type: 'string' }, fixture: { type: 'string' }, 'long-private': { type: 'string' } } });
     if (v.fixture && !v.report) throw new Error('CAUSE=turn-taking-fixture-report-required');
-    const result = await verifyReport(resolve(v.report || resolve(ROOT, PUBLIC)), v['private-out'], v.fixture && resolve(v.fixture));
+    const result = await verifyReport(resolve(v.report || resolve(ROOT, PUBLIC)), v['private-out'], v.fixture && resolve(v.fixture), v['long-private']);
     process.stdout.write(JSON.stringify(result) + '\n'); return 0;
   } catch (e) {
     process.stderr.write((e.message?.startsWith('CAUSE=turn-taking-') ? e.message : 'CAUSE=turn-taking-input-or-runtime') + '\n');
