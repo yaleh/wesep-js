@@ -1,7 +1,7 @@
 ---
 id: gap-miss-cause-decomposition
 title: miss 成因分解：未检出 / 判丢 / 路由后低于阈值 / 未分类，四桶逐样本恒等于原始 miss
-status: todo
+status: ready
 labels:
   - gap
 parent: null
