@@ -1,7 +1,7 @@
 ---
 id: gap-target-miss-priority-metric
 title: 目标漏听为主判据（整段合计 1 s 宽恕 + 增益归一化），泄漏为次预算；含长目标池 338 block 零推理复算
-status: ready
+status: needs-human
 labels:
   - gap
 parent: null
@@ -93,22 +93,30 @@ owner 给定产品优先序（2027-01-02）：
 
 ### 来源与验证边界（2027-01-02）
 
-本节依据 coordinator 提供的已完成执行证据记录；本 ABI worker 负责正文写入及读回，未在本会话执行 runner、测试或独立代码审计。预注册提交 `d7770fc`，实现提交 `b47787d`；实现位于 task branch，尚未声称合入 develop。独立代码审计仍 pending，不声称 audit-green。勾选仅为 AC1–9 与 AC11 的执行证据记录；AC10 原文保留且未勾，不新增豁免，不将任务标为 done。
+本节依据 coordinator 提供的已完成执行证据及最终独立 reviewer 通知记录；本 ABI worker 负责正文写入及读回，未在本会话执行 runner、测试或独立代码审计。预注册提交 `d7770fc`，初版实现提交 `b47787d`，审计修复提交 `ccc5802`。当前 task merge commit `67130d7` 包含修复及 develop 上的任务文档提交 `757e1c4`；合并方向是 develop INTO task worktree，不是实现 INTO develop。代码未合入 develop，DoD 未满足。勾选仍仅为 AC1–9 与 AC11 的执行证据记录；AC10 原文保留且未勾，不新增豁免，不将任务标为 done。
 
 ### 命令与检查结果
 
-- `node --import tsx --test test/turn-taking-metric.test.ts`：退出 0，恰好 8 个具名子测实际执行、8 pass、0 skip；含 absent-HOME 环境复跑通过。
+- `node --import tsx --test test/turn-taking-metric.test.ts`：初版退出 0，恰好 8 个具名子测实际执行、8 pass、0 skip；含 absent-HOME 环境复跑通过。修复并将 develop 合入 task worktree 后再次 8 pass、0 skip；最终独立 reviewer 复跑也为 8 pass、0 skip。
 - `scope-and-privacy` standalone 子测：实际执行 1 个、1 pass。
-- `npm run typecheck`：退出 0。
-- 完整离线 runner：退出 0；canonical-cache checker：退出 0；`newInferenceCalls = 0`。本交接未提供这两条调用的完整 argv，故不编造具体命令行。
+- `npm run typecheck`：初版及修复合并后均退出 0。
+- 完整离线 runner：退出 0；canonical-cache checker：初版及修复合并后均退出 0；`newInferenceCalls = 0`。最终独立 reviewer 复跑 canonical checker 退出 0、newInferenceCalls 为 0。本交接未提供 runner/checker 调用的完整 argv，故不编造具体命令行。
 - 历史完整表与 task-start `92b4251` 精确一致；其余 40 个 evidence 文件全部保护，protected map 覆盖 65 个路径。
 - 合成夹具上实际 checker 正控先通过；随后分别降低 missedTargetSeconds、删除超 2 s 泄漏事件、跳过重建校验的三类篡改，实际 checker 均退出 1。
-- canonical 数据上降低 long-pool missedTargetSeconds、跳过 reconstruction 的篡改，实际 checker 也分别退出 1。
-- 完整 runner 重复执行的报告 SHA-256 均为 `6d0bf5d7582f2301d24a6289996ef1071a9dcc6f33203bee903ede6e3903e24b`；重复运行后 git diff clean。
-- anti-drift：5 个实现文件通过。
+- canonical 数据上降低 long-pool missedTargetSeconds、跳过 reconstruction 的篡改，实际 checker 也分别退出 1。独立审计确认 portable mutation controls 有实际判别作用。
+- 初版完整 runner 重复执行的报告 SHA-256 为 `6d0bf5d7582f2301d24a6289996ef1071a9dcc6f33203bee903ede6e3903e24b`，当时重复运行后 git diff clean；该 SHA 现已被修复版取代，仅保留为历史 provenance，不代表当前报告。
+- 当前修复版报告 SHA-256 为 `63e91a645f41b4197307c904d766332ea59f959dbdefc4db036f6db2fc22d140`。
+- anti-drift：初版 5 个实现文件通过；修复合并后 5 个 code/doc/evidence 文件通过。ADR checker 判定为 `DISCLAIMED`。
 - `verify-run`：NOT-EVALUATED，`no-scoped-command-declared`；`verify-rerun`：NOT-EVALUATED，`verify-state-missing`。两者均不记为通过。
 - registry `--check`：退出 1，与 pristine develop 的 self-canary failure 相同，不记为 green；`--scan`：universe 0，not applicable，不冒充适用范围内通过。
-- full suite：NOT RUN。未声称 full suite 通过，未声称 merge-to-develop，未声称 DoD 已满足。
+- full suite：NOT RUN。未声称 full suite 通过。develop 仅合入 task worktree，代码未合入 develop，DoD 未满足。
+
+### 独立审计发现、修复与最终复核
+
+- 首次独立审计发现两个必须修复的 guarding defects：显式相邻 targetRuns 可拆分连续段而额外获得 1 s 宽恕；继承的 long-probe source hashes 未强制校验。初次审计不质疑当前 canonical scores，但不能因此忽略守护缺陷。
+- 两项均已在 `ccc5802` 修复：防止显式相邻 targetRuns 分拆宽恕额度，并强制继承的 long-probe 源哈希绑定。新增覆盖包含这两项，以及 median 与 paused-target 情形；仍为 8 个具名测试，未通过增添跳过项获得通过。
+- 修复后将 develop 合入 task worktree（`67130d7`）并执行上述复验；最终独立 reviewer 通知确认两项 findings 均在 `ccc5802` CLOSED。该结论仅指这两项发现的复核关闭，不冒充全量 suite 或整体 DoD 已通过。
+- 独立 reviewer 比较 `b47787d`：priority 完全不变；longPool 除新增 inherited bindings 外完全不变。canonical metrics 保持下列原读数。
 
 ### 历史三口径对照
 
@@ -136,7 +144,7 @@ owner 给定产品优先序（2027-01-02）：
 
 ### 长目标池缓存清点与重建
 
-- 实际不可变缓存包含 306 个 model-block WAV + 32 个完整输出 WAV = 338 个 WAV 总文件；不是 338 个 model-block WAV。
+- 实际不可变缓存包含 306 个 model-block WAV + 32 个完整输出 WAV = 338 个 WAV 总文件；不是 338 个 model-block WAV。独立审计确认该 306 + 32 库存。
 - 已校验 16 条输入 SHA、306 个 block SHA；重放全部 306 个模型 block，32/32 完整输出重建的 outputSha256 与绑定值一致。
 - 以上是离线重算与哈希一致性的实际证据，不等于满足 AC10 的“338 个 block WAV”字面要求。AC10 保持未勾；本记录不重写 Proposal、Plan、AC 或 Author note 中的原计数要求。
 
@@ -144,6 +152,6 @@ owner 给定产品优先序（2027-01-02）：
 
 ## Needs-Human
 
-- 阻碍原因：AC10 的源文件计数前提与不可变缓存实际库存不符。原文要求 338 个 model-block WAV，实际为 306 个 model-block WAV + 32 个完整输出 WAV（338 个 WAV 总文件）；306 个 block 已全部重放，32/32 完整输出重建哈希一致。这些实测事实不能替代 338 个实际模型 block 的字面要求，需要 owner 裁定。
+- 阻碍原因：AC10 的源文件计数前提与不可变缓存实际库存不符。原文要求 338 个 model-block WAV，实际为 306 个 model-block WAV + 32 个完整输出 WAV（338 个 WAV 总文件）；306 个 block 已全部重放，32/32 完整输出重建哈希一致。这些实测事实不能替代 338 个实际模型 block 的字面要求，需要 owner 裁定，而不是继续实现即可满足。
 - 待 owner 决定：是否接受“306 个 model-block + 32 个完整输出、全部绑定哈希一致”的库存及其重建证据，并另行授权相应契约处置；或者提供经授权的 338 个实际 model-block 数据集及 bindings。执行者不自行放宽或重写 AC，不添加豁免，不将 AC10 勾为通过。
-- 当前边界：仅记录证据并勾选 AC1–9 与 AC11；AC10 保持原文且未勾。独立审计 pending；full suite 未运行；未声称报告已合入 develop 或 DoD 已满足；本次不改变 ready 状态，不执行生命周期转换，不标记 done。
+- 当前边界：保持 AC1–9 与 AC11 已勾、AC10 原文未勾，共 10/11。两项审计发现经最终独立复核关闭，但 full suite 未运行，代码未合入 develop，DoD 未满足。正文刷新读回确认后按授权另以 status-only CAS 停泊 needs-human，不标记 done；本节保留为最终停车理由。
