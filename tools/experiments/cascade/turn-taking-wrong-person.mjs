@@ -85,13 +85,19 @@ export function measure(f, gain, threshold = CONTRACT.primaryRms) {
   const p = prepare(f), n = p.input.length, valid = typeof gain === 'number' && Number.isFinite(gain) && gain > 0;
   const raw = new Uint8Array(n), normalized = new Uint8Array(n), relative = new Uint8Array(n);
   for (let a = 0; a < n; a += FRAME) {
-    const b = Math.min(a + FRAME, n); let ix = 0, oy = 0;
-    for (let i = a; i < b; i++) { ix += p.input[i] ** 2; oy += p.output[i] ** 2; }
-    const inputRms = Math.sqrt(ix / (b - a)), outputRms = Math.sqrt(oy / (b - a));
-    for (let i = a; i < b; i++) if (p.other[i] && !p.target[i] && !p.unknown[i]) {
-      raw[i] = Number(outputRms >= CONTRACT.rawRms);
-      normalized[i] = Number(valid && outputRms / gain >= threshold);
-      relative[i] = Number(inputRms > 0 && outputRms / inputRms >= CONTRACT.relativeRatio);
+    const b = Math.min(a + FRAME, n);
+    // Split each fixed frame at ownership boundaries BEFORE measuring energy.
+    // Neither target nor unknown samples may activate silent non-target support.
+    for (let i = a; i < b;) {
+      if (!p.other[i] || p.target[i] || p.unknown[i]) { i++; continue; }
+      const start = i; let ix = 0, oy = 0;
+      while (i < b && p.other[i] && !p.target[i] && !p.unknown[i]) {
+        ix += p.input[i] ** 2; oy += p.output[i] ** 2; i++;
+      }
+      const inputRms = Math.sqrt(ix / (i - start)), outputRms = Math.sqrt(oy / (i - start));
+      raw.fill(Number(outputRms >= CONTRACT.rawRms), start, i);
+      normalized.fill(Number(valid && outputRms / gain >= threshold), start, i);
+      relative.fill(Number(inputRms > 0 && outputRms / inputRms >= CONTRACT.relativeRatio), start, i);
     }
   }
   const events = { raw: eventsFor(raw, true), gainNormalized: valid ? eventsFor(normalized) : null, relativeToInput: eventsFor(relative) };
@@ -181,6 +187,25 @@ export async function deriveReport(privateOut = defaultPrivate()) {
         group: groupFor(record.scene), inputSha256: record.sha256, outputSha256: sha(outputRaw) });
     }
   }
+  const measurements = summarizeRows(privateRows), { groups } = measurements;
+  const report = { schema: 'turn-taking-wrong-person@1', status: 'complete', newInferenceCalls: 0, productionGo: false,
+    contract: CONTRACT, bindings: { baselineCommit: BASE, registrationCommit: REGISTRATION, registrationSha256: sha(registration),
+      heldoutRowsSha256: sha(cacheRaw), invocationSha256: sha(invocationRaw), manifestSha256: sha(manifestRaw),
+      implementation: Object.fromEntries(await Promise.all([SELF, CHECKER].map(async p => [p, sha(await readFile(resolve(ROOT, p)))]))), protected: protectedFiles },
+    privacy: { addedSensitiveFiles: 0, verified: await checkPrivacy() }, ...measurements,
+    distribution: { b0TurnTakingEvents: groups.find(g => g.arm === 'B0' && g.group === 'turnTaking').rawEvents,
+      b0TwoSourceEvents: groups.find(g => g.arm === 'B0' && g.group === 'two-source').rawEvents,
+      b0OverlapEvents: groups.find(g => g.arm === 'B0' && g.group === 'overlap').rawEvents,
+      interpretation: '14 P1/P2 turnTaking plus 1 P4 two-source; all 15 outside P3. P4 is NOT relabelled turnTaking. constructed-B-then-C has 6, not the proposal narrative count 5.' },
+    limitations: ['exposed small nonindependent pilot; no population or deployment inference',
+      'ownership and energy proxies are not human listening truth', 'target-calibrated arm-global gain cannot remove time-varying gain or routing losses',
+      'legacy envelopes include bridging gaps; active support is separately disclosed', 'secondary input ratio is output-gain-sensitive',
+      'target-only injection may change gain estimation; target exclusion is conditional on frozen calibration',
+      'P3 zero exclusive-nontarget events does not establish successful overlap separation'] };
+  assertReport(report); return report;
+}
+// Shared measurement/aggregation path for canonical PCM and portable synthetic WAVs.
+export function summarizeRows(privateRows) {
   const gainByArm = Object.fromEntries(ARMS.map(arm => [arm, poolGain(privateRows.filter(r => r.arm === arm).map(r => r.gainEnergy))]));
   const historicalEvents = [], metricEvents = [], measured = [];
   for (const r of privateRows) {
@@ -224,22 +249,41 @@ export async function deriveReport(privateOut = defaultPrivate()) {
       b0NormalizationIncreaseSeconds: b0.gainNormalizedWrongPersonSeconds === null ? null : round(b0.gainNormalizedWrongPersonSeconds - b0.rawWrongPersonSeconds),
       b2NormalizationIncreaseSeconds: b2.gainNormalizedWrongPersonSeconds === null ? null : round(b2.gainNormalizedWrongPersonSeconds - b2.rawWrongPersonSeconds) };
   });
-  const report = { schema: 'turn-taking-wrong-person@1', status: 'complete', newInferenceCalls: 0, productionGo: false,
-    contract: CONTRACT, bindings: { baselineCommit: BASE, registrationCommit: REGISTRATION, registrationSha256: sha(registration),
-      heldoutRowsSha256: sha(cacheRaw), invocationSha256: sha(invocationRaw), manifestSha256: sha(manifestRaw),
-      implementation: Object.fromEntries(await Promise.all([SELF, CHECKER].map(async p => [p, sha(await readFile(resolve(ROOT, p)))]))), protected: protectedFiles },
-    privacy: { addedSensitiveFiles: 0, verified: await checkPrivacy() }, arms, groups, sensitivity, sensitivityGroups, comparisons,
-    records: measured, historicalEvents, metricEvents,
-    distribution: { b0TurnTakingEvents: groups.find(g => g.arm === 'B0' && g.group === 'turnTaking').rawEvents,
-      b0TwoSourceEvents: groups.find(g => g.arm === 'B0' && g.group === 'two-source').rawEvents,
-      b0OverlapEvents: groups.find(g => g.arm === 'B0' && g.group === 'overlap').rawEvents,
-      interpretation: '14 P1/P2 turnTaking plus 1 P4 two-source; all 15 outside P3. P4 is NOT relabelled turnTaking. constructed-B-then-C has 6, not the proposal narrative count 5.' },
-    limitations: ['exposed small nonindependent pilot; no population or deployment inference',
-      'ownership and energy proxies are not human listening truth', 'target-calibrated arm-global gain cannot remove time-varying gain or routing losses',
-      'legacy envelopes include bridging gaps; active support is separately disclosed', 'secondary input ratio is output-gain-sensitive',
-      'target-only injection may change gain estimation; target exclusion is conditional on frozen calibration',
-      'P3 zero exclusive-nontarget events does not establish successful overlap separation'] };
-  assertReport(report); return report;
+  const scenes = ARMS.flatMap(arm => [...new Set(measured.map(r => r.scene))].sort().map(scene => {
+    const rows = measured.filter(r => r.arm === arm && r.scene === scene);
+    return { arm, scene, records: rows.length, ...aggregate(rows) };
+  }));
+  return { arms, groups, scenes, sensitivity, sensitivityGroups, comparisons, records: measured, historicalEvents, metricEvents };
+}
+// Explicit portable input source. Its report schema cannot certify the pilot:
+// default verification still requires every canonical/private binding above.
+export async function deriveFixtureReport(fixturePath) {
+  const bytes = await readFile(fixturePath), fixture = JSON.parse(bytes), rows = [], seen = new Set();
+  if (fixture?.schema !== 'turn-taking-synthetic-wavs@1' || !Array.isArray(fixture.rows) || !fixture.rows.length) fail('fixture');
+  const wav = async name => {
+    if (typeof name !== 'string' || !/^[A-Za-z0-9_-]+\.wav$/.test(name)) fail('fixture-wav-name');
+    const bytes = await readFile(resolve(dirname(fixturePath), name));
+    return { samples: readWav(bytes), hash: sha(bytes) };
+  };
+  for (const r of fixture.rows) {
+    if (!ARMS.includes(r.arm) || typeof r.record !== 'string' || !r.record || typeof r.scene !== 'string' ||
+        !Number.isSafeInteger(r.recordOrdinal) || r.recordOrdinal < 0 || seen.has(`${r.recordOrdinal}:${r.arm}`)) fail('fixture-row');
+    seen.add(`${r.recordOrdinal}:${r.arm}`);
+    const input = await wav(r.input), output = await wav(r.output);
+    const f = { input: input.samples, output: output.samples, target: r.target, nonTarget: r.nonTarget, unknown: r.unknown };
+    prepare(f); mask(r.rawEvents, f.input.length);
+    if (!Number.isSafeInteger(r.rawActiveSamples) || r.rawActiveSamples < 0 || r.rawActiveSamples > f.input.length) fail('fixture-support');
+    rows.push({ f, gainEnergy: gainEnergy(f), record: r.record, recordOrdinal: r.recordOrdinal, arm: r.arm, scene: r.scene,
+      group: groupFor(r.scene), inputSha256: input.hash, outputSha256: output.hash,
+      old: { wrongPerson: r.rawEvents.map(([a, b]) => ({ startSeconds: a / RATE, endSeconds: b / RATE, spanSeconds: (b - a) / RATE })),
+        metrics: { support: { falseKeepSeconds: r.rawActiveSamples / RATE } } } });
+  }
+  for (const ordinal of new Set(rows.map(r => r.recordOrdinal))) for (const arm of ARMS) {
+    if (!seen.has(`${ordinal}:${arm}`)) fail('fixture-arm-coverage');
+  }
+  const result = { schema: 'turn-taking-wrong-person-fixture@1', source: 'synthetic-wavs', newInferenceCalls: 0,
+    productionGo: false, contract: CONTRACT, fixtureSha256: sha(bytes), ...summarizeRows(rows) };
+  assertPublicPayload(result); return result;
 }
 export function assertReport(r) {
   if (r?.schema !== 'turn-taking-wrong-person@1' || r.status !== 'complete' || r.newInferenceCalls !== 0 || r.productionGo !== false) fail('schema');
@@ -249,6 +293,9 @@ export function assertReport(r) {
     if (arm.arm !== ARMS[i] || arm.rawEvents !== [15, 11, 11][i] || Math.abs(arm.rawWrongPersonSeconds - [4.36, 2.54, 6.4][i]) > .02) fail('historical-baseline');
     if (arm.gain === null || !Number.isFinite(arm.gain) || arm.gain <= 0) fail('unavailable-target-gain');
   }
+  assertPublicPayload(r);
+}
+export function assertPublicPayload(r) {
   const walk = v => {
     if (Array.isArray(v)) return v.forEach(walk);
     if (v && typeof v === 'object') return Object.entries(v).forEach(([k, value]) => {
@@ -261,10 +308,19 @@ export function assertReport(r) {
   walk(r);
 }
 export const compareReport = (actual, expected) => same(actual, expected, 'rederivation');
-export async function verifyReport(reportPath, privateOut) {
-  const actual = await json(reportPath); assertReport(actual);
-  compareReport(actual, await deriveReport(privateOut));
-  return { ok: true, mode: 'canonical-cache-rederivation', newInferenceCalls: 0, historicalEvents: actual.historicalEvents.length };
+export async function verifyReport(reportPath, privateOut, fixturePath) {
+  if (privateOut && fixturePath) fail('source-conflict');
+  const actual = await json(reportPath);
+  if (fixturePath) {
+    if (actual?.schema !== 'turn-taking-wrong-person-fixture@1') fail('fixture-report-schema');
+    assertPublicPayload(actual);
+    compareReport(actual, await deriveFixtureReport(fixturePath));
+  } else {
+    assertReport(actual);
+    compareReport(actual, await deriveReport(privateOut));
+  }
+  return { ok: true, mode: fixturePath ? 'synthetic-wav-rederivation' : 'canonical-cache-rederivation',
+    newInferenceCalls: 0, historicalEvents: actual.historicalEvents.length };
 }
 export async function main(args = process.argv.slice(2)) {
   try {

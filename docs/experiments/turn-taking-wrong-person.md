@@ -63,10 +63,32 @@ experiments must cite this exact metric contract and all three sensitivity rows.
 
 ## Results
 
-Measurement status: complete; **task acceptance is not complete** (AC4's
-requested distribution is contradicted by the frozen cache). No production-go
-claim. The runner made `newInferenceCalls = 0` and scored 39 existing outputs
-(13 heldout records × three arms), primary reference only.
+Measurement status: complete. The task author's 2027-01-02 correction replaces
+the erroneous original AC4 distribution with accurate disclosure of the cache;
+the corrected distribution is reported below. No production-go claim. The runner
+made `newInferenceCalls = 0` and scored 39 existing outputs (13 heldout records ×
+three arms), primary reference only. Task completion and integration remain the
+driver's responsibility, not an inference from these measurements.
+
+### Author-directed ownership-boundary correction
+
+The original implementation measured full-frame RMS before excluding target and
+unknown samples. A 320-sample counterexample with target output only in `[0,160)`
+and silent non-target output in `[160,320)` incorrectly counted 160 samples
+(0.01 s). The corrected implementation splits each fixed 20 ms frame at ownership
+boundaries and computes input/output RMS on each contiguous exclusive non-target
+subwindow only. Target and unknown energy therefore cannot activate silent
+non-target support. This implements the author's explicit correction without
+changing the frozen gain definition, threshold, sample rate, or merge semantics.
+The preregistration text above remains byte-identical; this post-registration
+implementation correction is recorded here rather than rewriting history.
+
+Independent cache-label inspection found 13 heldout records, 306 label endpoints,
+and **0 off-grid endpoints** (all multiples of 320 samples). Re-derivation after
+the fix leaves every prior measurement field unchanged, including all per-event
+rows, aggregate scores, sensitivity rows, and active samples. The additive
+`scenes` table and implementation hashes are the only JSON changes. The generic
+boundary regression tests nevertheless matter for future non-aligned labels.
 
 ### Legacy compatibility finding and explicit numerical deviation
 
@@ -125,16 +147,41 @@ historical raw values; B2's +0.60 s here is entirely the exact-gap correction.
 The strict primary B0/B2 ranking changes across the disclosed sensitivity grid,
 so this pilot cannot support a robust superiority claim.
 
-**AC4 mismatch (not waived):** historical B0 has 14 P1/P2 events plus one P4
-event, not 15 turn-taking events. The P4 recipe is
+**Correction to the early Proposal (author-corrected AC4):** historical B0 has
+14 P1/P2 events plus one P4 event, not 15 turn-taking events. The P4 recipe is
 `non-target-two-source-overlap`: two non-target sources at the same offset,
 not alternating target/non-target speech. `constructed-B-then-C` contributes
 **6**, not the Proposal's stated 5, and `natural-B-to-C` contributes 4.
 B0 raw P3 is indeed zero, but normalized P3 is 0.34 s. These are exclusive
 non-target tails **within P3 records**, not measurements of wrong-person
 output during simultaneous target-active overlap (excluded by definition).
-The task's demanded all-turn-taking distribution must remain unaccepted until
-the author adjudicates the wording; a truthful instrument cannot prove it.
+The author corrected AC4 on 2027-01-02 to require these factual disclosures;
+no false all-turn-taking claim or external waiver is used.
+
+#### Per-scene counts and seconds
+
+Each cell gives merged-envelope seconds followed by event count. The JSON
+`scenes` table also carries active samples and exact-gap raw diagnostics.
+
+| Scene | Arm | Raw seconds (events) | Primary seconds (events) | Input-relative seconds (events) |
+|---|---|---:|---:|---:|
+| P1 | B0 | 0.76 (4) | 1.80 (5) | 0 (0) |
+| P1 | B1 | 0.62 (3) | 1.56 (3) | 0 (0) |
+| P1 | B2 | 1.84 (3) | 2.04 (2) | 2.08 (2) |
+| P2 | B0 | 2.34 (10) | 5.14 (8) | 0 (0) |
+| P2 | B1 | 1.92 (8) | 4.58 (6) | 0 (0) |
+| P2 | B2 | 4.54 (7) | 4.94 (5) | 4.98 (5) |
+| P3 | B0 | 0 (0) | 0.34 (5) | 0 (0) |
+| P3 | B1 | 0 (0) | 0.18 (2) | 0 (0) |
+| P3 | B2 | 0.02 (1) | 0.06 (2) | 0.08 (2) |
+| P4 | B0 | 1.26 (1) | 1.76 (3) | 0 (0) |
+| P4 | B1/B2 | 0 (0) each | 0 (0) each | 0 (0) each |
+| P0 | B0/B1/B2 | 0 (0) each | 0 (0) each | 0 (0) each |
+| return | B0/B1/B2 | 0 (0) each | 0 (0) each | 0 (0) each |
+| silence | B0/B1/B2 | 0 (0) each | 0 (0) each | 0 (0) each |
+
+B0's P2 rows comprise `constructed-B-then-C` **6 events / 1.56 s** and
+`natural-B-to-C` **4 events / 0.78 s** in the raw convention.
 
 ### Complete sensitivity grid (no best-threshold selection)
 
@@ -169,7 +216,8 @@ main-result AC, retaining its ≥50% reduction and both P3 preservation limits.
 It must use the **fixed B0 baseline target gain**, not refit gain per masked
 candidate; a candidate could otherwise change its own ruler. B0 reference
 baseline = **6.94 s**, with -6/0/+6 dB baseline **7.60/6.94/5.00 s**. The
-upstream task is not done and does not authorize starting the downstream task.
+upstream task's completion still depends on driver verification and integration;
+these measurements alone do not authorize starting the downstream task.
 
 ### Reproduction and acceptance evidence
 
@@ -195,8 +243,27 @@ value of 0.001 s is rejected by the actual checker CLI (exit 1,
 sanitized error. New sensitive-file and public-location scans are rerun after
 implementation commit, not inferred from an empty pre-add git diff.
 
-Task-specific tests: **9 passed, 0 failed, 0 skipped**, including the five
-required named metric tests plus invalid-input, full-coverage, tamper, and
-`scope-and-privacy` tests. Typecheck exits 0. The complete project suite is
-reserved for the driver; it was not run by this worker. AC4 remains unchecked
-and the task requires author adjudication, regardless of green mechanism tests.
+Task-specific tests after the author-directed fixes: **10 passed, 0 failed,
+0 skipped**, including all five required named metric tests, a within-frame
+ownership regression (boundaries 1/159/160/319), invalid-input, full-coverage,
+tamper, and `scope-and-privacy` tests. The entire file also passes with an absent
+HOME, not only on the cache-bearing host. Typecheck exits 0. The complete project
+suite is reserved for the driver; it was not run by this worker.
+
+Portable tests generate three synthetic FLOAT WAVs plus input in ignored
+per-test scratch and delete them on completion. They exercise the same
+measurement, aggregation, privacy validation, and CLI report comparison as the
+canonical path. Raw fixture spans are independently specified. A positive CLI
+verification is required before testing the tampered 0.001 s negative. Malformed
+WAV, missing input, conflicting sources, and synthetic substitution for the
+canonical report all fail closed with sanitized errors.
+
+The checker accepts explicit `--fixture <synthetic-source.json> --report
+<fixture-report.json>` for portable synthetic-WAV verification. This mode uses
+a separate `turn-taking-wrong-person-fixture@1` report schema and returns
+`mode=synthetic-wav-rederivation`; it cannot certify the pilot evidence. Default
+verification remains strict canonical re-derivation and never silently falls
+back to synthetic data when private input is absent. Canonical-cache integration
+is an additional, optional data source for tests, not a prerequisite for the
+portable test file. `scope-and-privacy` independently checks protected tracked
+bytes against Git and public schema constraints without reading private media.
