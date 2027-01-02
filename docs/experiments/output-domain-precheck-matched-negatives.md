@@ -179,6 +179,7 @@ pooled 输入/输出 AUROC=0.982430/0.985552，差=0.003122，描述性块 boots
 9. 完整定向测试 **11/11 pass、0 skip**；显式原始源复放 checker 退出 0，
    mode=authenticated-canonical-source-replay、rawReplay=true、newInferenceCalls=0。
    默认 checker 退出 0，仅 sealed-aggregate-rederivation、rawReplay=false。
+   提交树导出到另一干净根（无私有缓存）后，同一 checker 亦退出 0，并诚实保持 rawReplay=false。
    六个独立篡改文件经真实 CLI 各退出 **1**，命中 analysis-rederivation：headroom 夸大、
    单类层自足 AUC、单类层伪造负类、外部混入、块 CI 冒充分组、小样本仍报 AUC。
 10. `git diff --exit-code develop --` 三个受保护前作文件退出 0。
@@ -191,6 +192,7 @@ state=not-evaluated。两者**不冒充门通过**，未写绿缓存。
 要求的 registry bare-filename `--check` 退出 1：非 Quay-shaped 项目缺少
 `plugin/scripts/quay-deliver.ts` 的 known-sample 校准载体，不是任务新增的 bare pin。
 `--scan` 实测 universe=0、refs=0；`--check-delta develop` 退出 3、not-evaluated。
+在本 worktree 私有目录导出的 pristine develop 上，`--check` 同样退出 1、同一 known-sample 错误。
 未向本项目添加 Quay stub，也未修改插件或添加 waiver。这不是通过的 scan。
 完整 suite、done 翻转和最终 fan-in 均留给 worker-driver，本 worker 不自行执行。
 
