@@ -34,7 +34,7 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 
 ## Acceptance Criteria
 
-- [x] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，五个具名子测实际执行、0 skip。
+- [ ] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，五个具名子测实际执行、0 skip。
 - [x] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
 - [x] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1 与 B2 各自的既有读数（容差 ±0.02 s），并**逐条列出**每个事件的记录、场景、起止、时长、三口径读数。
 - [ ] 报告证明"B0 的错人全部在轮流说话段、P3 重叠段为 0"这一分布（逐场景计数表）。
@@ -86,6 +86,15 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 
 该轴仍暗,理由:本任务仅完成离线度量与行为验证，未采集独立 L_D/L_G 架构读数。
 
+## Audit Verification
+
+以下两项由协调者在 HEAD `72c62fca` 独立复核确认；整体独立审计仍未完成，不构成 clean 或 co-signed 结论。上文 9/9 绿色结果仅保留为有私有缓存宿主上的历史记录，不是可移植认证；既有目标排除测试通过也不足以证明所要求的机制保证。
+
+1. **帧内边界处目标能量污染静默非目标 support。** 合成输入共 320 样本，input 全部为 `.125`；output 仅在索引 `[0,160)` 为 `.125`，其余为 0；target=`[[0,160]]`，nonTarget=`[[160,320]]`，unknown=`[]`，gain=`1`。实际非目标区间输出能量为 0，但 `measure` 返回 `gainNormalizedActiveSamples = 160`、秒数 `.01`，预期均为 0。`tools/experiments/cascade/turn-taking-wrong-person.mjs:87-94` 先计算整帧 RMS 再施加掩码，导致同帧目标能量污染静默非目标 support。该反例否定目标排除及单样本边界机制保证；因此保守撤销 AC1 的勾选，原 AC 文字不变。
+2. **无缓存 HOME 下测试不可复现。** 运行 `HOME=<worktree>/.quay/absent-audit-home node --import tsx --test --test-name-pattern='checker rejects|scope-and-privacy' test/turn-taking-metric.test.ts`：tests 2 / pass 0 / fail 2 / skip 0，退出 1。测试第 99 行期望 `/rederivation/`，实际得到 `CAUSE=turn-taking-input-or-runtime`；第 112 行调用 `deriveReport` 因缺缓存而 ENOENT。该结果确认无条件私有缓存依赖与 clean-home 可复现性缺口；未删除或修改任何媒体。上文宿主缓存条件下的历史通过不能覆盖此失败。
+
+本次仅更正任务证据与 AC1 勾选，不改代码，不恢复执行，不改变其余 AC 勾选；任务继续保持 needs-human。
+
 ## Needs-Human
 
 AC4 原文保持不变且未勾选。现有缓存与其要求存在事实冲突：
@@ -94,4 +103,6 @@ AC4 原文保持不变且未勾选。现有缓存与其要求存在事实冲突�
 - P3 原始错人读数为 0，但增益归一化读数为 0.34 s；不能把原始口径的 0 外推到归一化口径。
 - Proposal 中 `constructed-B-then-C` 的 5 条，缓存实际为 6 条。
 
-请 author 裁定事实不符的 AC4。建议仅将其替换为要求准确披露实际分布的判据；执行者尚未作此替换，也未改写 Proposal 的相关科学断言。不得用（待外部）豁免或勾选来消除此冲突，不得标记 done。独立审计仍待完成，DoD 合入要求亦尚未通过。
+另有协调者已复核确认的实现阻塞：整帧 RMS 后掩码使帧内目标能量污染静默非目标 support，AC1 因此撤勾；clean-home 下 `checker rejects` 与 `scope-and-privacy` 两个子测均因私有缓存依赖失败。详见上方 Audit Verification。既有 9/9 仅是有缓存宿主上的历史通过，不能作为上述机制或可移植性的认证。
+
+请 author 裁定事实不符的 AC4，并处理已确认的实现阻塞后再决定后续执行。建议仅将 AC4 替换为要求准确披露实际分布的判据；执行者尚未作此替换，也未改写 Proposal 的相关科学断言。不得用（待外部）豁免或勾选来消除此冲突，不得标记 done。独立审计仍未完成，不声称 clean 或 co-signed；DoD 合入要求亦尚未通过。本次未进行代码修改、状态转换或恢复执行。
