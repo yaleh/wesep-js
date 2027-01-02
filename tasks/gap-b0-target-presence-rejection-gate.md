@@ -1,7 +1,7 @@
 ---
 id: gap-b0-target-presence-rejection-gate
 title: B0 + 独立目标存在拒绝门（保守非对称判据，零训练，看能否把轮流说话错人砍半且不伤重叠）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
