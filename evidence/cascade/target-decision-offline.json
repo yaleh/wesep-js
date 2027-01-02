@@ -1,0 +1,1394 @@
+{
+  "schema": "target-decision-offline@1",
+  "newInferenceCalls": 0,
+  "conventions": {
+    "policy": {
+      "windowSeconds": 1.5,
+      "threshold": 0.3,
+      "hysteresis": 0.05,
+      "hangoverSeconds": 0.2
+    },
+    "clusterThreshold": 0.65,
+    "medianBins": 3,
+    "median": "centered 3-bin median within contiguous scored VAD runs; replicate run endpoints; unknown stays unknown",
+    "selfEnrollment": "one greedy-cluster pass; highest external-primary cosine centroid; first cluster wins ties; no label selection; no minimum match",
+    "labels": "fixed-selection-ownership + frozen tool-energy activity; assumption-based, not human frame truth; never model outputs",
+    "auc": "sample-weighted Mann-Whitney target vs exclusive non-target on scored 100ms bins; overlap belongs to target only; ties half; missing class => null",
+    "aggregation": "sample-micro recall/false-reject; pooled weighted AUC (cross-record, not mean of record AUCs); split aggregates also reported",
+    "decision": "descriptive screen only: positive overlap recall delta in BOTH splits, solo false reject increase <=.02 in EACH split and overall; no significance claim or automatic P0-2 admission",
+    "scope": "11 core records: 6 calibration + 5 heldout, including 8 split-qualified overlap-snr records; other 9 cache records excluded before scoring"
+  },
+  "bindings": {
+    "inputs": {
+      "calibrationInference": "98213429338631e57264953d0b37252fbde9f76bd7d6a134cb0a0c277795a879",
+      "calibrationInvocation": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+      "calibrationManifest": "59e7cf2420d45c317b84ceab2d46a02e2866ce4673216cb1f5b8c6a8116b50f3",
+      "heldoutInference": "e9bfb37516988887e558cf4d4902bcf97f9dcfe6e3544ec7d28118a1b4e8fce7",
+      "heldoutInvocation": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+      "heldoutManifest": "bfc16ce6865062b77d552ccbb7e9315f74474c16623e7018b4ac4c4b5c963139",
+      "historicalHeldoutScores": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+      "historicalPolicyLock": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90"
+    },
+    "implementation": {
+      "tools/experiments/cascade/target-decision-offline.mjs": "3a61b648748b8f47e37a7734cf5b4dd97990230673a86f87fce54cdb3d3cbf59",
+      "tools/experiments/cascade/run-target-decision-offline.mjs": "b4319c02016d26f5f35cd329b9cd2cad785f73df98299621276232cd461c35e2",
+      "tools/experiments/cascade/check-target-decision-offline.mjs": "6f3eeb52866ecf2793e3a6d07683f7f456e855b7102ca129ade0c3f183d54b31"
+    },
+    "referenceImplementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+    "preservedBefore": {
+      "files": 170,
+      "sha256": "6f9d8c2110fc708892743f322185576972ac2300f5f01582ce146bb098733854"
+    },
+    "preservedAfter": {
+      "files": 170,
+      "sha256": "6f9d8c2110fc708892743f322185576972ac2300f5f01582ce146bb098733854"
+    }
+  },
+  "records": [
+    {
+      "split": "calibration",
+      "id": "p0-target-montage",
+      "frames": 2128000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 931840,
+            "soloKept": 771200,
+            "nonTarget": 0,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 1401600
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": 0.1723901098901099,
+          "nonTargetFalseAccept": null,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 856320,
+            "negativeSamples": 0
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 931840,
+            "soloKept": 736320,
+            "nonTarget": 0,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 1320000
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": 0.20982142857142858,
+          "nonTargetFalseAccept": null,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 856320,
+            "negativeSamples": 0
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 931840,
+            "soloKept": 566080,
+            "nonTarget": 0,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 907200
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": 0.39251373626373626,
+          "nonTargetFalseAccept": null,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 856320,
+            "negativeSamples": 0
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 100800,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 500800,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "reference-implementation-only-no-historical-decisions",
+        "comparedSamples": 0,
+        "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
+      "referenceParity": {
+        "comparedSamples": 2128000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "calibration",
+      "id": "p1-nontarget-montage",
+      "frames": 5192000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 0,
+            "soloKept": 0,
+            "nonTarget": 2067840,
+            "nonTargetKept": 61440,
+            "unknown": 0,
+            "kept": 94400
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": null,
+          "nonTargetFalseAccept": 0.029712163416898793,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 0,
+            "negativeSamples": 2059521
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 0,
+            "soloKept": 0,
+            "nonTarget": 2067840,
+            "nonTargetKept": 52160,
+            "unknown": 0,
+            "kept": 73600
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": null,
+          "nonTargetFalseAccept": 0.02522438873413804,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 0,
+            "negativeSamples": 2059521
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 0,
+            "soloKept": 0,
+            "nonTarget": 2067840,
+            "nonTargetKept": 405760,
+            "unknown": 0,
+            "kept": 648000
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": null,
+          "nonTargetFalseAccept": 0.1962240792324358,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 0,
+            "negativeSamples": 2059521
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 43200,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 614400,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "reference-implementation-only-no-historical-decisions",
+        "comparedSamples": 0,
+        "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
+      "referenceParity": {
+        "comparedSamples": 5192000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "calibration",
+      "id": "overlap-snr--5",
+      "frames": 1008000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 136000,
+            "soloTarget": 356160,
+            "soloKept": 280960,
+            "nonTarget": 196480,
+            "nonTargetKept": 164160,
+            "unknown": 0,
+            "kept": 779200
+          },
+          "overlapTargetRecall": 0.7469244288224957,
+          "overlapFalseReject": 0.2530755711775044,
+          "soloTargetFalseReject": 0.21114106019766396,
+          "nonTargetFalseAccept": 0.8355048859934854,
+          "auc": 0.6797616628592658,
+          "aucSupport": {
+            "positiveSamples": 507840,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 58240,
+            "soloTarget": 356160,
+            "soloKept": 275840,
+            "nonTarget": 196480,
+            "nonTargetKept": 63360,
+            "unknown": 0,
+            "kept": 577600
+          },
+          "overlapTargetRecall": 0.31985940246045697,
+          "overlapFalseReject": 0.680140597539543,
+          "soloTargetFalseReject": 0.22551662174303683,
+          "nonTargetFalseAccept": 0.32247557003257327,
+          "auc": 0.6710657028092667,
+          "aucSupport": {
+            "positiveSamples": 507840,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 137280,
+            "soloTarget": 356160,
+            "soloKept": 281280,
+            "nonTarget": 196480,
+            "nonTargetKept": 156480,
+            "unknown": 0,
+            "kept": 772800
+          },
+          "overlapTargetRecall": 0.7539543057996485,
+          "overlapFalseReject": 0.2460456942003515,
+          "soloTargetFalseReject": 0.21024258760107817,
+          "nonTargetFalseAccept": 0.7964169381107492,
+          "auc": 0.5882403650178876,
+          "aucSupport": {
+            "positiveSamples": 507840,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 217600,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 86400,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "reference-implementation-only-no-historical-decisions",
+        "comparedSamples": 0,
+        "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
+      "referenceParity": {
+        "comparedSamples": 1008000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "calibration",
+      "id": "overlap-snr-0",
+      "frames": 1008000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 169280,
+            "soloTarget": 356160,
+            "soloKept": 297920,
+            "nonTarget": 196480,
+            "nonTargetKept": 179520,
+            "unknown": 0,
+            "kept": 864000
+          },
+          "overlapTargetRecall": 0.929701230228471,
+          "overlapFalseReject": 0.070298769771529,
+          "soloTargetFalseReject": 0.16352201257861634,
+          "nonTargetFalseAccept": 0.9136807817589576,
+          "auc": 0.629347036815202,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 102720,
+            "soloTarget": 356160,
+            "soloKept": 286400,
+            "nonTarget": 196480,
+            "nonTargetKept": 103680,
+            "unknown": 0,
+            "kept": 692800
+          },
+          "overlapTargetRecall": 0.5641476274165202,
+          "overlapFalseReject": 0.4358523725834798,
+          "soloTargetFalseReject": 0.1958670260557053,
+          "nonTargetFalseAccept": 0.5276872964169381,
+          "auc": 0.6439701466208289,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 147840,
+            "soloTarget": 356160,
+            "soloKept": 289600,
+            "nonTarget": 196480,
+            "nonTargetKept": 167680,
+            "unknown": 0,
+            "kept": 817600
+          },
+          "overlapTargetRecall": 0.81195079086116,
+          "overlapFalseReject": 0.18804920913884007,
+          "soloTargetFalseReject": 0.18688230008984727,
+          "nonTargetFalseAccept": 0.8534201954397395,
+          "auc": 0.5499670780035937,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 180800,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 65600,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "reference-implementation-only-no-historical-decisions",
+        "comparedSamples": 0,
+        "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
+      "referenceParity": {
+        "comparedSamples": 1008000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "calibration",
+      "id": "overlap-snr-5",
+      "frames": 1008000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 149760,
+            "soloTarget": 356160,
+            "soloKept": 302400,
+            "nonTarget": 196480,
+            "nonTargetKept": 158720,
+            "unknown": 0,
+            "kept": 822400
+          },
+          "overlapTargetRecall": 0.8224956063268892,
+          "overlapFalseReject": 0.17750439367311072,
+          "soloTargetFalseReject": 0.1509433962264151,
+          "nonTargetFalseAccept": 0.8078175895765473,
+          "auc": 0.5860561499520016,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 125760,
+            "soloTarget": 356160,
+            "soloKept": 301440,
+            "nonTarget": 196480,
+            "nonTargetKept": 134720,
+            "unknown": 0,
+            "kept": 769600
+          },
+          "overlapTargetRecall": 0.6906854130052724,
+          "overlapFalseReject": 0.3093145869947276,
+          "soloTargetFalseReject": 0.15363881401617252,
+          "nonTargetFalseAccept": 0.6856677524429967,
+          "auc": 0.5729801688559966,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 150720,
+            "soloTarget": 356160,
+            "soloKept": 288640,
+            "nonTarget": 196480,
+            "nonTargetKept": 171520,
+            "unknown": 0,
+            "kept": 819200
+          },
+          "overlapTargetRecall": 0.827768014059754,
+          "overlapFalseReject": 0.17223198594024605,
+          "soloTargetFalseReject": 0.18957771787960467,
+          "nonTargetFalseAccept": 0.8729641693811075,
+          "auc": 0.47896479295038524,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 75200,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 60800,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "reference-implementation-only-no-historical-decisions",
+        "comparedSamples": 0,
+        "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
+      "referenceParity": {
+        "comparedSamples": 1008000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "calibration",
+      "id": "overlap-snr-10",
+      "frames": 1008000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 172800,
+            "soloTarget": 356160,
+            "soloKept": 311040,
+            "nonTarget": 196480,
+            "nonTargetKept": 187520,
+            "unknown": 0,
+            "kept": 889600
+          },
+          "overlapTargetRecall": 0.9490333919156415,
+          "overlapFalseReject": 0.050966608084358524,
+          "soloTargetFalseReject": 0.12668463611859837,
+          "nonTargetFalseAccept": 0.9543973941368078,
+          "auc": 0.5544792376045093,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 142720,
+            "soloTarget": 356160,
+            "soloKept": 306240,
+            "nonTarget": 196480,
+            "nonTargetKept": 150080,
+            "unknown": 0,
+            "kept": 811200
+          },
+          "overlapTargetRecall": 0.7838312829525483,
+          "overlapFalseReject": 0.21616871704745166,
+          "soloTargetFalseReject": 0.14016172506738545,
+          "nonTargetFalseAccept": 0.7638436482084691,
+          "auc": 0.5032250223582405,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 182080,
+            "overlapKept": 170560,
+            "soloTarget": 356160,
+            "soloKept": 311360,
+            "nonTarget": 196480,
+            "nonTargetKept": 190720,
+            "unknown": 0,
+            "kept": 891200
+          },
+          "overlapTargetRecall": 0.9367311072056239,
+          "overlapFalseReject": 0.0632688927943761,
+          "soloTargetFalseReject": 0.12578616352201258,
+          "nonTargetFalseAccept": 0.9706840390879479,
+          "auc": 0.4294879552671092,
+          "aucSupport": {
+            "positiveSamples": 508160,
+            "negativeSamples": 196480
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 81600,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 17600,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "reference-implementation-only-no-historical-decisions",
+        "comparedSamples": 0,
+        "mismatchSamples": null
+      },
+      "baselineSource": {
+        "mode": "frozen-recompute",
+        "isHistoricalEvidence": false,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "addf0d8bde1cdf7ecb703b9dd9c2eaf83cbf58f479b25c2d3ded23d186831478",
+        "artifactSha256": null,
+        "policyLockSha256": null,
+        "clusteringSha256": null
+      },
+      "referenceParity": {
+        "comparedSamples": 1008000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "heldout",
+      "id": "source-window-source-2",
+      "frames": 158400,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 105600,
+            "soloKept": 105600,
+            "nonTarget": 0,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 128000
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": 0,
+          "nonTargetFalseAccept": null,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 105600,
+            "negativeSamples": 0
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 105600,
+            "soloKept": 105600,
+            "nonTarget": 0,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 128000
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": 0,
+          "nonTargetFalseAccept": null,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 105600,
+            "negativeSamples": 0
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 0,
+            "overlapKept": 0,
+            "soloTarget": 105600,
+            "soloKept": 105600,
+            "nonTarget": 0,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 128000
+          },
+          "overlapTargetRecall": null,
+          "overlapFalseReject": null,
+          "soloTargetFalseReject": 0,
+          "nonTargetFalseAccept": null,
+          "auc": null,
+          "aucSupport": {
+            "positiveSamples": 105600,
+            "negativeSamples": 0
+          },
+          "aucUnavailableReason": "no-scored-target-or-exclusive-interferer-support"
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 0,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 0,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "historical-heldout-scores",
+        "comparedSamples": 158400,
+        "mismatchSamples": 0
+      },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "2a18c62077a0623aa03de02e0cfeddefde7e05295b3c908dd38710ca3f81a477"
+      },
+      "referenceParity": {
+        "comparedSamples": 158400,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "heldout",
+      "id": "overlap-snr--5",
+      "frames": 80000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 7040,
+            "soloTarget": 23040,
+            "soloKept": 13760,
+            "nonTarget": 2880,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 20800
+          },
+          "overlapTargetRecall": 0.4489795918367347,
+          "overlapFalseReject": 0.5510204081632653,
+          "soloTargetFalseReject": 0.4027777777777778,
+          "nonTargetFalseAccept": 0,
+          "auc": 0.6386593204775023,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 12480,
+            "soloTarget": 23040,
+            "soloKept": 19520,
+            "nonTarget": 2880,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 32000
+          },
+          "overlapTargetRecall": 0.7959183673469388,
+          "overlapFalseReject": 0.20408163265306123,
+          "soloTargetFalseReject": 0.1527777777777778,
+          "nonTargetFalseAccept": 0,
+          "auc": 0.8627180899908172,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 13120,
+            "soloTarget": 23040,
+            "soloKept": 20480,
+            "nonTarget": 2880,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 33600
+          },
+          "overlapTargetRecall": 0.8367346938775511,
+          "overlapFalseReject": 0.16326530612244897,
+          "soloTargetFalseReject": 0.1111111111111111,
+          "nonTargetFalseAccept": 0,
+          "auc": 0.8443526170798898,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 11200,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 12800,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "historical-heldout-scores",
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "55d42a668ec184cbae7cd44809bfb3c899c84ab637be1cd327e96257e465262a"
+      },
+      "referenceParity": {
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "heldout",
+      "id": "overlap-snr-0",
+      "frames": 80000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 10880,
+            "soloTarget": 23040,
+            "soloKept": 19520,
+            "nonTarget": 2880,
+            "nonTargetKept": 0,
+            "unknown": 0,
+            "kept": 30400
+          },
+          "overlapTargetRecall": 0.6938775510204082,
+          "overlapFalseReject": 0.30612244897959184,
+          "soloTargetFalseReject": 0.1527777777777778,
+          "nonTargetFalseAccept": 0,
+          "auc": 0.748852157943067,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 13760,
+            "soloTarget": 23040,
+            "soloKept": 19520,
+            "nonTarget": 2880,
+            "nonTargetKept": 320,
+            "unknown": 0,
+            "kept": 33600
+          },
+          "overlapTargetRecall": 0.8775510204081632,
+          "overlapFalseReject": 0.12244897959183673,
+          "soloTargetFalseReject": 0.1527777777777778,
+          "nonTargetFalseAccept": 0.1111111111111111,
+          "auc": 0.8076216712580349,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 14400,
+            "soloTarget": 23040,
+            "soloKept": 20480,
+            "nonTarget": 2880,
+            "nonTargetKept": 2560,
+            "unknown": 0,
+            "kept": 38400
+          },
+          "overlapTargetRecall": 0.9183673469387755,
+          "overlapFalseReject": 0.08163265306122448,
+          "soloTargetFalseReject": 0.1111111111111111,
+          "nonTargetFalseAccept": 0.8888888888888888,
+          "auc": 0.7984389348025712,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 3200,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 8000,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "historical-heldout-scores",
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "43c48979071109368a6cb14b4b56d6ff030ba0ba43afa9a8bbb1c3053a6bfe2f"
+      },
+      "referenceParity": {
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "heldout",
+      "id": "overlap-snr-5",
+      "frames": 80000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 12160,
+            "soloTarget": 23040,
+            "soloKept": 19520,
+            "nonTarget": 2880,
+            "nonTargetKept": 2560,
+            "unknown": 0,
+            "kept": 35200
+          },
+          "overlapTargetRecall": 0.7755102040816326,
+          "overlapFalseReject": 0.22448979591836735,
+          "soloTargetFalseReject": 0.1527777777777778,
+          "nonTargetFalseAccept": 0.8888888888888888,
+          "auc": 0.7226813590449954,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 13760,
+            "soloTarget": 23040,
+            "soloKept": 19520,
+            "nonTarget": 2880,
+            "nonTargetKept": 2560,
+            "unknown": 0,
+            "kept": 36800
+          },
+          "overlapTargetRecall": 0.8775510204081632,
+          "overlapFalseReject": 0.12244897959183673,
+          "soloTargetFalseReject": 0.1527777777777778,
+          "nonTargetFalseAccept": 0.8888888888888888,
+          "auc": 0.7433425160697889,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 14400,
+            "soloTarget": 23040,
+            "soloKept": 20480,
+            "nonTarget": 2880,
+            "nonTargetKept": 2560,
+            "unknown": 0,
+            "kept": 38400
+          },
+          "overlapTargetRecall": 0.9183673469387755,
+          "overlapFalseReject": 0.08163265306122448,
+          "soloTargetFalseReject": 0.1111111111111111,
+          "nonTargetFalseAccept": 0.8888888888888888,
+          "auc": 0.7800734618916437,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 1600,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 3200,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "historical-heldout-scores",
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "2a457a24c66b91f700348ef7fc700742a28ca7c8362fec5d9d8d8f090a57d6a8"
+      },
+      "referenceParity": {
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      }
+    },
+    {
+      "split": "heldout",
+      "id": "overlap-snr-10",
+      "frames": 80000,
+      "arms": {
+        "baseline": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 15680,
+            "soloTarget": 23040,
+            "soloKept": 23040,
+            "nonTarget": 2880,
+            "nonTargetKept": 2880,
+            "unknown": 0,
+            "kept": 46400
+          },
+          "overlapTargetRecall": 1,
+          "overlapFalseReject": 0,
+          "soloTargetFalseReject": 0,
+          "nonTargetFalseAccept": 1,
+          "auc": 0.4366391184573003,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "perWindow": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 14400,
+            "soloTarget": 23040,
+            "soloKept": 20480,
+            "nonTarget": 2880,
+            "nonTargetKept": 2560,
+            "unknown": 0,
+            "kept": 38400
+          },
+          "overlapTargetRecall": 0.9183673469387755,
+          "overlapFalseReject": 0.08163265306122448,
+          "soloTargetFalseReject": 0.1111111111111111,
+          "nonTargetFalseAccept": 0.8888888888888888,
+          "auc": 0.6515151515151515,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        },
+        "selfEnroll": {
+          "counts": {
+            "overlapTarget": 15680,
+            "overlapKept": 14400,
+            "soloTarget": 23040,
+            "soloKept": 20480,
+            "nonTarget": 2880,
+            "nonTargetKept": 2560,
+            "unknown": 0,
+            "kept": 38400
+          },
+          "overlapTargetRecall": 0.9183673469387755,
+          "overlapFalseReject": 0.08163265306122448,
+          "soloTargetFalseReject": 0.1111111111111111,
+          "nonTargetFalseAccept": 0.8888888888888888,
+          "auc": 0.702020202020202,
+          "aucSupport": {
+            "positiveSamples": 38720,
+            "negativeSamples": 2880
+          },
+          "aucUnavailableReason": null
+        }
+      },
+      "differences": {
+        "perWindow": {
+          "keepChangedSamples": 8000,
+          "unknownChangedSamples": 0
+        },
+        "selfEnroll": {
+          "keepChangedSamples": 8000,
+          "unknownChangedSamples": 0
+        }
+      },
+      "baselineParity": {
+        "source": "historical-heldout-scores",
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      },
+      "baselineSource": {
+        "mode": "historical",
+        "isHistoricalEvidence": true,
+        "implementationSha256": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",
+        "invocationSha256": "d18bfd5017a1313b90b5cda76bf0edc72ddd88d994ad494d2e3f05bf8a558648",
+        "artifactSha256": "9bcf32d824e011bf2b72e172beae71896a35dfc22f083b061c0e75e56139244e",
+        "policyLockSha256": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90",
+        "clusteringSha256": "12d2ad053ee2eec9357ddee9db1f48debccd962a6b0f4fa40e2280f1aa96aa9d"
+      },
+      "referenceParity": {
+        "comparedSamples": 80000,
+        "mismatchSamples": 0
+      }
+    }
+  ],
+  "overall": {
+    "baseline": {
+      "counts": {
+        "overlapTarget": 791040,
+        "overlapKept": 673600,
+        "soloTarget": 2554240,
+        "soloKept": 2144960,
+        "nonTarget": 2865280,
+        "nonTargetKept": 756800,
+        "unknown": 0,
+        "kept": 5112000
+      },
+      "overlapTargetRecall": 0.8515372168284789,
+      "overlapFalseReject": 0.14846278317152103,
+      "soloTargetFalseReject": 0.16023552994237034,
+      "nonTargetFalseAccept": 0.2641277641277641,
+      "auc": 0.8584905933937017,
+      "aucSupport": {
+        "positiveSamples": 3149120,
+        "negativeSamples": 2856961
+      },
+      "aucUnavailableReason": null
+    },
+    "perWindow": {
+      "counts": {
+        "overlapTarget": 791040,
+        "overlapKept": 483840,
+        "soloTarget": 2554240,
+        "soloKept": 2090880,
+        "nonTarget": 2865280,
+        "nonTargetKept": 509440,
+        "unknown": 0,
+        "kept": 4513600
+      },
+      "overlapTargetRecall": 0.6116504854368932,
+      "overlapFalseReject": 0.3883495145631068,
+      "soloTargetFalseReject": 0.18140816837885243,
+      "nonTargetFalseAccept": 0.17779763234308688,
+      "auc": 0.8478249971674613,
+      "aucSupport": {
+        "positiveSamples": 3149120,
+        "negativeSamples": 2856961
+      },
+      "aucUnavailableReason": null
+    },
+    "selfEnroll": {
+      "counts": {
+        "overlapTarget": 791040,
+        "overlapKept": 662720,
+        "soloTarget": 2554240,
+        "soloKept": 1924480,
+        "nonTarget": 2865280,
+        "nonTargetKept": 1099840,
+        "unknown": 0,
+        "kept": 5132800
+      },
+      "overlapTargetRecall": 0.8377831715210357,
+      "overlapFalseReject": 0.1622168284789644,
+      "soloTargetFalseReject": 0.2465547481834127,
+      "nonTargetFalseAccept": 0.38385079294170205,
+      "auc": 0.7891899062541675,
+      "aucSupport": {
+        "positiveSamples": 3149120,
+        "negativeSamples": 2856961
+      },
+      "aucUnavailableReason": null
+    }
+  },
+  "bySplit": {
+    "calibration": {
+      "baseline": {
+        "counts": {
+          "overlapTarget": 728320,
+          "overlapKept": 627840,
+          "soloTarget": 2356480,
+          "soloKept": 1963520,
+          "nonTarget": 2853760,
+          "nonTargetKept": 751360,
+          "unknown": 0,
+          "kept": 4851200
+        },
+        "overlapTargetRecall": 0.8620386643233744,
+        "overlapFalseReject": 0.13796133567662566,
+        "soloTargetFalseReject": 0.16675719717544812,
+        "nonTargetFalseAccept": 0.2632877326754878,
+        "auc": 0.8562465424716029,
+        "aucSupport": {
+          "positiveSamples": 2888640,
+          "negativeSamples": 2845441
+        },
+        "aucUnavailableReason": null
+      },
+      "perWindow": {
+        "counts": {
+          "overlapTarget": 728320,
+          "overlapKept": 429440,
+          "soloTarget": 2356480,
+          "soloKept": 1906240,
+          "nonTarget": 2853760,
+          "nonTargetKept": 504000,
+          "unknown": 0,
+          "kept": 4244800
+        },
+        "overlapTargetRecall": 0.5896309314586995,
+        "overlapFalseReject": 0.4103690685413005,
+        "soloTargetFalseReject": 0.19106463878326996,
+        "nonTargetFalseAccept": 0.17660910518053374,
+        "auc": 0.844325657126697,
+        "aucSupport": {
+          "positiveSamples": 2888640,
+          "negativeSamples": 2845441
+        },
+        "aucUnavailableReason": null
+      },
+      "selfEnroll": {
+        "counts": {
+          "overlapTarget": 728320,
+          "overlapKept": 606400,
+          "soloTarget": 2356480,
+          "soloKept": 1736960,
+          "nonTarget": 2853760,
+          "nonTargetKept": 1092160,
+          "unknown": 0,
+          "kept": 4856000
+        },
+        "overlapTargetRecall": 0.8326010544815465,
+        "overlapFalseReject": 0.16739894551845344,
+        "soloTargetFalseReject": 0.26290059750135797,
+        "nonTargetFalseAccept": 0.3827091276070868,
+        "auc": 0.7789503599359889,
+        "aucSupport": {
+          "positiveSamples": 2888640,
+          "negativeSamples": 2845441
+        },
+        "aucUnavailableReason": null
+      }
+    },
+    "heldout": {
+      "baseline": {
+        "counts": {
+          "overlapTarget": 62720,
+          "overlapKept": 45760,
+          "soloTarget": 197760,
+          "soloKept": 181440,
+          "nonTarget": 11520,
+          "nonTargetKept": 5440,
+          "unknown": 0,
+          "kept": 260800
+        },
+        "overlapTargetRecall": 0.7295918367346939,
+        "overlapFalseReject": 0.27040816326530615,
+        "soloTargetFalseReject": 0.0825242718446602,
+        "nonTargetFalseAccept": 0.4722222222222222,
+        "auc": 0.7320331695331695,
+        "aucSupport": {
+          "positiveSamples": 260480,
+          "negativeSamples": 11520
+        },
+        "aucUnavailableReason": null
+      },
+      "perWindow": {
+        "counts": {
+          "overlapTarget": 62720,
+          "overlapKept": 54400,
+          "soloTarget": 197760,
+          "soloKept": 184640,
+          "nonTarget": 11520,
+          "nonTargetKept": 5440,
+          "unknown": 0,
+          "kept": 268800
+        },
+        "overlapTargetRecall": 0.8673469387755102,
+        "overlapFalseReject": 0.1326530612244898,
+        "soloTargetFalseReject": 0.06634304207119741,
+        "nonTargetFalseAccept": 0.4722222222222222,
+        "auc": 0.7643666393666394,
+        "aucSupport": {
+          "positiveSamples": 260480,
+          "negativeSamples": 11520
+        },
+        "aucUnavailableReason": null
+      },
+      "selfEnroll": {
+        "counts": {
+          "overlapTarget": 62720,
+          "overlapKept": 56320,
+          "soloTarget": 197760,
+          "soloKept": 187520,
+          "nonTarget": 11520,
+          "nonTargetKept": 7680,
+          "unknown": 0,
+          "kept": 276800
+        },
+        "overlapTargetRecall": 0.8979591836734694,
+        "overlapFalseReject": 0.10204081632653061,
+        "soloTargetFalseReject": 0.05177993527508091,
+        "nonTargetFalseAccept": 0.6666666666666666,
+        "auc": 0.8087291837291837,
+        "aucSupport": {
+          "positiveSamples": 260480,
+          "negativeSamples": 11520
+        },
+        "aucUnavailableReason": null
+      }
+    }
+  },
+  "baselineParity": {
+    "complete": false,
+    "recordedRecords": 5,
+    "missingHistoricalRecords": 6,
+    "comparedSamples": 478400,
+    "mismatchSamples": 0
+  },
+  "decision": {
+    "alternatives": {
+      "perWindow": {
+        "recallImproved": false,
+        "soloSafe": false,
+        "screen": "no_go"
+      },
+      "selfEnroll": {
+        "recallImproved": false,
+        "soloSafe": false,
+        "screen": "no_go"
+      }
+    },
+    "status": "no_go",
+    "enterP02": false,
+    "historicalBaselineComplete": false,
+    "significance": "not-established-small-dependent-pilot-no-population-inference",
+    "reason": "no statistically established non-degrading improvement",
+    "next": "不进入 P0-2；B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。若描述性筛选改善，先做独立有功效的确认实验再裁定；calibration 基线为 frozen-recompute，不是历史证据。"
+  },
+  "reportSha256": "a7372deb78589f453003013613f2cda4bef2b794b6fb056b6b6418e926c486cc"
+}
