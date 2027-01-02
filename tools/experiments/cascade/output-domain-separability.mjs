@@ -54,7 +54,11 @@ export function deduplicate(rows, language) {
   if (language === 'zh') {
     const groups = new Map();
     for (const r of selected) { const k = clipKey(r.name); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); }
-    selected = [...groups.values()].map(g => g.find(r => r.name.endsWith('.original_clean.wav')) || g[0]);
+    selected = [...groups.values()].map(g => {
+      const canonical = g.find(r => r.name.endsWith('.original_clean.wav'));
+      if (!canonical) fail('missing-canonical-render');
+      return canonical;
+    });
   }
   const seen = new Set();
   return selected.filter(r => { if (seen.has(r.contentSha256)) return false; seen.add(r.contentSha256); return true; });
@@ -89,6 +93,55 @@ function metrics(rows, reference) {
   return { positive: pi.length, negative: ni.length, cosIn, cosOut, difference,
     ci95: Object.fromEntries(Object.entries(cis).map(([k, v]) => [k, v.length ? [quantile(v, .025), quantile(v, .975)] : null])) };
 }
+export function passesImprovement(out, input) {
+  // AUROCs are rank-count ratios. Absorb only subtraction roundoff, not a meaningful shortfall.
+  return out - input >= .05 - 4 * Number.EPSILON;
+}
+export function languageFor(recipe, selection, start, valid) {
+  const languages = new Set(recipe.parts.filter(p => p.offsetSamples < start + valid &&
+    p.offsetSamples + p.range[1] - p.range[0] > start).map(p => selection.find(s => s.id === p.sourceId)?.language));
+  if (!languages.size) return 'und'; // No recipe part on a silent/padded boundary.
+  if ([...languages].some(v => !['zh', 'en'].includes(v))) fail('block-language');
+  return languages.size === 1 ? [...languages][0] : 'mixed';
+}
+export function resolveInterpreter(models, inference, launch) {
+  const value = models.python ?? inference?.inference?.python;
+  if (typeof value !== 'string' || !value.startsWith('/') || !value.trim()) fail('interpreter');
+  if (launch) {
+    const p = launch(value, ['-I', '-c', 'import sys; print(sys.version_info.major)'], { cwd: ROOT, encoding: 'utf8', timeout: 10000 });
+    if (p.error || p.status !== 0 || p.stdout.trim() !== '3') fail('interpreter-startup');
+  }
+  return value;
+}
+export function verifyCommitments(raws, expected) {
+  for (const [key, raw] of Object.entries(raws)) if (!expected[key] || hash(raw) !== expected[key]) fail(`source-commitment-${key}`);
+}
+export function validateInventoryCommitments(summary) {
+  const expected = { zh: '78f23f2e1e55f4bb47b1eb73362bd776c5cbdbeac34259e0988ba0e098acc8c3',
+    en: '27cc6ac9f0ebe419cac02c1e9631e0a0bc44fd460b5e00623888a6eecfc351e3' };
+  for (const lang of ['zh', 'en']) if (summary[lang]?.selectionSha256 !== expected[lang]) fail('selection-commitment');
+}
+export async function authenticateSources(config) {
+  const activityRaw = await readFile(resolve(ROOT, 'evidence/continuous/activity-gate-evaluation.json')), activity = JSON.parse(activityRaw);
+  const pilot = await json(resolve(ROOT, 'evidence/cascade/real-cascade-evaluation.json'));
+  if (hash(activityRaw) !== pilot.stable.activityReportSha256) fail('activity-report-commitment');
+  const { digest } = await import('../continuous/activity-policy.mjs');
+  const manifest = await json(config.manifest);
+  if (digest(manifest.content) !== activity.bindings.content || manifest.contentSha256 !== activity.bindings.content ||
+      digest(manifest.content.labels) !== activity.bindings.labels || digest(manifest.content.manifest) !== activity.bindings.manifest ||
+      digest(manifest.content.recipes) !== activity.bindings.recipe || digest(manifest.content.selection) !== activity.bindings.selection) fail('manifest-commitment');
+  const raws = { calibration: await readFile(resolve(config.baseline, 'calibration-outputs.json')),
+    heldout: await readFile(resolve(config.baseline, 'heldout-outputs.json')),
+    enrollment: await readFile(resolve(config.activityPrivate, 'heldout-inference.json')) };
+  verifyCommitments(raws, { calibration: pilot.cacheHashes['calibration-outputs.json'], heldout: pilot.cacheHashes['heldout-outputs.json'],
+    enrollment: activity.artifactHashes['heldout-inference.json'] });
+  const inference = JSON.parse(raws.enrollment);
+  if (inference.references.primaryId !== 'source-3' || inference.references.sensitivityId !== 'source-4') fail('reference-id');
+  const aiRaw = await readFile(resolve(config.activityPrivate, 'invocation.json'));
+  verifyCommitments({ invocation: aiRaw }, { invocation: activity.artifactHashes['invocation.json'] });
+  if (hash(await readFile(config.models)) !== JSON.parse(aiRaw).modelRegistrySha256) fail('registry-commitment');
+  return { manifest, inference };
+}
 export function analyze(receipt) {
   compareReport(receipt.protocol, PROTOCOL);
   const exclusions = { mixed: 0, unknown: 0, partial: 0, silence: 0, nearSilent: 0, missingEmbedding: 0, noModel: 0 };
@@ -100,12 +153,13 @@ export function analyze(receipt) {
     if (!r.input || !r.output) { exclusions.missingEmbedding++; continue; }
     accepted.push(r);
   }
-  const tables = reference => ({ overall: metrics(accepted, reference), byNegativeLanguage: Object.fromEntries(['zh', 'en'].map(lang =>
+  const languages = ['zh', 'en', ...['mixed', 'und'].filter(lang => accepted.some(r => r.label === 'other' && r.language === lang))];
+  const tables = reference => ({ overall: metrics(accepted, reference), byNegativeLanguage: Object.fromEntries(languages.map(lang =>
     [lang, metrics(accepted.filter(r => r.label === 'target' || r.language === lang), reference)])) });
   const main = tables(receipt.reference), permutation = tables(receipt.permutationReference);
   const m = main.overall, p = permutation.overall, reasons = [];
   if (m.cosOut === null || m.cosIn === null) reasons.push('missing-two-class-support');
-  else { if (m.cosOut < .80) reasons.push('output-auc-below-0.80'); if (m.difference < .05) reasons.push('improvement-below-0.05'); }
+  else { if (m.cosOut < .80) reasons.push('output-auc-below-0.80'); if (!passesImprovement(m.cosOut, m.cosIn)) reasons.push('improvement-below-0.05'); }
   if (![p.cosIn, p.cosOut].every(v => v !== null && v >= .4 && v <= .6)) reasons.push('permutation-not-chance');
   if (receipt.execution.tseCalls > 240 || ['zh', 'en'].some(l => receipt.inventory[l].selectedBlocks > 120)) fail('budget');
   const ratios = receipt.rows.filter(r => Number.isFinite(r.r)).map(r => r.r);
@@ -174,19 +228,22 @@ for name in p['files']:
  out.append((a/np.linalg.norm(a)).tolist())
 print(json.dumps({'embeddings':out,'runtime':so.__version__,'provider':'cpu','threads':1},allow_nan=False))
 `;
-async function positiveBlocks(c, add) {
+async function positiveBlocks(c, add, authenticated) {
   const { readWav } = await import('./real-detectors.mjs');
   const { routesFor, targetSupport } = await import('./long-target-probe.mjs');
-  const manifest = await json(c.manifest), publicPilot = await json(resolve(ROOT, 'evidence/cascade/real-cascade-evaluation.json'));
+  const manifest = authenticated.manifest, publicPilot = await json(resolve(ROOT, 'evidence/cascade/real-cascade-evaluation.json'));
   for (const split of ['calibration', 'heldout']) {
-    const cache = await json(resolve(c.baseline, `${split}-outputs.json`)), records = manifest.content.manifest.filter(r => r.split === split);
+    const rawCache = await readFile(resolve(c.baseline, `${split}-outputs.json`));
+    verifyCommitments({ [split]: rawCache }, { [split]: publicPilot.cacheHashes[`${split}-outputs.json`] });
+    const cache = JSON.parse(rawCache), records = manifest.content.manifest.filter(r => r.split === split);
     for (const r of cache.receipts.filter(r => r.arm === 'B0' && r.referenceRole === 'primary')) {
       const rec = records[r.recordOrdinal], label = manifest.content.labels.find(l => l.recordId === rec.id);
       const xr = await readFile(resolve(manifest.locations.assetRoot, rec.asset)), yr = await readFile(resolve(c.baseline, r.file));
       const bound = publicPilot.stable.outputs.find(o => o.arm === 'B0' && o.referenceRole === 'primary' && o.split === split && o.recordOrdinal === r.recordOrdinal);
       if (hash(xr) !== rec.sha256 || !bound || hash(yr) !== bound.canonicalWavSha256) fail('pilot-sha');
       const x = decodePcm(xr).samples, y = readWav(yr);
-      for (const b of r.blocks) await add({ cohort: 'pilot', language: 'zh', label: classify(label, b.start, b.validSamples),
+      const recipe = manifest.content.recipes.find(p => p.id === rec.id);
+      for (const b of r.blocks) await add({ cohort: 'pilot', language: languageFor(recipe, manifest.content.selection, b.start, b.validSamples), label: classify(label, b.start, b.validSamples),
         input: x.subarray(b.start, b.start + b.validSamples), output: y.subarray(b.start, b.start + b.validSamples), sourceSha256: rec.sha256, start: b.start });
     }
   }
@@ -209,9 +266,14 @@ export async function run(config, dest) {
   // All writes, including raw checkpoints, are confined to this task checkout.
   const local = resolve(ROOT, '.quay'); dest = resolve(dest);
   if (dirname(dest) !== local || !/^output-domain-[a-z0-9-]+$/.test(basename(dest)) || await realpath(local) !== local) fail('private-destination');
+  const authenticated = await authenticateSources(config), inv = await inventory(config);
+  validateInventoryCommitments(inv.summary);
+  const { checkModels, INFERENCE_PROGRAM } = await import('../continuous/run-activity-gates.mjs');
+  const models = await checkModels(config.models), refs = authenticated.inference.references;
+  models.python = resolveInterpreter(models, authenticated.inference, spawnSync);
   await mkdir(dest, { mode: 0o700 });
   await writeFile(resolve(dest, 'protocol.json'), JSON.stringify(PROTOCOL) + '\n', { mode: 0o600, flag: 'wx' });
-  const inv = await inventory(config), rows = [], embeddingFiles = [];
+  const rows = [], embeddingFiles = [];
   await writeFile(resolve(dest, 'inventory.json'), JSON.stringify(inv), { mode: 0o600, flag: 'wx' });
   const add = async r => {
     const i = rows.length, inputFile = `block-${i}-x.f32`, outputFile = `block-${i}-y.f32`;
@@ -222,9 +284,7 @@ export async function run(config, dest) {
       inputFile, outputFile, inputSha256: hash(Buffer.from(r.input.buffer, r.input.byteOffset, r.input.byteLength)), outputSha256: hash(Buffer.from(r.output.buffer, r.output.byteOffset, r.output.byteLength)) });
     embeddingFiles.push(resolve(dest, inputFile), resolve(dest, outputFile));
   };
-  await positiveBlocks(config, add);
-  const { checkModels, INFERENCE_PROGRAM } = await import('../continuous/run-activity-gates.mjs');
-  const models = await checkModels(config.models), refs = (await json(resolve(config.activityPrivate, 'heldout-inference.json'))).references;
+  await positiveBlocks(config, add, authenticated);
   const { gateWindows } = await import('../continuous/activity-policy.mjs');
   const { makeRoutes, routeAudio } = await import('./real-detectors.mjs');
   const { WeSepExtractor } = await import('../../../src/extractor.ts');
@@ -290,12 +350,57 @@ export async function run(config, dest) {
   await writeFile(resolve(dest, 'report.json'), JSON.stringify(report, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
   return report;
 }
+export async function deriveExisting(config, dest) {
+  dest = resolve(dest);
+  if (dirname(dest) !== resolve(ROOT, '.quay') || await realpath(dest) !== dest) fail('private-destination');
+  const originalRaw = await readFile(resolve(dest, 'receipt.json'));
+  // This is the one already-measured inference receipt, not permission to replace its outputs.
+  if (hash(originalRaw) !== 'd6b7d6f2bffaa29f47caa509de222aeb7cabc90c314f15039c3acf02caf08737') fail('original-receipt');
+  const receipt = JSON.parse(originalRaw), authenticated = await authenticateSources(config), inv = await inventory(config);
+  validateInventoryCommitments(inv.summary); compareReport(inv.summary, receipt.inventory);
+  compareReport(receipt.reference, authenticated.inference.references.primary);
+  let i = 0;
+  await positiveBlocks(config, async r => {
+    const old = receipt.rows[i++];
+    if (!old || old.cohort !== r.cohort || old.label !== r.label || old.sourceSha256 !== r.sourceSha256 || old.start !== r.start ||
+      old.inputSha256 !== hash(Buffer.from(r.input.buffer, r.input.byteOffset, r.input.byteLength)) ||
+      old.outputSha256 !== hash(Buffer.from(r.output.buffer, r.output.byteOffset, r.output.byteLength))) fail('derivation-positive-drift');
+    old.language = r.language;
+  }, authenticated);
+  if (i !== receipt.rows.filter(r => r.cohort !== 'negative').length) fail('derivation-coverage');
+  const negatives = ['zh', 'en'].flatMap(lang => inv.groups[lang].selected.map(r => ({ ...r, language: lang })));
+  for (const selected of negatives) {
+    const old = receipt.rows[i++], raw = await readFile(selected.path), samples = decodePcm(raw).samples.subarray(selected.start, selected.start + 32000);
+    if (!old || old.cohort !== 'negative' || old.language !== selected.language || old.start !== selected.start ||
+      hash(raw) !== selected.sha256 || old.sourceSha256 !== selected.sha256 ||
+      old.inputSha256 !== hash(Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength))) fail('derivation-negative-drift');
+  }
+  if (i !== receipt.rows.length) fail('derivation-coverage');
+  for (const r of receipt.rows) for (const key of ['input', 'output']) {
+    const name = r[`${key}File`]; if (!/^block-\d+-[xy]\.f32$/.test(name)) fail('raw-name');
+    if (hash(await readFile(resolve(dest, name))) !== r[`${key}Sha256`]) fail('raw-sha');
+  }
+  receipt.execution.inferenceProducerSha256 = receipt.bindings['tools/experiments/cascade/output-domain-separability.mjs'];
+  receipt.execution.originalReceiptSha256 = hash(originalRaw);
+  receipt.execution.derivationNewInferenceCalls = 0;
+  receipt.bindings['tools/experiments/cascade/output-domain-separability.mjs'] = hash(await readFile(fileURLToPath(import.meta.url)));
+  const raw = JSON.stringify(receipt), report = analyze(receipt);
+  await writeFile(resolve(dest, 'derived-receipt.json'), raw, { mode: 0o600 });
+  // Explicit derivation-only refresh of this task's report; original inference/report checkpoints stay untouched.
+  await writeFile(resolve(ROOT, PUBLIC), JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
+  return { ok: true, mode: 'authenticated-derivation-only', newInferenceCalls: 0, receiptSha256: hash(raw), main: report.main.overall, decision: report.decision };
+}
 export async function main(args = process.argv.slice(2)) {
   try {
     const { values: v } = parseArgs({ args, strict: true, options: { config: { type: 'string' }, select: { type: 'boolean' },
-      run: { type: 'boolean' }, rebuild: { type: 'string' }, 'private-out': { type: 'string' } } });
+      run: { type: 'boolean' }, rebuild: { type: 'string' }, 'derive-existing': { type: 'string' }, 'private-out': { type: 'string' } } });
+    if (v['derive-existing'] && v.config && !v.run && !v.select && !v.rebuild) {
+      process.stdout.write(JSON.stringify(await deriveExisting(await json(resolve(v.config)), v['derive-existing'])) + '\n'); return 0;
+    }
     if (v.rebuild && !v.run && !v.select && !v.config) {
-      const report = analyze(await json(resolve(v.rebuild, 'receipt.json')));
+      const derived = resolve(v.rebuild, 'derived-receipt.json');
+      const present = await lstat(derived).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
+      const report = analyze(await json(present ? derived : resolve(v.rebuild, 'receipt.json')));
       compareReport(report, await json(resolve(ROOT, PUBLIC))); process.stdout.write(JSON.stringify({ ok: true, mode: 'raw-rederivation', decision: report.decision }) + '\n'); return 0;
     }
     if (!v.config || !!v.run === !!v.select) fail('arguments');

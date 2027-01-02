@@ -9,9 +9,12 @@ const DOC = 'docs/experiments/output-domain-separability.md';
 const fail = name => { throw new Error(`CAUSE=output-domain-check-${name}`); };
 const json = async p => JSON.parse(await readFile(p, 'utf8'));
 async function verifyRaw(dir, report, receiptSha) {
-  const raw = await readFile(resolve(dir, 'receipt.json'));
+  const derived = resolve(dir, 'derived-receipt.json');
+  const present = await lstat(derived).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
+  const raw = await readFile(present ? derived : resolve(dir, 'receipt.json'));
   if (hash(raw) !== receiptSha) fail('receipt-seal');
   const receipt = JSON.parse(raw);
+  if (receipt.execution.originalReceiptSha256 && hash(await readFile(resolve(dir, 'receipt.json'))) !== receipt.execution.originalReceiptSha256) fail('original-receipt-seal');
   for (const r of receipt.rows) for (const key of ['input', 'output']) {
     const name = r[`${key}File`];
     if (!/^block-\d+-[xy]\.f32$/.test(name)) fail('private-name');

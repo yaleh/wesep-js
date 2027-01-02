@@ -98,8 +98,9 @@ its complete JSON was byte-identical. No threshold or enrollment was changed aft
 | Negative cohort (same 339 Chinese positives) | Negative n | AUROC input [95% CI] | AUROC output [95% CI] | Output − input [95% CI] |
 | --- | ---: | --- | --- | --- |
 | pooled | 137 | 0.982430 [0.970200, 0.992012] | 0.985552 [0.976337, 0.992744] | **0.003122** [−0.002950, 0.009388] |
-| zh | 59 | 0.965902 [0.942453, 0.985551] | 0.975401 [0.960052, 0.988601] | 0.009500 [−0.001550, 0.021549] |
-| en | 78 | 0.994932 [0.989600, 0.998676] | 0.993230 [0.987369, 0.997920] | −0.001702 [−0.005257, 0.001135] |
+| zh | 56 | 0.966182 [0.940740, 0.986568] | 0.975032 [0.958175, 0.988569] | 0.008850 [−0.002318, 0.022493] |
+| en | 79 | 0.994959 [0.989507, 0.998805] | 0.993279 [0.987267, 0.997722] | −0.001680 [−0.005302, 0.001195] |
+| mixed zh/en (descriptive only) | 2 | 0.942478 [0.914454, 0.966077] | 0.974926 [0.952802, 0.994100] | 0.032448 [0.010324, 0.058997] |
 
 The output AUROC exceeds 0.80, but its gain over the already-strong input score is only
 **0.003122**, far below the unchanged **0.05** minimum. Thus it fails the preregistered rule,
@@ -111,8 +112,9 @@ Enrollment-substitution diagnostic:
 | Negative cohort | Input AUROC | Output AUROC |
 | --- | ---: | ---: |
 | pooled | **0.671361** | **0.696079** |
-| zh | 0.865807 | 0.879006 |
-| en | 0.524280 | 0.557711 |
+| zh | 0.864728 | 0.879056 |
+| en | 0.530189 | 0.563160 |
+| mixed zh/en (descriptive only) | 0.833333 | 0.823009 |
 
 Both pooled control scores are outside **0.5 ± 0.1**. The scores therefore still separate these
 cohorts with the wrong enrollment: they are measuring something other than only target identity
@@ -150,7 +152,7 @@ comparison without relying on the document seal.
 
 - Red-first run: the named test file exited 1 because the new measurement module did not exist.
   The protocol/implementation was then committed at `3463650` before the first new TSE call.
-- Final exact targeted command: **8/8 pass, 0 skip**; this includes all six required named
+- Final exact targeted command: **10/10 pass, 0 skip**; this includes all six required named
   mechanisms, aggregate tampering and `scope-and-privacy`. `npm run typecheck`: exit 0.
 - Checker on the actual cache: exit 0, `sealed-private-receipt-rederivation`, no new inference.
   Derivation-only `--rebuild`: exit 0, byte-equivalent aggregate. Three real child-process
@@ -168,5 +170,42 @@ comparison without relying on the document seal.
   integration and the final task-state transition. Existing reports and pinned code were not
   modified; this implementation is additive within the declared Touches.
 
-Report SHA256: c3ba9a4479735c748ed023ae4fd571eed10f3d86358be4a37626c8b0c96d47e7
-Receipt SHA256: d6b7d6f2bffaa29f47caa509de222aeb7cabc90c314f15039c3acf02caf08737
+## Independent-review corrections (no new inference)
+
+A separate read-only review found five implementation defects; they were fixed before handoff:
+
+1. Pilot language now comes from recipe/source provenance. One English pilot negative and two
+   multilingual-other blocks were incorrectly in the first zh table; they are now en and a
+   separately disclosed mixed-language cohort. The **pooled results, all labels, exclusions,
+   embeddings, energy ratios, selected negative inputs and decision are unchanged**.
+2. Preflight binds the full manifest/content/labels/recipes/selection to the predecessor's
+   published commitments; both complete pilot output-cache files and the exact registered
+   enrollment inference are SHA-bound to their published artifacts. Activity-report and model
+   registry chains are checked before any new inference. Five real CLI mutations (changed
+   labels even with a recomputed manifest hash, missing/duplicated block, missing receipt and
+   substituted valid enrollment) each exited 1 before inference; canonical report unchanged.
+3. The unchanged 0.05 improvement threshold now absorbs at most four machine epsilons of
+   subtraction roundoff: mathematical 0.85−0.80 must not fail because JavaScript yields
+   0.04999999999999993. Boundary tests below/at/above 0.05 pass; this cannot rescue the measured
+   0.003122 gain and is not an empirical threshold adjustment.
+4. A missing `original_clean` Chinese render is rejected, not replaced by an altered variant.
+   The selected-content commitments above are validated before inference.
+5. The optional registry interpreter falls back to the authenticated inference interpreter,
+   preserving the virtual-environment executable path; startup is probed before model calls.
+   Tests cover fallback, failed startup, multilingual membership and missing canonical renders.
+
+The original `receipt.json` and `report.json` checkpoints remain byte-identical. The explicit
+`--derive-existing "$PRIVATE_RUN" --config "$PRIVATE_CONFIG"` command authenticated the original
+receipt, re-read every positive input/canonical output and every selected negative input,
+verified their PCM hashes, corrected only derived language metadata, rederived the report and
+wrote a separately sealed `derived-receipt.json`. It made **0 new inference calls**. The public
+execution provenance retains the original inference producer SHA and original receipt SHA;
+the current producer binding identifies the corrected derivation implementation. The original
+public report remains recoverable from commit `f76c4dc`; its pooled numbers were not replaced
+by a new experiment. Mixed-language blocks stay in the pooled target-absence comparison but
+never contaminate a monolingual subtable; silent recipe boundaries are marked `und` and remain
+excluded by the existing purity rules.
+
+Report SHA256: c40162b09a5ad5d65fd1ee416f0d79fedd367be0c9fc93cb3dd832cb64bf1fb1
+Receipt SHA256: 551fb540a2b5ed1147c7d2cafe250afe391360e0893e69178b3120cdf1c10a03
+Original receipt SHA256: d6b7d6f2bffaa29f47caa509de222aeb7cabc90c314f15039c3acf02caf08737

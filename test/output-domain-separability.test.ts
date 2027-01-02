@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 // @ts-expect-error additive offline ESM research tool has no declaration file
-import { auc, cosine, classify, deduplicate, analyze, compareReport, PROTOCOL } from '../tools/experiments/cascade/output-domain-separability.mjs';
+import { auc, cosine, classify, deduplicate, analyze, compareReport, PROTOCOL, languageFor, passesImprovement, resolveInterpreter, verifyCommitments, validateInventoryCommitments } from '../tools/experiments/cascade/output-domain-separability.mjs';
 
 const row = (label: string, x: number, y = x) => ({ label, language: 'zh', r: 1, input: [x, Math.sqrt(1-x*x)], output: [y, Math.sqrt(1-y*y)] });
 const fixture = () => ({ protocol: PROTOCOL, reference: [1, 0], permutationReference: [0, 1],
@@ -70,6 +71,38 @@ test('checker-tampering: raised AUROC, main-as-permutation, mixed-as-target reje
   assert.throws(() => compareReport(control, analyze(f)));
   const mixed = structuredClone(f); mixed.rows.at(-1)!.label = 'target';
   assert.throws(() => compareReport(analyze(mixed), analyze(f)));
+});
+test('review-regressions: exact threshold, source language, canonical variants and interpreter fallback', () => {
+  assert.equal(passesImprovement(.85, .8), true);
+  assert.equal(passesImprovement(.849, .8), false);
+  assert.equal(passesImprovement(.851, .8), true);
+  assert.equal(languageFor({ parts: [{ sourceId: 'english', offsetSamples: 0, range: [0, 32000] }] },
+    [{ id: 'english', language: 'en' }], 0, 32000), 'en');
+  const languages = fixture();
+  languages.rows.push({ ...row('other', .4), language: 'en' }, { ...row('other', .5), language: 'mixed' });
+  const tables = analyze(languages).main.byNegativeLanguage;
+  assert.equal(tables.zh.negative, 2);
+  assert.equal(tables.en.negative, 1);
+  assert.equal(tables.mixed.negative, 1);
+  assert.throws(() => deduplicate([{ name: 'clip.av_true.wav', contentSha256: 'a' }], 'zh'));
+  let started = '';
+  assert.equal(resolveInterpreter({}, { inference: { python: '/fixture/python' } }, (path: string) => {
+    started = path; return { status: 0, stdout: '3\n' };
+  }), '/fixture/python');
+  assert.equal(started, '/fixture/python');
+  assert.throws(() => resolveInterpreter({}, { inference: { python: '/fixture/python' } }, () => ({ status: 1, stdout: '' })));
+  assert.throws(() => resolveInterpreter({ python: '' }, {}));
+  const inv = { zh: { selectionSha256: 'bad' }, en: { selectionSha256: 'bad' } };
+  assert.throws(() => validateInventoryCommitments(inv));
+});
+test('review-regressions: label, block truncation/duplication and enrollment tampering rejected', () => {
+  const original = { manifest: Buffer.from('labels'), calibration: Buffer.from('blocks'), heldout: Buffer.from('coverage'), enrollment: Buffer.from('reference') };
+  const hashes = Object.fromEntries(Object.entries(original).map(([k, v]) => [k, createHash('sha256').update(v).digest('hex')]));
+  verifyCommitments(original, hashes);
+  for (const key of Object.keys(original)) {
+    const bad = { ...original, [key]: Buffer.from('changed') };
+    assert.throws(() => verifyCommitments(bad, hashes));
+  }
 });
 test('scope-and-privacy', async () => {
   const root = new URL('../', import.meta.url);
