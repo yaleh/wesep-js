@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
-import { tmpdir } from 'node:os';
+import { tmpdir, userInfo } from 'node:os';
 import { spawnSync } from 'node:child_process';
 // @ts-ignore Offline JS validates cached aggregates without acoustic scoring.
 import { ROOT, PUBLIC, derive, reconcile, check, mutations, assertPublic, protectedHashes } from '../tools/experiments/cascade/metric-caliber-alignment.mjs';
@@ -47,6 +47,11 @@ test('d-agreement: B0/B1 differences confirmed; B2 counts agree without claiming
     assert.equal(row.deliveryDeltaSamples, 0); assert.equal(row.attribution.category, '一致');
     assert.equal(row.sampleSetComparison.status, 'not_computable');
   }
+  const cancelling = structuredClone(r.pilotFacts), b2 = cancelling.filter((x: any) => x.arm === 'B2' && x.support.targetKeptSeconds > 0);
+  b2[0].support.targetKeptSeconds += .02; b2[1].support.targetKeptSeconds -= .02;
+  const counterexample = await reconcile(cancelling);
+  assert.equal(counterexample.arms[2].deliveryDeltaSamples, 0);
+  assert.equal(counterexample.findings.B2, 'disagreement-confirmed', 'offsetting per-record differences cannot manufacture agreement');
 });
 test('e-leak-normalizations: separate gain-normalized envelope and raw active seconds', async () => {
   const r = await report();
@@ -73,6 +78,10 @@ test('f-missing-family-value: not_computable names missing field and never subst
   const absentPriority = (await reconcile(r.pilotFacts, prior)).rows[0];
   assert.equal(absentPriority.priority.status, 'not_computable'); assert.equal(absentPriority.priority.deliveredSamples, null);
   assert.equal(absentPriority.deliveryDeltaSamples, null); assert.equal(absentPriority.pilot.targetKeptSamples, r.rows[0].pilot.targetKeptSamples);
+  prior.priority.records[0].missedSamples = r.rows[0].priority.missedSamples; delete prior.priority.records[0].leakSamples;
+  const missingLeak = (await reconcile(r.pilotFacts, prior)).rows[0];
+  assert.equal(missingLeak.priority.status, 'not_computable'); assert.equal(missingLeak.priority.leakSeconds, null);
+  assert.equal(missingLeak.priority.deliveredSamples, r.rows[0].priority.deliveredSamples, 'unrelated missing leakage cannot suppress available delivery');
   const bad = await derive({ privateCache: resolve(ROOT, '.quay/alignment-absent-cache.json') });
   assert.equal(bad.status, 'not_computable'); assert.deepEqual(bad.missingArtifacts, ['heldout-outputs.json']);
 });
@@ -86,6 +95,20 @@ test('checker-four-tampers: identity, separate leakage, coverage and unattribute
     const p = spawnSync(process.execPath, [resolve(ROOT, 'tools/experiments/cascade/check-metric-caliber-alignment.mjs'), '--report', invalid], { encoding: 'utf8' });
     assert.equal(p.status, 1); assert.match(p.stderr, /CAUSE=metric-alignment-/); assert.doesNotMatch(p.stderr, /\/home\/|\/data\//);
   } finally { await rm(dir, { recursive: true, force: true }); }
+});
+test('cache-injection: isolated HOME and explicit mutation cache retain all four semantic refusals', async () => {
+  const home = await mkdtemp(resolve(ROOT, '.quay/metric-alignment-home-'));
+  const checker = resolve(ROOT, 'tools/experiments/cascade/check-metric-caliber-alignment.mjs');
+  const cache = join(userInfo().homedir, '.local', 'share', 'wesep-cascade-private', 'wesep-baseline-20261231-v4', 'heldout-outputs.json');
+  try {
+    const options = { cwd: ROOT, encoding: 'utf8' as const, timeout: 120000, env: { ...process.env, HOME: home } };
+    const standard = spawnSync(process.execPath, [checker], options);
+    assert.equal(standard.status, 0, standard.stderr);
+    const explicit = spawnSync(process.execPath, [checker, '--mutate', '--private-cache', cache], options);
+    assert.equal(explicit.status, 0, explicit.stderr);
+    const result = JSON.parse(explicit.stdout); assert.equal(result.cases.length, 4);
+    assert.ok(result.cases.every((c: any) => c.exit === 1 && c.rejectedBy === 'CAUSE=metric-alignment-rederivation'));
+  } finally { await rm(home, { recursive: true, force: true }); }
 });
 test('scope-and-privacy: no inference, private payload or predecessor report changes', async () => {
   const r = await report(); assertPublic(r); assert.equal(r.newInferenceCalls, 0);

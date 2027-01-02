@@ -2,7 +2,7 @@
 // Aggregate-only reconciliation. Never reads PCM or re-scores acoustic delivery.
 import { readFile, writeFile, mkdir, realpath, lstat, rename, unlink } from 'node:fs/promises';
 import { resolve, dirname, join } from 'node:path';
-import { homedir } from 'node:os';
+import { userInfo } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -23,7 +23,9 @@ const json = async p => JSON.parse(await readFile(p, 'utf8'));
 const sum = (xs, key) => xs.reduce((n, x) => n + x[key], 0);
 const fail = reason => { throw new Error(`CAUSE=metric-alignment-${reason}`); };
 const same = (a, b, reason) => { if (!isDeepStrictEqual(a, b)) fail(reason); };
-const defaultCache = () => join(homedir(), '.local', 'share', 'wesep-cascade-private', 'wesep-baseline-20261231-v4', 'heldout-outputs.json');
+// Cache belongs to the OS account, not a runner's disposable HOME. Explicit
+// --private-cache still overrides it; no private location enters public evidence.
+const defaultCache = () => join(userInfo().homedir, '.local', 'share', 'wesep-cascade-private', 'wesep-baseline-20261231-v4', 'heldout-outputs.json');
 const samples = (seconds, field) => {
   if (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0 || Math.abs(seconds * RATE - Math.round(seconds * RATE)) > 1e-6) fail(`invalid-sample-duration:${field}`);
   return Math.round(seconds * RATE);
@@ -79,7 +81,7 @@ export async function reconcile(pilotFacts, prior) {
       if (pv[b] === null || count(p[a], a) !== pv[b]) fail(`denominator:${key(p)}:${a}`);
     }
     const q = familyValues(p, ['targetSamples', 'missedSamples', 'countedMissSamples', 'forgivenSamples', 'leakSamples'], `priority:${key(p)}`, count);
-    const deliveredSamples = q.status === 'computed' ? q.targetSamples - q.missedSamples : null;
+    const deliveredSamples = q.targetSamples === null || q.missedSamples === null ? null : q.targetSamples - q.missedSamples;
     if (q.status === 'computed' && (deliveredSamples < 0 || q.missedSamples - q.forgivenSamples !== q.countedMissSamples ||
         sum(p.targetRuns, 'targetSamples') !== q.targetSamples || sum(p.targetRuns, 'missedSamples') !== q.missedSamples ||
         p.targetRuns.some(r => r.forgivenSamples !== Math.min(r.missedSamples, RATE)) || sum(p.targetRuns, 'countedMissSamples') !== q.countedMissSamples)) fail('priority-arithmetic');
@@ -125,7 +127,11 @@ export async function reconcile(pilotFacts, prior) {
       deliveryDeltaSamples: rr.some(r => r.deliveryDeltaSamples === null) ? null : sum(rr, 'deliveryDeltaSamples'),
       sampleSetComparison: 'not_computable', attribution: rr.some(r => r.deliveryDeltaSamples !== 0) ? 'unattributed' : '一致-counts-only' };
   });
-  return { rows, arms, findings: Object.fromEntries(arms.map(a => [a.arm, a.deliveryDeltaSamples === null ? 'not_computable' : a.deliveryDeltaSamples === 0 ? '一致-counts-only' : 'disagreement-confirmed'])) };
+  return { rows, arms, findings: Object.fromEntries(arms.map(a => {
+    const rr = rows.filter(r => r.arm === a.arm);
+    return [a.arm, rr.some(r => r.deliveryDeltaSamples === null) ? 'not_computable'
+      : rr.every(r => r.deliveryDeltaSamples === 0) ? '一致-counts-only' : 'disagreement-confirmed'];
+  })) };
 }
 async function sources() {
   return Object.fromEntries(await Promise.all([SELF, CHECK, ...RULE_SOURCES].map(async p => [p, hash(await readFile(resolve(ROOT, p)))])));
@@ -205,7 +211,8 @@ export async function check({ reportPath = resolve(ROOT, PUBLIC), privateCache }
   same(report, expected, 'rederivation');
   return { ok: true, records: 13, rows: 39, authority: 'priority', newInferenceCalls: 0, sampleSetAttribution: 'not_computable' };
 }
-export async function mutations() {
+export async function mutations({ privateCache = defaultCache() } = {}) {
+  await check({ privateCache });
   const canonical = await json(resolve(ROOT, PUBLIC)), dir = resolve(ROOT, '.quay/metric-caliber-alignment-mutations');
   await mkdir(dir, { recursive: true, mode: 0o700 });
   const changes = {
@@ -217,7 +224,7 @@ export async function mutations() {
   for (const [name, mutate] of Object.entries(changes)) {
     const bad = structuredClone(canonical); mutate(bad); const path = resolve(dir, `${name}.json`);
     await writeFile(path, JSON.stringify(bad) + '\n', { mode: 0o600 });
-    const child = spawnSync(process.execPath, [resolve(ROOT, CHECK), '--report', path], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
+    const child = spawnSync(process.execPath, [resolve(ROOT, CHECK), '--report', path, '--private-cache', privateCache], { cwd: ROOT, encoding: 'utf8', timeout: 120000 });
     if (child.error || child.status !== 1 || !child.stderr.includes('CAUSE=metric-alignment-rederivation')) fail('mutation-not-rejected');
     cases.push({ name, exit: child.status, rejectedBy: child.stderr.trim() });
   }
