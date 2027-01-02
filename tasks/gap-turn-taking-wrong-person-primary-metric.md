@@ -93,6 +93,8 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 1. **帧内边界处目标能量污染静默非目标 support。** 合成输入共 320 样本，input 全部为 `.125`；output 仅在索引 `[0,160)` 为 `.125`，其余为 0；target=`[[0,160]]`，nonTarget=`[[160,320]]`，unknown=`[]`，gain=`1`。实际非目标区间输出能量为 0，但 `measure` 返回 `gainNormalizedActiveSamples = 160`、秒数 `.01`，预期均为 0。`tools/experiments/cascade/turn-taking-wrong-person.mjs:87-94` 先计算整帧 RMS 再施加掩码，导致同帧目标能量污染静默非目标 support。该反例否定目标排除及单样本边界机制保证；因此保守撤销 AC1 的勾选，原 AC 文字不变。
 2. **无缓存 HOME 下测试不可复现。** 运行 `HOME=<worktree>/.quay/absent-audit-home node --import tsx --test --test-name-pattern='checker rejects|scope-and-privacy' test/turn-taking-metric.test.ts`：tests 2 / pass 0 / fail 2 / skip 0，退出 1。测试第 99 行期望 `/rederivation/`，实际得到 `CAUSE=turn-taking-input-or-runtime`；第 112 行调用 `deriveReport` 因缺缓存而 ENOENT。该结果确认无条件私有缓存依赖与 clean-home 可复现性缺口；未删除或修改任何媒体。上文宿主缓存条件下的历史通过不能覆盖此失败。
 
+**影响范围限定：** 协调者另经本地定位的 manifest 检查冻结 heldout 标签：13 条记录、306 个标签端点，按 320 样本取模的 `offGridEndpoints = 0`。因此通用帧内边界机制缺陷已确认，但上述反例尚未证明当前采用对齐标签的报告数值无效；不据此整体撤回当前数值。该范围限定不消除通用机制缺陷，亦不改变上述 clean-home 测试失败。
+
 本次仅更正任务证据与 AC1 勾选，不改代码，不恢复执行，不改变其余 AC 勾选；任务继续保持 needs-human。
 
 ## Needs-Human
