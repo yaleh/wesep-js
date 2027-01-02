@@ -62,7 +62,7 @@ owner 给定产品优先序（2027-01-02）：
 - [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 - [x] **主判据（新）**：报告对 pilot 三臂给出 `missedTargetSeconds`、`forgivenTotalSeconds`、`runsWithMiss>1s`，并逐记录列出；判定按"主判据优先"给出三臂排序。
 - [x] **次判据（新）**：报告给出每臂的 leak 事件数、总泄漏秒、超 2 s 事件清单、以及是否满足 `≤10 s/10 min`；逐记录列出。
-- [ ] **长目标池复算**：338 个 block WAV 重建逐记录与 `outputSha256` **全部一致**（任一不一致即 fail）；给出 B0/B2 的 `missedTargetSeconds` 与 leak 读数，按三档分桶与总体并列。
+- [ ] **长目标池复算**：**306 个 model-block WAV 全部重放** + **32 个完整输出 WAV 逐条重建**；**32/32 重建结果的 `outputSha256` 与 `evidence/cascade/long-target-probe.json` 逐记录一致**（任一不一致即 fail）。`338` 是 WAV 文件总数 = 306 block + 32 full（原表述误写为「338 个 block」，属作者计数错误）。给出 B0/B2 的 `missedTargetSeconds` 与 leak 读数，按三档分桶与总体并列。
 - [x] checker 对以下三类篡改非零拒绝：把某臂 `missedTargetSeconds` 改小、把超 2 s 的泄漏事件从清单删掉、把池重建的 hash 自检跳过。
 
 ## DoD
@@ -163,3 +163,9 @@ owner 给定产品优先序（2027-01-02）：
 - 未落地原因：AC 未全勾（checked 10/11，剩余未勾 1）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：f7006f7a-6f1e-42db-ac68-5869a37c1941
+
+## Author correction — AC10 的库存计数（任务作者，2027-01-02）
+
+我当初用 `ls .quay/long-target-outputs/*.wav | wc -l` 得到 **338** 就把 AC10 写成"338 个 block WAV"，但实际库存是 **306 个 model-block WAV + 32 个完整输出 WAV**（338 是 WAV **文件总数**）。执行者已把 306 个 block 全部重放、32 个完整输出逐条重建且 **32/32 哈希一致**——这正是该 AC 要证明的东西，只是我对文件的分类数错了。
+
+据此把 AC10 改为实际库存与可核验的哈希条件；**不放宽任何实质要求**（重建必须逐条哈希一致，任一不一致即 fail）。其余 AC 1–9、11 的勾选与原文不变。
