@@ -54,3 +54,4 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 - `docs/experiments/turn-taking-wrong-person.md` (new)
 - `evidence/cascade/turn-taking-wrong-person.json` (new)
 - `tasks/gap-turn-taking-wrong-person-primary-metric.md`
+- `tasks/gap-b0-target-presence-rejection-gate.md`
