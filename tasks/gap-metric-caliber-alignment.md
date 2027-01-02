@@ -67,13 +67,13 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/metric-caliber-alignment.test.ts` 退出 0，**六个具名子测**实际执行、0 skip：(a) 两族读到的分母一致（13 条记录、587840 目标样本、258240 独占非目标样本），任一不一致即 fail；(b) `priority` 隐含交付样本 = `targetSamples − missedSamples`，逐记录逐臂计算并与 `targetKeptSeconds` 比对，差异写入报告；(c) 对每条差异给出归因（交付判定 / 增益归一 / 段宽恕 / 支撑集 / `unattributed`），不得只给数值；(d) 两族一致的臂必须如实报"一致"，不得为凑分歧而制造差异；(e) 泄漏两族的归一化必须**分别标注**（`priority` 用 median output/input 增益 + 含间隙事件包络；`pilot-metrics` 用 raw `falseKeepSeconds`），不得合并成一个数；(f) 若某族数值无法从缓存派生，判 `not_computable` 并具名缺什么，不得用另一族替代。
-- [ ] 对账命令退出 0，写出 `evidence/cascade/metric-caliber-alignment.json`；断言 `newInferenceCalls = 0`。
-- [ ] 报告给出**权威口径裁定**：`priority` 为唯一权威、`pilot-metrics@1` 降级为诊断列；并给出「权威口径下受影响的已落地陈述」逐条清单，至少覆盖 `gap-miss-first-operating-point` 的 `pilotLeakage` 行与任何基于 `targetKeptSeconds` / `falseKeepSeconds` 的臂间比较；每条写「原陈述 → 权威口径下读数 → 是否翻转」。
-- [ ] 报告给出逐记录 × 逐臂的对账表（两族数值、差值、归因），并显式声明 B0/B1 的分歧是否被证实、B2 的一致是否成立。
-- [ ] checker `check-metric-caliber-alignment.mjs` 退出 0；对四类篡改非零拒绝：声称 B0 两族一致、把两族泄漏合并成一个数、漏掉某条记录、把 `unattributed` 的分歧改写成具体归因。
-- [ ] **不改动断言**：`git diff --exit-code develop -- evidence/cascade/miss-forgiveness-caliber.json evidence/cascade/turn-taking-wrong-person.json evidence/cascade/miss-first-operating-point.json` 退出 0（三份报告字节不变）。
-- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] `node --import tsx --test test/metric-caliber-alignment.test.ts` 退出 0，**六个具名子测**实际执行、0 skip：(a) 两族读到的分母一致（13 条记录、587840 目标样本、258240 独占非目标样本），任一不一致即 fail；(b) `priority` 隐含交付样本 = `targetSamples − missedSamples`，逐记录逐臂计算并与 `targetKeptSeconds` 比对，差异写入报告；(c) 对每条差异给出归因（交付判定 / 增益归一 / 段宽恕 / 支撑集 / `unattributed`），不得只给数值；(d) 两族一致的臂必须如实报"一致"，不得为凑分歧而制造差异；(e) 泄漏两族的归一化必须**分别标注**（`priority` 用 median output/input 增益 + 含间隙事件包络；`pilot-metrics` 用 raw `falseKeepSeconds`），不得合并成一个数；(f) 若某族数值无法从缓存派生，判 `not_computable` 并具名缺什么，不得用另一族替代。
+- [x] 对账命令退出 0，写出 `evidence/cascade/metric-caliber-alignment.json`；断言 `newInferenceCalls = 0`。
+- [x] 报告给出**权威口径裁定**：`priority` 为唯一权威、`pilot-metrics@1` 降级为诊断列；并给出「权威口径下受影响的已落地陈述」逐条清单，至少覆盖 `gap-miss-first-operating-point` 的 `pilotLeakage` 行与任何基于 `targetKeptSeconds` / `falseKeepSeconds` 的臂间比较；每条写「原陈述 → 权威口径下读数 → 是否翻转」。
+- [x] 报告给出逐记录 × 逐臂的对账表（两族数值、差值、归因），并显式声明 B0/B1 的分歧是否被证实、B2 的一致是否成立。
+- [x] checker `check-metric-caliber-alignment.mjs` 退出 0；对四类篡改非零拒绝：声称 B0 两族一致、把两族泄漏合并成一个数、漏掉某条记录、把 `unattributed` 的分歧改写成具体归因。
+- [x] **不改动断言**：`git diff --exit-code develop -- evidence/cascade/miss-forgiveness-caliber.json evidence/cascade/turn-taking-wrong-person.json evidence/cascade/miss-first-operating-point.json` 退出 0（三份报告字节不变）。
+- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -91,3 +91,19 @@ extra:
 - `docs/experiments/metric-caliber-alignment.md` (new)
 - `evidence/cascade/metric-caliber-alignment.json` (new)
 - `tasks/gap-metric-caliber-alignment.md`
+
+## Evidence
+
+以下实现、运行与独立审计结果由 coordinator 提供；本 ABI 操作者负责记录及写后读回，未亲自执行这些测试。实现提交 `1fbead4fb4c1e158afd2bea468b03fb1296069b5`；修复提交 `ad9d7612e2b2816ff0b0f16db4716c9e3b26ed53`。当前报告 `evidence/cascade/metric-caliber-alignment.json` 的 SHA-256 为 `cc5c7965a2bb79d7bf6a91a2c8f1fa087043d4e3617e80db51ef834b0303f847`；修复后仅 reader/checker 绑定变化，冻结测量及陈述 ledger 不变。
+
+- generator 退出 0，报告含 39 条逐记录 × 逐臂对账行，`newInferenceCalls = 0`。显式缺失缓存负控退出 1，未覆盖既有报告。未新增推理、未进行声学重评分、未修改两族指标实现。
+- 报告裁定 `priority` 为唯一权威、`pilot-metrics@1` 为诊断列，两族泄漏归一化分别标注。24 条受影响陈述保留原文摘录及来源 SHA、权威读数与翻转标志，覆盖 `pilotLeakage` 行及基于 `targetKeptSeconds` / `falseKeepSeconds` 的臂间比较；子集或输出不匹配而无法派生的读数标为 `not_computable`，具名缺项，不以另一族替代。
+- B0/B1 原始交付计数差异分别为 8.96 s / 8.30 s；B2 的 13 条记录原始交付样本计数均一致，但样本集合相等未获证明。两份缓存均缺少逐样本 mask，所有原始目标样本集合层面的因果归因按原契约允许的分支保留 `unattributed`，不猜测具体归因，不把计数一致冒充集合相等，也不以禁止的声学重评分补齐。
+- 首轮独立审计确认全部冻结 39 行数值正确，但发现 isolated-HOME 下 checker/mutation 失败。`ad9d7612e2b2816ff0b0f16db4716c9e3b26ed53` 改为从 OS account 解析缓存根而非 disposable HOME，允许 `--mutate` 接收并转发显式 `--private-cache`，并修复逐记录差值相互抵消及无关缺失 leak 的回归问题。
+- 修复后独立 bounded re-audit 已通过，无剩余 must-fix：isolated-HOME focused tests 9/9、0 skip，含原 AC 六个 a–f 具名子测；显式缓存 mutation harness 退出 0，四个 child checker 均以 semantic rederivation 非零拒绝（各退出 1，`CAUSE=metric-alignment-rederivation`）；typecheck 退出 0，工作树 clean。checker 正控通过；`scope-and-privacy` 隔离子测 1/1 通过；三份受保护 JSON 的原 AC diff 命令退出 0，字节不变。
+- coordinator 报告任务分支已 merge develop 且 up to date；anti-drift 5 files / 6 globs 通过。此处 merge develop 不代表实现已 fan-in 合入 develop。
+- 修复提交上的 `verify-run` / rerun 均退出 0，但分别为 `NOT-EVALUATED`：`no-scoped-command-declared` / `verify-state-missing`，不记为验证通过。registry `--check` 退出 1（缺少 quay-specific canary，在 pristine develop 同样复现）；`--check-delta` 退出 3、`NOT-EVALUATED`；`--scan` 为 48 carriers / universe 0 / refs 0，不是绿色 canary，也不是架构轴读数。
+
+本次仅勾选原有七条已验证 AC 并追加证据，不新增或改写 AC、不改变原 Proposal/DoD/Touches 措辞、不改变其他任务。完整 suite、fan-in 集成、DoD 落地与 done 迁移仍由 driver 负责且尚待执行；任务保持 `ready`，不将定向测试或独立审计通过等同于集成完成。
+
+该轴仍暗,理由:本任务只对冻结聚合读数与口径做只读对账，未采集 L_D/L_G 架构轴测量，不将定向测试或不适用扫描冒充架构读数。
