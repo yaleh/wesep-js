@@ -40,13 +40,13 @@ B2 的目标判决是「匿名聚类 → **簇级** targetScore → 全局阈值
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/target-decision-offline.test.ts` 退出 0，六个具名子测实际执行、0 skip。
-- [ ] 复算命令退出 0，写出 `evidence/cascade/target-decision-offline.json`，并断言 `newInferenceCalls = 0`。
+- [x] `node --import tsx --test test/target-decision-offline.test.ts` 退出 0，六个具名子测实际执行、0 skip。
+- [x] 复算命令退出 0，写出 `evidence/cascade/target-decision-offline.json`，并断言 `newInferenceCalls = 0`。
 - [ ] **基线复现**：`baseline` 打分的判定与既有记录中的 keep/unknown 逐样本一致（不一致即 fail，不允许"近似"）。
-- [ ] 报告对 8 条 `overlap-snr-*`（calibration + heldout）逐条给出三种打分的 `overlapTargetRecall`、`soloTargetFalseReject`、AUC；并给出总体对照表。
-- [ ] 报告显式结论：`perWindow` 与 `selfEnroll` 是否在**不增加 soloTargetFalseReject**（容差 ≤2 个百分点）的前提下提高 `overlapTargetRecall`；不满足就写 `no_go`，并明确"不进入 P0-2"。
-- [ ] `node tools/experiments/cascade/check-target-decision-offline.mjs --report evidence/cascade/target-decision-offline.json` 退出 0；把 baseline 读数篡改成"已经有效"的 fixture 必须非零拒绝。
-- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] 报告对 8 条 `overlap-snr-*`（calibration + heldout）逐条给出三种打分的 `overlapTargetRecall`、`soloTargetFalseReject`、AUC；并给出总体对照表。
+- [x] 报告显式结论：`perWindow` 与 `selfEnroll` 是否在**不增加 soloTargetFalseReject**（容差 ≤2 个百分点）的前提下提高 `overlapTargetRecall`；不满足就写 `no_go`，并明确"不进入 P0-2"。
+- [x] `node tools/experiments/cascade/check-target-decision-offline.mjs --report evidence/cascade/target-decision-offline.json` 退出 0；把 baseline 读数篡改成"已经有效"的 fixture 必须非零拒绝。
+- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -61,3 +61,38 @@ B2 的目标判决是「匿名聚类 → **簇级** targetScore → 全局阈值
 - `docs/experiments/target-decision-offline.md` (new)
 - `evidence/cascade/target-decision-offline.json` (new)
 - `tasks/gap-target-decision-per-window-self-enrollment.md`
+
+## Verification
+
+以下执行证据由 implementation coordinator 提供；本次 Provider ABI 更新未重跑测试、复算或推理。已只读核对任务 worktree 的实验报告与其历史证据边界及 no_go 结论一致。
+
+- 实现提交：任务分支 commit `52a414d`；隔离 worktree `/data/home/yale/work/wesep-js/.claude/worktrees/gap-target-decision-per-window-self-enrollment`。报告和实现仍仅提交于任务分支，未合入 develop；不声称 DoD 的集成条件已满足。
+- `node tools/experiments/cascade/run-target-decision-offline.mjs`：exit 0；11 records；写出 `evidence/cascade/target-decision-offline.json`；`newInferenceCalls=0`。
+- `node --import tsx --test test/target-decision-offline.test.ts`：exit 0；tests 7 / pass 7 / skip 0，覆盖 Plan 六个具名机制及 scope-and-privacy。
+- `npm run typecheck`：exit 0。
+- `node tools/experiments/cascade/check-target-decision-offline.mjs --report evidence/cascade/target-decision-offline.json`：exit 0，但 `baselineHistoricalComplete=false`。此成功只证明报告忠实且可重算，不等于任务整体验收通过，也不满足 AC3。
+- standalone scope-and-privacy：exit 0；tests 1 / skip 0。
+- 历史 keep/unknown 逐样本比对仅覆盖 5 条 heldout 记录：478400 samples / mismatch 0。全部 11 条与参考实现重新计算的判定比对为 11830400 samples / mismatch 0；这是 reference recomputation，不是历史证据，不得替代历史判定复现。
+- 六条 calibration 的历史 keep/unknown artifacts 缺失；上游 rejection run 在 0/18 feasible 后、写出 scores/lock 前停止。独立只读搜索确认没有保存的 calibration 判定。保留 AC3 原文且不勾选，不以新生成判定或参考实现复算冒充历史证据。
+- 总体 `overlapTargetRecall`（baseline / perWindow / selfEnroll）：0.8515372168284789 / 0.6116504854368932 / 0.8377831715210357。
+- 总体 `soloTargetFalseReject`（baseline / perWindow / selfEnroll）：0.16023552994237034 / 0.18140816837885243 / 0.2465547481834127。结论：`no_go`，不进入 P0-2；B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。报告保留全部逐记录读数。
+- 两个实际 CLI 负控 fixture 为公开脱敏临时文件，仅位于任务 worktree：`coherent-baseline-effective` 同时改 counts、ratios、aggregates 并重新哈希，`assertReport` 接受，但 checker exit 1，`CAUSE=target-decision-offline-report-rederivation`；`invented-historical-parity` checker exit 1，`CAUSE=target-decision-offline-baseline-evidence`。
+- 既有源码/报告哈希快照 before == after：files 170；sha256 `6f9d8c2110fc708892743f322185576972ac2300f5f01582ce146bb098733854`。
+- iterative `--verify-run`：not-evaluated，reason `no-scoped-command-declared`；`--verify-rerun`：not-evaluated，reason `verify-state-missing`。两项均不计作通过的测试。
+- 按 worker contract 未运行 full suite / fan-in。本次只更新指定 AC 勾选与验证记录，status 保持 ready；不完成任务，不提前停泊。
+- coordinator 后续核实：`git merge --no-edit develop` 已完成，任务分支 merge commit `8decf9c`；仅合入兄弟任务元数据，实现未改变，implementation commit 仍为 `52a414d`。这是 develop 合入任务分支，不是报告或实现合入 develop。
+- required registry `--check`：exit 1，known-sample `supervisor-bus-identity.sh` 缺失；wesep-js 不含 `plugin/scripts` universe。已在本任务 worktree 自有 scratch 中、由 pristine `git archive develop` 导出的副本上复现相同 exit 1，属于 baseline 工具不兼容而非本任务引入。未添加 plugin stub、未修补或豁免此工具。
+- registry `--check-delta develop`：exit 3，NOT-EVALUATED，原因 no `plugin/scripts` universe；不是通过。`--scan` 原始读数：0 bare references / 42 carriers / universe 0；known-sample 0 hits，谓词无效，不能冒充有效的零引用验收。
+- anti-drift（`--task gap-target-decision-per-window-self-enrollment --worktree /data/home/yale/work/wesep-js/.claude/worktrees/gap-target-decision-per-window-self-enrollment --merge-target develop`）：exit 0，ANTI-DRIFT OK；6 actual files / all 7 Touches。未运行 full suite 或 fan-in；status 仍保持 ready，等待另行请求才进行停泊状态变更。
+
+## ADR-007
+
+该轴仍暗,理由:本任务只做缓存嵌入打分复算，未运行 ArchGuard 的 L_D/L_G 结构测量；测试通过和模型效果读数不冒充架构轴。
+
+## Needs-Human
+
+- 阻碍原因：Need owner adjudication of absent calibration historical decisions required by AC3。六条 calibration 缺失真正保存的历史 keep/unknown 判定，执行者不得以冻结参考实现复算替代历史证据。
+- 保留原始 AC3 原文与未勾选状态，不添加外部等待豁免，不削弱范围或验收要求。
+- 可选裁定：提供真正保存的历史 artifact；或由 owner 明确重新制定契约，允许 frozen-reference recomputation。在明确重新授权之前不修改 AC。
+- 本任务无需且不允许进一步推理。
+- 报告与实现仍在任务分支提交，未合并；DoD 集成条件未宣称完成。当前仅记录待裁定事项，status 保持 ready；待 premerge gates 完成后，由 coordinator 另行请求独立 CAS needs-human 状态变更。
