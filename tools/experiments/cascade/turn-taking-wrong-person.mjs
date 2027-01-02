@@ -160,9 +160,9 @@ export function measurePriority(f, gain, threshold = .01) {
   const p = prepare(f), delivered = new Uint8Array(p.input.length), leaking = new Uint8Array(p.input.length);
   ownershipWindows(p, 'target', (a, b, _input, output) => delivered.fill(Number(output / gain >= threshold), a, b));
   ownershipWindows(p, 'other', (a, b, _input, output) => leaking.fill(Number(output / gain >= threshold), a, b));
-  const runs = f.targetRuns || contiguous(p.target), coverage = mask(runs, p.input.length);
-  // Explicit joined runs may contain pauses but must cover every labelled target sample exactly once.
-  for (let i = 0; i < runs.length; i++) if (i && runs[i][0] < runs[i - 1][1]) fail('target-runs');
+  const coverage = f.targetRuns ? mask(f.targetRuns, p.input.length) : p.target, runs = contiguous(coverage);
+  // Union explicit intervals too: adjacent overrides cannot mint extra allowances.
+  // Joined runs may contain pauses but must cover every labelled target sample.
   if (p.target.some((v, i) => v && !coverage[i])) fail('target-runs');
   const targetRuns = runs.map(([startSample, endSample]) => {
     let targetSamples = 0, missedSamples = 0;
@@ -266,9 +266,24 @@ export function defaultLongCache() {
   const common = resolve(ROOT, git(['rev-parse', '--git-common-dir']).trim());
   return resolve(dirname(common), '.quay/long-target-outputs');
 }
+export async function verifyInheritedBindings(bindings, read = p => readFile(resolve(ROOT, p))) {
+  const verified = {};
+  for (const key of ['implementation', 'sealedImplementation', 'preservedAfter']) {
+    const entries = Object.entries(bindings?.[key] || {});
+    if (!entries.length) fail('long-inherited-bindings');
+    for (const [path, hash] of entries) {
+      if (!/^(src|tools|evidence)\/[a-zA-Z0-9/_.-]+$/.test(path) || path.split('/').includes('..') ||
+          !/^[a-f0-9]{64}$/.test(hash) || sha(await read(path)) !== hash) fail('long-inherited-source-sha');
+      verified[path] = hash;
+    }
+  }
+  return verified;
+}
 // Zero-inference replay: only the cached block callback is reachable here.
 export async function deriveLongPool(privateOut = defaultLongCache()) {
   const baselineRaw = await readFile(resolve(ROOT, 'evidence/cascade/long-target-probe.json')), baseline = JSON.parse(baselineRaw);
+  if (sha(baselineRaw) !== sha(git(['show', `${HISTORICAL_REPORT_COMMIT}:evidence/cascade/long-target-probe.json`]))) fail('long-baseline-sha');
+  const inheritedSources = await verifyInheritedBindings(baseline.bindings);
   const selectionRaw = await readFile(resolve(privateOut, 'selection.json')), receiptRaw = await readFile(resolve(privateOut, 'receipt.json'));
   if (sha(selectionRaw) !== baseline.bindings.selectionSha256 || sha(receiptRaw) !== baseline.bindings.receiptSha256) fail('long-cache-binding');
   const selection = JSON.parse(selectionRaw), receipt = JSON.parse(receiptRaw), rows = [], reconstruction = [];
@@ -300,7 +315,8 @@ export async function deriveLongPool(privateOut = defaultLongCache()) {
     }
   }
   if (blocksVerified !== 306) fail('long-block-count');
-  return { newInferenceCalls: 0, baselineSha256: sha(baselineRaw), selectionSha256: sha(selectionRaw), receiptSha256: sha(receiptRaw),
+  return { newInferenceCalls: 0, baselineSha256: sha(baselineRaw), inheritedSources,
+    selectionSha256: sha(selectionRaw), receiptSha256: sha(receiptRaw),
     reconstruction: { verified: true, inputsVerified: 16, blocksVerified, outputsVerified: reconstruction.length,
       totalWavsVerified: blocksVerified + reconstruction.length, records: reconstruction,
       taskCountDiscrepancy: '338 WAVs total = 306 model blocks + 32 complete outputs, not 338 model blocks' },

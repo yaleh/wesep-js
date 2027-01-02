@@ -4,8 +4,9 @@ import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 // @ts-ignore Offline JS module validates its runtime inputs.
-import { measure, measurePriority, priorityGain, summarizePriority, deriveFixtureReport, protectedHashes, assertReport, assertPublicPayload, compareReport, checkPrivacy, ROOT, PUBLIC } from '../tools/experiments/cascade/turn-taking-wrong-person.mjs';
+import { measure, measurePriority, priorityGain, summarizePriority, verifyInheritedBindings, deriveFixtureReport, protectedHashes, assertReport, assertPublicPayload, compareReport, checkPrivacy, ROOT, PUBLIC } from '../tools/experiments/cascade/turn-taking-wrong-person.mjs';
 const RATE = 16000;
 const signal = (seconds: number, level = .125) => new Float32Array(Math.round(seconds * RATE)).fill(level);
 const scaled = (x: Float32Array, gain: number) => Float32Array.from(x, v => v * gain);
@@ -24,6 +25,10 @@ test('constant-gain invariance: both target miss and leak survive positive whole
     assert.equal(m.leakSeconds, expected.leakSeconds);
     assert.deepEqual(m.targetRuns, expected.targetRuns);
   }
+  // Heterogeneous ratios distinguish the median from pooled energy, with zeros included.
+  const heterogeneous = { input: signal(.06), output: Float32Array.from([0, .03125, .125].flatMap(v => Array(320).fill(v))),
+    target: [[0, 960]], nonTarget: [], unknown: [] };
+  assert.equal(priorityGain([heterogeneous]), .25);
   assert.equal(priorityGain([{ ...f, output: signal(10, 0) }]), null);
   for (const gain of [null, 0, -1, NaN, Infinity]) assert.throws(() => measurePriority(f, gain), /gain/);
   assert.throws(() => result({ ...f, output: signal(1) }), /samples/);
@@ -54,6 +59,12 @@ test('two boundaries share one allowance: 0.6 plus 0.6 seconds counts 0.2, with 
   assert.equal(m.targetRuns.length, 1);
   assert.equal(m.missedTargetSeconds, .2);
   assert.equal(m.forgivenTotalSeconds, 1);
+  const override = { ...f, targetRuns: [[0, 3 * RATE], [3 * RATE, 6 * RATE]] };
+  assert.equal(result(override).missedTargetSeconds, .2, 'explicit adjacent runs cannot mint two allowances');
+  assert.equal(result(override).targetRuns.length, 1);
+  const paused = { ...f, target: [[0, 3 * RATE], [3.4 * RATE, 6 * RATE]], targetRuns: [[0, 6 * RATE]] };
+  assert.equal(result(paused).missedTargetSeconds, .2);
+  assert.equal(result(paused).targetSamples, 5.6 * RATE, 'pause-joined allowance does not score pause samples');
 });
 test('leak event cap: events above two seconds are listed and exact two seconds is allowed', () => {
   const f = fixture(), one = result(f);
@@ -109,6 +120,12 @@ const wavBytes = (samples: Float32Array) => {
 };
 test('scope-and-privacy: protected bytes and actual checker reject miss, event-list and reconstruction tampering', async () => {
   const r = JSON.parse(await readFile(resolve(ROOT, PUBLIC), 'utf8')); assertReport(r);
+  const source = Buffer.from('frozen scoring support'), hash = createHash('sha256').update(source).digest('hex');
+  const bound = { implementation: { 'tools/support.mjs': hash }, sealedImplementation: { 'tools/routes.mjs': hash },
+    preservedAfter: { 'evidence/prior.json': hash } };
+  await verifyInheritedBindings(bound, async () => source);
+  await assert.rejects(() => verifyInheritedBindings(bound, async (path: string) => path === 'tools/support.mjs' ? Buffer.from('changed support') : source), /inherited-source-sha/);
+  assert.ok(r.longPool.inheritedSources['tools/experiments/cascade/long-target-probe.mjs']);
   assert.equal(await checkPrivacy(), true); assert.deepEqual(await protectedHashes(), r.bindings.protected);
   for (const payload of [{ frames: [1] }, { embeddings: [1] }, { frameScores: [1] }, { locator: '/home/private/audio' }]) {
     assert.throws(() => assertPublicPayload({ ...r, payload }), /privacy/);

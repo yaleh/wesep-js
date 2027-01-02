@@ -428,3 +428,15 @@ checker: a positive control passes, then independently lowering counted misses,
 deleting an over-2 s event, and disabling reconstruction verification each exit
 1. `scope-and-privacy` rechecks protected bytes and public payloads; typecheck
 passes. The full project suite remains exclusively the worker-driver's job.
+
+Independent review found two guards missing from the initial implementation:
+explicit adjacent run overrides could duplicate forgiveness, and inherited
+long-probe source hashes were not enforced. Both are now guarded: explicit run
+intervals are unioned before scoring; the frozen long report is bound to the
+task-start commit, and every inherited implementation/sealed/preserved binding
+is verified before replay. The report lists those source hashes in
+`longPool.inheritedSources`. Controls within the same eight named tests cover
+explicit adjacent runs, pause-joined active support, heterogeneous-ratio median
+calibration including zeros, and a changed scoring-support source rejected by
+the inherited-binding verifier. These harden the mechanism without changing
+any recorded metric or ranking above.
