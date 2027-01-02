@@ -75,14 +75,14 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/miss-first-operating-point.test.ts` 退出 0，**七个具名子测**实际执行、0 skip：(a) 段内漏口径与已落地定义一致（同一段同一输入给出相同值）；(b) 首尾宽恕、段内不宽恕；(c) 长目标池的泄漏判 `not-evaluable` 而**不是** 0；(d) calibration 的泄漏同样判 `not-evaluable`，报告不得出现"已校准的泄漏"；(e) 某臂缺逐窗决策缓存时判 `not_computable` 并具名缺失工件，不重跑；(f) `newInferenceCalls == 0`；(g) **某点 `excludedWindows / routedWindows > 10%` 时该点判 `not_computable` 且不输出 `interiorMissSeconds`**（不得用剩余窗口算偏置点）。
-- [ ] 回放命令退出 0，写出 `evidence/cascade/miss-first-operating-point.json`；断言 `newInferenceCalls = 0`；对 306 个 block 输出逐文件核 hash；每个点报三列窗口计数与覆盖率；**默认点 `substitutedB0Windows = 0` 且 `excludedWindows = 0`**。
-- [ ] **对账断言**：默认参数点上，回放算出的 B0/B2 `interiorMissSeconds` 必须等于 `evidence/cascade/miss-forgiveness-caliber.json` 的 `boundaryOnlyForgiveness.missedTargetSeconds`（B0 29.66 / B2 21.22，容差 ±0.02 s）；不等即 fail。
-- [ ] 报告给出每臂 × 每点的表（`interiorMissSeconds` / `boundaryMissSeconds` / `duty` / `modelCalls` / 三列计数 / 覆盖达标与否），并对主判据给出 `requirement_unreachable` / `primary_reachable` / `not_computable` 之一。若 `primary_reachable`，给出所需最低 `duty` 与 `modelCalls`，且**不得**写成"选定工作点"。
-- [ ] 报告显式给出 `operatingPointNotSelectable`，具名原因（calibration 无泄漏支持；长池无 heldout 划分）与补齐所需资产；泄漏只作 heldout 描述性单行读数并标"不参与裁决"。
-- [ ] checker `check-miss-first-operating-point.mjs` 退出 0；对五类篡改非零拒绝：把某点 `interiorMissSeconds` 改小、把 `not-evaluable` 的泄漏写成 0、声称存在选定的工作点、声称泄漏已在 calibration 上校准、覆盖率不达底线仍报该点数值。
-- [ ] **不改动断言**：`git diff --exit-code develop -- evidence/cascade/turn-taking-wrong-person.json evidence/cascade/miss-forgiveness-caliber.json evidence/cascade/output-domain-precheck-matched-negatives.json` 退出 0（三份前作报告字节不变）。
-- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] `node --import tsx --test test/miss-first-operating-point.test.ts` 退出 0，**七个具名子测**实际执行、0 skip：(a) 段内漏口径与已落地定义一致（同一段同一输入给出相同值）；(b) 首尾宽恕、段内不宽恕；(c) 长目标池的泄漏判 `not-evaluable` 而**不是** 0；(d) calibration 的泄漏同样判 `not-evaluable`，报告不得出现"已校准的泄漏"；(e) 某臂缺逐窗决策缓存时判 `not_computable` 并具名缺失工件，不重跑；(f) `newInferenceCalls == 0`；(g) **某点 `excludedWindows / routedWindows > 10%` 时该点判 `not_computable` 且不输出 `interiorMissSeconds`**（不得用剩余窗口算偏置点）。
+- [x] 回放命令退出 0，写出 `evidence/cascade/miss-first-operating-point.json`；断言 `newInferenceCalls = 0`；对 306 个 block 输出逐文件核 hash；每个点报三列窗口计数与覆盖率；**默认点 `substitutedB0Windows = 0` 且 `excludedWindows = 0`**。
+- [x] **对账断言**：默认参数点上，回放算出的 B0/B2 `interiorMissSeconds` 必须等于 `evidence/cascade/miss-forgiveness-caliber.json` 的 `boundaryOnlyForgiveness.missedTargetSeconds`（B0 29.66 / B2 21.22，容差 ±0.02 s）；不等即 fail。
+- [x] 报告给出每臂 × 每点的表（`interiorMissSeconds` / `boundaryMissSeconds` / `duty` / `modelCalls` / 三列计数 / 覆盖达标与否），并对主判据给出 `requirement_unreachable` / `primary_reachable` / `not_computable` 之一。若 `primary_reachable`，给出所需最低 `duty` 与 `modelCalls`，且**不得**写成"选定工作点"。
+- [x] 报告显式给出 `operatingPointNotSelectable`，具名原因（calibration 无泄漏支持；长池无 heldout 划分）与补齐所需资产；泄漏只作 heldout 描述性单行读数并标"不参与裁决"。
+- [x] checker `check-miss-first-operating-point.mjs` 退出 0；对五类篡改非零拒绝：把某点 `interiorMissSeconds` 改小、把 `not-evaluable` 的泄漏写成 0、声称存在选定的工作点、声称泄漏已在 calibration 上校准、覆盖率不达底线仍报该点数值。
+- [x] **不改动断言**：`git diff --exit-code develop -- evidence/cascade/turn-taking-wrong-person.json evidence/cascade/miss-forgiveness-caliber.json evidence/cascade/output-domain-precheck-matched-negatives.json` 退出 0（三份前作报告字节不变）。
+- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -98,3 +98,55 @@ extra:
 - `docs/experiments/miss-first-operating-point.md` (new)
 - `evidence/cascade/miss-first-operating-point.json` (new)
 - `tasks/gap-miss-first-operating-point.md`
+
+## Evidence
+
+### 记录来源与范围
+
+本节按 coordinator 提供的最终已核验实跑读数记录（2027-01-02）；本次 ABI 记录者只执行 task_get / task_check / task_write 与写后读回，未重新运行测试、回放、checker、review、rebuild、typecheck 或 git 检查。写前重新读取 authoritative body，确认 status 为 ready，且契约为七个具名机制子测 (a–g)、10% 覆盖底线、B2′ 不参与、不做选点的第三版。仅勾选八条已核验 AC，并追加本 Evidence 与 ADR-007；原 Proposal、AC 原文、DoD、Touches 与作者修订记录不变。保持 ready，不执行 done / full suite / fan-in；DoD 中合入 develop 仍由 driver 完成最终集成，不声称已合并或任务完成。
+
+### 实现、预注册与独立复核
+
+- `dee9d0a`：protocol 与 threshold grid 的预注册实现提交，早于扫描执行。
+- `6bdcec1`：reader 修复提交。独立 fresh review 发现两项问题（fallback registration、Pareto mixed-support comparison），均在此提交修复；reviewer 已复核 diff 与 pinned original-producer hashes，无新增 blocker。
+- `9088ed8`：最终 report / docs 提交。
+- 最终公开报告 `evidence/cascade/miss-first-operating-point.json` 完整字节 SHA-256：`973288cc137b09e2c670eac6bfa11c77c0ab579bb2dc6cc0c105e8207d8e258b`。
+
+### AC1 / AC6 / AC8 — 实际测试、checker 与负控
+
+- `node --import tsx --test test/miss-first-operating-point.test.ts` 退出 0：11/11 pass，0 skip；包含七个机制子测 (a–g)、registration、Pareto、五类 CLI mutation 检验与 privacy。
+- 五份真实 CLI tamper 文件分别执行 checker，全部 exit 1，均记录 `CAUSE=miss-first-analysis-rederivation`；覆盖 AC6 的五类篡改，而非仅凭 mutation harness 自身 exit 0 声称拒绝成立。
+- 最终显式 raw checker 退出 0，`rawReplay=true`；默认 checker 退出 0，`rawReplay=false`。两类执行区分记录，不将默认 checker 冒充 raw replay。
+- `npm run typecheck` 退出 0；scope-and-privacy 子测通过，公开仓内无音频、嵌入、逐帧分数或私有绝对路径。
+- 前作 scoped tests 20 pass。
+
+### AC2 / AC3 — 缓存、覆盖与默认点对账
+
+- 回放命令退出 0，写出目标报告；共 36 个点，306 个 block 输出的逐文件 SHA 全部核验，`newInferenceCalls=0`。
+- 全部点 coverage 为 100%，exclusions 为 0；报告逐点保留 `ownOutputWindows` / `substitutedB0Windows` / `excludedWindows`，不以路由子集假设代替覆盖核算。
+- 默认 B0 `interiorMissSeconds=29.66`，默认 B2 `interiorMissSeconds=21.22`，相对 `miss-forgiveness-caliber.json` 的对账误差均为 0。
+- 默认 B0 ownOutputWindows=296，默认 B2 ownOutputWindows=10；两者 substitutedB0Windows=0、excludedWindows=0，均使用各臂自有缓存输出。
+
+### AC4 / AC5 — 有限网格裁决与不可选点声明
+
+- 预注册有限网格内最低段内漏为 13.78 s，出现在 B2 最宽松扫描参数（threshold -1 / 0，hangover 0.2，hysteresis 0 / 0.05）；对应 duty `0.05771134090986656`、modelCalls=17。
+- 主判据裁决为 `requirement_unreachable`，结论限定于本次预注册有限网格与缓存回放，不外推为所有可能策略的不可达证明。
+- `operatingPointNotSelectable=true`：calibration 无泄漏支持，长目标池无 heldout split；没有创建 split，没有选择工作点，也没有用 heldout 做选择。报告保留补齐资产的缺口清单。
+- pilot heldout 的现成生产输出只作描述性泄漏读数：9 / 6.3 / 7 s，不扫描、不参与主判据裁决。calibration 与长目标池泄漏均为 `not-evaluable`，数值为 null；不声称泄漏已在 calibration 校准。
+
+### AC7 — 不变性与真实 rebuild
+
+- 三份受保护前作报告的规定 `git diff --exit-code develop -- ...` 检查退出 0，字节不变。
+- 实际移去目标报告后的 missing-report rebuild 成功，保留原始 `dee9d0a` registration；old/new 的 protocol、facts、analysis、block ledger、private bindings、execution、limitations 逐项 `deepStrictEqual` 全部为 true。未重跑推理。
+
+### 验证边界与交接
+
+- verify-run 退出 0，但 classification=`not-evaluated`，reason=`no-scoped-command-declared`。
+- verify-rerun 退出 0，但 classification=`not-evaluated`，reason=`verify-state-missing`；不称为 pass，不声称存在绿色 cache。
+- Registry `--check` 退出 1：本 non-quay-shaped repo 缺 known sample，pristine develop 同样退出 1；`--scan` 退出 0、refs=[]。这不是 passing calibration，不补 scanner stub 或 waiver。
+- 已提交实现共五个实际文件，均在六项 Touches 范围内；该 committed anti-drift 检查退出 0。包含本次 ABI 记录传播后的最终 anti-drift rerun 尚待 worker/driver 执行，本节不预先声称通过。
+- worker 未运行 full suite、未执行 fan-in、未翻 done；driver 负责后续最终集成及 DoD 合入检查。八条 AC 的勾选记录上述实测证据，不把 ready 或负结果报告等同于 done。
+
+## ADR-007
+
+该轴仍暗,理由:本任务仅新增只读离线扫描与证据，未取得可评估的架构维度或漂移读数，不以测试通过冒充L_D或L_G。
