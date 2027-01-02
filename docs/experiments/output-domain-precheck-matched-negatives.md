@@ -66,3 +66,132 @@ rebuild 先重新认证原始输入、manifest 的完整内容/标签/配方/选
 - 任一域是否已足够做 miss-first 判定：需要工作点目标保留率与误放代价，本任务不回答。
 - 输出域门/拒绝门的收益、训练路线及生产可用性：本任务不回答或授权。
 - 在其他数据上的等效性/信息不存在：CI 含 0 不是等效性证明，不能据此作结。
+
+## 实测清点与裁决
+
+**裁决：data_insufficient，不是 no_go，也不是 criterion_inapplicable。**
+在这份已授权数据与评分条件下未观察到可作裁决的稳定增量证据；原因是预注册对比
+缺同录音负类与独立分组，不是已经证明没有增量。没有作等效性/无信息/路线封死推断。
+
+协议/实现先提交为 `48b337f`，随后才清点冻结；cosine 在整个实测停止分支中均未调用。
+清点退出 0：32 条 canonical B0 播放记录（pilot 16、长目标 16），396 个完整时间线块、
+31 个部分末块。该计数包括原先不走模型的静音/路由块，不是前作只数 model block 的
+393。长目标目录的 338 个 WAV 是 306 个缓存 model block + 32 个两臂全文件输出，
+不是 338 个独立 block；本次只读 B0 的 16 个全文件输出，逐个核对历史 outputSha256。
+所有 pilot B0 cache/输入/输出、长目标输入/selection/receipt/输出均认证。
+
+符合中文、已知归属、完整 only-other 的负类候选 **13** 块。按冻结的原始区间去重去掉
+9 个重叠/复用块后，实际 **4** 块，全部来自一个原始录音 SHA：
+`f5deaad910f24be8caefd74578c99fab2f6044a766757b82d90a11cc37e202f5`。
+其来源为 pilot 自有非目标 B 段，原始样本区间依次为 [40000,72000)、[72000,104000)、
+[104000,136000)、[136000,168000)，共 8 秒、4 个完整 2s 块；中间停顿允许，
+target 支持为 0、other 支持分别占 0.46/0.37/0.59/0.28。
+没有从 falcon、英文辅助源或长目标 owner-only 录音借负类。
+
+冻结选择内容 SHA256：`430955566b114e50b944bbded82ba5d42349ebbd5f6540e26861092578509788`。
+冻结容器整文件 SHA256：`3a84f8c159db073d756be35dc31b13f33efbffa1fb9e477cef9e85e15ad11f99`。
+完整清单包含来源文件的匿名 record ID、input/output/source SHA、原始他人段范围、
+完整块数、组与 split；在 ignored 私有目录内保留，公共报告保留 sourceFiles 绑定及聚合。
+冻结之后没有挑选、补数或重排。0.8–0.9 **未用于挑样本**。
+
+| 对比对 | 正侧层、n | 负侧层、n | 分组 | 输入/输出 AUROC、差值、CI | 缺口 |
+| --- | --- | --- | ---: | --- | --- |
+| C1 主判据 | target+other: 8 | only-other: 4 | 1 | 全部 null；insufficient-n | 正侧缺22，负侧缺26 |
+| C2 并列 | 换人后有目标支持: 0 matched（匹配前8） | 全程无目标支持的换人: 0 | 0 | 全部 null；insufficient-n | 匹配后两侧各缺30 |
+| C3 参照 | only-target: 4 matched（匹配前346） | only-other: 4 | 1 | 全部 null；insufficient-n | 两侧各缺26 |
+
+C1 负侧是**结构性语料缺失**：同录音只有 4 个可用、互不重叠的他人独立块，
+不是采样偶然漏抽；不允许放宽标签/扩大数据范围。C2 没有带非目标间身份切换标注的
+负侧，不能拿 VAD 停顿冒充他人换人，也不能说这证明目标判断不可能。
+`target+other` 的 8 块都是正类；不索取或杜撰该层内部负类。
+
+**实际 C1 cos_in=null，是否在预期0.8–0.9=null（insufficient-n）**。
+`headroom = 1 - AUROC(cos_in) = 1 - undefined = undefined (JSON null)`。
+DoD 要求披露数值，但同一合同禁止任一侧 n<30 时报告 AUROC；此处遵守后者，
+明确记不可计算，绝不将历史或小样本 AUC 代入伪造 headroom。未执行 headroom<0.05
+的数值比较，也没有把此缺数冒充 criterion_inapplicable。
+
+全部时间线有两个连通分量：一个归属说话人/录音分量（含 A/B），另一个是零说话人的
+纯数字静音分量。冻结 split 是 calibration=1（仅静音）、heldout=1（说话人分量）；
+有效对比只有一个分组，独立 calibration 说话人组=0。
+继承时间线块数是 calibration=60、heldout=66、long-target未分配=301；这不是新的
+独立说话人划分，不把同一 A 在两侧重复出现称作独立留出。
+所有实测对比的 CI 为 null、标注 descriptive-not-for-decision，绝不算块独立 CI。
+
+## 分层构成（不是层内 AUROC）
+
+下表含完整与部分时间线，含路由静音、复用合成素材及 unknown；这与上表只允许
+完整、已知归属、同录音匹配的对比支持不同。详细 min/p05/median/p95/max 分布在 JSON。
+
+| 层 | 块数 | 正类 | 负类 | targetSupportRatio 中位数 [min,max] | otherSupportRatio 中位数 [min,max] |
+| --- | ---: | ---: | ---: | --- | --- |
+| only-target | 364 | 364 | 0 | .44 [.01,1] | 0 [0,0] |
+| only-other | 17 | 0 | 17 | 0 [0,0] | .44 [.20,.89] |
+| target+other | 8 | 8 | 0 | .29 [.29,.92] | .20 [.20,.38] |
+| turn-boundary：有目标支持 | 8 | 8 | 0 | .29 [.29,.92] | .20 [.20,.38] |
+| turn-boundary：全程无目标支持 | 0 | 0 | 0 | null | null |
+| near-silent（跨层） | 48 | 9 | 39 | 0 [0,.857143] | 0 [0,.88] |
+
+near-silent 39 个无目标块中包含纯静音，不能把它们全部算 only-other。
+换人谓词只识别已标注的目标/他人独占身份转移；不会从非目标声音能量猜测两位他人身份。
+
+## 20ms 主读数与近静音方向
+
+全臂 median gain=**0.17932114753447212**。目标归属支持 **325.76 s**，gain-normalized
+能量交付率 **0.7690938114**，潜在漏听 **75.22 s**，其中 exact-zero 目标支持 **16.48 s**。
+他人独占支持 **16.14 s**，潜在误放 **7.16 s**；unknown **1.50 s** 单列。
+这些分母是暴露播放时间线（包含重复合成来源与部分末块），不是独立语料时长，
+也不是目标身份/语音可懂度的验证结论。近静音成本没有被滤掉。
+
+- 目标支持上的近静音：9 块，目标支持 **7.90 s**，均为潜在漏听；按主能量代理
+  实测其中 **7.86 s** 未交付。不能把输出幅度变小直接等价于听不懂。
+- 他人独占支持上的近静音：6 个无目标他人块，跨全部近静音块的他人独占支持
+  **4.60 s**，潜在正确拒绝；按主能量代理仍有 **0.04 s** 潜在误放。
+- 近静音没有从逐样本分母或成本中移除；所有部分末块亦保留有效样本权重。
+
+本次新增 **positiveTseCalls=0、negativeTseCalls=0、newEmbeddingCalls=0**；
+provider=cpu、threads=1、uploads=0、trainingSteps=0、paidCalls=0。
+既有同语料负类已有 canonical B0 输出，因此无需新增负类推理；这不是用跨语料缓存替代。
+
+## 外部压力测试：不进主判据
+
+falcon 前作历史结果仅作压力背景，**不进主判据、不参与任何裁决**：
+pooled 输入/输出 AUROC=0.982430/0.985552，差=0.003122，描述性块 bootstrap
+差 CI=[-0.002950,0.009388]；zh=0.966182/0.975032，en=0.994959/0.993279。
+其替换注册 pooled=0.671361/0.696079。前作报告 SHA 与规则保持原样。
+这些跨语言/信道/语料/采录条件的混淆不支持单独归因于语言；配对差也不保证抵消混淆。
+本次没有复放已丢失的 falcon 私有原始输出，更没有把其历史 137 负类计入 C1。
+
+## 逐项验证记录
+
+1. Red-first：具名测试首次退出 1，原因是新模块不存在；随后实现统计/清点/复放，
+   在第一次 inventory 之前提交完整协议。八个具名机制实际执行，0 skip。
+2. 负类 inventory 退出 0，写出私有完整清单与冻结 SHA，13→4，先清点后决策；
+   没有调用任何 cosine，实际输入 AUC/预期区间标记按 insufficient-n 抑制。
+3. rebuild 退出 0，写出新 JSON；预算断言 positiveTseCalls=negativeTseCalls=0，
+   uploads=trainingSteps=paidCalls=0、CPU threads=1。
+4. JSON 同时包含各层构成分布与 C1/C2/C3 两侧计数/缺口/分组/空 AUC 与空 CI；
+   空值是 mandatory n 闸生效，不是成功的分数或 CI。
+5. C1 明确 data_insufficient；headroom 计算式及不可计算原因具名披露，未越过前置支持门。
+6. 20ms 主能量代理和近静音双方向的样本权重/秒数均复放测得，未删除代价。
+7. 录音+说话人连通分量与冻结 split 已核对；未按块独立重采样，未把一组说成多组。
+8. 外部压力单列历史数值并标 inMain=false/inAnyDecision=false；混入主判据的变异被拒绝。
+9. 完整定向测试 **11/11 pass、0 skip**；显式原始源复放 checker 退出 0，
+   mode=authenticated-canonical-source-replay、rawReplay=true、newInferenceCalls=0。
+   默认 checker 退出 0，仅 sealed-aggregate-rederivation、rawReplay=false。
+   六个独立篡改文件经真实 CLI 各退出 **1**，命中 analysis-rederivation：headroom 夸大、
+   单类层自足 AUC、单类层伪造负类、外部混入、块 CI 冒充分组、小样本仍报 AUC。
+10. `git diff --exit-code develop --` 三个受保护前作文件退出 0。
+11. `npm run typecheck` 退出 0；scope-and-privacy 子测通过，无新增媒体/嵌入/逐帧分数或私有路径。
+
+要求的 worker `--verify-run` 已后台执行，进程退出 0 但 classification=not-evaluated，
+原因 no-scoped-command-declared；`--verify-rerun` 退出 0 但 verify-state-missing、
+state=not-evaluated。两者**不冒充门通过**，未写绿缓存。
+
+要求的 registry bare-filename `--check` 退出 1：非 Quay-shaped 项目缺少
+`plugin/scripts/quay-deliver.ts` 的 known-sample 校准载体，不是任务新增的 bare pin。
+`--scan` 实测 universe=0、refs=0；`--check-delta develop` 退出 3、not-evaluated。
+未向本项目添加 Quay stub，也未修改插件或添加 waiver。这不是通过的 scan。
+完整 suite、done 翻转和最终 fan-in 均留给 worker-driver，本 worker 不自行执行。
+
+Report SHA256: 1764ea057c83bc8203035aa27fd6fa4b8e42164652deff72671d3096718d03e3
