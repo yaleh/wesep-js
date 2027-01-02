@@ -80,6 +80,10 @@ B2 的目标判决是「匿名聚类 → **簇级** targetScore → 全局阈值
 - 既有源码/报告哈希快照 before == after：files 170；sha256 `6f9d8c2110fc708892743f322185576972ac2300f5f01582ce146bb098733854`。
 - iterative `--verify-run`：not-evaluated，reason `no-scoped-command-declared`；`--verify-rerun`：not-evaluated，reason `verify-state-missing`。两项均不计作通过的测试。
 - 按 worker contract 未运行 full suite / fan-in。本次只更新指定 AC 勾选与验证记录，status 保持 ready；不完成任务，不提前停泊。
+- coordinator 后续核实：`git merge --no-edit develop` 已完成，任务分支 merge commit `8decf9c`；仅合入兄弟任务元数据，实现未改变，implementation commit 仍为 `52a414d`。这是 develop 合入任务分支，不是报告或实现合入 develop。
+- required registry `--check`：exit 1，known-sample `supervisor-bus-identity.sh` 缺失；wesep-js 不含 `plugin/scripts` universe。已在本任务 worktree 自有 scratch 中、由 pristine `git archive develop` 导出的副本上复现相同 exit 1，属于 baseline 工具不兼容而非本任务引入。未添加 plugin stub、未修补或豁免此工具。
+- registry `--check-delta develop`：exit 3，NOT-EVALUATED，原因 no `plugin/scripts` universe；不是通过。`--scan` 原始读数：0 bare references / 42 carriers / universe 0；known-sample 0 hits，谓词无效，不能冒充有效的零引用验收。
+- anti-drift（`--task gap-target-decision-per-window-self-enrollment --worktree /data/home/yale/work/wesep-js/.claude/worktrees/gap-target-decision-per-window-self-enrollment --merge-target develop`）：exit 0，ANTI-DRIFT OK；6 actual files / all 7 Touches。未运行 full suite 或 fan-in；status 仍保持 ready，等待另行请求才进行停泊状态变更。
 
 ## ADR-007
 
