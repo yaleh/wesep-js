@@ -84,6 +84,11 @@ B2 的目标判决是「匿名聚类 → **簇级** targetScore → 全局阈值
 - required registry `--check`：exit 1，known-sample `supervisor-bus-identity.sh` 缺失；wesep-js 不含 `plugin/scripts` universe。已在本任务 worktree 自有 scratch 中、由 pristine `git archive develop` 导出的副本上复现相同 exit 1，属于 baseline 工具不兼容而非本任务引入。未添加 plugin stub、未修补或豁免此工具。
 - registry `--check-delta develop`：exit 3，NOT-EVALUATED，原因 no `plugin/scripts` universe；不是通过。`--scan` 原始读数：0 bare references / 42 carriers / universe 0；known-sample 0 hits，谓词无效，不能冒充有效的零引用验收。
 - anti-drift（`--task gap-target-decision-per-window-self-enrollment --worktree /data/home/yale/work/wesep-js/.claude/worktrees/gap-target-decision-per-window-self-enrollment --merge-target develop`）：exit 0，ANTI-DRIFT OK；6 actual files / all 7 Touches。未运行 full suite 或 fan-in；status 仍保持 ready，等待另行请求才进行停泊状态变更。
+- coordinator 最终实现跟进：commit `16ec83e`；legacy reference recompute 在 scoring 前排除非 core rows，并在调用 legacy 实现前验证每条所选记录；在既有具名测试内增加 weighted AUC tie / absent-class 断言。
+- 最终复验（coordinator 提供）：专用七项测试全部执行，pass 7 / skip 0；`npm run typecheck` exit 0；runner exit 0；checker exit 0；指标保持上述原读数，历史 calibration 判定证据仍缺失，AC3 不变且未勾选。
+- repeat runner 证明报告逐字节一致：`evidence/cascade/target-decision-offline.json` SHA256 `ccdf046d416f93d4d0e4e7a155786ed4ccbf20341d0a4b5bcfb0519db3718e10`。
+- 前两次 ABI 写入已通过 merge commit `e014c92` 合入任务 worktree；dark-axis check exit 0，state `DISCLAIMED`，line 79；anti-drift exit 0，6 files / all Touches。以上行号为该次检查时的 worktree 快照，不冒充本次追加后的行号。
+- coordinator 已另行请求最终停泊：正文验证写入并读回后，以独立 status-only CAS `expectedStatus=ready` 转为 `needs-human`，原因是 AC3 所需真实历史证据不可用、须 owner 裁定；先前保持 ready 的记录保留为事务历史。不完成任务、不豁免、不改 AC 原文，不添加 driver-owned Blocker；Needs-Human 保持末节。实现和报告尚未合入 develop，full suite / fan-in 未运行，不声称 DoD 集成通过。
 
 ## ADR-007
 
