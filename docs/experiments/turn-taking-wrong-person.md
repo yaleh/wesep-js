@@ -390,9 +390,10 @@ pass-through and zeroed samples), and required **32/32 reconstructed complete
 WAV SHA256s** to equal each frozen `outputSha256`. It separately checked the 32
 cached full-output WAV hashes. Any mismatch aborts before publishing; there is
 no inference or skip-hash path. Each expected and reconstructed hash is in
-`longPool.reconstruction.records`. This corrects the task's source-count
-premise, not its hash-equality requirement; the literal 338-block AC remains
-for owner adjudication, not falsely checked as satisfied.
+`longPool.reconstruction.records`. The task author's 2027-01-02 correction now
+makes AC10 explicitly require all 306 model blocks and 32 complete outputs,
+with the same strict per-record hash equality. The earlier 338-block wording
+was left unchecked pending that correction; it is no longer the current AC.
 
 Long-pool median gains are B0 **0.1779712975**, B2 **1.0**. There are 586.02 s
 of listening time per arm (observed-support leakage allowance 9.767 s).
