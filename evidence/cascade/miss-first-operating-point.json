@@ -55,7 +55,7 @@
     "evidence/cascade/long-target-probe.json": "6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908",
     "evidence/cascade/turn-taking-wrong-person.json": "63e91a645f41b4197307c904d766332ea59f959dbdefc4db036f6db2fc22d140",
     "evidence/cascade/output-domain-precheck-matched-negatives.json": "acf1c21e7fb38ced5cbcccf90a949d1eb1ea9551bdb168dd6babe5301e901733",
-    "tools/experiments/cascade/miss-first-operating-point.mjs": "6e94bdb6fa13bebe8da082bfee07a0a4bd44746851ba0c045bb5df1385bf3c9c",
+    "tools/experiments/cascade/miss-first-operating-point.mjs": "b0e2d95a1a6f78dd20dd2b5f3057d0d30ce4dac38ceb756cad8e98edbeff4db5",
     "tools/experiments/cascade/check-miss-first-operating-point.mjs": "1545ed66e5430454091d0800eb8581ac41b5a6ece3dc426a48c75caf84de6928",
     "tools/experiments/cascade/real-detectors.mjs": "59adf89a371b40edef3907f02db852b9e3c1f089e40607ef7f1f143d7cfe5e7b",
     "tools/experiments/continuous/activity-policy.mjs": "894e17f4690f677ca6f24b8c25ecc929c27b177cfa3d8db06ab4efd3d1c7111f",

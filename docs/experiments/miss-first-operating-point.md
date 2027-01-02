@@ -188,4 +188,19 @@ state=not-evaluated。**两者不是门通过**，未写任何绿缓存。项目
 实测scriptCount=0、refs=[]、exit0；不是将失败的校准检查冒充通过，未加stub或waiver。
 已提交差集的anti-drift Touches检查退出0：5个实际文件均在6条声明内。
 
-Report SHA256: 56725b33d3e0175333cdad8ea31956aca1c6e04d9030b8dfb9fb19345946d934
+### 独立复核与读面修正
+
+独立fresh-context复核实际重跑初版9/9定向测试和默认checker，发现两处正确性问题：
+缺失JSON时从最新文档提交推断注册提交会漂移；部分支持的零漏点不能与完整支持点比较Pareto。
+修复提交6bdcec1：固定原始dee9d0a注册身份，认证原始producer哈希、冻结协议哈希/网格正文、
+文档前缀；当前reader哈希另由sourceBindings绑定。Pareto只比较完整支持点，补两条回归。
+独立复核随后检查该修复diff并核对原始producer哈希，确认两项已修复、无新阻断；
+没有冒称独立复核重跑了私有PCM。最终11项定向测试与原始复放由本worker实跑。
+
+真实移走公共JSON到ignored checkpoint后，按相同命令从“缺失报告”重新生成成功：注册提交
+仍dee9d0a。对新旧JSON的registration/protocol/facts/analysis/blockVerification/
+privateBindings/execution/limitations逐项deepStrictEqual，全部相同；改变仅是当前reader
+源码绑定。初版完整扫描报告SHA为56725b33d3e0175333cdad8ea31956aca1c6e04d9030b8dfb9fb19345946d934，
+其字节在Git历史与私有checkpoint保留。没有改网格、阈值、覆盖底线或任何测量结果。
+
+Report SHA256: 973288cc137b09e2c670eac6bfa11c77c0ab579bb2dc6cc0c105e8207d8e258b
