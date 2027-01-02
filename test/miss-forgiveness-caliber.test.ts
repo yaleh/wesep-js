@@ -44,8 +44,10 @@ test('boundary-0.5-plus-0.5: shared one-second cap forgives both ends', () => {
 test('boundary-0.8-plus-0.8: shared cap leaves 0.6 seconds counted', () => {
   const m = result(fixture([[0, .8], [5.2, 6]]));
   assert.equal(m.boundaryOnlyForgiveness.missedTargetSeconds, .6);
-  assert.equal(run(m).boundaryOnlyForgiveness.boundaryMissSeconds, .6);
-  assert.equal(run(m).boundaryOnlyForgiveness.interiorMissSeconds, 0); partition(m);
+  assert.equal(run(m).boundaryOnlyForgiveness.boundaryMissSeconds, 0);
+  assert.equal(run(m).boundaryOnlyForgiveness.interiorMissSeconds, .6);
+  assert.equal(run(m).rawInteriorMissSamples, 0);
+  assert.equal(run(m).boundaryCapOverflowSamples, .6 * RATE); partition(m);
 });
 test('no-misses: both conventions count zero', () => {
   const m = result();

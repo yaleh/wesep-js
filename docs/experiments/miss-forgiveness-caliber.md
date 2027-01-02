@@ -75,6 +75,29 @@ This report does not change any checkbox, status, or conclusion of the completed
 `gap-target-miss-priority-metric` task. If the ranking reverses, the owner must
 adjudicate which convention governs; this task does not make that choice.
 
+## Contract-fidelity correction to counted field attribution
+
+The task's binding definition says boundary-cap overflow is charged to
+`interiorMissSeconds`. The worker's initial registration above instead placed
+that overflow in `boundaryMissSeconds`. That was a worker transcription error,
+not an authorized change to the task. The following counted-field attribution
+supersedes that part of the worker registration; its geometric raw diagnostics,
+eligibility, cap, thresholds, all counted totals and all ranking results are
+unchanged. Results had already been exposed when this field-label error was
+identified; this is explicitly not a claim of prospective registration.
+
+For boundary-only, set `interiorMissSamples=I+max(B-16000,0)` and
+`boundaryMissSamples=0`, as all eligible boundary loss is either forgiven or its
+overflow charged to interior by the task. Keep `rawInteriorMissSamples` and
+`rawBoundaryMissSamples` as the geometric partition, and expose
+`boundaryCapOverflowSamples` separately. Counted interior is therefore an
+accounting category, not an assertion that boundary overflow occurred in a
+geometric interior hole. Both counted and raw partitions remain sample-exact.
+The legacy descriptive boundary-first partition is unchanged. Publish both
+contract-charged and geometric interior run counts/distributions so this
+attribution does not hide the actual hole locations. The 0.8+0.8 test must
+specifically require 0.6 s counted interior and zero counted boundary loss.
+
 ## Results (2027-01-02)
 
 The definitions and red-first controls were frozen at `9620f86`, before the
@@ -129,8 +152,12 @@ versus legacy 49.82 / 24.86 s. Boundary-cap overflow is 2.90 / 3.14 s.
 | 8-12s | 47 | 16 | 8 |
 | <8s | 87 | 16 | 12 |
 
-Overall there are 109 / 123 zero-interior runs. Nonzero per-run interior losses
-range from 0.02 to 3.06 s for B0 and 0.02 to 2.76 s for B2. The JSON carries
+Overall there are 109 / 123 zero-interior runs. Of the 120 / 132 runs previously
+counted as zero (including no-loss runs), **15 / 10** actually have geometric
+interior loss, totaling **2.58 / 0.98 s**. Thus the Proposal's zero-count concern
+is measured rather than assuming every forgiven short loss was interior.
+Nonzero per-run interior losses range from 0.02 to 3.06 s for B0 and 0.02 to
+2.76 s for B2. The JSON carries
 every run's raw and both counted partitions under `records[].targetRuns[]` and
 exact-value frequency distributions (including zeros) under each arm/bucket's
 `interiorMissDistribution`; no binning hides small holes. The <=0.5s pause test
@@ -154,3 +181,18 @@ untracked nonignored additions, forbids new sensitive media, checks public
 locations, and checks all three protected files against the task-start Git blobs.
 The exact protected-file diff against develop also exits 0. Full-suite and
 integration evidence are deliberately left to the worker-driver.
+
+The required iterative worker commands were also invoked. `--verify-run` returned
+`classification=not-evaluated`, `reason=no-scoped-command-declared`, and an empty
+must-fix set. `--verify-rerun` returned `state=not-evaluated`,
+`reason=verify-state-missing`, `fellBackToScopedGate=true`. Both command processes
+exited 0; neither result is presented as a scoped-gate pass or a full-suite run.
+The committed anti-drift Touches check passed with five changed files.
+
+The required registry `--check` exited 1 on its known-sample self-calibration:
+`supervisor-bus-identity.sh` has no `plugin/scripts/quay-deliver.ts` carrier in
+this project (also absent from develop). Its scan reported universe 0, 45
+carriers and 0 bare script references; `--check-delta develop` exited **3**,
+not-evaluated because the project has no `plugin/scripts` universe. This is
+recorded as an applicability limitation, **not a pass**, and no scanner stub,
+waiver, or unrelated plugin change was added to the task.
