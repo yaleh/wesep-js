@@ -1,7 +1,7 @@
 ---
 id: gap-output-domain-separability-precheck
 title: 输出域可分性预检 + 条件门：AUROC(cos_out)≥0.80 且比输入域高 0.05 才往下做，否则自动 no_go
-status: ready
+status: done
 labels:
   - gap
 parent: null
