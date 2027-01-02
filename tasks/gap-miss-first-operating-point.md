@@ -1,7 +1,6 @@
 ---
 id: gap-miss-first-operating-point
-title: miss-first 工作点扫描：段内漏 / 泄漏 / duty 的 Pareto 前沿 + calibration 选点、heldout
-  只评一次（零新推理）
+title: miss-first 主判据前沿：段内漏能否压到 0（扫 B1/B2 阈值，零新推理）+ 显式声明工作点不可选
 status: ready
 labels:
   - gap
