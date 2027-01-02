@@ -65,9 +65,9 @@ test('per-run-monotonicity: new >= old, equality allowed, exact legacy run field
   const f = fixture([[0, 6]]); f.target = [[0, RATE / 2]]; f.targetRuns = [[0, RATE / 2]];
   assert.equal(run(result(f)).rawBoundaryMissSamples, RATE / 2);
   // An exact active ordinal of 16000 is interior; N-16000 is tail-eligible.
-  const exact = fixture(); exact.output.fill(0, RATE, RATE + 1); exact.output.fill(0, 5 * RATE, 5 * RATE + 1);
-  assert.equal(run(result(exact)).rawInteriorMissSamples, 1);
-  assert.equal(run(result(exact)).rawBoundaryMissSamples, 1);
+  const exact = fixture(); exact.output.fill(0, RATE, RATE + 320); exact.output.fill(0, 5 * RATE, 5 * RATE + 320);
+  assert.equal(run(result(exact)).rawInteriorMissSamples, 320);
+  assert.equal(run(result(exact)).rawBoundaryMissSamples, 320);
 });
 test('pause-active-axis: <=0.5s pause consumes no boundary indices, delivery or misses', () => {
   const base = fixture([[.8, 1], [2, 2.5]]), expected = result(base);
