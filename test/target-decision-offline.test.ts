@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 // @ts-ignore Experimental offline JavaScript module.
-import { POLICY, medianScores, scoreWindows, selectSelfEnrollment, evaluateRecord, validateLabel, assertReport, digest } from '../tools/experiments/cascade/target-decision-offline.mjs';
+import { POLICY, medianScores, scoreWindows, selectSelfEnrollment, evaluateRecord, validateLabel, weightedAuc, assertReport, digest } from '../tools/experiments/cascade/target-decision-offline.mjs';
 // @ts-ignore Existing frozen experiment policy.
 import { clusterWindows, gateWindows } from '../tools/experiments/continuous/activity-policy.mjs';
 // @ts-ignore Frozen label conventions, not model output.
@@ -21,6 +21,10 @@ test('per-window cosine + temporal median are reproducible', () => {
   assert.equal(r.arms.perWindow.overlapTargetRecall, 1);
   assert.equal(r.arms.perWindow.soloTargetFalseReject, 0);
   assert.equal(r.arms.perWindow.auc, 1);
+  assert.deepEqual(weightedAuc([{ score: 1, positive: 1, negative: 1 }, { score: 2, positive: 1, negative: 0 }]),
+    { value: .75, positiveSamples: 2, negativeSamples: 1 });
+  assert.deepEqual(weightedAuc([{ score: 1, positive: 1, negative: 0 }]),
+    { value: null, positiveSamples: 1, negativeSamples: 0 });
 });
 
 test('self-enrollment selects target cluster over interferer cluster', () => {

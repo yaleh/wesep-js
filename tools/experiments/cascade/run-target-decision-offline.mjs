@@ -52,7 +52,6 @@ export async function deriveReport({ cacheRoot = defaultCacheRoot(), root = ROOT
       if (!isDeepStrictEqual(lock.payload.policy, POLICY) || historical.lockSha256 !== digest(lock) || lock.bindings.content !== frozen.contentSha256) fail('historical-lock');
     }
     // Frozen legacy implementation is a reference control, NOT invented historical evidence.
-    const legacy = applyPolicy(stage, frozen, POLICY);
     for (const id of IDS[split]) {
       const matches = stage.records.filter(r => r.id === id), records = frozen.content.manifest.filter(r => r.id === id && r.split === split);
       const labels = frozen.content.labels.filter(l => l.recordId === id);
@@ -61,7 +60,7 @@ export async function deriveReport({ cacheRoot = defaultCacheRoot(), root = ROOT
       if (historical && expectedRows?.length !== 1) fail(`historical-record:${id}`);
       const expected = expectedRows?.[0].arms?.diarization;
       if (historical && (!expected || !Array.isArray(expected.kept) || !Array.isArray(expected.unknown))) fail(`historical-record:${id}`);
-      const referenceExpected = legacy.find(r => r.id === id).arms.diarization;
+      const referenceExpected = () => applyPolicy({ ...stage, records: [matches[0]] }, frozen, POLICY)[0].arms.diarization;
       const row = evaluateRecord({ id, frames: records[0].durationSamples, windows: matches[0].windows.filter(w => w.windowSeconds === POLICY.windowSeconds),
         reference: stage.references.primary, label: labels[0], expected, referenceExpected });
       rows.push({ split, ...row, referenceParity: { comparedSamples: records[0].durationSamples, mismatchSamples: 0 } });

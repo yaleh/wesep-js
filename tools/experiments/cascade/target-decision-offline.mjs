@@ -130,12 +130,13 @@ function measure(scored, output, labels, frames) {
 export function evaluateRecord({ id, frames, windows, reference, label, expected, referenceExpected }) {
   validateWindows(windows, reference, frames, id);
   const labels = validateLabel(label, id, frames), arms = {}, internal = {};
+  const legacy = typeof referenceExpected === 'function' ? referenceExpected() : referenceExpected;
   let baselineParity;
   for (const arm of ARMS) {
     const scored = scoreWindows(windows, reference, arm), output = gateWindows(scored, POLICY, frames / 16000);
     if (arm === 'baseline') {
       baselineParity = parity(output, expected, frames, id);
-      if (referenceExpected) parity(output, referenceExpected, frames, `reference:${id}`);
+      if (legacy) parity(output, legacy, frames, `reference:${id}`);
     }
     internal[arm] = measure(scored, output, labels, frames); arms[arm] = internal[arm].value;
   }

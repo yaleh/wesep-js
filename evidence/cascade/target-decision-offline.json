@@ -30,8 +30,8 @@
       "historicalPolicyLock": "031b940c38d302b8bafe2345f5e084cf62ae9e0ed43523c43e67ad1fc7954a90"
     },
     "implementation": {
-      "tools/experiments/cascade/target-decision-offline.mjs": "b9909e5c20d72458c2eacf6babe25973a4ebd5eb256618e0f29b27f5d1e1f076",
-      "tools/experiments/cascade/run-target-decision-offline.mjs": "18fc079b1aa44db70def5bb58f99194956fc666676c1383ccd3ed9ce62beab83",
+      "tools/experiments/cascade/target-decision-offline.mjs": "8a5b3d98471345f8c0619def802f10c7f80fa1d4a86b16631487a5c0618f29bf",
+      "tools/experiments/cascade/run-target-decision-offline.mjs": "c9523a36e0d1db52037cad619cd45e154acce5f2be12ade73ca2056e77a2c860",
       "tools/experiments/cascade/check-target-decision-offline.mjs": "6f3eeb52866ecf2793e3a6d07683f7f456e855b7102ca129ade0c3f183d54b31"
     },
     "preservedBefore": {
@@ -1290,5 +1290,5 @@
     "reason": "missing-calibration-historical-keep-unknown; cannot certify baseline reproduction",
     "next": "不进入 P0-2；B2 的判决单元需要换成训练过的 personal VAD/TS-VAD，而不是改打分方式。若描述性筛选改善，先补全历史基线证据和独立有功效的确认实验，再裁定。"
   },
-  "reportSha256": "04fb814e6eba3cb7e041ad45e25e599140d20b767bbfc88200088fda5e1c10dd"
+  "reportSha256": "953392c3d2a8db2164f1605a19e52df3ee6cdbed905987a8899173c727a71762"
 }
