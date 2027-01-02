@@ -194,3 +194,10 @@ Duty 定义为 `validModelSamples/listeningSamples`，来源 `run-oracle-routing
   - `gap-long-target-overlap-overlay-probe`（长录音 + 持续重叠叠加）
 - 理由：本任务的 no_go 建立在 4 条 5 s 合成记录、每条重叠 0.98 s 的证据上；若长录音下 B2 恢复，则本任务是**短记录伪影**，其 no_go 需重新解读；若照样失败，则机制与记录长度无关，本结论可定案。
 - 因此本任务**保持 needs-human、4/8 不变**：不 superseded、不 done、不重试、不改 AC/预算/阈值。等两个探针落地后由 owner 重新裁定。
+
+
+## Owner disposition update — 续押至 P0-1+P0-3 出结果（2027-01-02）
+
+- 人 yale 明确：本任务**继续押在 needs-human**，等 `gap-target-decision-per-window-self-enrollment`（P0-1+P0-3，零推理）出结果后**一并处置**，不再单独裁定。
+- 押注理由（按现有证据链）：本任务的 no_go 已在三种素材上复现（5 s 合成重叠 → 586 s 长目标 → 长目标 + 3 s 持续重叠）；而 P0-1+P0-3 要验证的是"判决单元本身能否改进"——若它显示逐窗打分/录音内自注册能把重叠内判定召回拉起来，则本任务的 B2′ 结论需要在新判决下重读；若否，则本任务的 no_go 与"需换训练型 personal VAD/TS-VAD"一并定案。
+- 边界：**不 superseded、不 done、不改 AC/预算/阈值、不重试、不加勾**（仍 4/8）。若 P0-1+P0-3 判定 `no_go`，本任务随之结案（保留全部扫参与负结果）；若判定有效，则先评估 P0-2，再决定本任务去留。
