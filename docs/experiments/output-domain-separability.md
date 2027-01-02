@@ -88,7 +88,50 @@ or claimed by the precheck itself.
 
 ## Results
 
-Measurement pending. This section will be filled only from the actual local receipt.
+The frozen local run exited **0**, with **208 new negative TSE calls** (88 zh + 120 en),
+zero new positive TSE calls, one-thread CPU, zero uploads and zero training steps.
+All 208 selected negatives reached B0 (`noModel=0`). The inventory was rerun independently and
+its complete JSON was byte-identical. No threshold or enrollment was changed after scoring.
+
+**Decision: `no_go`. 未进入门实现。输出域验证这条路不走。**
+
+| Negative cohort (same 339 Chinese positives) | Negative n | AUROC input [95% CI] | AUROC output [95% CI] | Output − input [95% CI] |
+| --- | ---: | --- | --- | --- |
+| pooled | 137 | 0.982430 [0.970200, 0.992012] | 0.985552 [0.976337, 0.992744] | **0.003122** [−0.002950, 0.009388] |
+| zh | 59 | 0.965902 [0.942453, 0.985551] | 0.975401 [0.960052, 0.988601] | 0.009500 [−0.001550, 0.021549] |
+| en | 78 | 0.994932 [0.989600, 0.998676] | 0.993230 [0.987369, 0.997920] | −0.001702 [−0.005257, 0.001135] |
+
+The output AUROC exceeds 0.80, but its gain over the already-strong input score is only
+**0.003122**, far below the unchanged **0.05** minimum. Thus it fails the preregistered rule,
+independently of the additional control failure. These high AUROCs do not establish a usable
+operating point or satisfy the leak/missed-target budgets.
+
+Enrollment-substitution diagnostic:
+
+| Negative cohort | Input AUROC | Output AUROC |
+| --- | ---: | ---: |
+| pooled | **0.671361** | **0.696079** |
+| zh | 0.865807 | 0.879006 |
+| en | 0.524280 | 0.557711 |
+
+Both pooled control scores are outside **0.5 ± 0.1**. The scores therefore still separate these
+cohorts with the wrong enrollment: they are measuring something other than only target identity
+(e.g. cohort/language/channel structure or speaker geometry). This single diagnostic cannot
+identify which confound, nor prove specifically that it is speech-versus-silence. It independently
+forces `no_go`; it must NOT be described as a successful chance-level negative control.
+
+Census: **601** model blocks considered: pilot 97, long-target 296, new negatives 208. Purity
+excluded 8 mixed-identity, 26 partial-boundary and 2 silence-only blocks; 0 unknown blocks.
+Among remaining pure pairs, 89 were near-silent (`r<0.01`), 0 had missing embeddings. Final
+paired comparison: 339 positives + 137 negatives. These exclusions are NOT evidence of success;
+in particular the AUROCs are conditional on non-silent paired support. All-ratio distribution:
+n=601, min=0, p05=0.003753, median=0.158031, p95=0.194124, max=0.226100.
+
+The conditional-gate branch was **not entered**. No `tau_hi` or `delta_min` tuning, production
+runtime changes, extra gate efficacy experiment or leak/recall claim was made. The next proposed
+route is training-based target-presence detection (personal VAD / TS-VAD), requiring separate
+approval for external Chinese material. This report does not itself authorize data acquisition,
+training, uploading or spending.
 
 ## Verification boundary
 
@@ -103,5 +146,5 @@ Three mutated report files must each exit 1: raised AUROC, main substituted for 
 mixed blocks counted as positive. Unit tests additionally exercise the aggregate rederivation
 comparison without relying on the document seal.
 
-Report SHA256: pending
-Receipt SHA256: pending
+Report SHA256: c3ba9a4479735c748ed023ae4fd571eed10f3d86358be4a37626c8b0c96d47e7
+Receipt SHA256: d6b7d6f2bffaa29f47caa509de222aeb7cabc90c314f15039c3acf02caf08737

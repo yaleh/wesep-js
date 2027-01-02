@@ -1,0 +1,233 @@
+{
+  "schema": "output-domain-separability@1",
+  "protocol": {
+    "version": 1,
+    "minimumOutputAuc": 0.8,
+    "minimumImprovement": 0.05,
+    "permutationLower": 0.4,
+    "permutationUpper": 0.6,
+    "rMin": 0.01,
+    "blockSamples": 32000,
+    "sampleRate": 16000,
+    "maximumNegativeBlocksPerLanguage": 120,
+    "bootstrapReplicates": 2000,
+    "bootstrapSeed": 20270102,
+    "permutationSeed": "output-domain-separability-permutation-v1",
+    "purity": "full 2s; target activity>0 and no other/unknown; silence allowed; mixed identities excluded",
+    "selection": "en sentence leaves only; zh original_clean per clip then decoded-PCM SHA dedup; lexical relative path then block ordinal",
+    "permutation": "one seeded non-target input embedding, selected before scoring; not chosen to achieve chance",
+    "scoring": "CAM++ on RMS=0.1 normalized canonical B0 output and input; same paired support in both domains",
+    "ci": "paired stratified block bootstrap percentile; descriptive, not speaker-independent population inference"
+  },
+  "inventory": {
+    "zh": {
+      "scannedAudioFiles": 308,
+      "candidateAudioFiles": 308,
+      "decodedContentUniqueBeforeVariantCollapse": 308,
+      "uniqueAudioFiles": 44,
+      "uniqueSeconds": 179.52000000000012,
+      "speakers": 11,
+      "availableBlocks": 88,
+      "selectedBlocks": 88,
+      "variantOrContentDuplicatesRemoved": 264,
+      "selectionSha256": "78f23f2e1e55f4bb47b1eb73362bd776c5cbdbeac34259e0988ba0e098acc8c3"
+    },
+    "en": {
+      "scannedAudioFiles": 4621,
+      "candidateAudioFiles": 4115,
+      "decodedContentUniqueBeforeVariantCollapse": 4115,
+      "uniqueAudioFiles": 4115,
+      "uniqueSeconds": 17657.690749999972,
+      "speakers": null,
+      "availableBlocks": 6734,
+      "selectedBlocks": 120,
+      "variantOrContentDuplicatesRemoved": 0,
+      "selectionSha256": "27cc6ac9f0ebe419cac02c1e9631e0a0bc44fd460b5e00623888a6eecfc351e3"
+    }
+  },
+  "execution": {
+    "tseCalls": 208,
+    "threads": 1,
+    "provider": "cpu",
+    "uploads": 0,
+    "trainingSteps": 0,
+    "positiveTseCalls": 0,
+    "embeddingRuntime": "1.13.8",
+    "embeddingCallsRequested": 1202
+  },
+  "bindings": {
+    "evidence/cascade/real-cascade-evaluation.json": "964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d",
+    "evidence/cascade/long-target-probe.json": "6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908",
+    "tools/experiments/cascade/output-domain-separability.mjs": "246dba94f6601c0257c314affefb5660507aa96ab4d152de6755142ba7f5dc66"
+  },
+  "totalBlocks": 601,
+  "exclusions": {
+    "mixed": 8,
+    "unknown": 0,
+    "partial": 26,
+    "silence": 2,
+    "nearSilent": 89,
+    "missingEmbedding": 0,
+    "noModel": 0
+  },
+  "main": {
+    "overall": {
+      "positive": 339,
+      "negative": 137,
+      "cosIn": 0.9824300755765132,
+      "cosOut": 0.9855521822449024,
+      "difference": 0.0031221066683891907,
+      "ci95": {
+        "cosIn": [
+          0.9702000301444782,
+          0.992011713282949
+        ],
+        "cosOut": [
+          0.9763365846306225,
+          0.9927437934672609
+        ],
+        "difference": [
+          -0.002949852507374673,
+          0.009387851775294442
+        ]
+      }
+    },
+    "byNegativeLanguage": {
+      "zh": {
+        "positive": 339,
+        "negative": 59,
+        "cosIn": 0.9659017049147542,
+        "cosOut": 0.9754012299385031,
+        "difference": 0.009499525023748845,
+        "ci95": {
+          "cosIn": [
+            0.9424528773561321,
+            0.9855507224638768
+          ],
+          "cosOut": [
+            0.96005199740013,
+            0.9886005699715015
+          ],
+          "difference": [
+            -0.0015499225038748676,
+            0.021548922553872307
+          ]
+        }
+      },
+      "en": {
+        "positive": 339,
+        "negative": 78,
+        "cosIn": 0.9949323046668179,
+        "cosOut": 0.9932304666817942,
+        "difference": -0.0017018379850237686,
+        "ci95": {
+          "cosIn": [
+            0.9895998789804099,
+            0.9986763482338703
+          ],
+          "cosOut": [
+            0.9873685802889343,
+            0.9979199757960819
+          ],
+          "difference": [
+            -0.005256788442629112,
+            0.0011345586566825494
+          ]
+        }
+      }
+    }
+  },
+  "permutation": {
+    "overall": {
+      "positive": 339,
+      "negative": 137,
+      "cosIn": 0.6713605925543139,
+      "cosOut": 0.6960790646599057,
+      "difference": 0.02471847210559175,
+      "ci95": {
+        "cosIn": [
+          0.6117175893030166,
+          0.7357190534633852
+        ],
+        "cosOut": [
+          0.6349719010399845,
+          0.7554421548995542
+        ],
+        "difference": [
+          -0.007816032556036467,
+          0.05675774605430317
+        ]
+      }
+    },
+    "byNegativeLanguage": {
+      "zh": {
+        "positive": 339,
+        "negative": 59,
+        "cosIn": 0.8658067096645168,
+        "cosOut": 0.8790060496975152,
+        "difference": 0.013199340032998386,
+        "ci95": {
+          "cosIn": [
+            0.8103094845257737,
+            0.9170041497925103
+          ],
+          "cosOut": [
+            0.8305084745762712,
+            0.9245037748112594
+          ],
+          "difference": [
+            -0.009849507524623768,
+            0.03739813009349535
+          ]
+        }
+      },
+      "en": {
+        "positive": 339,
+        "negative": 78,
+        "cosIn": 0.5242795552530066,
+        "cosOut": 0.5577112170032524,
+        "difference": 0.03343166175024581,
+        "ci95": {
+          "cosIn": [
+            0.4402087587928296,
+            0.6085016262007412
+          ],
+          "cosOut": [
+            0.47227895015505633,
+            0.6380757885182664
+          ],
+          "difference": [
+            -0.019363134407382243,
+            0.0864911882610998
+          ]
+        }
+      }
+    }
+  },
+  "ratio": {
+    "n": 601,
+    "min": 0,
+    "p05": 0.003753026988893723,
+    "median": 0.1580312225506906,
+    "p95": 0.19412427623471756,
+    "max": 0.2261002749295944
+  },
+  "decision": {
+    "value": "no_go",
+    "reasons": [
+      "improvement-below-0.05",
+      "permutation-not-chance"
+    ],
+    "gateImplementation": "未进入门实现",
+    "conclusion": "输出域验证这条路不走",
+    "next": "训练型目标存在判定（personal VAD / TS-VAD），需另行批准外部中文语料"
+  },
+  "limitations": [
+    "Fixed exposed owner pool; ownership and language are inherited, not independently labeled.",
+    "Silence inside single-identity blocks is allowed; mixed-identity, unknown and partial boundary blocks are excluded.",
+    "All positives are Chinese; en table compares the same Chinese positives against English negatives, not an English-target experiment.",
+    "Block bootstrap ignores within-speaker/file dependence; CI is descriptive only. No heldout population or production claim.",
+    "One prespecified other-speaker enrollment is a diagnostic, not an exchangeable-label randomization test; failure forces no_go.",
+    "Near-silent/missing pairs are disclosed and excluded from both domains, never assigned favorable scores."
+  ]
+}
