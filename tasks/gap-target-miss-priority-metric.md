@@ -62,7 +62,7 @@ owner 给定产品优先序（2027-01-02）：
 - [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 - [x] **主判据（新）**：报告对 pilot 三臂给出 `missedTargetSeconds`、`forgivenTotalSeconds`、`runsWithMiss>1s`，并逐记录列出；判定按"主判据优先"给出三臂排序。
 - [x] **次判据（新）**：报告给出每臂的 leak 事件数、总泄漏秒、超 2 s 事件清单、以及是否满足 `≤10 s/10 min`；逐记录列出。
-- [ ] **长目标池复算**：**306 个 model-block WAV 全部重放** + **32 个完整输出 WAV 逐条重建**；**32/32 重建结果的 `outputSha256` 与 `evidence/cascade/long-target-probe.json` 逐记录一致**（任一不一致即 fail）。`338` 是 WAV 文件总数 = 306 block + 32 full（原表述误写为「338 个 block」，属作者计数错误）。给出 B0/B2 的 `missedTargetSeconds` 与 leak 读数，按三档分桶与总体并列。
+- [x] **长目标池复算**：**306 个 model-block WAV 全部重放** + **32 个完整输出 WAV 逐条重建**；**32/32 重建结果的 `outputSha256` 与 `evidence/cascade/long-target-probe.json` 逐记录一致**（任一不一致即 fail）。`338` 是 WAV 文件总数 = 306 block + 32 full（原表述误写为「338 个 block」，属作者计数错误）。给出 B0/B2 的 `missedTargetSeconds` 与 leak 读数，按三档分桶与总体并列。
 - [x] checker 对以下三类篡改非零拒绝：把某臂 `missedTargetSeconds` 改小、把超 2 s 的泄漏事件从清单删掉、把池重建的 hash 自检跳过。
 
 ## DoD
@@ -152,20 +152,51 @@ owner 给定产品优先序（2027-01-02）：
 
 ## Needs-Human
 
+> 历史记录（2027-01-02，计数争议已解决）：以下三条原文保留作 provenance，不再表示当前阻碍、待裁定事项或状态变更指令。既有 `## Author correction — AC10 的库存计数（任务作者，2027-01-02）` 已将 AC10 更正为 306 个 model-block + 32 个完整输出，未放宽逐条哈希要求；独立 AC10 复核现已 PASS，见末尾 Continuation verification。前文 Evidence 中“AC10 未勾/338 个 block”的表述同属当时历史快照。当前仅补勾更正后的 AC10，任务保持 ready；full suite 与 develop 集成边界不因此改变。
+
 - 阻碍原因：AC10 的源文件计数前提与不可变缓存实际库存不符。原文要求 338 个 model-block WAV，实际为 306 个 model-block WAV + 32 个完整输出 WAV（338 个 WAV 总文件）；306 个 block 已全部重放，32/32 完整输出重建哈希一致。这些实测事实不能替代 338 个实际模型 block 的字面要求，需要 owner 裁定，而不是继续实现即可满足。
 - 待 owner 决定：是否接受“306 个 model-block + 32 个完整输出、全部绑定哈希一致”的库存及其重建证据，并另行授权相应契约处置；或者提供经授权的 338 个实际 model-block 数据集及 bindings。执行者不自行放宽或重写 AC，不添加豁免，不将 AC10 勾为通过。
 - 当前边界：保持 AC1–9 与 AC11 已勾、AC10 原文未勾，共 10/11。两项审计发现经最终独立复核关闭，但 full suite 未运行，代码未合入 develop，DoD 未满足。正文刷新读回确认后按授权另以 status-only CAS 停泊 needs-human，不标记 done；本节保留为最终停车理由。
-
-## Blocker
-
-**2027-01-02T05:10:49.708Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 10/11，剩余未勾 1）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：f7006f7a-6f1e-42db-ac68-5869a37c1941
 
 ## Author correction — AC10 的库存计数（任务作者，2027-01-02）
 
 我当初用 `ls .quay/long-target-outputs/*.wav | wc -l` 得到 **338** 就把 AC10 写成"338 个 block WAV"，但实际库存是 **306 个 model-block WAV + 32 个完整输出 WAV**（338 是 WAV **文件总数**）。执行者已把 306 个 block 全部重放、32 个完整输出逐条重建且 **32/32 哈希一致**——这正是该 AC 要证明的东西，只是我对文件的分类数错了。
 
 据此把 AC10 改为实际库存与可核验的哈希条件；**不放宽任何实质要求**（重建必须逐条哈希一致，任一不一致即 fail）。其余 AC 1–9、11 的勾选与原文不变。
+
+## Continuation verification — 2027-01-02
+
+来源：以下执行与独立复核结果由 coordinator 提供；本 ABI worker 仅负责本次窄范围正文更新及 ABI 读回，未在本会话执行这些命令或独立重算。工作目录为 `/data/home/yale/work/wesep-js-worktrees/gap-target-miss-priority-metric`。develop 已合入任务 worktree，代码 HEAD `e1b02bc`；随后文档澄清提交 `dd2a877` 仅纠正 stale owner-adjudication 说明，未改指标或可执行文件。预注册 `d7770fc` 为首次实现 `b47787d` 的祖先。
+
+### 续做命令与结果
+
+| 命令 | coordinator 提供的结果 |
+| --- | --- |
+| `node tools/experiments/cascade/turn-taking-wrong-person.mjs` | exit 0；`newInferenceCalls = 0`；重跑前后报告逐字节一致 |
+| `node tools/experiments/cascade/check-turn-taking-wrong-person.mjs --report evidence/cascade/turn-taking-wrong-person.json` | exit 0；canonical-cache-rederivation 通过；`dd2a877` 后再次 exit 0 |
+| `node --import tsx --test test/turn-taking-metric.test.ts` | exit 0；8 pass / 0 fail / 0 skip |
+| `node --import tsx --test --test-name-pattern='^scope-and-privacy:' test/turn-taking-metric.test.ts` | exit 0；standalone 1 pass / 0 skip |
+| `npm run typecheck` | exit 0 |
+
+报告 SHA-256 保持 `63e91a645f41b4197307c904d766332ea59f959dbdefc4db036f6db2fc22d140`。coordinator 另报 fresh assertions：AC3 历史 37 行、B0/B1/B2 原始事件数/秒为 15/4.36、11/2.54、11/6.4；AC4 为 14+1+0、P3 normalized 0.34、constructed 6；AC5 contrast 4.04；AC6 敏感性表 pilot 9 行 + long 6 行；AC8 逐记录 39 行，排序 B1、B0、B2；AC9 leak 9/6.3/7 s，总预算 2.02 s，三臂预算达成均 false。以上不改变其余 AC 勾选或要求。
+
+### 独立 AC10 复核 — PASS
+
+coordinator 转交的独立 reviewer 结果（代码 HEAD `e1b02bc`）：16/16 输入哈希通过，306/306 distinct model blocks 全部从缓存重放（B0 296 / B2 10）；32/32 完整输出在内存重建，同时匹配缓存完整输出及 frozen `long-target-probe.json` 按 record+arm 绑定的 `outputSha256`。磁盘覆盖恰为 338 = 306 + 32，无额外项或重复；32/32 分桶同时匹配 baseline 与独立 target-run 计算。独立中位增益为 B0 `0.17797129749134313`、B2 `1`；独立 WAV/RMS/aggregation 内存重算 PASS，独立 canonical checker exit 0，`newInferenceCalls = 0`。65 个 protected files 与 16 个历史 sections 未变。
+
+| 长目标池分桶 | 每臂记录数 | B0 missedTargetSeconds / leakSeconds | B2 missedTargetSeconds / leakSeconds |
+| --- | ---: | ---: | ---: |
+| ≥20 s | 2 | 3.72 / 0 | 3.84 / 0 |
+| 8–12 s | 4 | 10.62 / 0 | 6.42 / 0 |
+| <8 s | 10 | 7.48 / 0 | 7.18 / 0 |
+| 总体 | 16 | 21.82 / 0 | 17.44 / 0 |
+
+长目标池无 labelled non-target，`rejectionCapabilityEvaluated = false`；零泄漏读数不代表拒绝能力验证成功。文档提交发生在独立审计开始后；coordinator 在文档提交后复跑 canonical 与 scope 检查，均 exit 0。基于该独立结果，仅将既有 author-corrected AC10 由未勾改为已勾，不改其文字、不加豁免。
+
+### 未通过项与集成边界
+
+- anti-drift：OK，5 files / 6 Touches；dark-axis checker 当前免责声明状态为 `DISCLAIMED`，原免责声明逐字保留。
+- `verify-run`：NOT-EVALUATED，`no-scoped-command-declared`；`verify-rerun`：NOT-EVALUATED，`verify-state-missing`，均不记为通过。
+- registry `--check`：worktree 与 baseline 均 exit 1，因缺少 Quay plugin known-sample，develop 无该 plugin 路径；`--scan` universe 0，not applicable，不记为 green。
+- **full suite：NOT RUN。develop 集成 DoD 仍待 DRIVER 完成。** develop INTO task worktree 不等于实现 INTO develop；可执行结论文字已在报告中，不据此声称集成完成。
+- 本次仅更新任务正文：补勾 AC10、标记计数争议历史已解决、移除 stale driver-owned Blocker 并追加本续做记录；保留其余要求与历史。任务保持 `ready`，不执行 done/promote/gate，不改变状态。
