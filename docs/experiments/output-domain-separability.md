@@ -170,6 +170,10 @@ comparison without relying on the document seal.
   integration and the final task-state transition. Existing reports and pinned code were not
   modified; this implementation is additive within the declared Touches.
 
+A focused independent re-review co-signed all five fixes and independently ran the two
+`review-regressions` tests (**2/2 pass**). It did not rerun the coordinator's private mutation
+arms, raw checker, typecheck or other targeted tests; those runs are recorded separately above.
+
 ## Independent-review corrections (no new inference)
 
 A separate read-only review found five implementation defects; they were fixed before handoff:
