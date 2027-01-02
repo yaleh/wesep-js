@@ -42,7 +42,7 @@ owner 的结论（已被数据支持）：B0 的短板是**轮流说话时泄漏
 - [ ] `node --import tsx --test test/b0-reject-gate.test.ts` 退出 0，六个具名子测实际执行、0 skip。
 - [ ] 门参数 `τ_reject` / `p_small` 在报告中标注为**预注册**（含注册时刻、依据、以及"该值来自主判据任务读数、与本任务结果无关"的说明）；冻结后不得更改，扫参全表披露但不挑最优。
 - [ ] 合成命令退出 0，写出 `evidence/cascade/b0-reject-gate.json`，断言 `newInferenceCalls = 0`；逐记录给出掩码覆盖率、命中秒数、被拒绝的独占非目标秒数。
-- [ ] **主结果**：轮流说话组的增益归一化错人秒数从 B0 的基线下降 **≥50%**（绝对值与百分比并列），同时**重叠段（P3）目标交付率下降 ≤2 个百分点**、GT 重叠 SI-SDRi 下降 ≤0.5 dB。任一条不满足即写 `no_go`，不得只报有利项。
+- [ ] **主结果**：轮流说话组的增益归一化错人秒数从 B0 的基线下降 **≥50%**（绝对值与百分比并列），同时**重叠段（P3）目标交付率下降 ≤2 个百分点**、GT 重叠 SI-SDRi 下降 ≤0.5 dB。主判据直接使用 `evidence/cascade/turn-taking-wrong-person.json` 中 `turnTaking` 组的 `gainNormalizedWrongPersonSeconds`，口径契约见 `docs/experiments/turn-taking-wrong-person.md`；固定使用仅由目标段测得的 B0 基线增益，披露完整 -6/0/+6 dB 敏感性全表，不得对各掩码候选重新拟合增益。任一条不满足即写 `no_go`，不得只报有利项。
 - [ ] 报告逐条列出被拒绝的区间与对应 WAV 时间戳，供人耳复核（私有路径只在私有产物中，公开报告只含哈希与相对时间）。
 - [ ] `node tools/experiments/cascade/check-b0-reject-gate.mjs --report evidence/cascade/b0-reject-gate.json` 退出 0；把"重叠段交付率下降"篡改成 ≤2 个百分点、或把错人秒数改小的 fixture 必须非零拒绝。
 - [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
