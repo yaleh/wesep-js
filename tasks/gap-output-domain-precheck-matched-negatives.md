@@ -108,17 +108,17 @@ extra:
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/output-domain-precheck-matched-negatives.test.ts` 退出 0，**八个具名子测**实际执行、0 skip：(a) `headroom < 0.05` ⇒ `criterion_inapplicable`，**不是** `no_go`、**不是** `data_insufficient`；(b) `headroom ≥ 0.05` 且差值 CI 下界 > 0 ⇒ `go`；(c) `headroom ≥ 0.05` 且 CI 含 0 ⇒ `no_go`；(d) 对比对任一侧 n < 30 ⇒ 该对比对不报 AUROC 且 `data_insufficient`，并具名缺哪一侧；(e) **谓词蕴含 target>0 的层（如 `target+other`）不得被当作自足总体求 AUROC，也不得被要求提供层内负类**；对比对必须从两个不同层取两侧；(f) 跨语料负类被隔离，不进入主判据聚合；(g) 看完 `cos_in` 后负类集合发生任何变动 ⇒ 报告标 `protocol-violation`，该次结果不得用于裁决；(h) 某对比对分组数 < 10 ⇒ 其 CI 标「描述性、不用于裁决」。
-- [ ] 负类清点命令退出 0，写出同语料负类清单（来源文件、source SHA、他人段来源、可切完整 2 s 块数）与**冻结 SHA**；报告实际 `AUROC(cos_in)` 及是否落在 0.8–0.9 预期区间，并显式声明该区间未被用于挑样本。若同语料候选 < 30 块，命令仍退出 0 并进入 `data_insufficient`。
-- [ ] 复算命令退出 0，写出 `evidence/cascade/output-domain-precheck-matched-negatives.json`，断言 `positiveTseCalls = 0`、负类 TSE 调用 ≤240、上传与训练均为 0。
-- [ ] 报告给出**每个层**的构成计数（`targetSupportRatio` / `otherSupportRatio` 分布、块数、固有类别），以及**每个预注册对比对** C1/C2/C3 的：正侧层与 n、负侧层与 n、`AUROC(cos_in)`、`AUROC(cos_out)`、差值、**分组**配对 bootstrap 95% CI 与分组数。任一侧 n < 30 时该对比对只报计数并具名缺失侧。
-- [ ] 报告给出 `headroom` 计算过程与 `decision ∈ {go, no_go, criterion_inapplicable, data_insufficient}` 之一；裁决用 **C1**，C2 并列，C3 仅参照；主指标为逐样本 20 ms 归属。
-- [ ] `near-silent` 分方向披露（目标支持近静音 / 非目标近静音），给出对应的端到端漏听秒数与误放秒数；不得以「已从 AUROC 剔除」代替披露。
-- [ ] 划分按录音 SHA / 说话人分组，报告整体分组数与每个对比对的分组数；裁决用 CI 由**分组**重采样得出；若并列按块独立 CI，必须标注「仅描述、不用于裁决」。
-- [ ] 外部压力测试节单列跨语料 falcon 结果并显式声明「不进主判据」；checker 对该节被混入主聚合非零拒绝。
-- [ ] checker `check-output-domain-precheck-matched-negatives.mjs` 退出 0；对六类篡改非零拒绝：把 `headroom` 算大以越过门槛、把单类层（谓词蕴含 target>0）当作自足总体求 AUROC、把 `target+other` 表述为层内含两类、把跨语料负类计入主判据、把按块独立 CI 冒充分组 CI、在某一侧 n<30 时仍报出 AUROC。
-- [ ] **不改动断言**：`git diff --exit-code develop -- evidence/cascade/output-domain-separability.json docs/experiments/output-domain-separability.md tools/experiments/cascade/output-domain-separability.mjs` 退出 0（三个前作文件字节不变）。
-- [ ] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
+- [x] `node --import tsx --test test/output-domain-precheck-matched-negatives.test.ts` 退出 0，**八个具名子测**实际执行、0 skip：(a) `headroom < 0.05` ⇒ `criterion_inapplicable`，**不是** `no_go`、**不是** `data_insufficient`；(b) `headroom ≥ 0.05` 且差值 CI 下界 > 0 ⇒ `go`；(c) `headroom ≥ 0.05` 且 CI 含 0 ⇒ `no_go`；(d) 对比对任一侧 n < 30 ⇒ 该对比对不报 AUROC 且 `data_insufficient`，并具名缺哪一侧；(e) **谓词蕴含 target>0 的层（如 `target+other`）不得被当作自足总体求 AUROC，也不得被要求提供层内负类**；对比对必须从两个不同层取两侧；(f) 跨语料负类被隔离，不进入主判据聚合；(g) 看完 `cos_in` 后负类集合发生任何变动 ⇒ 报告标 `protocol-violation`，该次结果不得用于裁决；(h) 某对比对分组数 < 10 ⇒ 其 CI 标「描述性、不用于裁决」。
+- [x] 负类清点命令退出 0，写出同语料负类清单（来源文件、source SHA、他人段来源、可切完整 2 s 块数）与**冻结 SHA**；报告实际 `AUROC(cos_in)` 及是否落在 0.8–0.9 预期区间，并显式声明该区间未被用于挑样本。若同语料候选 < 30 块，命令仍退出 0 并进入 `data_insufficient`。
+- [x] 复算命令退出 0，写出 `evidence/cascade/output-domain-precheck-matched-negatives.json`，断言 `positiveTseCalls = 0`、负类 TSE 调用 ≤240、上传与训练均为 0。
+- [x] 报告给出**每个层**的构成计数（`targetSupportRatio` / `otherSupportRatio` 分布、块数、固有类别），以及**每个预注册对比对** C1/C2/C3 的：正侧层与 n、负侧层与 n、`AUROC(cos_in)`、`AUROC(cos_out)`、差值、**分组**配对 bootstrap 95% CI 与分组数。任一侧 n < 30 时该对比对只报计数并具名缺失侧。
+- [x] 报告给出 `headroom` 计算过程与 `decision ∈ {go, no_go, criterion_inapplicable, data_insufficient}` 之一；裁决用 **C1**，C2 并列，C3 仅参照；主指标为逐样本 20 ms 归属。
+- [x] `near-silent` 分方向披露（目标支持近静音 / 非目标近静音），给出对应的端到端漏听秒数与误放秒数；不得以「已从 AUROC 剔除」代替披露。
+- [x] 划分按录音 SHA / 说话人分组，报告整体分组数与每个对比对的分组数；裁决用 CI 由**分组**重采样得出；若并列按块独立 CI，必须标注「仅描述、不用于裁决」。
+- [x] 外部压力测试节单列跨语料 falcon 结果并显式声明「不进主判据」；checker 对该节被混入主聚合非零拒绝。
+- [x] checker `check-output-domain-precheck-matched-negatives.mjs` 退出 0；对六类篡改非零拒绝：把 `headroom` 算大以越过门槛、把单类层（谓词蕴含 target>0）当作自足总体求 AUROC、把 `target+other` 表述为层内含两类、把跨语料负类计入主判据、把按块独立 CI 冒充分组 CI、在某一侧 n<30 时仍报出 AUROC。
+- [x] **不改动断言**：`git diff --exit-code develop -- evidence/cascade/output-domain-separability.json docs/experiments/output-domain-separability.md tools/experiments/cascade/output-domain-separability.mjs` 退出 0（三个前作文件字节不变）。
+- [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
 
 ## DoD
 
@@ -141,3 +141,20 @@ extra:
 - `docs/experiments/output-domain-precheck-matched-negatives.md` (new)
 - `evidence/cascade/output-domain-precheck-matched-negatives.json` (new)
 - `tasks/gap-output-domain-precheck-matched-negatives.md`
+
+## Verification evidence
+
+本段记录实现至 `d045b5e` 的已接受证据；既有 Proposal、AC 措辞、DoD、Touches 原文不变，仅勾选 11 条既有 AC。证据来自实现者报告、最终文档/报告读回，以及协调者转交的独立 fresh-context 审计结论；本次 ABI 记录者未自行执行 shell 测试。报告为 `evidence/cascade/output-domain-precheck-matched-negatives.json`，文档为 `docs/experiments/output-domain-precheck-matched-negatives.md`；报告 seal SHA256 为 `acf1c21e7fb38ced5cbcccf90a949d1eb1ea9551bdb168dd6babe5301e901733`。
+
+- AC1/9：精确命令 `node --import tsx --test test/output-domain-precheck-matched-negatives.test.ts` 实测退出 0，11/11 pass、0 skip，含 (a)–(h)。显式原始源复放 checker 与默认 portable aggregate checker 均退出 0；后者不冒充 raw replay。六个真实 CLI 篡改文件各退出 1，命中 analysis-rederivation；外部混入负控实际将历史 137 个负类注入主计数。测试对历史 `fa5c085` 的依赖是已披露、非阻塞的可移植性限制。
+- AC2/3：inventory/rebuild 均退出 0；13 个候选按评分前冻结规则去重为 4 个不重叠同录音负块。冻结内容 SHA256=`430955566b114e50b944bbded82ba5d42349ebbd5f6540e26861092578509788`，冻结容器整文件 SHA256=`3a84f8c159db073d756be35dc31b13f33efbffa1fb9e477cef9e85e15ad11f99`；未按 0.8–0.9 挑样本，未事后改清单。positiveTseCalls=0、negativeTseCalls=0、新 embedding/upload/training/paid 调用均为 0，CPU threads=1。
+- AC4/5：各层支持比分布/固有类别与 C1/C2/C3 构成已列。C1 正/负=8/4、1 组，分别缺22/26，裁决 `data_insufficient`；正侧采样支持不足，负侧为同录音他人独立段的结构性不足。C2 匹配后0/0（匹配前8/0），缺非目标之间身份切换标注，不能用 VAD 停顿冒充；C3 匹配后4/4（匹配前346/4），正侧匹配损失342为结构性支持缺失。不得把单类层当作自足 AUROC 总体。
+- 数值披露边界：本次所有对比任一侧 n<30，强制不报 AUROC；实际输入/输出 AUC、差值、headroom、预期区间标记、实测 CI 均为 null。公式明确为 `headroom = 1 - AUROC(cos_in)`，输入 AUC 未定义故 headroom 未定义，并非 0，也不触发 `criterion_inapplicable`。DoD 要求数值 headroom 与同合同的小样本禁报规则存在已披露冲突；本次勾选按协调者 GO 转交的独立审计接受 mandatory suppression 的 `data_insufficient` 分支记录，绝不声称已有数值 headroom 或真实 CI，也不改写原要求。
+- AC6：20ms 归属主能量代理实测目标支持325.76s、gain-normalized 潜在漏听75.22s；他人独占16.14s、潜在误放7.16s；unknown1.50s。目标近静音支持7.90s为潜在漏听，其中主代理未交付7.86s；非目标近静音他人独占4.60s为潜在正确拒绝，其中潜在误放0.04s。成本包含全部暴露时间线、重复合成来源、部分末块和英文/多语言诊断分母；不将这些分母纳入同中文同录音 C1 的 AUC 支持，不声称身份/可懂度或工作点收益已验证。
+- AC7：按共享录音 SHA 或说话人身份的连通分量冻结 split：一个含语音的说话人分量 heldout，加一个纯静音分量 calibration；独立语音 calibration 组为0。有效对比只有1组（C2为0）；n<30 不生成真实 grouped CI，不以块独立 CI 冒充分组；组数<10仅描述、不用于裁决。
+- AC8：falcon 历史结果单列外部压力测试，不进主判据、不参与裁决；实际污染主计数的负控非零拒绝，未复放已缺失的 falcon 私有输出。
+- AC10/11：实现者报告三个受保护前作文件的精确 `git diff --exit-code develop -- ...` 退出0，`npm run typecheck` 退出0，scope-and-privacy 通过。独立审计未重跑 typecheck；该项来源明确为实现者实测，不冒称审计者复跑。
+- 独立审计：协调者转交最终 fresh-context 审计至 `d045b5e`，结论无剩余 correctness blocker；独立重跑11/11零 skip、两个最终 checker 退出0、六个真实 mutation 各退出1，核对冻结/负类 provenance/分组/split，并以独立原始20ms重算核对成本一致。审计接受上述不足分支及已披露范围/标注/可移植性限制。
+- 非通过读数与待集成项：worker verify-run/verify-rerun 虽退出0，但分别为 no-scoped-command-declared / verify-state-missing，均 NOT-EVALUATED，不记为通过。bare scan --check 退出1，pristine develop 同样缺 Quay known-sample carrier；scan universe=0、refs=0，delta退出3 not-evaluated，不是 pass。未运行完整 suite、fan-in 或 done；最终 develop 代码集成与相应 DoD 核验留给 worker-driver，本段不声称已合入 develop，不写绿缓存，不改变前作任务状态。
+
+该轴仍暗,理由:本任务只复算已绑定语音缓存与构成统计，未运行可适用的架构漂移或内禀维数测量，不以定向测试替代暗轴读数。
