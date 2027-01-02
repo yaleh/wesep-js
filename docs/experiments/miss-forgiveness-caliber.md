@@ -74,3 +74,83 @@ suite and final integration belong to the worker-driver, not this worker.
 This report does not change any checkbox, status, or conclusion of the completed
 `gap-target-miss-priority-metric` task. If the ranking reverses, the owner must
 adjudicate which convention governs; this task does not make that choice.
+
+## Results (2027-01-02)
+
+The definitions and red-first controls were frozen at `9620f86`, before the
+first canonical replay. Implementation `f6b53e4` passed the six required named
+controls plus invalid-input, ranking/coverage, and scope/privacy tests before
+replay. This is a post-hoc metric correction on exposed data, not new validation.
+
+Every inherited run matched: **292/292**, mismatched entries **0**, sample error
+**0** across all five required fields. Recomputed gains matched the inherited
+pool gains exactly. All **306 block hashes**, **32 cached complete WAV hashes**,
+and **32/32 reconstructed complete WAV hashes** passed, plus 16 input hashes.
+`newInferenceCalls=0`; no model fallback exists on this replay path.
+Each arm covers the same 16 files, 146 runs, and 586.02 listening seconds.
+
+All table values are seconds. M = `missedTargetSeconds` (counted after the
+allowance), I = `interiorMissSeconds`, B = `boundaryMissSeconds`. Every M=I+B
+is computed from integer samples; displayed decimals do not govern scoring.
+Whole-run I/B uses the preregistered descriptive boundary-first allocation;
+boundary-only B means boundary loss above the shared cap, not forgiven loss.
+
+| Bucket | Arm | Whole-run M | Whole-run I | Whole-run B | Boundary-only M | Boundary-only I | Boundary-only B |
+|---|---|---:|---:|---:|---:|---:|---:|
+| all | B0 | 21.82 | 18.92 | 2.90 | 29.66 | 26.76 | 2.90 |
+| all | B2 | 17.44 | 14.30 | 3.14 | 21.22 | 18.08 | 3.14 |
+| >=20s | B0 | 3.72 | 3.72 | 0 | 5.36 | 5.36 | 0 |
+| >=20s | B2 | 3.84 | 3.84 | 0 | 5.98 | 5.98 | 0 |
+| 8-12s | B0 | 10.62 | 9.38 | 1.24 | 14.82 | 13.58 | 1.24 |
+| 8-12s | B2 | 6.42 | 5.12 | 1.30 | 7.34 | 6.04 | 1.30 |
+| <8s | B0 | 7.48 | 5.82 | 1.66 | 9.48 | 7.82 | 1.66 |
+| <8s | B2 | 7.18 | 5.34 | 1.84 | 7.90 | 6.06 | 1.84 |
+
+**B2 still has lower counted misses overall.** B0-minus-B2 is **+8.44 s**
+(135040 samples) under boundary-only forgiveness, versus **+4.38 s** (70080
+samples) under whole-run forgiveness: the B2 advantage **widens by +4.06 s**
+(64960 samples), not a reversal or a tie. In the >=20s bucket B0 still has lower
+misses: 5.36 versus 5.98 s. The overall comparison is not a uniform bucket claim.
+
+The old position-independent allowance forgave **7.84 s of geometric interior
+loss for B0** and **3.78 s for B2**. Removing just that interior credit increases
+each arm's counted total by those amounts. This is a change of scoring convention,
+not recovered or newly lost audio, nor evidence that a routing gate improved.
+Raw loss is unchanged: B0 **71.64 = 26.76 interior + 44.88 boundary-eligible** s;
+B2 **42.30 = 18.08 + 24.22** s. Boundary-only forgiveness is 41.98 / 21.08 s,
+versus legacy 49.82 / 24.86 s. Boundary-cap overflow is 2.90 / 3.14 s.
+
+### Interior-loss support and distributions
+
+| Bucket | Runs per arm | B0 runs with interior >0 | B2 runs with interior >0 |
+|---|---:|---:|---:|
+| all | 146 | 37 | 23 |
+| >=20s | 12 | 5 | 3 |
+| 8-12s | 47 | 16 | 8 |
+| <8s | 87 | 16 | 12 |
+
+Overall there are 109 / 123 zero-interior runs. Nonzero per-run interior losses
+range from 0.02 to 3.06 s for B0 and 0.02 to 2.76 s for B2. The JSON carries
+every run's raw and both counted partitions under `records[].targetRuns[]` and
+exact-value frequency distributions (including zeros) under each arm/bucket's
+`interiorMissDistribution`; no binning hides small holes. The <=0.5s pause test
+uses both 0.4 and 0.5 s and proves the active support, misses, and boundary
+partitions unchanged. Every run satisfies the single-sided monotonicity; equal
+rows are retained, not treated as benefit from a convention change.
+
+### Verification
+
+The real canonical-cache checker passed, then each independent tamper exited
+1 with `CAUSE=miss-caliber-rederivation`: lower the new counted-miss value,
+zero interior loss, delete a bucket, delete a record. Portable synthetic WAVs
+exercise the same comparator with a positive CLI control and the same negatives;
+a fixture report cannot certify canonical data. Missing/malformed inputs fail
+closed, and private error locations are sanitized. These are actual subprocess
+exit readings, not assertions based only on a self-reported digest.
+
+The scoped file executes **9 tests, 9 passes, 0 skips**, including all six
+required named tests; typecheck exits 0. Scope/privacy inventories tracked and
+untracked nonignored additions, forbids new sensitive media, checks public
+locations, and checks all three protected files against the task-start Git blobs.
+The exact protected-file diff against develop also exits 0. Full-suite and
+integration evidence are deliberately left to the worker-driver.

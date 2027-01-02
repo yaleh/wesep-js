@@ -107,6 +107,15 @@ test('ranking-and-coverage: ties, narrowing and flips are explicit, missing lega
 });
 test('scope-and-privacy: frozen files and sanitized public payloads; actual checker tamper negatives', async () => {
   assert.equal(Object.keys(await protectedHashes()).length, 3);
+  const inventory = spawnSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(inventory.status, 0);
+  const baseline = spawnSync('git', ['ls-tree', '-rz', '--name-only', '37595a1a00b6fa8e7c35a41088d4e673a7b52df0'], { cwd: ROOT, encoding: 'utf8' });
+  assert.equal(baseline.status, 0);
+  const before = new Set(baseline.stdout.split('\0'));
+  for (const path of inventory.stdout.split('\0').filter((p: string) => p && !before.has(p))) {
+    assert.doesNotMatch(path, /\.(wav|flac|mp3|ogg|mp4|m4a|webm|npy|npz|bin)$/i);
+    if (/^(docs|evidence)\//.test(path)) assert.doesNotMatch(await readFile(resolve(ROOT, path), 'utf8'), /(?:\/home\/|\/data\/|file:\/)/);
+  }
   for (const payload of [{ audio: [] }, { embedding: [1] }, { frameScores: [1] }, { privatePath: '/home/private/a' }]) assert.throws(() => assertPublicPayload(payload), /privacy/);
   const sourceText = await readFile(resolve(ROOT, 'tools/experiments/cascade/miss-forgiveness-caliber.mjs'), 'utf8');
   assert.doesNotMatch(sourceText, /InferenceSession|onnxruntime|createSession|\.extract\(/);
