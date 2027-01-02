@@ -61,6 +61,46 @@ embeddings, frame scores, or private filesystem locations. Existing pinned
 implementations and reports remain byte-identical. Downstream target-presence
 experiments must cite this exact metric contract and all three sensitivity rows.
 
+## Target-priority v2 preregistration (2027-01-02)
+
+The owner's ordering supersedes the historical ordering above, not its measured
+comparison columns: minimize `missedTargetSeconds` first, then compare leakage.
+Thresholds are fixed before this v2 replay: normalized output RMS >=0.01 at
+20 ms frames; disclose every -6/0/+6 dB row without selecting a winner afterward.
+Use one **median output/input RMS ratio** per arm and evaluation pool, over
+input-active (RMS>=0.01) exclusive-target subwindows, including zero outputs.
+This differs from the historical pooled-energy gain; retain that original gain
+and all three historical columns separately. The earlier metric-corrections
+report supplies energy-ratio context, not a median estimator; the existing
+long-target scale-invariant contract is the precedent for the median definition.
+Invalid/nonpositive median gain is not-evaluable and fails report production,
+never silently becoming zero misses or leakage.
+
+Union overlapping/adjacent placement target intervals before scoring. Within
+each target run, count *all* missing target samples, including interior holes,
+then forgive min(missing,16000) samples **once for the whole run**. Unknown
+support is not scored. For the owner-assumed long-target pool, retain the
+inherited <=0.5 s pause-joined run boundaries for allowances but score only the
+input-active target spans; pauses are neither delivered nor missed target.
+Measure RMS only inside the relevant ownership subwindow of each 20 ms frame,
+so target or unknown energy cannot activate exclusive non-target support.
+
+Leak events use exclusive non-target minus unknown support and integer gaps
+<=3200 samples. Leak seconds are merged envelope seconds, active samples are
+also disclosed. List every event above 32000 samples; the total budget is
+`60 * leakSamples <= listeningSamples` (10 s / 600 s). Empty exclusive
+non-target support in the owner-only pool is **not an evaluated rejection
+capability**: report zero observed events with that limitation, not a claim of
+successful speaker/noise rejection. Pooled listening time includes each unique
+record once per arm. Aggregate samples before dividing, never mean file rates.
+
+Reconstruction must replay recorded route codes with only cached FLOAT blocks,
+verify every block SHA, and compare the SHA of each reconstructed complete WAV
+to the frozen long-target report. No inference fallback or skip-hash option.
+A source inventory found 338 WAVs: **306 model blocks + 32 complete outputs**,
+not 338 model blocks as the task text states; disclose this discrepancy rather
+than manufacture blocks or weaken hash checks. The old report remains intact.
+
 ## Results
 
 Measurement status: complete. The task author's 2027-01-02 correction replaces
