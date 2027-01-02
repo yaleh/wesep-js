@@ -42,7 +42,9 @@ B2 的目标判决是「匿名聚类 → **簇级** targetScore → 全局阈值
 
 - [x] `node --import tsx --test test/target-decision-offline.test.ts` 退出 0，六个具名子测实际执行、0 skip。
 - [x] 复算命令退出 0，写出 `evidence/cascade/target-decision-offline.json`，并断言 `newInferenceCalls = 0`。
-- [ ] **基线复现**：`baseline` 打分的判定与既有记录中的 keep/unknown 逐样本一致（不一致即 fail，不允许"近似"）。
+- [ ] **基线复现（按记录分两种模式，报告须逐条标明）**：
+  - **heldout 4 条 `overlap-snr-*`**：`baseline` 判定必须与**历史保存的** `kept` / `unknown` 区间逐样本一致。权威载体内已核实存在 —— `/home/yale/.local/share/wesep-continuous-private/activity-gate-three-arm-20261231-44f4d19/heldout-scores.json` 的 `primary[]`，每条的 `arms.diarization.kept` 与 `.unknown`（例：`overlap-snr--5` → `kept [[2.1, 3.4]]`）。必须记录该文件的 SHA-256 与该条记录的 `clustering` 字段指纹；不一致即 fail，不允许"近似"。
+  - **calibration 4 条 `overlap-snr-*`**：已核实**不存在**保存的历史判定（`activity-gate-rejection-20270101-run1/` 只有 `calibration-inference.json` 与 `invocation.json`）。这 4 条允许用作基线的是**冻结参考实现复算**（frozen-reference recompute），但必须：① 记录所用实现字节的 SHA-256 与 `policy-lock`/`invocation` 的 SHA；② 在报告中逐条标为 `frozen-recompute`，**不得**表述为历史证据；③ checker 必须从同一批嵌入与该实现独立重算并逐样本比对。
 - [x] 报告对 8 条 `overlap-snr-*`（calibration + heldout）逐条给出三种打分的 `overlapTargetRecall`、`soloTargetFalseReject`、AUC；并给出总体对照表。
 - [x] 报告显式结论：`perWindow` 与 `selfEnroll` 是否在**不增加 soloTargetFalseReject**（容差 ≤2 个百分点）的前提下提高 `overlapTargetRecall`；不满足就写 `no_go`，并明确"不进入 P0-2"。
 - [x] `node tools/experiments/cascade/check-target-decision-offline.mjs --report evidence/cascade/target-decision-offline.json` 退出 0；把 baseline 读数篡改成"已经有效"的 fixture 必须非零拒绝。
@@ -109,3 +111,12 @@ B2 的目标判决是「匿名聚类 → **簇级** targetScore → 全局阈值
 - 未落地原因：AC 未全勾（checked 6/7，剩余未勾 1）——续做只需验证并勾选 AC
 - run_id：wk-prod-anchor
 - session_id：4013a37a-d28e-4df9-9e67-d614e07fb379
+
+## Author amendment — AC3 按记录拆分（任务作者，2027-01-02）
+
+原 AC3 要求"与历史保存的 keep/unknown 逐样本一致"，但核实后发现：**heldout 4 条有历史判定，calibration 4 条没有**。原 AC 对后者不可满足，属作者缺陷。修正为两种模式并存，且必须在报告中逐条标明：
+
+- **historical**：heldout 4 条，权威载体 `activity-gate-three-arm-20261231-44f4d19/heldout-scores.json` → `primary[<record>].arms.diarization.{kept,unknown}`，例 `overlap-snr--5` 的 `kept = [[2.1, 3.4]]`。必须绑定该文件 SHA-256 并与 `clustering` 字段交叉核对。
+- **frozen-recompute**：calibration 4 条无历史判定，允许用冻结参考实现复算作基线，但须绑定实现字节 SHA-256 + `policy-lock`/`invocation` SHA，**并明确标注不是历史证据**；checker 须从同一嵌入独立重算逐样本比对。
+
+**不变**：仍零推理、仍要求 `newInferenceCalls = 0`、仍不勾选任何 AC、不削弱"不许近似"的要求（历史模式仍逐样本严格；复算模式由 checker 独立重算校验）。**不把这 4 条 calibration 记录从比较中删除**——它们照样参与三种打分对照，只是基线来源不同且被标注。
