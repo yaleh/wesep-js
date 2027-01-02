@@ -1,7 +1,7 @@
 ---
 id: gap-target-decision-output-domain-separation
 title: P0-2：低置信窗先分离再用输出域重打分（叠加探针 24 条同口径对照）
-status: todo
+status: superseded
 labels:
   - gap
 parent: null
