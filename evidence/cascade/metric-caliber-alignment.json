@@ -1,0 +1,3549 @@
+{
+  "schema": "metric-caliber-alignment@1",
+  "status": "complete",
+  "newInferenceCalls": 0,
+  "productionGo": false,
+  "authority": {
+    "soleAuthority": "priority",
+    "pilotRole": "diagnostic-only-no-arm-adjudication",
+    "basis": "Owner preregistered choice before reconciliation; mapped utterance miss/leak constraints, never picked by favorable result.",
+    "scope": "This pilot priority uses its frozen whole-run forgiveness; long-pool boundary-only refinement is not silently retrofitted.",
+    "newArmAdjudication": false
+  },
+  "rules": {
+    "priority": {
+      "delivery": "outputRms / medianGain >= 0.01 on 320-sample frames split at target/unknown ownership boundaries; zeros retained in gain calibration",
+      "gain": "one median output/input RMS ratio per arm on input-active exclusive-target subwindows, frozen per pool",
+      "forgiveness": "raw missed samples minus min(raw missed samples,16000) per union target run; raw delivery is BEFORE forgiveness",
+      "leakage": "median-gain normalized exclusive non-target subwindows; merge gaps <=3200 samples; sum event envelopes INCLUDING gaps",
+      "source": "tools/experiments/cascade/turn-taking-wrong-person.mjs:127-187"
+    },
+    "pilot": {
+      "delivery": "raw whole-frame output RMS >= 0.01; kept intervals intersect target; no gain normalization or run forgiveness",
+      "gain": "none: canonical raw output, not gain-adjusted listening WAV",
+      "leakage": "raw falseKeepSeconds = kept intersect (nonTarget minus target), active durations only; gaps excluded",
+      "source": [
+        "tools/experiments/continuous/run-oracle-routing.mjs:163-173",
+        "tools/experiments/continuous/pilot-metrics.mjs:172-184"
+      ]
+    },
+    "distinction": "Equal cardinalities do not identify equal sample sets. Aggregates cannot recover membership, intersection, symmetric difference or per-sample causal attribution."
+  },
+  "bindings": {
+    "baselineCommit": "0e8a83f9459fc7ce5e1506ab22baf6c9b68ae093",
+    "protectedFiles": {
+      "evidence/cascade/miss-forgiveness-caliber.json": "cf7f3f40da78d9b6b96d391701fbc8ff3fb4d13aac0a5f3db1d6b40d1d0f0ab2",
+      "evidence/cascade/turn-taking-wrong-person.json": "63e91a645f41b4197307c904d766332ea59f959dbdefc4db036f6db2fc22d140",
+      "evidence/cascade/miss-first-operating-point.json": "973288cc137b09e2c670eac6bfa11c77c0ab579bb2dc6cc0c105e8207d8e258b",
+      "tools/experiments/continuous/pilot-metrics.mjs": "31a16a4c33fea0e990e7c34c07261c6d65ddb22fa82abd662992d35eb8ebdbb5",
+      "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+      "tools/experiments/cascade/run-real-cascade.mjs": "df19ce3a3b623f33e1fe4c1273104501671a2034b6dcf04fd929efc9e48e8903",
+      "tools/experiments/cascade/turn-taking-wrong-person.mjs": "4d963bedb3c7be07a53df3339eea8b87a76a0f45a67c6d7fb5aebc5bbcb74c68"
+    },
+    "privateCacheSha256": "ce2c92e7c4f4aba07d1a4c23796817055383b862200348dbbcd028992543be90",
+    "sourceBindings": {
+      "tools/experiments/cascade/metric-caliber-alignment.mjs": "73029979c31af35e09d1d3ca9f495584a362ecae246853ba5ecb23353ffdf9c9",
+      "tools/experiments/cascade/check-metric-caliber-alignment.mjs": "453417b983704c0af63a99c53b9fe9562108375ce2d2aa51e71830760808dde5",
+      "tools/experiments/continuous/pilot-metrics.mjs": "31a16a4c33fea0e990e7c34c07261c6d65ddb22fa82abd662992d35eb8ebdbb5",
+      "tools/experiments/continuous/run-oracle-routing.mjs": "cb2a2b747a4aac2af681182e446e4ddc857d66fdbed8f749904b5e5e61b41da3",
+      "tools/experiments/cascade/run-real-cascade.mjs": "df19ce3a3b623f33e1fe4c1273104501671a2034b6dcf04fd929efc9e48e8903",
+      "tools/experiments/cascade/turn-taking-wrong-person.mjs": "4d963bedb3c7be07a53df3339eea8b87a76a0f45a67c6d7fb5aebc5bbcb74c68"
+    }
+  },
+  "pilotFacts": [
+    {
+      "recordOrdinal": 0,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 9.9,
+        "targetSeconds": 6.599999999999999,
+        "targetKeptSeconds": 4.82,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 0,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 9.9,
+        "targetSeconds": 6.599999999999999,
+        "targetKeptSeconds": 4.82,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 0,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 9.9,
+        "targetSeconds": 6.599999999999999,
+        "targetKeptSeconds": 6.499999999999999,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 1,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 8,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 3.4000000000000004,
+        "falseKeepSeconds": 0.6800000000000002
+      }
+    },
+    {
+      "recordOrdinal": 1,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 8,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 3.4000000000000004,
+        "falseKeepSeconds": 0.54
+      }
+    },
+    {
+      "recordOrdinal": 1,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 8,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 3.4000000000000004,
+        "falseKeepSeconds": 1.5199999999999991
+      }
+    },
+    {
+      "recordOrdinal": 2,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 3,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.9799999999999998,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 2,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 3,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.9799999999999998,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 2,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 3,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.2600000000000002,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 3,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 3,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 2.56,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 3,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 3,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 2.56,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 3,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 3,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 2.56,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 4,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 4,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 4,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 5,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.32,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 5,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.24,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 5,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.2600000000000002,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 6,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.6,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 6,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.6,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 6,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.9,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 7,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.7400000000000002,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 7,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.6800000000000002,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 7,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.98,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0.020000000000000018
+      }
+    },
+    {
+      "recordOrdinal": 8,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.7800000000000002,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 8,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.7200000000000002,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 8,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.36,
+        "nonTargetExclusiveActiveSeconds": 0.17999999999999994,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 9,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 2.6599999999999997,
+        "falseKeepSeconds": 0.7000000000000002
+      }
+    },
+    {
+      "recordOrdinal": 9,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 2.6599999999999997,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 9,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 5,
+        "targetSeconds": 0,
+        "targetKeptSeconds": 0,
+        "nonTargetExclusiveActiveSeconds": 2.6599999999999997,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 10,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 15,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.9999999999999982,
+        "nonTargetExclusiveActiveSeconds": 3.399999999999999,
+        "falseKeepSeconds": 1.3199999999999967
+      }
+    },
+    {
+      "recordOrdinal": 10,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 15,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.9999999999999982,
+        "nonTargetExclusiveActiveSeconds": 3.399999999999999,
+        "falseKeepSeconds": 1.1599999999999966
+      }
+    },
+    {
+      "recordOrdinal": 10,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 15,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.299999999999999,
+        "nonTargetExclusiveActiveSeconds": 3.399999999999999,
+        "falseKeepSeconds": 2.139999999999999
+      }
+    },
+    {
+      "recordOrdinal": 11,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 12.5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.759999999999998,
+        "nonTargetExclusiveActiveSeconds": 3.4000000000000004,
+        "falseKeepSeconds": 0.6999999999999997
+      }
+    },
+    {
+      "recordOrdinal": 11,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 12.5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 1.7799999999999994,
+        "nonTargetExclusiveActiveSeconds": 3.4000000000000004,
+        "falseKeepSeconds": 0.5599999999999996
+      }
+    },
+    {
+      "recordOrdinal": 11,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 12.5,
+        "targetSeconds": 2.42,
+        "targetKeptSeconds": 2.0799999999999965,
+        "nonTargetExclusiveActiveSeconds": 3.4000000000000004,
+        "falseKeepSeconds": 1.5599999999999992
+      }
+    },
+    {
+      "recordOrdinal": 12,
+      "arm": "B0",
+      "support": {
+        "listeningSeconds": 39.8,
+        "targetSeconds": 13.2,
+        "targetKeptSeconds": 9.54,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 12,
+      "arm": "B1",
+      "support": {
+        "listeningSeconds": 39.8,
+        "targetSeconds": 13.2,
+        "targetKeptSeconds": 9.54,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    },
+    {
+      "recordOrdinal": 12,
+      "arm": "B2",
+      "support": {
+        "listeningSeconds": 39.8,
+        "targetSeconds": 13.2,
+        "targetKeptSeconds": 13.000000000000007,
+        "nonTargetExclusiveActiveSeconds": 0,
+        "falseKeepSeconds": 0
+      }
+    }
+  ],
+  "rows": [
+    {
+      "record": "source-window-source-2",
+      "recordOrdinal": 0,
+      "arm": "B0",
+      "scene": "P0",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 105600,
+        "missedSamples": 1920,
+        "countedMissSamples": 0,
+        "forgivenSamples": 1920,
+        "leakSamples": 0,
+        "deliveredSamples": 103680,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 77120,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 4.82,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 26560,
+      "deliveryDeltaSeconds": 1.66,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 1920,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 103680,
+        "pilotDeliveredCardinality": 77120,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-2",
+      "recordOrdinal": 0,
+      "arm": "B1",
+      "scene": "P0",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 105600,
+        "missedSamples": 1920,
+        "countedMissSamples": 0,
+        "forgivenSamples": 1920,
+        "leakSamples": 0,
+        "deliveredSamples": 103680,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 77120,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 4.82,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 26560,
+      "deliveryDeltaSeconds": 1.66,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 1920,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 103680,
+        "pilotDeliveredCardinality": 77120,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-2",
+      "recordOrdinal": 0,
+      "arm": "B2",
+      "scene": "P0",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 105600,
+        "missedSamples": 1600,
+        "countedMissSamples": 0,
+        "forgivenSamples": 1600,
+        "leakSamples": 0,
+        "deliveredSamples": 104000,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 104000,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 6.5,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 1600,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 104000,
+        "pilotDeliveredCardinality": 104000,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-5",
+      "recordOrdinal": 1,
+      "arm": "B0",
+      "scene": "P1",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 27840,
+        "deliveredSamples": 0,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 1.74,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 10880,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0.68,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 16960,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 10880,
+        "envelopeGapSamples": 6080,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-5",
+      "recordOrdinal": 1,
+      "arm": "B1",
+      "scene": "P1",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 24960,
+        "deliveredSamples": 0,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 1.56,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 8640,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0.54,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 16320,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 10240,
+        "envelopeGapSamples": 6080,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-5",
+      "recordOrdinal": 1,
+      "arm": "B2",
+      "scene": "P1",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 32640,
+        "deliveredSamples": 0,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 2.04,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 24320,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 1.52,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 8320,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 8320,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-6",
+      "recordOrdinal": 2,
+      "arm": "B0",
+      "scene": "P0",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 640,
+        "countedMissSamples": 0,
+        "forgivenSamples": 640,
+        "leakSamples": 0,
+        "deliveredSamples": 38080,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 31680,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.98,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 6400,
+      "deliveryDeltaSeconds": 0.4,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 640,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 38080,
+        "pilotDeliveredCardinality": 31680,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-6",
+      "recordOrdinal": 2,
+      "arm": "B1",
+      "scene": "P0",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 640,
+        "countedMissSamples": 0,
+        "forgivenSamples": 640,
+        "leakSamples": 0,
+        "deliveredSamples": 38080,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 31680,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.98,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 6400,
+      "deliveryDeltaSeconds": 0.4,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 640,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 38080,
+        "pilotDeliveredCardinality": 31680,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-source-6",
+      "recordOrdinal": 2,
+      "arm": "B2",
+      "scene": "P0",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 2560,
+        "countedMissSamples": 0,
+        "forgivenSamples": 2560,
+        "leakSamples": 0,
+        "deliveredSamples": 36160,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 36160,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 2.26,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 2560,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 36160,
+        "pilotDeliveredCardinality": 36160,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-auxiliary-1",
+      "recordOrdinal": 3,
+      "arm": "B0",
+      "scene": "P1",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 960,
+        "deliveredSamples": 0,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.06,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 960,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 960,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-auxiliary-1",
+      "recordOrdinal": 3,
+      "arm": "B1",
+      "scene": "P1",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 0,
+        "deliveredSamples": 0,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "source-window-auxiliary-1",
+      "recordOrdinal": 3,
+      "arm": "B2",
+      "scene": "P1",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 0,
+        "deliveredSamples": 0,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "digital-silence-heldout",
+      "recordOrdinal": 4,
+      "arm": "B0",
+      "scene": "silence",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 0,
+        "deliveredSamples": 0,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "digital-silence-heldout",
+      "recordOrdinal": 4,
+      "arm": "B1",
+      "scene": "silence",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 0,
+        "deliveredSamples": 0,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "digital-silence-heldout",
+      "recordOrdinal": 4,
+      "arm": "B2",
+      "scene": "silence",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 0,
+        "deliveredSamples": 0,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr--5",
+      "recordOrdinal": 5,
+      "arm": "B0",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 2880,
+        "countedMissSamples": 0,
+        "forgivenSamples": 2880,
+        "leakSamples": 1280,
+        "deliveredSamples": 35840,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.08,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 21120,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.32,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 14720,
+      "deliveryDeltaSeconds": 0.92,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 2880,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 35840,
+        "pilotDeliveredCardinality": 21120,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 1280,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 1280,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr--5",
+      "recordOrdinal": 5,
+      "arm": "B1",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 7360,
+        "countedMissSamples": 0,
+        "forgivenSamples": 7360,
+        "leakSamples": 0,
+        "deliveredSamples": 31360,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 19840,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.24,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 11520,
+      "deliveryDeltaSeconds": 0.72,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 7360,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 31360,
+        "pilotDeliveredCardinality": 19840,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr--5",
+      "recordOrdinal": 5,
+      "arm": "B2",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 18560,
+        "countedMissSamples": 1600,
+        "forgivenSamples": 16960,
+        "leakSamples": 0,
+        "deliveredSamples": 20160,
+        "medianGain": 1,
+        "missedTargetSeconds": 0.1,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 20160,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.26,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 16960,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 20160,
+        "pilotDeliveredCardinality": 20160,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-0",
+      "recordOrdinal": 6,
+      "arm": "B0",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 2240,
+        "countedMissSamples": 0,
+        "forgivenSamples": 2240,
+        "leakSamples": 1280,
+        "deliveredSamples": 36480,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.08,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 25600,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.6,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 10880,
+      "deliveryDeltaSeconds": 0.68,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 2240,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 36480,
+        "pilotDeliveredCardinality": 25600,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 1280,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 1280,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-0",
+      "recordOrdinal": 6,
+      "arm": "B1",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 5760,
+        "countedMissSamples": 0,
+        "forgivenSamples": 5760,
+        "leakSamples": 0,
+        "deliveredSamples": 32960,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 25600,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.6,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 7360,
+      "deliveryDeltaSeconds": 0.46,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 5760,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 32960,
+        "pilotDeliveredCardinality": 25600,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-0",
+      "recordOrdinal": 6,
+      "arm": "B2",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 8320,
+        "countedMissSamples": 0,
+        "forgivenSamples": 8320,
+        "leakSamples": 0,
+        "deliveredSamples": 30400,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 30400,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.9,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 8320,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 30400,
+        "pilotDeliveredCardinality": 30400,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-5",
+      "recordOrdinal": 7,
+      "arm": "B0",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 1920,
+        "countedMissSamples": 0,
+        "forgivenSamples": 1920,
+        "leakSamples": 1600,
+        "deliveredSamples": 36800,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.1,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 27840,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.74,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 8960,
+      "deliveryDeltaSeconds": 0.56,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 1920,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 36800,
+        "pilotDeliveredCardinality": 27840,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 1600,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 1600,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-5",
+      "recordOrdinal": 7,
+      "arm": "B1",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 5440,
+        "countedMissSamples": 0,
+        "forgivenSamples": 5440,
+        "leakSamples": 1600,
+        "deliveredSamples": 33280,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.1,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 26880,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.68,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 6400,
+      "deliveryDeltaSeconds": 0.4,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 5440,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 33280,
+        "pilotDeliveredCardinality": 26880,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 1600,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 1600,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-5",
+      "recordOrdinal": 7,
+      "arm": "B2",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 7040,
+        "countedMissSamples": 0,
+        "forgivenSamples": 7040,
+        "leakSamples": 320,
+        "deliveredSamples": 31680,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.02,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 31680,
+        "falseKeepSamples": 320,
+        "targetKeptSeconds": 1.98,
+        "falseKeepSeconds": 0.02,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 7040,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 31680,
+        "pilotDeliveredCardinality": 31680,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-10",
+      "recordOrdinal": 8,
+      "arm": "B0",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 1600,
+        "countedMissSamples": 0,
+        "forgivenSamples": 1600,
+        "leakSamples": 960,
+        "deliveredSamples": 37120,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.06,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 28480,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.78,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 8640,
+      "deliveryDeltaSeconds": 0.54,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 1600,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 37120,
+        "pilotDeliveredCardinality": 28480,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 960,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 960,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-10",
+      "recordOrdinal": 8,
+      "arm": "B1",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 4480,
+        "countedMissSamples": 0,
+        "forgivenSamples": 4480,
+        "leakSamples": 960,
+        "deliveredSamples": 34240,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0.06,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 27520,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 1.72,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 6720,
+      "deliveryDeltaSeconds": 0.42,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 4480,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 34240,
+        "pilotDeliveredCardinality": 27520,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 960,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 960,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "overlap-snr-10",
+      "recordOrdinal": 8,
+      "arm": "B2",
+      "scene": "P3",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 960,
+        "countedMissSamples": 0,
+        "forgivenSamples": 960,
+        "leakSamples": 0,
+        "deliveredSamples": 37760,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 37760,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 2.36,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 960,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 37760,
+        "pilotDeliveredCardinality": 37760,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "non-target-two-source-overlap",
+      "recordOrdinal": 9,
+      "arm": "B0",
+      "scene": "P4",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 27840,
+        "deliveredSamples": 0,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 1.74,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 11200,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0.7,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 16640,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 9920,
+        "envelopeGapSamples": 6720,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "non-target-two-source-overlap",
+      "recordOrdinal": 9,
+      "arm": "B1",
+      "scene": "P4",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 0,
+        "deliveredSamples": 0,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "non-target-two-source-overlap",
+      "recordOrdinal": 9,
+      "arm": "B2",
+      "scene": "P4",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 0,
+        "missedSamples": 0,
+        "countedMissSamples": 0,
+        "forgivenSamples": 0,
+        "leakSamples": 0,
+        "deliveredSamples": 0,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 0,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 0,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 0,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 0,
+        "pilotDeliveredCardinality": 0,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "constructed-B-then-C",
+      "recordOrdinal": 10,
+      "arm": "B0",
+      "scene": "P2",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 640,
+        "countedMissSamples": 0,
+        "forgivenSamples": 640,
+        "leakSamples": 54400,
+        "deliveredSamples": 38080,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 3.4,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 32000,
+        "falseKeepSamples": 21120,
+        "targetKeptSeconds": 2,
+        "falseKeepSeconds": 1.32,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 6080,
+      "deliveryDeltaSeconds": 0.38,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 640,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 38080,
+        "pilotDeliveredCardinality": 32000,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 33280,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 19840,
+        "envelopeGapSamples": 13440,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "constructed-B-then-C",
+      "recordOrdinal": 10,
+      "arm": "B1",
+      "scene": "P2",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 640,
+        "countedMissSamples": 0,
+        "forgivenSamples": 640,
+        "leakSamples": 48320,
+        "deliveredSamples": 38080,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 3.02,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 32000,
+        "falseKeepSamples": 18560,
+        "targetKeptSeconds": 2,
+        "falseKeepSeconds": 1.16,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 6080,
+      "deliveryDeltaSeconds": 0.38,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 640,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 38080,
+        "pilotDeliveredCardinality": 32000,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 29760,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 16320,
+        "envelopeGapSamples": 13440,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "constructed-B-then-C",
+      "recordOrdinal": 10,
+      "arm": "B2",
+      "scene": "P2",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 1920,
+        "countedMissSamples": 0,
+        "forgivenSamples": 1920,
+        "leakSamples": 44160,
+        "deliveredSamples": 36800,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 2.76,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 36800,
+        "falseKeepSamples": 34240,
+        "targetKeptSeconds": 2.3,
+        "falseKeepSeconds": 2.14,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 1920,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 36800,
+        "pilotDeliveredCardinality": 36800,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 9920,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 9920,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "natural-B-to-C",
+      "recordOrdinal": 11,
+      "arm": "B0",
+      "scene": "P2",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 4160,
+        "countedMissSamples": 0,
+        "forgivenSamples": 4160,
+        "leakSamples": 27840,
+        "deliveredSamples": 34560,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 1.74,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 28160,
+        "falseKeepSamples": 11200,
+        "targetKeptSeconds": 1.76,
+        "falseKeepSeconds": 0.7,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 6400,
+      "deliveryDeltaSeconds": 0.4,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 4160,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 34560,
+        "pilotDeliveredCardinality": 28160,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 16640,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 10560,
+        "envelopeGapSamples": 6080,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "natural-B-to-C",
+      "recordOrdinal": 11,
+      "arm": "B1",
+      "scene": "P2",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 3200,
+        "countedMissSamples": 0,
+        "forgivenSamples": 3200,
+        "leakSamples": 24960,
+        "deliveredSamples": 35520,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 1.56,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 28480,
+        "falseKeepSamples": 8960,
+        "targetKeptSeconds": 1.78,
+        "falseKeepSeconds": 0.56,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 7040,
+      "deliveryDeltaSeconds": 0.44,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 3200,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 35520,
+        "pilotDeliveredCardinality": 28480,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 16000,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 9920,
+        "envelopeGapSamples": 6080,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "natural-B-to-C",
+      "recordOrdinal": 11,
+      "arm": "B2",
+      "scene": "P2",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 38720,
+        "missedSamples": 5440,
+        "countedMissSamples": 0,
+        "forgivenSamples": 5440,
+        "leakSamples": 34880,
+        "deliveredSamples": 33280,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 2.18,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 33280,
+        "falseKeepSamples": 24960,
+        "targetKeptSeconds": 2.08,
+        "falseKeepSeconds": 1.56,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 5440,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 33280,
+        "pilotDeliveredCardinality": 33280,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 9920,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 9920,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "return-source-2",
+      "recordOrdinal": 12,
+      "arm": "B0",
+      "scene": "return",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 211200,
+        "missedSamples": 3840,
+        "countedMissSamples": 0,
+        "forgivenSamples": 3840,
+        "leakSamples": 0,
+        "deliveredSamples": 207360,
+        "medianGain": 0.1885093750355614,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 152640,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 9.54,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 54720,
+      "deliveryDeltaSeconds": 3.42,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 3840,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 207360,
+        "pilotDeliveredCardinality": 152640,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "return-source-2",
+      "recordOrdinal": 12,
+      "arm": "B1",
+      "scene": "return",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 211200,
+        "missedSamples": 3840,
+        "countedMissSamples": 0,
+        "forgivenSamples": 3840,
+        "leakSamples": 0,
+        "deliveredSamples": 207360,
+        "medianGain": 0.18861157973726372,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 152640,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 9.54,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 54720,
+      "deliveryDeltaSeconds": 3.42,
+      "attribution": {
+        "category": "unattributed",
+        "explanation": "Counts differ (or a family value is missing); cached aggregates cannot distinguish gain normalization from whole-frame versus ownership-split delivery. No causal allocation guessed.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 3840,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 207360,
+        "pilotDeliveredCardinality": 152640,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    },
+    {
+      "record": "return-source-2",
+      "recordOrdinal": 12,
+      "arm": "B2",
+      "scene": "return",
+      "priority": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetSamples": 211200,
+        "missedSamples": 3200,
+        "countedMissSamples": 0,
+        "forgivenSamples": 3200,
+        "leakSamples": 0,
+        "deliveredSamples": 208000,
+        "medianGain": 1,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 0,
+        "leakNormalization": "median output/input gain; merged event envelope including gaps"
+      },
+      "pilot": {
+        "status": "computed",
+        "missingArtifacts": [],
+        "targetKeptSamples": 208000,
+        "falseKeepSamples": 0,
+        "targetKeptSeconds": 13,
+        "falseKeepSeconds": 0,
+        "leakNormalization": "raw output RMS; active falseKeepSeconds; gaps excluded"
+      },
+      "deliveryDeltaSamples": 0,
+      "deliveryDeltaSeconds": 0,
+      "attribution": {
+        "category": "一致",
+        "explanation": "Raw delivered cardinalities agree; exact membership is unavailable.",
+        "supportSet": "denominator cardinalities match; membership identity is not established from counts",
+        "candidateRulesNotCausalProof": [
+          "gain-normalization",
+          "delivery-predicate-and-ownership-window"
+        ]
+      },
+      "forgivenessAttribution": {
+        "category": "segment-forgiveness",
+        "forgivenSamples": 3200,
+        "explanation": "Exactly reconciles priority raw miss versus counted miss; cannot explain the BEFORE-forgiveness delivery delta."
+      },
+      "sampleSetComparison": {
+        "status": "not_computable",
+        "priorityDeliveredCardinality": 208000,
+        "pilotDeliveredCardinality": 208000,
+        "intersectionSamples": null,
+        "symmetricDifferenceSamples": null,
+        "missingArtifacts": [
+          "priority.deliveredSampleIntervals",
+          "pilot.keptIntervals"
+        ],
+        "constraint": "No acoustic recomputation authorized; no PCM read or guessed sample location."
+      },
+      "leakDeltaSamples": 0,
+      "leakAttribution": {
+        "status": "computed-arithmetic-only",
+        "gainAndOwnershipDeltaSamples": 0,
+        "envelopeGapSamples": 0,
+        "explanation": "Separates normalized-active minus raw-active (gain AND window rules, not gain alone) from envelope gaps; not a per-sample causal decomposition."
+      }
+    }
+  ],
+  "arms": [
+    {
+      "arm": "B0",
+      "denominators": {
+        "records": 13,
+        "listeningSamples": 1939200,
+        "targetSamples": 587840,
+        "exclusiveNonTargetSamples": 258240
+      },
+      "priority": {
+        "deliveredSamples": 568000,
+        "missedSamples": 19840,
+        "countedMissSamples": 0,
+        "forgivenSamples": 19840,
+        "leakSamples": 144000,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 9
+      },
+      "pilot": {
+        "targetKeptSamples": 424640,
+        "falseKeepSamples": 54400
+      },
+      "deliveryDeltaSamples": 143360,
+      "sampleSetComparison": "not_computable",
+      "attribution": "unattributed"
+    },
+    {
+      "arm": "B1",
+      "denominators": {
+        "records": 13,
+        "listeningSamples": 1939200,
+        "targetSamples": 587840,
+        "exclusiveNonTargetSamples": 258240
+      },
+      "priority": {
+        "deliveredSamples": 554560,
+        "missedSamples": 33280,
+        "countedMissSamples": 0,
+        "forgivenSamples": 33280,
+        "leakSamples": 100800,
+        "missedTargetSeconds": 0,
+        "leakSeconds": 6.3
+      },
+      "pilot": {
+        "targetKeptSamples": 421760,
+        "falseKeepSamples": 36160
+      },
+      "deliveryDeltaSamples": 132800,
+      "sampleSetComparison": "not_computable",
+      "attribution": "unattributed"
+    },
+    {
+      "arm": "B2",
+      "denominators": {
+        "records": 13,
+        "listeningSamples": 1939200,
+        "targetSamples": 587840,
+        "exclusiveNonTargetSamples": 258240
+      },
+      "priority": {
+        "deliveredSamples": 538240,
+        "missedSamples": 49600,
+        "countedMissSamples": 1600,
+        "forgivenSamples": 48000,
+        "leakSamples": 112000,
+        "missedTargetSeconds": 0.1,
+        "leakSeconds": 7
+      },
+      "pilot": {
+        "targetKeptSamples": 538240,
+        "falseKeepSamples": 83840
+      },
+      "deliveryDeltaSamples": 0,
+      "sampleSetComparison": "not_computable",
+      "attribution": "一致-counts-only"
+    }
+  ],
+  "findings": {
+    "B0": "disagreement-confirmed",
+    "B1": "disagreement-confirmed",
+    "B2": "一致-counts-only"
+  },
+  "affectedStatements": [
+    {
+      "id": "miss-first-pilotLeakage",
+      "path": "docs/experiments/miss-first-operating-point.md",
+      "startLine": 156,
+      "endLine": 164,
+      "sourceSha256": "6038195ad42a58b8b36aaa19916a1fd57a779eca02d371266723e6e79890617e",
+      "originalClaim": "B0 9.0 / B1 6.3 / B2 7.0 historical pilot leakage",
+      "originalExcerpt": "| 臂 | pilot listening s | exclusive-other s | leak s | 最大单次s | 按10s/600s允许s |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| B0 | 121.2 | 16.14 | 9.0 | 1.96 | 2.02 |\n| B1 | 121.2 | 16.14 | 6.3 | 1.96 | 2.02 |\n| B2 | 121.2 | 16.14 | 7.0 | 1.96 | 2.02 |\n\n这是前作真实canonical输出派生的历史heldout单行读数，没有重新扫描、没有校准，也没有\n纳入本任务主判据。三臂总量都超过该描述性总预算。calibration支持为0，泄漏不可评，\n不是0；长池泄漏也不可评。不存在可用工作点选择，缺口与所需资产在JSON具名列出。",
+      "authorityReading": "Same priority leakage is reaffirmed; historical only, never calibration or selection.",
+      "baselineApplicable": true,
+      "authoritativeBaseline": [
+        {
+          "arm": "B0",
+          "rawMissSeconds": 1.24,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 9
+        },
+        {
+          "arm": "B1",
+          "rawMissSeconds": 2.08,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 6.3
+        },
+        {
+          "arm": "B2",
+          "rawMissSeconds": 3.1,
+          "missedTargetSeconds": 0.1,
+          "leakSeconds": 7
+        }
+      ],
+      "reversal": false,
+      "disposition": "retained",
+      "missingArtifacts": []
+    },
+    {
+      "id": "baseline-recall",
+      "path": "docs/experiments/real-cascade-comparison.md",
+      "startLine": 40,
+      "endLine": 44,
+      "sourceSha256": "a1cf74b3e2243aeba75dc5d75b4626523617e0281c33a33e1f93a0598990fb77",
+      "originalClaim": "B2 recall .915623 exceeds B0 .722373 and B1 .717474",
+      "originalExcerpt": "| False-keep seconds / exclusive non-target-active minute | ≤ 0.5 | 12.639405 fail | 8.401487 fail | 19.479554 fail |\n| False-keep events / playback listening hour | ≤ 6 | 445.544554 fail | 326.732673 fail | 237.623762 fail |\n| Overall target-duration recall | ≥ 0.90 | 0.722373 fail | 0.717474 fail | 0.915623 pass |\n| Target-only P0 recall | ≥ 0.95 | 0.753880 fail | 0.753880 fail | 0.971175 pass |\n| Overlap P3 recall | ≥ 0.85 | 0.665289 fail | 0.644628 fail | 0.774793 fail |",
+      "authorityReading": "Raw misses B0 1.24/B1 2.08/B2 3.10; counted misses B0 0/B1 0/B2 .10. Prior recall advantage is not a priority advantage. No new arm adjudication.",
+      "baselineApplicable": true,
+      "authoritativeBaseline": [
+        {
+          "arm": "B0",
+          "rawMissSeconds": 1.24,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 9
+        },
+        {
+          "arm": "B1",
+          "rawMissSeconds": 2.08,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 6.3
+        },
+        {
+          "arm": "B2",
+          "rawMissSeconds": 3.1,
+          "missedTargetSeconds": 0.1,
+          "leakSeconds": 7
+        }
+      ],
+      "reversal": true,
+      "disposition": "withdraw-authoritative-comparison",
+      "missingArtifacts": []
+    },
+    {
+      "id": "baseline-leak-order",
+      "path": "docs/experiments/real-cascade-comparison.md",
+      "startLine": 55,
+      "endLine": 55,
+      "sourceSha256": "a1cf74b3e2243aeba75dc5d75b4626523617e0281c33a33e1f93a0598990fb77",
+      "originalClaim": "B2 false-keep seconds rate is worse than B0/B1",
+      "originalExcerpt": "B2 reduces TSE work and true-solo distortion, but it does **not** establish acceptable target filtering: its false-keep seconds rate is worse than B0/B1, overlap recall and offset p95 fail, and severe wrong-person outputs remain. The sample-domain severe-case list can conservatively split a boundary case that the approved interval-level event counter merges; consequently B2 has 11 listed severe proxy spans versus 8 budget-counted false-keep events. Both are exposed, not equated or averaged away.",
+      "authorityReading": "Priority leak B1 6.3 < B2 7.0 < B0 9.0. Only the B2 versus B0 leakage relation reverses; do not trade worse primary against secondary.",
+      "baselineApplicable": true,
+      "authoritativeBaseline": [
+        {
+          "arm": "B0",
+          "rawMissSeconds": 1.24,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 9
+        },
+        {
+          "arm": "B1",
+          "rawMissSeconds": 2.08,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 6.3
+        },
+        {
+          "arm": "B2",
+          "rawMissSeconds": 3.1,
+          "missedTargetSeconds": 0.1,
+          "leakSeconds": 7
+        }
+      ],
+      "reversal": true,
+      "disposition": "revise",
+      "missingArtifacts": []
+    },
+    {
+      "id": "baseline-budget-rates",
+      "path": "docs/experiments/real-cascade-comparison.md",
+      "startLine": 34,
+      "endLine": 46,
+      "sourceSha256": "a1cf74b3e2243aeba75dc5d75b4626523617e0281c33a33e1f93a0598990fb77",
+      "originalClaim": "Raw false-keep and recall budgets determine the historical no_go",
+      "originalExcerpt": "**Real experiment: complete. Primary heldout decision: `no_go` for B0, B1 and B2. Production: not authorized.** The run produced 96 canonical float WAVs and 96 separately gain-adjusted listening WAVs across 3 calibration and 13 heldout records, all three arms and both prescribed reference roles. The same-cache rebuild preserves stable SHA `35c8a7e92c0f1df33f511ff6629cfd8f7f05dcda59e5546e10b8978b0e5b19f8`.\n\nPrimary heldout readings (rounded here; exact values and every reference/scene/SNR/source-group are in JSON):\n\n| Metric | Approved budget | B0 VAD → WeSep | B1 SV → WeSep | B2 diarization + overlap |\n| --- | --- | --- | --- | --- |\n| False-keep seconds / exclusive non-target-active minute | ≤ 0.5 | 12.639405 fail | 8.401487 fail | 19.479554 fail |\n| False-keep events / playback listening hour | ≤ 6 | 445.544554 fail | 326.732673 fail | 237.623762 fail |\n| Overall target-duration recall | ≥ 0.90 | 0.722373 fail | 0.717474 fail | 0.915623 pass |\n| Target-only P0 recall | ≥ 0.95 | 0.753880 fail | 0.753880 fail | 0.971175 pass |\n| Overlap P3 recall | ≥ 0.85 | 0.665289 fail | 0.644628 fail | 0.774793 fail |\n| Onset-cut p95, seconds | ≤ 0.25 | 0.10 pass | 0.10 pass | 0.10 pass |\n| Offset-cut p95, seconds | ≤ 0.30 | 0.18 pass | 0.34 fail | 0.38 fail |",
+      "authorityReading": "Historical budget outputs remain byte-identical, but are not a new priority decision. Priority uses per-event <=2 s and <=10 s/600 s; no production or prior-status re-adjudication.",
+      "baselineApplicable": true,
+      "authoritativeBaseline": [
+        {
+          "arm": "B0",
+          "rawMissSeconds": 1.24,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 9
+        },
+        {
+          "arm": "B1",
+          "rawMissSeconds": 2.08,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 6.3
+        },
+        {
+          "arm": "B2",
+          "rawMissSeconds": 3.1,
+          "missedTargetSeconds": 0.1,
+          "leakSeconds": 7
+        }
+      ],
+      "reversal": null,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "offline-baseline-table",
+      "path": "docs/experiments/cascade-offline-diagnosis.md",
+      "startLine": 46,
+      "endLine": 50,
+      "sourceSha256": "e67ef2b47a6f2b821410fcf94e201a1c1bcd486e78373974bc9df8fc7aabba50",
+      "originalClaim": "No-gate B0/B1/B2 recall and false-keep comparisons",
+      "originalExcerpt": "| Arm / setting | Recall | False-keep seconds | Events | Severe | TSE duty |\n| --- | ---: | ---: | ---: | ---: | ---: |\n| B0 no gate | 0.722373435 | 3.40 | 15 | 15 | 0.727722772 |\n| B1 no gate | 0.717474143 | 2.26 | 11 | 11 | 0.603960396 |\n| B2 no gate | 0.915623299 | 5.24 | 8 | 11 | 0.049504950 |",
+      "authorityReading": "Same baseline replacement values as above; historical table is no longer authoritative for arm comparison.",
+      "baselineApplicable": true,
+      "authoritativeBaseline": [
+        {
+          "arm": "B0",
+          "rawMissSeconds": 1.24,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 9
+        },
+        {
+          "arm": "B1",
+          "rawMissSeconds": 2.08,
+          "missedTargetSeconds": 0,
+          "leakSeconds": 6.3
+        },
+        {
+          "arm": "B2",
+          "rawMissSeconds": 3.1,
+          "missedTargetSeconds": 0.1,
+          "leakSeconds": 7
+        }
+      ],
+      "reversal": true,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "offline-gated-feasibility",
+      "path": "docs/experiments/cascade-offline-diagnosis.md",
+      "startLine": 51,
+      "endLine": 55,
+      "sourceSha256": "e67ef2b47a6f2b821410fcf94e201a1c1bcd486e78373974bc9df8fc7aabba50",
+      "originalClaim": "B2 tau=.36-.37 has zero recall loss and severe<=2",
+      "originalExcerpt": "| B2 τ=0.30 | 0.915623299 | 3.16 | 4 | 6 | 0.049504950 |\n| B2 τ=0.33 | 0.915623299 | 1.36 | 2 | 3 | 0.049504950 |\n| B2 τ=0.36 | 0.915623299 | 0.02 | 1 | 1 | 0.049504950 |\n\nFor B2 the prespecified feasibility predicate **severe ≤2 and absolute recall loss ≤0.03** holds at τ=0.36–0.37, with zero measured recall loss on this exposed cache. This is evidence to investigate L1, not evidence that τ=0.36 or any other value is calibrated. Severe is not equated with the interval event count (baseline B2 has 11 severe spans versus 8 false-keep events).",
+      "authorityReading": "Missing priority gain-normalized delivery and leak statistics for each gated output; baseline values cannot substitute.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "offline-go-both",
+      "path": "docs/experiments/cascade-offline-diagnosis.md",
+      "startLine": 69,
+      "endLine": 75,
+      "sourceSha256": "e67ef2b47a6f2b821410fcf94e201a1c1bcd486e78373974bc9df8fc7aabba50",
+      "originalClaim": "go-both investigation based on severe/recall feasibility",
+      "originalExcerpt": "1. Overlap recall <0.5: **true**, measured 0.0.\n2. Calibration input-minus-output median cosine drift >0.15 in any arm: **false**, largest is 0.0161158050.\n3. Exists a B2 τ with severe ≤2 and recall loss ≤0.03: **true**, the full feasibility set is retained in JSON.\n\n**Decision: `go-both`** — investigate both output-side verification (L1) and missed-overlap decisions (L2). Drift alone is not used to authorize a gate; the actual severe/recall feasibility predicate supports L1. This is not production-go, a training result, or a generalization claim.\n\n**No τ is locked.** A real threshold lock must come from calibration, such as the existing v3 EOT corpus or future Chinese material. The heldout feasibility set must not be copied into a lock or described as a new blind test. Natural-overlap, frame-truth, tiny nonindependent support, zero-padding and real-time availability limitations remain.",
+      "authorityReading": "No transfer of pilot-metric gate feasibility to priority; owner decides follow-up, not this audit.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "physical-rms-comparability",
+      "path": "docs/experiments/cascade-recall-physical.md",
+      "startLine": 24,
+      "endLine": 31,
+      "sourceSha256": "9e6563b087c54a5cf62b1df01a173d47bb9f8524b25b07a014e60a4ff66a15a3",
+      "originalClaim": "Historical RMS scores are comparable to each other within the RMS column",
+      "originalExcerpt": "Neither physical nor RMS recall alone establishes superiority or deployment go.\n**Both arms are comparable within each column** when they share the same inputs,\ntarget support and denominator. The original B0 and B2 historical-RMS recalls\nalso use the same scoring rule and are comparable to each other; the Proposal's\nclaim that those historical arm scores were intrinsically incomparable was\nincorrect. Exact-nonzero delivery is an additional signal-availability proxy,\nnot a replacement for audibility or speaker-identity evidence.\nNever subtract one arm's RMS recall from another arm's physical recall.",
+      "authorityReading": "Within-family descriptive comparability remains, but RMS cannot adjudicate arms under the sole priority authority. Exact-nonzero metrics are different diagnostics, not replacement priority truth.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "narrow-to-diagnostic",
+      "missingArtifacts": []
+    },
+    {
+      "id": "v2-placement-comparison",
+      "path": "docs/experiments/cascade-v2.md",
+      "startLine": 104,
+      "endLine": 123,
+      "sourceSha256": "17d31813020d6e89fefd611a3afd5d9c21c67d94de88b2ae2fa802f39d7c2602",
+      "originalClaim": "V2-minus-B2 recall -.0299802761 and false accept -.16 s; no superiority",
+      "originalExcerpt": "All four arms cover the same 13 heldout records / 121.2 s, using the primary\nenrollment. Exact placement target support is 50.7 s, exclusive non-target\nsupport 30 s, and unlabeled-within-clip support 40.5 s. These denominators differ\nfrom the old tool-assisted activity-label report and must not be interchanged.\nPer-scene rows and every severe proxy event are in the aggregate JSON.\n\n| Reading | B0 | B1 | B2 | V2 |\n| --- | ---: | ---: | ---: | ---: |\n| Raw target recall | .5234714 | .5199211 | .6639053 | .6339250 |\n| Fixed-tolerance recall | .9455621 | .9431953 | .9388560 | .9274162 |\n| Exclusive false accept seconds | 3.40 | 2.26 | 5.22 | 5.06 |\n| False accept / severe proxy events | 15 | 11 | 7 | 7 |\n| Routed separation duty | .4678218 | .4042904 | .0149546 | .0149546 |\n| Padded context duty | .8085809 | .6270627 | .0495050 | .0495050 |\n| Unknown discarded seconds | 0 | 0 | .038125 | 7.745625 |\n\nV2-minus-B2 raw recall is **-0.0299802761** (-2.99803 percentage points), false\naccept seconds **-0.16 s**, severe cases **0**, and separation duty **0**. The\nfalse-accept improvement does not compensate for the recall regression under\nthe frozen decision rule. Do not claim superiority or deployment approval.",
+      "authorityReading": "Different placement supports: target50.7 s/non-target30 s. Missing matched priority aggregates for V2 and placement-scored baselines; do not replace with 36.74 s/16.14 s pilot totals.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "physical-future-authority",
+      "path": "docs/experiments/cascade-recall-physical.md",
+      "startLine": 82,
+      "endLine": 91,
+      "sourceSha256": "9e6563b087c54a5cf62b1df01a173d47bb9f8524b25b07a014e60a4ff66a15a3",
+      "originalClaim": "Future arm comparisons must consume placement.targetDeliveredRecall and placement.targetDroppedSeconds",
+      "originalExcerpt": "**Future arm comparisons must consume `placement.targetDeliveredRecall` and\n`placement.targetDroppedSeconds` on the same inputs and exact placement support.**\nFor a historical-GT reconciliation or an existing preregistered historical-GT\nbenchmark, use the top-level physical columns consistently for every arm and\nstate that denominator explicitly. Do not silently change a downstream locked\nbenchmark's denominator to placement or compare either column with V2's\n20 ms RMS-based `targetRecall`. The downstream task\n`gap-cascade-b2prime-low-margin-route-to-separation` already depends on this task\nand its AC3 explicitly references this task's physical column rather than old\n`targetKeptSeconds`. This is an acceptance linkage, **not evidence that the",
+      "authorityReading": "Withdraw the exclusive future-authority instruction: exact-nonzero placement delivery remains a diagnostic, priority is the authority. These are not the pilot priority labels or allowance.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "narrow-to-diagnostic",
+      "missingArtifacts": []
+    },
+    {
+      "id": "physical-original-records",
+      "path": "docs/experiments/cascade-recall-physical.md",
+      "startLine": 139,
+      "endLine": 144,
+      "sourceSha256": "9e6563b087c54a5cf62b1df01a173d47bb9f8524b25b07a014e60a4ff66a15a3",
+      "originalClaim": "Four original-GT B0/B2 RMS versus physical per-record comparisons",
+      "originalExcerpt": "| Record | B0 historical RMS | B0 physical | B0 gap s | B2 historical RMS | B2 physical | B2 gap s | B2 gap pp |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| overlap-snr--5 | 54.54545% | 100% | 1.1000000 | 52.06612% | 53.71126% | .0398125 | +1.645145 |\n| overlap-snr-0 | 66.11570% | 100% | .8200000 | 78.51240% | 78.49174% | -.0005000 | -.020661 |\n| source-window-source-2 | 73.03030% | 100% | 1.7800000 | 98.48485% | 98.42330% | -.0040625 | -.061553 |\n| constructed-B-then-C | 82.64463% | 100% | .4200000 | 95.04132% | 95.64050% | .0145000 | +.599174 |",
+      "authorityReading": "Each historical table row remains a diagnostic; raw pilot delivery is in this report by record. Nonzero output is not normalized RMS or counted priority miss.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "physical-placement-records",
+      "path": "docs/experiments/cascade-recall-physical.md",
+      "startLine": 164,
+      "endLine": 175,
+      "sourceSha256": "9e6563b087c54a5cf62b1df01a173d47bb9f8524b25b07a014e60a4ff66a15a3",
+      "originalClaim": "Four placement/silence-adjusted B0/B2 per-record comparisons",
+      "originalExcerpt": "| Record | Input-silent target samples | B0 delivered s | B0 gap s | B2 delivered recall | B2 gap s | B2 gap pp vs original reported recall |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| overlap-snr--5 | 16 | 2.419000 | 1.099000 | 53.733464% | .0398125 | +1.667349 |\n| overlap-snr-0 | 18 | 2.418875 | .818875 | 78.528241% | -.0005000 | +.015845 |\n| source-window-source-2 | 46 | 6.597125 | 1.777125 | 98.466188% | -.0040625 | -.018661 |\n| constructed-B-then-C | 14 | 2.419125 | .419125 | 95.675089% | .0145000 | +.633767 |\n\nB0 eligible physical recall is still 100% for all four rows. Both versions of\nthe -5 dB reading exceed the one-percentage-point ceiling. The stored maximum\nis **1.6673485389427256 pp**; its historical denominator is explicitly retained\nin `reportedTargetRecall`, while the new physical denominator excludes input\nzeros. `scoringGapSeconds` compares seconds without disguising that distinction.",
+      "authorityReading": "Missing priority aggregates on the placement/silence-adjusted support; old-label baseline numbers do not apply.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "activity-gate-comparison",
+      "path": "docs/experiments/target-activity-gate-calibration.md",
+      "startLine": 44,
+      "endLine": 55,
+      "sourceSha256": "12f0f57c84d7aa81ef74806c4d7b284b07843a57733afcf9aafa23eb24194604",
+      "originalClaim": "VAD/SV/diarization raw recall and false-keep budget comparison",
+      "originalExcerpt": "| Metric | Approved limit | VAD-all | SV | Diarization |\n| --- | --- | --- | --- | --- |\n| falseKeepSecondsPerNonTargetActiveMinute | ≤ 0.5 | 42.825278810408825 (fail) | 19.405204460966527 (fail) | 21.933085501858717 (fail) |\n| falseKeepEventsPerListeningHour | ≤ 6 | 534.6534653465347 (fail) | 297.029702970297 (fail) | 297.029702970297 (fail) |\n| targetDurationRecall | ≥ 0.9 | 0.9934676102340775 (pass) | 0.958628198149157 (pass) | 0.9384866630375618 (pass) |\n| targetDurationRecallP0 | ≥ 0.95 | 1 (pass) | 1 (pass) | 1 (pass) |\n| targetDurationRecallP3 | ≥ 0.85 | 1 (pass) | 0.8615702479338858 (pass) | 0.7851239669421491 (fail) |\n| p95OnsetCutSeconds | ≤ 0.25 | 0 (pass) | 0.06000000000000005 (pass) | 0.08000000000000007 (pass) |\n| p95OffsetCutSeconds | ≤ 0.3 | 0 (pass) | 0.2799999999999998 (pass) | 0.3799999999999999 (fail) |\n| Severe wrong-person events | individually retained | 18 | 10 | 10 |\n\nActual heldout listening support is 121.2 s, target-active support 36.74 s, and exclusive non-target-active support 16.14 s. The full frozen corpus contains 7 sources, 6 known source components, and 70.8 source seconds; repeated/synthetic playback does not increase independent support. Enrollment/calibration/heldout record counts are 2/3/13. Natural environment and natural overlap lack evidence and remain unverified, rather than being silently populated by zeros or synthetic examples.",
+      "authorityReading": "Same old-label support but activity decisions are NOT canonical TSE outputs; missing matched priority output aggregates. Historical activity readings remain diagnostic.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "activity-vad-parity",
+      "path": "docs/experiments/target-activity-gate-calibration.md",
+      "startLine": 59,
+      "endLine": 113,
+      "sourceSha256": "12f0f57c84d7aa81ef74806c4d7b284b07843a57733afcf9aafa23eb24194604",
+      "originalClaim": "T1/T2 VAD metric parity including targetKeptSeconds/falseKeepSeconds",
+      "originalExcerpt": "## T1–T2 VAD baseline reconciliation\n\nAll retained intervals and numeric metric/support/denominator readings match exactly (delta=0). No nondeterministic metric drift was observed and no parameters were changed to force parity. The only differing numeric fields in the baseline summary are offline availability and return-delay metadata (+1 s), sourced from the calibration-selected window convention described above. Nulls remain null; conventions and units are unchanged. Every numeric leaf is listed below, including array-valued cuts/events/return metadata; event identifiers and severe labels match.\n\n| Numeric field | T1 | T2 | T2 − T1 |\n| --- | --- | --- | --- |\n| metrics.conventions.mergeGapSeconds | 0.2 | 0.2 | 0 |\n| metrics.conventions.quantile.p | 0.95 | 0.95 | 0 |\n| metrics.p95OnsetCutSeconds | 0 | 0 | 0 |\n| metrics.p95OffsetCutSeconds | 0 | 0 | 0 |\n| metrics.targetDurationRecall | 0.9934676102340775 | 0.9934676102340775 | 0 |\n| metrics.targetDurationRecallP0 | 1 | 1 | 0 |\n| metrics.targetDurationRecallP3 | 1 | 1 | 0 |\n| metrics.falseKeepSecondsPerNonTargetActiveMinute | 42.825278810408825 | 42.825278810408825 | 0 |\n| metrics.falseKeepEventsPerListeningHour | 534.6534653465347 | 534.6534653465347 | 0 |\n| metrics.unknownSeconds | 1.5 | 1.5 | 0 |\n| metrics.unknownRate | 0.012376237623762375 | 0.012376237623762375 | 0 |\n| metrics.wrongPersonEvents.0.falseKeepSeconds | 1.299999999999999 | 1.299999999999999 | 0 |\n| metrics.wrongPersonEvents.1.falseKeepSeconds | 0.3000000000000007 | 0.3000000000000007 | 0 |\n| metrics.wrongPersonEvents.2.falseKeepSeconds | 2.4200000000000004 | 2.4200000000000004 | 0 |\n| metrics.wrongPersonEvents.3.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |\n| metrics.wrongPersonEvents.4.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |\n| metrics.wrongPersonEvents.5.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |\n| metrics.wrongPersonEvents.6.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |\n| metrics.wrongPersonEvents.7.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |\n| metrics.wrongPersonEvents.8.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |\n| metrics.wrongPersonEvents.9.falseKeepSeconds | 0.15999999999999992 | 0.15999999999999992 | 0 |\n| metrics.wrongPersonEvents.10.falseKeepSeconds | 0.020000000000000018 | 0.020000000000000018 | 0 |\n| metrics.wrongPersonEvents.11.falseKeepSeconds | 2.56 | 2.56 | 0 |\n| metrics.wrongPersonEvents.12.falseKeepSeconds | 0.3800000000000001 | 0.3800000000000001 | 0 |\n| metrics.wrongPersonEvents.13.falseKeepSeconds | 1.379999999999999 | 1.379999999999999 | 0 |\n| metrics.wrongPersonEvents.14.falseKeepSeconds | 0.34000000000000075 | 0.34000000000000075 | 0 |\n| metrics.wrongPersonEvents.15.falseKeepSeconds | 0.5200000000000014 | 0.5200000000000014 | 0 |\n| metrics.wrongPersonEvents.16.falseKeepSeconds | 1.299999999999999 | 1.299999999999999 | 0 |\n| metrics.wrongPersonEvents.17.falseKeepSeconds | 0.3000000000000007 | 0.3000000000000007 | 0 |\n| metrics.counts.onsetCutSamples | 44 | 44 | 0 |\n| metrics.counts.offsetCutSamples | 44 | 44 | 0 |\n| metrics.counts.falseKeepEvents | 18 | 18 | 0 |\n| metrics.counts.wrongPersonEvents | 18 | 18 | 0 |\n| metrics.support.listeningSeconds | 121.2 | 121.2 | 0 |\n| metrics.support.targetSeconds | 36.74000000000004 | 36.74000000000004 | 0 |\n| metrics.support.targetKeptSeconds | 36.50000000000004 | 36.50000000000004 | 0 |\n| metrics.support.p0TargetSeconds | 9.019999999999996 | 9.019999999999996 | 0 |\n| metrics.support.p0TargetKeptSeconds | 9.019999999999996 | 9.019999999999996 | 0 |\n| metrics.support.p3TargetSeconds | 9.679999999999978 | 9.679999999999978 | 0 |\n| metrics.support.p3TargetKeptSeconds | 9.679999999999978 | 9.679999999999978 | 0 |\n| metrics.support.nonTargetActiveSeconds | 20.059999999999985 | 20.059999999999985 | 0 |\n| metrics.support.targetNonTargetOverlapSeconds | 3.9199999999999307 | 3.9199999999999307 | 0 |\n| metrics.support.nonTargetExclusiveActiveSeconds | 16.140000000000054 | 16.140000000000054 | 0 |\n| metrics.support.keptSeconds | 56.69999999999998 | 56.69999999999998 | 0 |\n| metrics.support.falseKeepSeconds | 11.520000000000012 | 11.520000000000012 | 0 |\n| metrics.support.unknownSeconds | 1.5 | 1.5 | 0 |\n| metrics.denominators.p95OnsetCutSeconds | 44 | 44 | 0 |\n| metrics.denominators.p95OffsetCutSeconds | 44 | 44 | 0 |\n| metrics.denominators.targetDurationRecall | 36.74000000000004 | 36.74000000000004 | 0 |",
+      "authorityReading": "Same-VAD numerical parity is retained as a diagnostic, not an arm superiority or priority assertion.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": false,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "decision-cluster-comparison",
+      "path": "docs/experiments/decision-scoring.md",
+      "startLine": 5,
+      "endLine": 16,
+      "sourceSha256": "1ff213f1383a5d9a5087523f390e7b0b62d519a56d5d9eeecb3bdac53ab031fd",
+      "originalClaim": "Cluster reduced non-target acceptance but lost target recall and increased unknown",
+      "originalExcerpt": "**2027-01-01: no_go; deploymentGo=false.** The cluster method reduced non-target acceptance but lost target recall and increased unknown. No thresholds were changed after evaluation. This is an offline exploratory activity/identity decision experiment, not a clean-output-quality or production claim.\n\n| Fixed heldout metric | Window threshold | Cluster AS-norm + margin |\n| --- | ---: | ---: |\n| Target duration recall | 0.979314099074578 | 0.8823489384866625 |\n| Exclusive non-target accepted seconds | 8.32 | 5.323749999999999 |\n| Exclusive non-target acceptance events | 15 | 10 |\n| Unknown seconds | 1.5 | 9.245625000000002 |\n| Unknown / listening duration | 0.012376237623762375 | 0.07628403465346537 |\n| Severe wrong-person cases | 15 | 10 |\n\nBoth methods use the same 13 fixed heldout records: 121.2 listening seconds, 36.74 target-active seconds and 16.14 exclusive non-target-active seconds. Unknown is reported separately; unknown audio contributes neither acceptance nor retained target support. Severe events use the existing pilot metric contract (0.2-second event merge gap); they are activity-level wrong-person exposures, not a new listening adjudication of extracted audio. Unknown combines the method's abstentions and inherited unknown annotations without double-counting.",
+      "authorityReading": "WindowThreshold/clusterNormalized are different outputs despite common pilot denominators. Missing matching priority delivery and leak aggregates.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "decision-tolerance-comparison",
+      "path": "docs/experiments/decision-scoring-tolerance.md",
+      "startLine": 69,
+      "endLine": 90,
+      "sourceSha256": "991e90158464ad4d2ecdfc3ef5020f7018e62fd5388b72c6b2422a9f5e7c8f64",
+      "originalClaim": "Exploratory go with tolerance recall; candidate raw recall -9.696516059pp overall/-6.665742794pp P0",
+      "originalExcerpt": "The policy and tests were committed at `1911d84` before any tolerance-score run.\nThe first cached recomputation under that fixed policy gives **go** for this\nexploratory decision only. It does not supersede the original raw-metric no_go\nand is not deployment approval. No parameters, labels, or model outputs changed.\n\n| Reading | Window threshold | Cluster normalized |\n| --- | ---: | ---: |\n| Raw overall recall | 0.9793140991 | 0.8823489385 |\n| Tolerance overall recall | 1.0000000000 | 0.9847577572 |\n| Raw P0 recall | 1.0000000000 | 0.9333425721 |\n| Tolerance P0 recall | 1.0000000000 | 1.0000000000 |\n| Exclusive non-target false acceptance (s) | 8.320000 | 5.323750 |\n| False-accept events | 15 | 10 |\n| Unknown seconds | 1.500000 | 9.245625 |\n| Unknown rate | 0.0123762376 | 0.0762840347 |\n| Severe wrong-person cases | 15 | 10 |\n\nBoth methods cover 13 records / 121.2 s, with 36.74 s target support.\nP0 has 2 records / 9.02 s target support. Candidate-minus-baseline raw recall\nis **−9.696516059 percentage points** overall and **−6.665742794 percentage\npoints** in P0. Candidate tolerance leaves **0.56 s** of target support\nuncredited; no manual waiver removes it. The P0 ratio's full floating-point",
+      "authorityReading": "Missing priority aggregates for these activity candidates; +/-0.5s expansion is not priority run forgiveness. No new go or reversal claim.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "target-decision-aggregate",
+      "path": "docs/experiments/target-decision-offline.md",
+      "startLine": 52,
+      "endLine": 64,
+      "sourceSha256": "103ca6242006209fec9057cdf2cf711b96dff270696d2583c5ba7355339e78fe",
+      "originalClaim": "PerWindow overlap recall -23.989pp/solo FR +2.117pp; selfEnroll -1.375pp/+8.632pp",
+      "originalExcerpt": "| 范围 | 打分 | overlapTargetRecall | soloTargetFalseReject | AUC | exclusive non-target false accept |\n|---|---|---:|---:|---:|---:|\n| calibration | baseline | 86.204% | 16.676% | 0.856247 | 26.329% |\n| calibration | perWindow | 58.963% | 19.106% | 0.844326 | 17.661% |\n| calibration | selfEnroll | 83.260% | 26.290% | 0.778950 | 38.271% |\n| heldout | baseline | 72.959% | 8.252% | 0.732033 | 47.222% |\n| heldout | perWindow | 86.735% | 6.634% | 0.764367 | 47.222% |\n| heldout | selfEnroll | 89.796% | 5.178% | 0.808729 | 66.667% |\n| overall | baseline | 85.154% | 16.024% | 0.858491 | 26.413% |\n| overall | perWindow | 61.165% | 18.141% | 0.847825 | 17.780% |\n| overall | selfEnroll | 83.778% | 24.655% | 0.789190 | 38.385% |\n\n总体相对 baseline：perWindow 重叠召回 **−23.989pp**、solo FR **+2.117pp**；selfEnroll 重叠召回 **−1.375pp**、solo FR **+8.632pp**。heldout 有局部改善不能掩盖 calibration 的退化。纯干扰 montage 的误接收由 baseline 2.971% 变为 selfEnroll 19.622%；无目标时“最像目标的簇”不代表目标存在。",
+      "authorityReading": "Six calibration/five heldout activity records, not 13 primary canonical outputs. Priority counterpart unavailable; retain activity diagnostics only.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "target-decision-records",
+      "path": "docs/experiments/target-decision-offline.md",
+      "startLine": 70,
+      "endLine": 104,
+      "sourceSha256": "103ca6242006209fec9057cdf2cf711b96dff270696d2583c5ba7355339e78fe",
+      "originalClaim": "Per-record perWindow/selfEnroll comparisons",
+      "originalExcerpt": "| split | 记录 | 打分 | overlapTargetRecall | overlapFalseReject | soloTargetFalseReject | AUC |\n|---|---|---|---:|---:|---:|---:|\n| calibration | p0-target-montage | baseline | N/A | N/A | 17.239% | N/A |\n| calibration | p0-target-montage | perWindow | N/A | N/A | 20.982% | N/A |\n| calibration | p0-target-montage | selfEnroll | N/A | N/A | 39.251% | N/A |\n| calibration | p1-nontarget-montage | baseline | N/A | N/A | N/A | N/A |\n| calibration | p1-nontarget-montage | perWindow | N/A | N/A | N/A | N/A |\n| calibration | p1-nontarget-montage | selfEnroll | N/A | N/A | N/A | N/A |\n| calibration | overlap-snr--5 | baseline | 74.692% | 25.308% | 21.114% | 0.679762 |\n| calibration | overlap-snr--5 | perWindow | 31.986% | 68.014% | 22.552% | 0.671066 |\n| calibration | overlap-snr--5 | selfEnroll | 75.395% | 24.605% | 21.024% | 0.588240 |\n| calibration | overlap-snr-0 | baseline | 92.970% | 7.030% | 16.352% | 0.629347 |\n| calibration | overlap-snr-0 | perWindow | 56.415% | 43.585% | 19.587% | 0.643970 |\n| calibration | overlap-snr-0 | selfEnroll | 81.195% | 18.805% | 18.688% | 0.549967 |\n| calibration | overlap-snr-5 | baseline | 82.250% | 17.750% | 15.094% | 0.586056 |\n| calibration | overlap-snr-5 | perWindow | 69.069% | 30.931% | 15.364% | 0.572980 |\n| calibration | overlap-snr-5 | selfEnroll | 82.777% | 17.223% | 18.958% | 0.478965 |\n| calibration | overlap-snr-10 | baseline | 94.903% | 5.097% | 12.668% | 0.554479 |\n| calibration | overlap-snr-10 | perWindow | 78.383% | 21.617% | 14.016% | 0.503225 |\n| calibration | overlap-snr-10 | selfEnroll | 93.673% | 6.327% | 12.579% | 0.429488 |\n| heldout | source-window-source-2 | baseline | N/A | N/A | 0.000% | N/A |\n| heldout | source-window-source-2 | perWindow | N/A | N/A | 0.000% | N/A |\n| heldout | source-window-source-2 | selfEnroll | N/A | N/A | 0.000% | N/A |\n| heldout | overlap-snr--5 | baseline | 44.898% | 55.102% | 40.278% | 0.638659 |\n| heldout | overlap-snr--5 | perWindow | 79.592% | 20.408% | 15.278% | 0.862718 |\n| heldout | overlap-snr--5 | selfEnroll | 83.673% | 16.327% | 11.111% | 0.844353 |\n| heldout | overlap-snr-0 | baseline | 69.388% | 30.612% | 15.278% | 0.748852 |\n| heldout | overlap-snr-0 | perWindow | 87.755% | 12.245% | 15.278% | 0.807622 |\n| heldout | overlap-snr-0 | selfEnroll | 91.837% | 8.163% | 11.111% | 0.798439 |\n| heldout | overlap-snr-5 | baseline | 77.551% | 22.449% | 15.278% | 0.722681 |\n| heldout | overlap-snr-5 | perWindow | 87.755% | 12.245% | 15.278% | 0.743343 |\n| heldout | overlap-snr-5 | selfEnroll | 91.837% | 8.163% | 11.111% | 0.780073 |\n| heldout | overlap-snr-10 | baseline | 100.000% | 0.000% | 0.000% | 0.436639 |\n| heldout | overlap-snr-10 | perWindow | 91.837% | 8.163% | 11.111% | 0.651515 |\n| heldout | overlap-snr-10 | selfEnroll | 91.837% | 8.163% | 11.111% | 0.702020 |",
+      "authorityReading": "Different subset and activity outputs; each table row remains diagnostic, no baseline priority substitution.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "pit-recall-comparison",
+      "path": "docs/experiments/pit-probe.md",
+      "startLine": 108,
+      "endLine": 140,
+      "sourceSha256": "dc1250de9d63c1c26b3df5870a46792c06f865b6912af4deda2f5a7322378b80",
+      "originalClaim": "PIT versus WeSep recall .669421 -> .993802, severe1 ->6; adjusted recall .518595",
+      "originalExcerpt": "| Input SNR | Track 0 SI-SDRi | Track 1 SI-SDRi | Selected SI-SDRi | WeSep SI-SDRi | PIT severe | PIT recall | Seconds | RTF |\n|---:|---:|---:|---:|---:|---:|---:|---:|---:|\n| −5 dB | +10.256 | −6.061 | +10.256 | +3.986 | 2 | 1.0000 | 48.123 | 9.625 |\n| 0 dB | +5.492 | −9.304 | +5.492 | +4.334 | 2 | 0.9917 | 46.287 | 9.257 |\n| 5 dB | +0.312 | −12.961 | +0.312 | +4.739 | 1 | 0.9835 | 46.367 | 9.273 |\n| 10 dB | −4.611 | −17.528 | −4.611 | +4.050 | 1 | 1.0000 | 49.153 | 9.831 |\n\n**Pre-registered decision: no-go.** Mean selected SI-SDRi is **+2.862132 dB**\nversus exact same-material WeSep **+4.277151 dB**, a **−1.415019 dB** difference,\nnot the required +3 dB (PIT would need ≥+7.277151 dB). Severe proxy events rise\n**1 → 6**, not to zero; recall rises **0.669421 → 0.993802** but does not rescue\nthe failed preregistered criterion. All four PIT records have effective output.\nThe WeSep comparator's whole-record RMS effectiveness diagnostic is 3/4; its\noriginal all-four SI-SDRi mean and recall are retained without dropping that row.\n\nFor every mixture, CAM++ chose track 0 for the first two blocks and rejected both\ntracks for the final silent block. No ground-truth selection was made. Raw PIT RMS\nis large (2.253–8.562): no level matching, clipping or listening-normalization is\nsilently applied to make the result look better. SI-SDRi is scale invariant, while\nsevere/recall are deliberately the same raw-energy proxies as the comparator;\nthese level differences limit perceptual interpretation. Costs are per-record\nseparation, CAM++ and artifact emission wall time after shared model startup;\nnot download/startup cost, not streaming latency, and host contention may affect\nRTF. Total measured per-record wall is 189.930 s over 20 s of material.\n\nA separate post-hoc **non-gating descriptive** level diagnostic fit one scalar to\nexisting selected output versus its mixture (no model calls, no selection changes,\nno report overwrite). Gains were 0.013915/0.013810/0.013627/0.013602. SI-SDRi\nremained +2.862132 dB; energy severe became 0 and recall 0.518595, still below\nWeSep 0.669421. This confirms level sensitivity of the energy proxies, not a\nsecond preregistered run or a replacement verdict; the raw frozen report stands.\n\n**PIT 在本批材料上不优于 WeSep。** This statement is limited to this pinned",
+      "authorityReading": "Four P3 mixtures/new PIT outputs lack matched priority aggregates. SI-SDR criterion is distinct and unchanged; do not re-adjudicate PIT using baseline pilot totals.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    },
+    {
+      "id": "long-bucket-comparison",
+      "path": "docs/experiments/long-target-probe.md",
+      "startLine": 17,
+      "endLine": 24,
+      "sourceSha256": "41c302648df2776da0347e2639ac6fa1d7e214a93e54da0339719f075dd9eec7",
+      "originalClaim": "Long-bucket B0 RMS delivery .164524/dropped45.5 versus B2 .856041/dropped7.84",
+      "originalExcerpt": "| Longest-run bucket | Arm | n | Target s | Delivery rate | Dropped s | Routed duty | Context duty | Model calls | Arm wall s |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| >=20s | B0 | 2 | 54.46 | 0.164524 | 45.5 | 0.796543 | 1.006344 | 46 | 57.564 |\n| >=20s | B2 | 2 | 54.46 | 0.856041 | 7.84 | 0.008122 | 0.021877 | 1 | 1.298 |\n| 8-12s | B0 | 4 | 90.62 | 0.132863 | 78.58 | 0.732746 | 1.010535 | 94 | 117.982 |\n| 8-12s | B2 | 4 | 90.62 | 0.833591 | 15.08 | 0.000454 | 0.01075 | 1 | 1.446 |\n| <8s | B0 | 10 | 133.32 | 0.270177 | 97.3 | 0.775797 | 1.011149 | 156 | 192.052 |\n| <8s | B2 | 10 | 133.32 | 0.854635 | 19.38 | 0.009231 | 0.051854 | 8 | 10.024 |",
+      "authorityReading": "Amplitude-dependent historical RMS-kept diagnostic, not this pilot support or priority allowance accounting.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "long-record-comparisons",
+      "path": "docs/experiments/long-target-probe.md",
+      "startLine": 30,
+      "endLine": 63,
+      "sourceSha256": "41c302648df2776da0347e2639ac6fa1d7e214a93e54da0339719f075dd9eec7",
+      "originalClaim": "32 per-file B0/B2 RMS delivered/dropped comparisons",
+      "originalExcerpt": "| File | Arm | Bucket | Longest run s | Target s | Delivered s | Dropped s | Delivery rate | Routed duty |\n| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| file-001 | B0 | >=20s | 28.76 | 31.18 | 4.96 | 26.22 | 0.159076 | 0.83823 |\n| file-001 | B2 | >=20s | 28.76 | 31.18 | 26.16 | 5.02 | 0.838999 | 0.013806 |\n| file-002 | B0 | >=20s | 20.36 | 23.28 | 4 | 19.28 | 0.171821 | 0.736982 |\n| file-002 | B2 | >=20s | 20.36 | 23.28 | 20.46 | 2.82 | 0.878866 | 0 |\n| file-003 | B0 | 8-12s | 9.86 | 21.02 | 3.74 | 17.28 | 0.177926 | 0.819031 |\n| file-003 | B2 | 8-12s | 9.86 | 21.02 | 20.44 | 0.58 | 0.972407 | 0 |\n| file-004 | B0 | 8-12s | 8.92 | 20.44 | 1.72 | 18.72 | 0.084149 | 0.720495 |\n| file-004 | B2 | 8-12s | 8.92 | 20.44 | 11.58 | 8.86 | 0.566536 | 0.00141 |\n| file-005 | B0 | 8-12s | 8.32 | 19.16 | 2.14 | 17.02 | 0.111691 | 0.737636 |\n| file-005 | B2 | 8-12s | 8.32 | 19.16 | 16.84 | 2.32 | 0.878914 | 0 |\n| file-006 | B0 | 8-12s | 8.08 | 30 | 4.44 | 25.56 | 0.148 | 0.692177 |\n| file-006 | B2 | 8-12s | 8.08 | 30 | 26.68 | 3.32 | 0.889333 | 0 |\n| file-007 | B0 | <8s | 7.36 | 15.22 | 1.18 | 14.04 | 0.07753 | 0.67806 |\n| file-007 | B2 | <8s | 7.36 | 15.22 | 13.06 | 2.16 | 0.858081 | 0 |\n| file-008 | B0 | <8s | 7.24 | 14 | 2.18 | 11.82 | 0.155714 | 0.890813 |\n| file-008 | B2 | <8s | 7.24 | 14 | 6.28 | 7.72 | 0.448571 | 0.03005 |\n| file-009 | B0 | <8s | 6.66 | 8.86 | 2.78 | 6.08 | 0.31377 | 0.727449 |\n| file-009 | B2 | <8s | 6.66 | 8.86 | 3.76 | 5.1 | 0.424379 | 0.092886 |\n| file-010 | B0 | <8s | 6.5 | 18.72 | 6.2 | 12.52 | 0.331197 | 0.805852 |\n| file-010 | B2 | <8s | 6.5 | 18.72 | 18.24 | 0.48 | 0.974359 | 0.003135 |\n| file-011 | B0 | <8s | 6.36 | 9.38 | 0.1 | 9.28 | 0.010661 | 0.794702 |\n| file-011 | B2 | <8s | 6.36 | 9.38 | 9.36 | 0.02 | 0.997868 | 0 |\n| file-012 | B0 | <8s | 5.92 | 11.26 | 5.52 | 5.74 | 0.490231 | 0.847028 |\n| file-012 | B2 | <8s | 5.92 | 11.26 | 10.74 | 0.52 | 0.953819 | 0 |\n| file-013 | B0 | <8s | 5.24 | 14.62 | 11.18 | 3.44 | 0.764706 | 0.77768 |\n| file-013 | B2 | <8s | 5.24 | 14.62 | 14.54 | 0.08 | 0.994528 | 0 |\n| file-014 | B0 | <8s | 4.54 | 9.64 | 1.2 | 8.44 | 0.124481 | 0.686623 |\n| file-014 | B2 | <8s | 4.54 | 9.64 | 6.84 | 2.8 | 0.709544 | 0 |\n| file-015 | B0 | <8s | 4.5 | 15.62 | 4.58 | 11.04 | 0.293214 | 0.718342 |\n| file-015 | B2 | <8s | 4.5 | 15.62 | 15.34 | 0.28 | 0.982074 | 0 |\n| file-016 | B0 | <8s | 4.44 | 16 | 1.1 | 14.9 | 0.06875 | 0.847036 |\n| file-016 | B2 | <8s | 4.44 | 16 | 15.78 | 0.22 | 0.98625 | 0 |",
+      "authorityReading": "Each retained row is a historical RMS-kept diagnostic; no claim that long-pool priority equals pilot priority totals.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "long-repeated-comparison",
+      "path": "docs/experiments/real-cascade-comparison.md",
+      "startLine": 94,
+      "endLine": 96,
+      "sourceSha256": "a1cf74b3e2243aeba75dc5d75b4626523617e0281c33a33e1f93a0598990fb77",
+      "originalClaim": "Long-target B0/B2 delivery/dropped comparison repeated in baseline report",
+      "originalExcerpt": "The new run covers 16 unique recordings / 586.02 s. Only two files have >=20 s continuous support (28.76/20.36 s). In that bucket, B0 delivery=0.164524, dropped=45.5 s, routed duty=0.796543; B2 delivery=0.856041, dropped=7.84 s, routed duty=0.008122. Shorter-file B2 delivery=0.846119; the long-minus-shorter difference 0.009922 is descriptive, not statistically significant evidence. Target support and kept output use 20 ms RMS>=0.01, not human frame truth or intelligibility.\n\nThese are **long-target delivery readings only**. They supply no conclusion about another task and do not revise this document's historical pilot metrics or its no-go decision. Whole-file ownership is owner-self-reported; any other person's speech is miscounted as target. n=2 cannot independently support population inference, and >=30 s continuous target speech remains unmeasured.",
+      "authorityReading": "Retain numeric long-pool diagnostics only; not authority for pilot arm comparison.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "long-scale-normalization",
+      "path": "docs/experiments/long-target-scale-invariant.md",
+      "startLine": 44,
+      "endLine": 63,
+      "sourceSha256": "9275dca3b12449e4cbc442035b02d65eded40064ef23223b1a952f4b71633189",
+      "originalClaim": "Old69.151671pp B0 delivery deficit essentially disappears with normalized delivery",
+      "originalExcerpt": "| Longest-run bucket | Arm | n | Old fixed threshold | Primary normalized delivery | Descriptive ratio survival |\n| --- | --- | ---: | ---: | ---: | ---: |\n| >=20 s | B0 | 2 | 16.452442 | 85.934631 | 0 |\n| >=20 s | B2 | 2 | 85.604113 | 85.604113 | 84.943077 |\n| 8–12 s | B0 | 4 | 13.286250 | 64.820128 | 0 |\n| 8–12 s | B2 | 4 | 83.359082 | 83.359082 | 83.337012 |\n| <8 s | B0 | 10 | 27.017702 | 75.922592 | 0 |\n| <8 s | B2 | 10 | 85.463546 | 85.463546 | 84.683468 |\n\nMeasured medians over 13,920 eligible frames per arm:\n\n- B0: **0.17797129749134313**, within [0.15, 0.22].\n- B2: **1**, within [0.95, 1.05].\n\nFor **>=20 s**, normalized B0/B2 delivery is **85.934631% / 85.604113%**, a descriptive\nB0-minus-B2 difference of +0.330518 percentage points. The old 69.151671-point B0 deficit\nessentially disappears: **旧读数是增益伪影** for that between-arm long-bucket comparison.\nThis does not establish that every missing frame is an artifact, that B0 is superior,\nor that shorter-bucket deficits disappear. No VAD or quality-causality explanation is\ninferred from these scalar rates. Exact-zero output counts remain separately reported.",
+      "authorityReading": "Normalized-delivery diagnostic is not priority missed-target allowance accounting. It does not prove the cause of every pilot disagreement.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "diagnostic-only",
+      "missingArtifacts": []
+    },
+    {
+      "id": "overlay-rms-comparisons",
+      "path": "docs/experiments/long-target-overlay.md",
+      "startLine": 57,
+      "endLine": 150,
+      "sourceSha256": "0ab27eac912f166b41eb341a7e46fe999d02443c0b107fc085582cbb6b3ecadb",
+      "originalClaim": "B0/B2/B2prime aggregate and per-record whole-file RMS delivery alongside physical/SI-SDR columns",
+      "originalExcerpt": "| Language | Arm | n | Mean GT-overlap SI-SDRi dB | Physical overlap delivery | Overlap dropped s | Mean whole-file RMS delivery | Wrong / severe proxy windows | Actual-context duty |\n| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| zh | B0 | 12 | -0.887324 | 0.969462 | 1.098937 | 0.178661 | 4 / 0 | 1.000000 |\n| zh | B2 | 12 | -11.099684 | 0.480629 | 18.689938 | 0.855042 | 5 / 2 | 0.063654 |\n| zh | B2prime | 12 | -8.649670 | 0.521529 | 17.218125 | 0.526448 | 4 / 1 | 0.767425 |\n| en | B0 | 12 | 7.340941 | 1.000000 | 0.000000 | 0.176248 | 1 / 0 | 1.000000 |\n| en | B2 | 12 | -18.352965 | 0.541295 | 16.504938 | 0.850501 | 9 / 3 | 0.051719 |\n| en | B2prime | 12 | -6.592760 | 0.796540 | 7.320812 | 0.631398 | 4 / 2 | 0.718969 |\n\nMeasured local phase: **946.140 s**, including **135.816 s** detector time; **512 actual separation calls**, **382 separated-context CAM++ re-verifications**, CPU / one inference thread / ONNX Runtime Node **1.20.1**. Context sharing avoids duplicate identical WeSep calls across arms, but all arm duties count their logically required valid contexts. No additional inference was used to repair publication or recalculate metrics.\n\nConstruction: **24 mixtures**, **0 outside-placement sample mismatches**, maximum realized SNR error **0.000394370 dB**.\n\n### zh — all individual rows\n\n| Target | SNR dB | Arm | GT-overlap SI-SDRi dB | Physical delivery | Overlap dropped s | Whole-file RMS delivery | Wrong / severe proxy | Context duty |\n| --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: |\n| file-001 | -5 | B0 | 0.206578 | 1.000000 | 0.000000 | 0.181527 | 1 / 0 | 1.000000 |\n| file-001 | -5 | B2 | -18.505851 | 0.133358 | 2.599438 | 0.788967 | 1 / 1 | 0.000000 |\n| file-001 | -5 | B2prime | -10.954511 | 0.300015 | 2.099563 | 0.649134 | 1 / 0 | 0.776869 |\n| file-001 | 0 | B0 | 4.436237 | 1.000000 | 0.000000 | 0.160359 | 0 / 0 | 1.000000 |\n| file-001 | 0 | B2 | -17.426058 | 0.071464 | 2.785375 | 0.786402 | 1 / 0 | 0.000000 |\n| file-001 | 0 | B2prime | -3.431461 | 0.333319 | 1.999875 | 0.650417 | 0 / 0 | 0.776869 |\n| file-001 | 5 | B0 | 1.608950 | 1.000000 | 0.000000 | 0.160359 | 0 / 0 | 1.000000 |\n| file-001 | 5 | B2 | -20.501338 | 0.133372 | 2.598313 | 0.757537 | 1 / 0 | 0.074377 |\n| file-001 | 5 | B2prime | -30.414558 | 0.177003 | 2.467500 | 0.646568 | 1 / 1 | 0.776869 |\n| file-001 | 10 | B0 | -0.301933 | 1.000000 | 0.000000 | 0.159076 | 0 / 0 | 1.000000 |\n| file-001 | 10 | B2 | -18.203998 | 0.210956 | 2.365750 | 0.778063 | 0 / 0 | 0.037189 |\n| file-001 | 10 | B2prime | -30.359267 | 0.333319 | 1.998875 | 0.645285 | 1 / 0 | 0.814057 |\n| file-002 | -5 | B0 | 0.898627 | 1.000000 | 0.000000 | 0.209622 | 1 / 0 | 1.000000 |\n| file-002 | -5 | B2 | -7.241213 | 0.313289 | 2.059875 | 0.814433 | 0 / 0 | 0.053135 |\n| file-002 | -5 | B2prime | -6.250712 | 0.039567 | 2.880937 | 0.760309 | 0 / 0 | 0.478215 |\n| file-002 | 0 | B0 | 1.065554 | 0.933393 | 0.199750 | 0.194158 | 0 / 0 | 1.000000 |\n| file-002 | 0 | B2 | -2.945626 | 0.631161 | 1.106125 | 0.876289 | 0 / 0 | 0.053135 |\n| file-002 | 0 | B2prime | -10.650761 | 0.700060 | 0.899500 | 0.797251 | 1 / 0 | 0.574920 |\n| file-002 | 5 | B0 | -13.308730 | 0.966734 | 0.099750 | 0.162371 | 1 / 0 | 1.000000 |\n| file-002 | 5 | B2 | -5.033928 | 0.954457 | 0.136563 | 0.834192 | 0 / 0 | 0.159405 |\n| file-002 | 5 | B2prime | -14.159693 | 0.542989 | 1.370375 | 0.732818 | 0 / 0 | 0.584485 |\n| file-002 | 10 | B0 | -12.122343 | 0.833382 | 0.499500 | 0.175258 | 0 / 0 | 1.000000 |\n| file-002 | 10 | B2 | -6.173453 | 0.792999 | 0.620563 | 0.845361 | 0 / 0 | 0.159405 |\n| file-002 | 10 | B2prime | -9.285099 | 0.375662 | 1.871687 | 0.798110 | 0 / 0 | 0.478215 |\n| file-003 | -5 | B0 | 1.723748 | 1.000000 | 0.000000 | 0.205519 | 1 / 0 | 1.000000 |\n| file-003 | -5 | B2 | -21.593259 | 0.423303 | 1.729875 | 0.941009 | 1 / 1 | 0.058377 |\n| file-003 | -5 | B2prime | 6.564605 | 0.556653 | 1.329875 | 0.167460 | 0 / 0 | 1.000000 |\n| file-003 | 0 | B0 | 2.761183 | 0.966655 | 0.100000 | 0.181732 | 0 / 0 | 1.000000 |\n| file-003 | 0 | B2 | -4.313177 | 0.723277 | 0.829875 | 0.940057 | 1 / 0 | 0.116754 |\n| file-003 | 0 | B2prime | 2.761183 | 0.966655 | 0.100000 | 0.159848 | 0 / 0 | 1.000000 |\n| file-003 | 5 | B0 | 1.308712 | 1.000000 | 0.000000 | 0.176974 | 0 / 0 | 1.000000 |\n| file-003 | 5 | B2 | -12.270495 | 0.723303 | 0.829625 | 0.926736 | 0 / 0 | 0.116754 |\n| file-003 | 5 | B2prime | 1.308712 | 1.000000 | 0.000000 | 0.155090 | 0 / 0 | 1.000000 |\n| file-003 | 10 | B0 | 1.075526 | 0.933315 | 0.199937 | 0.176974 | 0 / 0 | 1.000000 |\n| file-003 | 10 | B2 | 1.012187 | 0.656946 | 1.028563 | 0.971456 | 0 / 0 | 0.000000 |\n| file-003 | 10 | B2prime | 1.075526 | 0.933315 | 0.199937 | 0.155090 | 0 / 0 | 1.000000 |\n\n### en — all individual rows\n\n| Target | SNR dB | Arm | GT-overlap SI-SDRi dB | Physical delivery | Overlap dropped s | Whole-file RMS delivery | Wrong / severe proxy | Context duty |\n| --- | ---: | --- | ---: | ---: | ---: | ---: | --- | ---: |\n| file-001 | -5 | B0 | 3.233174 | 1.000000 | 0.000000 | 0.158435 | 0 / 0 | 1.000000 |\n| file-001 | -5 | B2 | -19.240192 | 0.133356 | 2.599500 | 0.781270 | 1 / 1 | 0.000000 |\n| file-001 | -5 | B2prime | 3.186341 | 0.780651 | 0.657937 | 0.653624 | 0 / 0 | 0.776869 |\n| file-001 | 0 | B0 | 4.762177 | 1.000000 | 0.000000 | 0.159718 | 0 / 0 | 1.000000 |\n| file-001 | 0 | B2 | -44.412359 | 0.033346 | 2.898875 | 0.778063 | 1 / 1 | 0.000000 |\n| file-001 | 0 | B2prime | -1.296255 | 0.706557 | 0.880000 | 0.644644 | 0 / 0 | 0.776869 |\n| file-001 | 5 | B0 | 6.810103 | 1.000000 | 0.000000 | 0.159718 | 0 / 0 | 1.000000 |\n| file-001 | 5 | B2 | -20.467219 | 0.133347 | 2.598875 | 0.778063 | 1 / 0 | 0.037189 |\n| file-001 | 5 | B2prime | 4.392701 | 0.646373 | 1.060437 | 0.647210 | 0 / 0 | 0.814057 |\n| file-001 | 10 | B0 | 5.114846 | 1.000000 | 0.000000 | 0.160359 | 0 / 0 | 1.000000 |\n| file-001 | 10 | B2 | -24.448089 | 0.133349 | 2.598438 | 0.765876 | 0 / 0 | 0.037189 |\n| file-001 | 10 | B2prime | -1.999250 | 0.658134 | 1.025000 | 0.627967 | 0 / 0 | 0.814057 |\n| file-002 | -5 | B0 | -1.626845 | 1.000000 | 0.000000 | 0.192440 | 1 / 0 | 1.000000 |\n| file-002 | -5 | B2 | -15.874385 | 0.479918 | 1.559562 | 0.831615 | 1 / 1 | 0.053135 |\n| file-002 | -5 | B2prime | -20.002895 | 0.459680 | 1.620250 | 0.758591 | 1 / 1 | 0.521785 |\n| file-002 | 0 | B0 | 11.962574 | 1.000000 | 0.000000 | 0.185567 | 0 / 0 | 1.000000 |\n| file-002 | 0 | B2 | -9.904136 | 0.643566 | 1.068188 | 0.869416 | 1 / 0 | 0.053135 |\n| file-002 | 0 | B2prime | -12.938622 | 0.911449 | 0.265375 | 0.816151 | 1 / 1 | 0.521785 |\n| file-002 | 5 | B0 | 9.706922 | 1.000000 | 0.000000 | 0.187285 | 0 / 0 | 1.000000 |\n| file-002 | 5 | B2 | -15.098910 | 0.948826 | 0.153375 | 0.854811 | 1 / 0 | 0.053135 |\n| file-002 | 5 | B2prime | -19.428706 | 0.971869 | 0.084312 | 0.815292 | 1 / 0 | 0.371945 |\n| file-002 | 10 | B0 | 6.679275 | 1.000000 | 0.000000 | 0.186426 | 0 / 0 | 1.000000 |\n| file-002 | 10 | B2 | -18.031200 | 0.976955 | 0.069062 | 0.851375 | 0 / 0 | 0.159405 |\n| file-002 | 10 | B2prime | -18.958106 | 1.000000 | 0.000000 | 0.817869 | 0 / 0 | 0.425080 |\n| file-003 | -5 | B0 | 9.739233 | 1.000000 | 0.000000 | 0.187441 | 0 / 0 | 1.000000 |\n| file-003 | -5 | B2 | -6.928642 | 0.656658 | 1.029813 | 0.874405 | 1 / 0 | 0.116754 |\n| file-003 | -5 | B2prime | -6.928642 | 0.656658 | 1.029813 | 0.700285 | 1 / 0 | 0.766492 |\n| file-003 | 0 | B0 | 10.825433 | 1.000000 | 0.000000 | 0.180780 | 0 / 0 | 1.000000 |\n| file-003 | 0 | B2 | -8.753631 | 0.800013 | 0.599812 | 0.942912 | 1 / 0 | 0.058377 |\n| file-003 | 0 | B2prime | 7.416520 | 0.918167 | 0.245438 | 0.165557 | 0 / 0 | 1.000000 |\n| file-003 | 5 | B0 | 11.621043 | 1.000000 | 0.000000 | 0.178877 | 0 / 0 | 1.000000 |\n| file-003 | 5 | B2 | -9.808201 | 0.756647 | 0.729875 | 0.931494 | 0 / 0 | 0.058377 |\n| file-003 | 5 | B2prime | 11.020929 | 0.902892 | 0.291250 | 0.156993 | 0 / 0 | 1.000000 |\n| file-003 | 10 | B0 | 9.263355 | 1.000000 | 0.000000 | 0.177926 | 0 / 0 | 1.000000 |\n| file-003 | 10 | B2 | -27.268617 | 0.800063 | 0.599562 | 0.946717 | 1 / 0 | 0.058377 |\n| file-003 | 10 | B2prime | -23.577139 | 0.946311 | 0.161000 | 0.772598 | 0 / 0 | 0.766492 |",
+      "authorityReading": "Different overlay audio and supports; RMS is diagnostic and matching priority output aggregates are missing. Physical/SI-SDR diagnostics remain distinct.",
+      "baselineApplicable": false,
+      "authoritativeBaseline": null,
+      "reversal": null,
+      "disposition": "not_computable",
+      "missingArtifacts": [
+        "matching-output priority delivery/forgiveness/leak aggregates on the same label support"
+      ]
+    }
+  ],
+  "limitations": [
+    "39 paired rows / 13 exposed nonindependent primary pilot recordings; no blind validation or listening claim.",
+    "Raw delivery cardinality is NOT a sample set. Both cached families omit delivered/kept membership. Exact sample-wise attribution remains not_computable/unattributed.",
+    "Gain normalization and ownership-split versus whole-frame rules both differ; source inspection alone cannot assign each missing sample to one cause.",
+    "No new inference, PCM read, acoustic rescoring, uploads, changed thresholds, predecessor report edits or task-status adjudication."
+  ]
+}
