@@ -1,7 +1,7 @@
 ---
 id: gap-target-miss-priority-metric
 title: 目标漏听为主判据（整段合计 1 s 宽恕 + 增益归一化），泄漏为次预算；含长目标池 338 block 零推理复算
-status: needs-human
+status: ready
 labels:
   - gap
 parent: null
