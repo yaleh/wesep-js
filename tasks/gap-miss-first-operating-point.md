@@ -1,7 +1,7 @@
 ---
 id: gap-miss-first-operating-point
 title: miss-first 主判据前沿：段内漏能否压到 0（扫 B1/B2 阈值，零新推理）+ 显式声明工作点不可选
-status: ready
+status: done
 labels:
   - gap
 parent: null
