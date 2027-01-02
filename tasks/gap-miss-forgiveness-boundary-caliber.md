@@ -1,7 +1,7 @@
 ---
 id: gap-miss-forgiveness-boundary-caliber
 title: 主判据宽恕集合口径修正：区分「首尾宽恕」与「段内漏听」，双口径并列（零新推理）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
