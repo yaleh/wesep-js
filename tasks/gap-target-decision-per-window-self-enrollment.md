@@ -1,7 +1,7 @@
 ---
 id: gap-target-decision-per-window-self-enrollment
 title: P0-1+P0-3：目标判决改逐窗打分 + 录音内自注册（零推理，用缓存嵌入）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
