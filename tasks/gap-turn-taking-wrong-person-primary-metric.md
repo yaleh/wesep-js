@@ -34,10 +34,10 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 
 ## Acceptance Criteria
 
-- [ ] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，五个具名子测实际执行、0 skip。
+- [x] `node --import tsx --test test/turn-taking-metric.test.ts` 退出 0，五个具名子测实际执行、0 skip。
 - [x] 回评命令退出 0，写出 `evidence/cascade/turn-taking-wrong-person.json`，断言 `newInferenceCalls = 0`。
 - [x] 报告复现既有事件总数与原始秒数：B0 = 15 条 / 4.36 s、B1 与 B2 各自的既有读数（容差 ±0.02 s），并**逐条列出**每个事件的记录、场景、起止、时长、三口径读数。
-- [ ] 报告**准确披露实际分布**（逐场景计数表 + 秒数），且必须显式标注与早期 Proposal 表述的差异：B0 的错人事件为 **P1/P2 轮流说话 14 条 + P4 双非目标源重叠 1 条 + P3 真重叠 0 条（原始口径）**；并单独给出 **P3 在增益归一化口径下的读数（缓存实测 0.34 s）**，不得把原始口径的 0 外推到归一化口径；`constructed-B-then-C` 为 **6 条**（早期 Proposal 写作 5 条）。
+- [x] 报告**准确披露实际分布**（逐场景计数表 + 秒数），且必须显式标注与早期 Proposal 表述的差异：B0 的错人事件为 **P1/P2 轮流说话 14 条 + P4 双非目标源重叠 1 条 + P3 真重叠 0 条（原始口径）**；并单独给出 **P3 在增益归一化口径下的读数（缓存实测 0.34 s）**，不得把原始口径的 0 外推到归一化口径；`constructed-B-then-C` 为 **6 条**（早期 Proposal 写作 5 条）。
 - [x] 三种口径的排序差异必须显式写出：若归一化后 B0 与 B2 的排序或量级发生改变，报告须给出改变幅度；不得只报主判据。
 - [x] 主判据阈值预注册（含注册时刻与依据）并披露 ±6 dB 敏感性全表；`node tools/experiments/cascade/check-turn-taking-wrong-person.mjs --report evidence/cascade/turn-taking-wrong-person.json` 退出 0，把 B0 的归一化读数篡改为"显著更低"的 fixture 必须非零拒绝。
 - [x] `npm run typecheck` 退出 0；`scope-and-privacy` 子测退出 0，仓内无音频/嵌入/逐帧分数/私有绝对路径。
@@ -88,6 +88,8 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 
 ## Audit Verification
 
+历史记录说明（2027-01-02）：以下缺陷与当时撤勾决定原样保留，描述修复前的证据状态；两项实现阻塞现已由修复提交 `1c9880c1ee7c98c872e83788dfb8eb925eecf89b` 及独立 scoped 复核解决，详见末尾 Continuation verification。下文关于审计未完成、needs-human 与 AC1 未勾的语句仅属历史，不代表本次写回后的状态；不将 scoped co-sign 外推为 full suite 或集成通过。
+
 以下两项由协调者在 HEAD `72c62fca` 独立复核确认；整体独立审计仍未完成，不构成 clean 或 co-signed 结论。上文 9/9 绿色结果仅保留为有私有缓存宿主上的历史记录，不是可移植认证；既有目标排除测试通过也不足以证明所要求的机制保证。
 
 1. **帧内边界处目标能量污染静默非目标 support。** 合成输入共 320 样本，input 全部为 `.125`；output 仅在索引 `[0,160)` 为 `.125`，其余为 0；target=`[[0,160]]`，nonTarget=`[[160,320]]`，unknown=`[]`，gain=`1`。实际非目标区间输出能量为 0，但 `measure` 返回 `gainNormalizedActiveSamples = 160`、秒数 `.01`，预期均为 0。`tools/experiments/cascade/turn-taking-wrong-person.mjs:87-94` 先计算整帧 RMS 再施加掩码，导致同帧目标能量污染静默非目标 support。该反例否定目标排除及单样本边界机制保证；因此保守撤销 AC1 的勾选，原 AC 文字不变。
@@ -97,7 +99,9 @@ owner 指出：B0 的问题不是算力，而是**轮流说话时效果不好**�
 
 本次仅更正任务证据与 AC1 勾选，不改代码，不恢复执行，不改变其余 AC 勾选；任务继续保持 needs-human。
 
-## Needs-Human
+## Needs-Human — Historical resolved 2027-01-02
+
+历史记录说明：以下为 author 更正与实现修复之前的停车理由，原有事实与请求保留供追溯，不再作为当前未解决阻塞。AC4 已由下方 Author correction 更正为准确披露实际分布；实现缺陷、可移植性与披露要求的解决证据见 Continuation verification。本次状态保持 ready，未完成任务、未宣称 DoD 集成通过。
 
 AC4 原文保持不变且未勾选。现有缓存与其要求存在事实冲突：
 
@@ -108,14 +112,6 @@ AC4 原文保持不变且未勾选。现有缓存与其要求存在事实冲突�
 另有协调者已复核确认的实现阻塞：整帧 RMS 后掩码使帧内目标能量污染静默非目标 support，AC1 因此撤勾；clean-home 下 `checker rejects` 与 `scope-and-privacy` 两个子测均因私有缓存依赖失败。详见上方 Audit Verification。既有 9/9 仅是有缓存宿主上的历史通过，不能作为上述机制或可移植性的认证。
 
 请 author 裁定事实不符的 AC4，并处理已确认的实现阻塞后再决定后续执行。建议仅将 AC4 替换为要求准确披露实际分布的判据；执行者尚未作此替换，也未改写 Proposal 的相关科学断言。不得用（待外部）豁免或勾选来消除此冲突，不得标记 done。独立审计仍未完成，不声称 clean 或 co-signed；DoD 合入要求亦尚未通过。本次未进行代码修改、状态转换或恢复执行。
-
-## Blocker
-
-**2027-01-02T02:57:59.638Z — worker 未落地（exited-not-landed）**
-
-- 未落地原因：AC 未全勾（checked 5/7，剩余未勾 2）——续做只需验证并勾选 AC
-- run_id：wk-prod-anchor
-- session_id：01164923-77ee-49a2-a4ae-7a62a84a16fd
 
 ## Author correction — AC4 的事实错误与实现阻塞归属（任务作者，2027-01-02）
 
@@ -131,3 +127,18 @@ worker 的核对是对的，**我的 Proposal 与 AC4 有两处事实错误**，
 - **checker 与 `scope-and-privacy` 子测依赖私有缓存**导致 clean-host 失败 → 必须改为**fixture 驱动**（合成嵌入/合成 WAV），私有缓存只作为可选的真实数据源；可移植性本身是验收的一部分。
 
 **不变**：不放宽任何 AC、不加（待外部）豁免、不勾选任何 AC、不改主判据定义与预注册阈值。执行者按上述修正继续，修完再勾 AC1/AC4。
+
+## Continuation verification 2027-01-02
+
+证据来源与范围：以下执行读数由实现协调者提供；独立 reviewer 在独立的新上下文中对提交 `1c9880c1ee7c98c872e83788dfb8eb925eecf89b` 完成只读复核，报告 **CLEAN SCOPED VERDICT：no verified correctness issues**。本任务 ABI 记录者未自行运行这些测试；本次据协调者执行证据及独立 scoped co-sign 更新 AC1、AC4，不声称本记录者独立执行、full suite 通过、fan-in 完成或 DoD 集成通过。
+
+- 续做复用既有 worktree，setup 退出 0，干净合并 develop；协调者确认修复 HEAD 包含 develop `54931a8`。修复提交为 `1c9880c1ee7c98c872e83788dfb8eb925eecf89b`。
+- **AC1 / 目标排除与边界：** 协调者的红先行帧内探针在旧实现失败（161 != 0），修复后边界 1 / 159 / 160 / 319 的静默非目标 support 均为 0。原审计的精确 320 样本反例（input 全 `.125`，target `[0,160)`，nonTarget `[160,320)`，output 仅 target 为 `.125`）由协调者及 reviewer 分别确认：`rawSeconds = 0`、`primarySeconds = 0`、`relativeSeconds = 0`、`primaryActiveSamples = 0`。旧审计发现保留为真实历史，当前反例已通过。
+- **AC1 / 可移植完整测试：** 协调者在普通 HOME 及 worktree 内 absent-audit-home 下运行完整 `node --import tsx --test test/turn-taking-metric.test.ts`，两次均为 10 pass / 0 fail / 0 skip，五个要求的具名子测实际执行；旧实现 clean-HOME 的 checker/privacy 两项失败亦先复现再修复。reviewer 独立使用 absent HOME `/tmp/turn-taking-audit-absent-home-1c9880c` 跑完整目标文件，同为 10 pass / 0 fail / 0 skip。协调者 `npm run typecheck` 退出 0，reviewer 独立 tsc 退出 0。
+- **真实报告与 fixture 隔离：** 协调者 canonical runner 与 canonical checker 均退出 0，`newInferenceCalls = 0`。两次 `deriveReport` 序列化逐字节一致，SHA-256 为 `cb090b0b143264cf474de4f23db5c48e742497ecde7e2f409527ae81458cae57`。除实现绑定更新外，旧报告既有字段保持不变；新增 scenes 表为 21 行，所有 pilot 测量值不变。306 个标签端点的 `offGridEndpoints = 0`，解释当前对齐标签读数为何未因通用边界修复而改变，不将其用来豁免边界机制。
+- **checker 正负控：** 协调者实际 canonical CLI 将 B0 归一化读数改为 `.001` 后退出 1，`CAUSE=turn-taking-rederivation`；synthetic CLI 正控退出 0、同种篡改退出 1。reviewer 独立确认实际 canonical CLI 的 `.001` B0 篡改和错误 implementation hash 均退出 1，`CAUSE=turn-taking-rederivation`。synthetic schema 不能替代 canonical；reviewer 确认 absent-HOME 的 canonical 默认路径缺私有输入时 fail-closed、错误脱敏，且不回退到 synthetic。
+- **AC4 / 逐场景披露：** 协调者独立清点原始缓存：B0 P1 为 4 条 / 0.76 s，P2 为 10 条 / 2.34 s（constructed 6 条 / 1.56 s，natural 4 条 / 0.78 s），P4 为 1 条 / 1.26 s，P3 为 0 条 / 0 s；总计 15 条 / 4.36 s。P1/P2 共 14 条，P4 为两个非目标源重叠而非轮流说话。P3 增益归一化为 0.34 s，与原始口径的 0 分开披露。报告新增逐场景计数/秒数，文档显式更正早期 Proposal 的全部轮流说话概括及 constructed 5→6；reviewer 独立确认全部 21 个 scene/arm 行和文档披露正确，既有测量值保持不变。AC4 按当前 author 已更正的原文核验，不改写 AC 或历史 Proposal。
+- **下游契约连接：** ABI 只读取得 `gap-b0-target-presence-rejection-gate`，其 Plan 3 直接引用本任务增益归一化错人秒数；AC4 直接使用 `evidence/cascade/turn-taking-wrong-person.json` 的 `turnTaking.gainNormalizedWrongPersonSeconds` 并引用 `docs/experiments/turn-taking-wrong-person.md`，要求固定仅由目标段测得的 B0 基线增益、完整 -6/0/+6 dB 敏感性全表、不得按候选重新拟合增益。此为下游验收连接确认，不等于下游实验完成。
+- **未通过/未运行的外层环节：** `verify-run` 为 `not-evaluated / no-scoped-command-declared`；`verify-rerun` 为 `not-evaluated / verify-state-missing`。没有运行 full suite，没有 fan-in。Registry `--check` 在 pristine baseline 与 worktree 均因 known-sample 缺失而红，不记录为 pass。协调者 anti-drift 退出 0，5 个实际变更文件 / 7 个 Touches。未采集独立 L_D/L_G 架构读数，原 dark-axis 声明继续有效。
+
+本次仅将已有且文本未变的 AC1、AC4 由未勾改为已勾；其他五个勾选、Proposal、Plan、DoD、Touches、Author correction 与 dark-axis 原文保留。不使用任何外部豁免；历史 Audit Verification 与 Needs-Human 发现保留并标明已由后续 scoped 证据解决，移除旧 driver-owned exited-not-landed Blocker。任务状态保持 ready，不 promote、不 complete、不声明合入 develop 已通过；最终 gated integration 仍交 driver。
