@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 // @ts-ignore Offline JavaScript validates its inputs at runtime.
-import { ROOT, PUBLIC, grid, scoreReplay, tableRow, replayCached, coverageState, decisionAvailability, primaryVerdict, inspect, assertPrivateFree, check, mutations, hash } from '../tools/experiments/cascade/miss-first-operating-point.mjs';
+import { ROOT, PUBLIC, grid, scoreReplay, tableRow, replayCached, coverageState, decisionAvailability, primaryVerdict, paretoFrontier, registration, inspect, assertPrivateFree, check, mutations, hash } from '../tools/experiments/cascade/miss-first-operating-point.mjs';
 // @ts-ignore Frozen inherited metric is the compatibility oracle.
 import { measureCaliber } from '../tools/experiments/cascade/miss-forgiveness-caliber.mjs';
 // @ts-ignore Existing canonical encoder, not a model.
@@ -76,6 +76,18 @@ test('g-coverage-floor: above ten percent excluded means counts only, never miss
   const row = tableRow(grid()[1], [{ ownOutputWindows: 8, substitutedB0Windows: 0, excludedWindows: 1, exclusions: [] }]);
   assert.equal(row.status, 'not_computable'); assert.equal(Object.hasOwn(row, 'interiorMissSeconds'), false);
   assert.equal(Object.hasOwn(row, 'boundaryMissSeconds'), false);
+});
+test('registration-survives-absent-report: frozen identity never follows later documentation commits', async () => {
+  const fixed = await registration();
+  assert.equal(fixed.commit, 'dee9d0ace97072afa508b7cfe961803d62c5f86b');
+  assert.deepEqual(fixed, (await report()).registration);
+  await assert.rejects(registration('e00d15e0000000000000000000000000000000000'), /registration-commit/);
+});
+test('pareto-never-compares-missing-target-support: partial zero cannot dominate complete point', () => {
+  const complete = { id: 'complete', status: 'computed', interiorMissSeconds: 2, duty: .5, excludedWindows: 0, excludedTargetRuns: 0 };
+  const partial = { id: 'partial', status: 'computed', interiorMissSeconds: 0, duty: .1, excludedWindows: 1, excludedTargetRuns: 1 };
+  assert.deepEqual(paretoFrontier([complete, partial]), ['complete']);
+  assert.equal(primaryVerdict([complete, partial]).value, 'not_computable');
 });
 test('checker-five-cli-mutations: rejects reduced miss, leak zero, selection, calibration and low coverage', async () => {
   const result = await mutations(); assert.equal(result.ok, true); assert.equal(result.cases.length, 5);

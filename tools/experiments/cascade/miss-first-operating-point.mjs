@@ -146,13 +146,24 @@ export function primaryVerdict(rows) {
     bottleneck: zero.length ? 'primary-only-reached' : measured.length ? 'cached-pipeline-and-finite-grid; residual VAD/unknown/segmentation and separator energy losses, not threshold alone; no global impossibility claim' : 'missing-support' };
 }
 async function sourceBindings() { return Object.fromEntries(await Promise.all(SOURCES.map(async p => [p, hash(await readFile(resolve(ROOT, p)))]))); }
-async function registration(frozenCommit) {
+export async function registration(frozenCommit) {
   const doc = (await readFile(resolve(ROOT, DOC), 'utf8')).split('\n## Results')[0];
-  const commit = frozenCommit || git(['log', '-1', '--format=%H', '--', SELF, CHECK, DOC]).toString().trim();
-  if (!/^[a-f0-9]{40}$/.test(commit)) fail('registration-commit');
-  for (const p of [SELF, CHECK]) equal(hash(git(['show', `${commit}:${p}`])), hash(await readFile(resolve(ROOT, p))), 'uncommitted-protocol');
+  const commit = 'dee9d0ace97072afa508b7cfe961803d62c5f86b';
+  if (frozenCommit && frozenCommit !== commit) fail('registration-commit');
+  // Original preregistration is immutable; reporting/checker fixes must not
+  // silently become a new post-exposure registration when the JSON is absent.
+  const original = { [SELF]: '6e94bdb6fa13bebe8da082bfee07a0a4bd44746851ba0c045bb5df1385bf3c9c',
+    [CHECK]: '1545ed66e5430454091d0800eb8581ac41b5a6ece3dc426a48c75caf84de6928' };
+  for (const p of [SELF, CHECK]) {
+    equal(hash(git(['show', `${commit}:${p}`])), original[p], 'original-producer');
+    equal(hash(git(['show', `HEAD:${p}`])), hash(await readFile(resolve(ROOT, p))), 'uncommitted-reader');
+  }
   equal(hash(git(['show', `${commit}:${DOC}`]).toString().split('\n## Results')[0]), hash(doc), 'uncommitted-registration');
-  return { commit, documentSha256: hash(doc), protocolSha256: hash(JSON.stringify(PROTOCOL)) };
+  const protocolSha256 = hash(JSON.stringify(PROTOCOL));
+  if (protocolSha256 !== '53e8e0b3473eb2650e054e183b6322e1aea558f98018ba9b82ef59d8382cad28') fail('frozen-protocol');
+  const gridBody = source => source.slice(source.indexOf('export function grid()'), source.indexOf('export function coverageState'));
+  equal(gridBody(git(['show', `${commit}:${SELF}`]).toString()), gridBody(await readFile(resolve(ROOT, SELF), 'utf8')), 'frozen-grid');
+  return { commit, documentSha256: hash(doc), protocolSha256 };
 }
 async function rawContext(longPrivate) {
   const caliber = await json(resolve(ROOT, CALIBER)), long = await json(resolve(ROOT, LONG));
@@ -195,6 +206,11 @@ function pilotDescription(pilot) {
       allowedLeakSeconds: a.allowedLeakSeconds, withinTotalLeakBudget: a.withinTotalLeakBudget })),
     source: PILOT, rawReplay: false, mode: 'existing-canonical-output-derived-historical-reading' };
 }
+export function paretoFrontier(table) {
+  const complete = table.filter(r => r.status === 'computed' && r.excludedWindows === 0 && r.excludedTargetRuns === 0);
+  return complete.filter(r => !complete.some(s => s.interiorMissSeconds <= r.interiorMissSeconds && s.duty <= r.duty &&
+    (s.interiorMissSeconds < r.interiorMissSeconds || s.duty < r.duty))).map(r => r.id);
+}
 function analysis(facts, pilot) {
   equal(facts.points.map(p => p.point), grid(), 'grid-coverage');
   const table = facts.points.map(p => tableRow(p.point, p.records, p.missingArtifacts));
@@ -206,8 +222,7 @@ function analysis(facts, pilot) {
       reasons: ['calibration-has-no-exclusive-nontarget-leakage-support', 'long-target-has-no-calibration-heldout-partition'],
       requiredAssets: ['identity-matched canonical calibration outputs with exclusive non-target support',
         'preregistered recording-group split and independent heldout evaluation before any future working-point selection'] },
-    paretoPrimaryDuty: table.filter(r => r.status === 'computed' && !table.some(s => s.status === 'computed' &&
-      s.interiorMissSeconds <= r.interiorMissSeconds && s.duty <= r.duty && (s.interiorMissSeconds < r.interiorMissSeconds || s.duty < r.duty))).map(r => r.id),
+    paretoPrimaryDuty: paretoFrontier(table),
     defaultReconciliation: { expected: old, actual: Object.fromEntries(defaults.map(r => [r.arm, r.interiorMissSeconds])), maximumErrorSeconds: Math.max(...defaults.map(r => Math.abs(r.interiorMissSeconds - old[r.arm]))), toleranceSeconds: .02 } };
 }
 export async function derive(longPrivate, registrationCommit) {
