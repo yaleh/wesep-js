@@ -133,3 +133,11 @@ owner 明确产品优先序：**先尽可能不漏目标（每段合计最多 1 
 - AC4 继续不予声称：预注册的 per-record pooled-gain fallback 尚未证明等价于未落地的 canonical placement-run / median-gain 漏听定义，不能用 fallback 数字代替 canonical 验收。
 - 即使 DoD 允许负结果报告，执行者也不得豁免要求经验成功的 AC、改变要求或事后调参以取得通过；原 AC4、AC5 文字与未勾状态全部保留。
 - 需要 author 裁定失败实验的处置，以及 canonical fallback 语义；分支与报告保持未落地以供审阅。本任务停泊 needs-human 等待裁决，不 complete、不 promote，不声明全部 DoD 或集成已通过。
+
+## Blocker
+
+**2027-01-02T05:16:02.234Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 6/8，剩余未勾 2）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：b371bfd9-9d7d-4338-bf9f-64e49e3ed840

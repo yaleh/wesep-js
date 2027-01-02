@@ -155,3 +155,11 @@ owner 给定产品优先序（2027-01-02）：
 - 阻碍原因：AC10 的源文件计数前提与不可变缓存实际库存不符。原文要求 338 个 model-block WAV，实际为 306 个 model-block WAV + 32 个完整输出 WAV（338 个 WAV 总文件）；306 个 block 已全部重放，32/32 完整输出重建哈希一致。这些实测事实不能替代 338 个实际模型 block 的字面要求，需要 owner 裁定，而不是继续实现即可满足。
 - 待 owner 决定：是否接受“306 个 model-block + 32 个完整输出、全部绑定哈希一致”的库存及其重建证据，并另行授权相应契约处置；或者提供经授权的 338 个实际 model-block 数据集及 bindings。执行者不自行放宽或重写 AC，不添加豁免，不将 AC10 勾为通过。
 - 当前边界：保持 AC1–9 与 AC11 已勾、AC10 原文未勾，共 10/11。两项审计发现经最终独立复核关闭，但 full suite 未运行，代码未合入 develop，DoD 未满足。正文刷新读回确认后按授权另以 status-only CAS 停泊 needs-human，不标记 done；本节保留为最终停车理由。
+
+## Blocker
+
+**2027-01-02T05:10:49.708Z — worker 未落地（exited-not-landed）**
+
+- 未落地原因：AC 未全勾（checked 10/11，剩余未勾 1）——续做只需验证并勾选 AC
+- run_id：wk-prod-anchor
+- session_id：f7006f7a-6f1e-42db-ac68-5869a37c1941
