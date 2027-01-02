@@ -2,7 +2,7 @@
 id: gap-miss-first-operating-point
 title: miss-first 工作点扫描：段内漏 / 泄漏 / duty 的 Pareto 前沿 + calibration 选点、heldout
   只评一次（零新推理）
-status: todo
+status: ready
 labels:
   - gap
 parent: null
