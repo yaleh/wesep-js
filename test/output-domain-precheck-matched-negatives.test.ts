@@ -43,6 +43,10 @@ test('(e) single-class strata are composition, not self-contained AUROC populati
   assert.equal(contrast(rs, 'C1').negative.layer, 'only-other');
   assert.equal(polarity(block(0, true)), 'positive'); assert.equal(polarity(block(0, false)), 'negative');
   assert.equal(contrast(rs, 'C2').positive.n, 60); assert.equal(contrast(rs, 'C2').negative.n, 60);
+  const mismatched = rs.map((r: any, i: number) => ({ ...r, recording: polarity(r) === 'positive' && i > 3 ? 'unmatched' : 'same' }));
+  const deficit = contrast(mismatched, 'C1').shortfalls.find((s: any) => s.side === 'positive');
+  assert.equal(deficit.kind, 'structural-matched-recording-support');
+  assert.equal(deficit.beforeMatching, 60); assert.equal(deficit.n, 4); assert.equal(deficit.lostToMatching, 56);
 });
 test('(f) cross-corpus negatives cannot enter the matched main aggregate', () => {
   const rs = cohort(), first = contrast(rs, 'C1');
@@ -74,7 +78,8 @@ test('checker rejects all six semantic tampering classes', async () => {
     (r: any) => { r.analysis.contrasts.C1.headroom = .5; },
     (r: any) => { r.analysis.layers['target+other'].cosIn = .8; },
     (r: any) => { r.analysis.layers['target+other'].negative = 1; },
-    (r: any) => { r.analysis.externalStress.inMain = true; },
+    (r: any) => { r.analysis.contrasts.C1.negative.n += r.analysis.externalStress.results.pooled.negative;
+      r.analysis.sameCorpusNegativeTotal += r.analysis.externalStress.results.pooled.negative; },
     (r: any) => { r.analysis.contrasts.C1.ciMethod = 'independent-block-bootstrap'; },
     (r: any) => { r.analysis.contrasts.C1.cosIn = .8; },
   ];

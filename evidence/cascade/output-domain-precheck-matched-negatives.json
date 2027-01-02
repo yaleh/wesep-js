@@ -51,7 +51,14 @@
     "evidence/cascade/real-cascade-evaluation.json": "964951f93c6d577f1f5ca50ca2e62c228bc34de08abe2620c00ef529f000922d",
     "evidence/cascade/long-target-probe.json": "6bae6d687856eeb2ff338b47b66ab4bbe04cec33728bff7b82e8300cd6824908",
     "evidence/cascade/output-domain-separability.json": "c40162b09a5ad5d65fd1ee416f0d79fedd367be0c9fc93cb3dd832cb64bf1fb1",
-    "tools/experiments/cascade/output-domain-precheck-matched-negatives.mjs": "8b9dc67d625ce5e7d4e0f16c38b420c941dd026d63a2ca8a1a49caa38b9990ea"
+    "tools/experiments/cascade/output-domain-precheck-matched-negatives.mjs": "ac27fca301916e9f8ec6dfa94af99127348a4cb8db05a290e4a1c2e48d1e56de"
+  },
+  "derivation": {
+    "originalInventoryProducerSha256": "8b9dc67d625ce5e7d4e0f16c38b420c941dd026d63a2ca8a1a49caa38b9990ea",
+    "currentReaderSha256": "ac27fca301916e9f8ec6dfa94af99127348a4cb8db05a290e4a1c2e48d1e56de",
+    "originalFrozenSelectionSha256": "430955566b114e50b944bbded82ba5d42349ebbd5f6540e26861092578509788",
+    "change": "shortfall-cause-classification-only; selection, protocol and source measurements unchanged",
+    "newInferenceCalls": 0
   },
   "sourceFiles": [
     {
@@ -5492,6 +5499,9 @@
             "layer": "target+other",
             "n": 8,
             "missing": 22,
+            "beforeMatching": 8,
+            "lostToMatching": 0,
+            "missingBeforeMatching": 22,
             "kind": "sampling-shortfall"
           },
           {
@@ -5499,6 +5509,9 @@
             "layer": "only-other",
             "n": 4,
             "missing": 26,
+            "beforeMatching": 4,
+            "lostToMatching": 0,
+            "missingBeforeMatching": 26,
             "kind": "structural-corpus-support"
           }
         ],
@@ -5558,14 +5571,20 @@
             "layer": "turn-boundary-target-supported",
             "n": 0,
             "missing": 30,
-            "kind": "sampling-shortfall"
+            "beforeMatching": 8,
+            "lostToMatching": 8,
+            "missingBeforeMatching": 22,
+            "kind": "structural-matched-recording-support"
           },
           {
             "side": "negative",
             "layer": "turn-boundary-no-target",
             "n": 0,
             "missing": 30,
-            "kind": "structural-corpus-support"
+            "beforeMatching": 0,
+            "lostToMatching": 0,
+            "missingBeforeMatching": 30,
+            "kind": "structural-identity-annotation-support"
           }
         ],
         "cosIn": null,
@@ -5624,13 +5643,19 @@
             "layer": "only-target",
             "n": 4,
             "missing": 26,
-            "kind": "sampling-shortfall"
+            "beforeMatching": 346,
+            "lostToMatching": 342,
+            "missingBeforeMatching": 0,
+            "kind": "structural-matched-recording-support"
           },
           {
             "side": "negative",
             "layer": "only-other",
             "n": 4,
             "missing": 26,
+            "beforeMatching": 4,
+            "lostToMatching": 0,
+            "missingBeforeMatching": 26,
             "kind": "structural-corpus-support"
           }
         ],

@@ -33,7 +33,8 @@ export async function mutations() {
     'inflated-headroom': r => { r.analysis.contrasts.C1.headroom = .5; },
     'single-class-self-AUROC': r => { r.analysis.layers['target+other'].cosIn = .8; },
     'single-class-both-polarities': r => { r.analysis.layers['target+other'].negative = 1; },
-    'external-in-main': r => { r.analysis.externalStress.inMain = true; },
+    'external-in-main': r => { r.analysis.contrasts.C1.negative.n += r.analysis.externalStress.results.pooled.negative;
+      r.analysis.sameCorpusNegativeTotal += r.analysis.externalStress.results.pooled.negative; },
     'block-CI-as-grouped': r => { r.analysis.contrasts.C1.ciMethod = 'independent-block-bootstrap'; },
     'undersized-side-AUROC': r => { r.analysis.contrasts.C1.cosIn = .8; },
   };

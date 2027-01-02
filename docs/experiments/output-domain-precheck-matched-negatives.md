@@ -196,4 +196,25 @@ state=not-evaluated。两者**不冒充门通过**，未写绿缓存。
 未向本项目添加 Quay stub，也未修改插件或添加 waiver。这不是通过的 scan。
 完整 suite、done 翻转和最终 fan-in 均留给 worker-driver，本 worker 不自行执行。
 
-Report SHA256: 1764ea057c83bc8203035aa27fd6fa4b8e42164652deff72671d3096718d03e3
+## 独立复核后的只读修正
+
+独立复核发现初版将正侧缺口一律归为 sampling-shortfall，未区分匹配损失。
+现已明确：C3 正侧匹配前346、匹配后4，丢失342块，属于同录音匹配支持的结构性缺失；
+C2 正侧匹配前8、匹配后0，匹配损失8且匹配前仍缺22；C2 负侧缺身份切换标注。
+C1 正侧8块仍属采样支持不足，负侧4块属结构性语料支持不足。两侧 n、成本和裁决未变。
+
+修正未重新冻结或改动负类清单：冻结容器 SHA 仍为上述
+`3a84f8c159db073d756be35dc31b13f33efbffa1fb9e477cef9e85e15ad11f99`。
+显式 `--rebuild --refresh-report` 仅允许已知原始报告，或 facts/sourceFiles/freeze 全等的
+后续报告刷新，并按旧报告内容 SHA 留私有 checkpoint；不重新推理或打分。
+报告分别记录原始 inventory producer SHA 与当前 reader SHA；兼容比较只允许这个已钉住
+producer 的实现身份差异，协议、每行、顺序、源 SHA、原始区间、分组、负类选择仍逐字比对。
+原始公共报告 SHA 为 `1764ea057c83bc8203035aa27fd6fa4b8e42164652deff72671d3096718d03e3`，
+其字节保留在私有 checkpoint 和历史提交中。修正后再次裸 `--rebuild` 退出0且不改报告。
+外部混入负控现在真实将历史137个负类注入 C1 负侧/主计数，而非只翻一个说明 flag。
+
+主能量成本覆盖全部暴露时间线，包括 pilot 英文辅助/多语言记录，仅为已披露的诊断分母；
+它们不进入同中文同录音 C1 的 AUROC 支持或裁决。没有将此能量读数声称为工作点通过。
+C2 的统计夹具验证两侧聚合，不声称现有 target/nonTarget 标签能识别他人之间的换人。
+
+Report SHA256: acf1c21e7fb38ced5cbcccf90a949d1eb1ea9551bdb168dd6babe5301e901733

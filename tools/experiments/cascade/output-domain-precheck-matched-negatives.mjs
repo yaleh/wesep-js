@@ -12,6 +12,9 @@ export const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 export const PUBLIC = 'evidence/cascade/output-domain-precheck-matched-negatives.json';
 export const DOC = 'docs/experiments/output-domain-precheck-matched-negatives.md';
 export const SELF = 'tools/experiments/cascade/output-domain-precheck-matched-negatives.mjs';
+// Reporting-only correction: the original selection/producer commitment remains immutable.
+export const FROZEN_PRODUCER = '8b9dc67d625ce5e7d4e0f16c38b420c941dd026d63a2ca8a1a49caa38b9990ea';
+const ORIGINAL_REPORT = '1764ea057c83bc8203035aa27fd6fa4b8e42164652deff72671d3096718d03e3';
 export const PROTOCOL = Object.freeze({ version: 2, blockSamples: 32000, frameSamples: 320, sampleRate: 16000,
   minimumPerSide: 30, minimumGroups: 10, minimumHeadroom: .05, minimumOutputAuc: .80,
   expectedInputAuc: [.8, .9], expectedRangeUsedForSelection: false, maximumNegativeTseCalls: 240,
@@ -81,8 +84,14 @@ export function groupedCI(positive, negative) {
 export function contrast(rows, name) {
   const { pl, nl, positive: p, negative: n, beforeMatching } = matchedSides(rows, name);
   const groups = unique([...p, ...n].map(r => r.group)).length;
-  const shortfalls = [['positive', pl, p.length], ['negative', nl, n.length]].filter(([, , n]) => n < 30).map(([side, layer, n]) =>
-    ({ side, layer, n, missing: 30 - n, kind: side === 'negative' ? 'structural-corpus-support' : 'sampling-shortfall' }));
+  const shortfalls = [['positive', pl, p.length], ['negative', nl, n.length]].filter(([, , n]) => n < 30).map(([side, layer, n]) => {
+    const before = beforeMatching[side], lostToMatching = before - n;
+    return { side, layer, n, missing: 30 - n, beforeMatching: before, lostToMatching,
+      missingBeforeMatching: Math.max(0, 30 - before),
+      kind: lostToMatching > 0 ? 'structural-matched-recording-support'
+        : layer === 'turn-boundary-no-target' && before === 0 ? 'structural-identity-annotation-support'
+        : side === 'negative' ? 'structural-corpus-support' : 'sampling-shortfall' };
+  });
   const scored = r => Number.isFinite(r.cosIn) && Number.isFinite(r.cosOut);
   const result = { positive: { layer: pl, n: p.length, scored: p.filter(scored).length, groups: unique(p.map(r => r.group)).length },
     negative: { layer: nl, n: n.length, scored: n.filter(scored).length, groups: unique(n.map(r => r.group)).length }, beforeMatching, groups,
@@ -306,13 +315,21 @@ export function inspectReport(report) {
   if (report.schema !== 'output-domain-precheck-matched-negatives@2') fail('schema');
   equal(report.analysis, analyzeFacts(report.facts), 'analysis-rederivation');
   if (report.freeze.sha256 !== report.facts.frozenSelectionSha256 || report.freeze.status !== 'frozen-before-scoring' || !report.freeze.adjudicationAllowed) fail('freeze');
+  if (report.derivation?.originalFrozenSelectionSha256 !== report.freeze.sha256 || report.derivation.currentReaderSha256 !== report.sourceBindings[SELF] ||
+      report.derivation.newInferenceCalls !== 0 || ![FROZEN_PRODUCER, report.sourceBindings[SELF]].includes(report.derivation.originalInventoryProducerSha256)) fail('reader-provenance');
   equal(report.execution, { positiveTseCalls: 0, negativeTseCalls: 0, newEmbeddingCalls: 0, uploads: 0, trainingSteps: 0, paidCalls: 0, provider: 'cpu', threads: 1,
     mode: 'authenticated-existing-B0-replay-support-stop', scoringSkipped: 'every preregistered contrast has an insufficient side; no undefined small-n AUROC reported' }, 'execution');
   if (Object.values(report.analysis.contrasts).some(c => c.status !== 'insufficient-n')) fail('support-stop-not-applicable');
   return { ok: true, decision: report.analysis.decision.value };
 }
 export async function derive(config, privateOut) {
-  const frozen = await json(resolve(privateOut, 'selection.json')), current = await inventory(config), state = protocolState(frozen, current.selectionRecord);
+  const frozen = await json(resolve(privateOut, 'selection.json')), current = await inventory(config);
+  const readerSha256 = current.selectionRecord.sourceBindings[SELF], producerSha256 = frozen.selection.sourceBindings[SELF];
+  if (producerSha256 !== FROZEN_PRODUCER && producerSha256 !== readerSha256) fail('unrecognized-inventory-producer');
+  // Only the implementation identity may differ for this reader correction. Every protocol,
+  // row, order, source commitment, original interval, group and negative choice still must match.
+  current.selectionRecord.sourceBindings[SELF] = producerSha256;
+  const state = protocolState(frozen, current.selectionRecord);
   if (!state.valid) return { schema: 'output-domain-precheck-matched-negatives@2', protocolViolation: state, decision: null };
   const rows = structuredClone(frozen.selection.rows);
   // Counts are checked BEFORE any cosine calculation. This dataset cannot certify the contrast.
@@ -322,7 +339,9 @@ export async function derive(config, privateOut) {
     externalStress: { pooled: old.main.overall, byNegativeLanguage: old.main.byNegativeLanguage, enrollmentSubstitution: old.permutation.overall } };
   const report = { schema: 'output-domain-precheck-matched-negatives@2', protocol: PROTOCOL,
     freeze: { ...state, sha256: frozen.sha256, cosineCallsBeforeFreeze: 0, listRule: PROTOCOL.negatives },
-    inventory: frozen.selection.inventory, sourceBindings: frozen.selection.sourceBindings,
+    inventory: frozen.selection.inventory, sourceBindings: { ...frozen.selection.sourceBindings, [SELF]: readerSha256 },
+    derivation: { originalInventoryProducerSha256: producerSha256, currentReaderSha256: readerSha256,
+      originalFrozenSelectionSha256: frozen.sha256, change: 'shortfall-cause-classification-only; selection, protocol and source measurements unchanged', newInferenceCalls: 0 },
     sourceFiles: frozen.selection.sourceFiles, facts, analysis: analyzeFacts(facts),
     execution: { positiveTseCalls: 0, negativeTseCalls: 0, newEmbeddingCalls: 0, uploads: 0, trainingSteps: 0, paidCalls: 0, provider: 'cpu', threads: 1,
       mode: 'authenticated-existing-B0-replay-support-stop', scoringSkipped: 'every preregistered contrast has an insufficient side; no undefined small-n AUROC reported' },
@@ -336,7 +355,7 @@ export async function derive(config, privateOut) {
 }
 export async function main(args = process.argv.slice(2)) {
   try {
-    const { values: v } = parseArgs({ args, strict: true, options: { inventory: { type: 'boolean' }, rebuild: { type: 'boolean' }, config: { type: 'string' }, 'private-out': { type: 'string' } } });
+    const { values: v } = parseArgs({ args, strict: true, options: { inventory: { type: 'boolean' }, rebuild: { type: 'boolean' }, 'refresh-report': { type: 'boolean' }, config: { type: 'string' }, 'private-out': { type: 'string' } } });
     if (!v.config || !v['private-out'] || !!v.inventory === !!v.rebuild) fail('arguments');
     const dest = resolve(v['private-out']), local = resolve(ROOT, '.quay');
     if (dirname(dest) !== local || await realpath(local) !== local) fail('destination-outside-worktree');
@@ -351,7 +370,24 @@ export async function main(args = process.argv.slice(2)) {
     const report = await derive(config, dest);
     await writeFile(resolve(dest, 'report.json'), JSON.stringify(report, null, 2) + '\n', { mode: 0o600 });
     if (report.protocolViolation) { process.stdout.write(JSON.stringify(report) + '\n'); return 1; }
-    await writeFile(resolve(ROOT, PUBLIC), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+    const publicPath = resolve(ROOT, PUBLIC);
+    const existing = await readFile(publicPath).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
+    if (v['refresh-report']) {
+      if (!existing) fail('refresh-missing-report');
+      const previous = JSON.parse(existing);
+      if (hash(existing) !== ORIGINAL_REPORT) {
+        inspectReport(previous);
+        equal(previous.facts, report.facts, 'refresh-facts-drift');
+        equal(previous.sourceFiles, report.sourceFiles, 'refresh-source-drift');
+        equal(previous.freeze, report.freeze, 'refresh-selection-drift');
+      }
+      const checkpoint = resolve(dest, `public-report-${hash(existing)}.json`);
+      const saved = await readFile(checkpoint).catch(e => { if (e.code !== 'ENOENT') throw e; return null; });
+      if (saved) equal(saved, existing, 'refresh-checkpoint-drift');
+      else await writeFile(checkpoint, existing, { mode: 0o600, flag: 'wx' });
+      await writeFile(publicPath, JSON.stringify(report, null, 2) + '\n');
+    } else if (existing) equal(JSON.parse(existing), report, 'existing-report-drift');
+    else await writeFile(publicPath, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
     process.stdout.write(JSON.stringify({ ok: true, mode: 'canonical-replay', decision: report.analysis.decision, contrasts: report.analysis.contrasts }) + '\n'); return 0;
   } catch (e) { process.stderr.write((e.message?.startsWith('CAUSE=matched-precheck-') ? e.message : `CAUSE=matched-precheck-input-runtime:${e.code || e.name}`) + '\n'); return 1; }
 }
